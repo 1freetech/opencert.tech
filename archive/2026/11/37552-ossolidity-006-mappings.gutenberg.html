@@ -1,0 +1,99 @@
+<!-- wp:paragraph -->
+<p>Open-Source Solidity Programming • Intermediate • Estimated study time: 35 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Smart contracts often associate an account with a numerical value or status. Solidity mappings provide direct key-based access to persistent contract state. Unlike arrays, mappings do not expose a sequence of stored keys or a length. Review <a href="https://bitcoinversus.tech/2026/11/08/ossolidity-003-value-types-function-parameters-data-locations/">Solidity value types and data locations</a> before exploring storage-backed collections.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Understand addresses, unsigned integers, booleans, state variables and basic function declarations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item --><li>Declare a mapping and explain its storage behavior.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Read, update and reset values by key.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Distinguish a default value from explicit registration.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Explain why mappings cannot enumerate keys.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Test account-specific updates and recognize access-control and privacy boundaries.</li><!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Mapping declarations and persistent state</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The declaration mapping(address =&gt; uint256) public count associates Ethereum addresses with unsigned 256-bit integers. The Solidity compiler generates a getter for a public state mapping; callers supply an address and receive the associated integer. A mapping exists in storage, not as an ordinary memory array. Its default behavior is defined in the <a href="https://docs.soliditylang.org/en/v0.8.26/types.html#mapping-types">Solidity language documentation</a>. Reading an untouched integer key returns zero, while reading an untouched boolean key returns false. The contract need not physically allocate an entry for every possible address.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Q-wRG7pngn0","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Q-wRG7pngn0
+</div><figcaption class="wp-element-caption">Smart Contract Programmer: Mapping | Solidity 0.8. Demonstrates mapping syntax, reads, writes, deletion and nested mappings. <a href="https://www.youtube.com/watch?v=Q-wRG7pngn0">Watch on YouTube</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Presence and deletion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A stored zero and an untouched key have identical integer results. If registration matters independently of the count, maintain a separate boolean mapping. Assigning true records presence; resetting both values removes the logical registration. The delete operator restores the selected value to its type's default rather than shifting other entries. Compare these persistent state operations with the earlier lesson on <a href="https://bitcoinversus.tech/2026/11/02/ossolidity-002-contract-structure-spdx-pragma-state-variables-functions-remix/">contract structure and state variables</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice: account-specific training registry</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The example allows a caller to record a fictional count under their own address. The functions use msg.sender as the key instead of accepting an arbitrary account to modify. The public getters support inspection, but no deposits, transfers or real financial balances are involved. Review <a href="https://bitcoinversus.tech/2026/11/19/ossolidity-005-function-visibility-public-external-internal-private-view-pure/">function visibility</a> for the external function declarations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>// SPDX-License-Identifier: MIT<br>pragma solidity ^0.8.26;<br>contract TrainingRegistry {<br>&nbsp;&nbsp;&nbsp;&nbsp;mapping(address =&gt; uint256) public count;<br>&nbsp;&nbsp;&nbsp;&nbsp;mapping(address =&gt; bool) public registered;<br>&nbsp;&nbsp;&nbsp;&nbsp;function setCount(uint256 value) external {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count[msg.sender] = value;<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;registered[msg.sender] = true;<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;function clear() external {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;delete count[msg.sender];<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;delete registered[msg.sender];<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>}</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Local verification exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In Remix, select compiler 0.8.26 and deploy in the simulated Remix VM. For account A, read count(A) and registered(A): expect zero and false. Call setCount(0), then expect zero and true. Call setCount(7), then expect seven and true. Switch to account B and verify its initial zero and false remain unchanged. Return to A and call clear; expect zero and false again. These are expected outcomes for local validation, not recorded deployment measurements.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=3jD6I-WQc58","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=3jD6I-WQc58
+</div><figcaption class="wp-element-caption">Smart Contract Data Structures: Solidity Mappings Explained. Covers mapping declarations, nested mappings and iteration considerations. <a href="https://www.youtube.com/watch?v=3jD6I-WQc58">Watch on YouTube</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Enumeration, gas and privacy</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Mappings expose no built-in key enumeration. A separate key array or event-based off-chain index can support discovery, but each introduces consistency and storage considerations. For on-chain arrays, avoid unbounded iteration in state-changing functions because growing workloads can exceed available gas. Solidity storage is publicly observable on public chains even when a variable is declared private. Never store secrets in contract state. The <a href="https://bitcoinversus.tech/2026/10/08/ossolidity-001-evm-smart-contracts/">EVM fundamentals lesson</a> introduces execution and gas. Use simulated accounts only; production contracts require independent review and security testing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item --><li>Does a zero result establish that a key was never written? Answer: no.</li><!-- /wp:list-item --><!-- wp:list-item --><li>What does delete count[A] do? Answer: resets the integer to zero.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Can mappings directly enumerate every key? Answer: no.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Why use msg.sender in setCount? Answer: the caller updates the entry associated with their own address.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Does private storage guarantee confidentiality? Answer: no.</li><!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Featured image: <a href="https://commons.wikimedia.org/wiki/File:ETH_logo_landscape_(gray).png">Ethereum Foundation logo, Wikimedia Commons</a>; public-domain graphic, trademark rights may apply.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>We volunteer daily to ensure the credibility of the information on this platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} -->
+<figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Optional 5,000-satoshi contribution QR" class="wp-image-24043" /><figcaption class="wp-element-caption">Optional 5,000-satoshi contribution. Independently confirm the wallet address 3C9o19EH5HSiwEPyCTmEKzxhNCbo2X6TTb and payment amount before sending.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.tech is not a financial advisor. This media platform reports on financial subjects purely for informational purposes.</em></p>
+<!-- /wp:paragraph -->
