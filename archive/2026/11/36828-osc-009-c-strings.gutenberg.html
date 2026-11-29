@@ -1,0 +1,131 @@
+<!-- wp:paragraph -->
+<p>Open-Source C Programming • Intermediate • Estimated study time: 40 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>C represents ordinary strings as sequences of characters ending with a zero-valued character. The programmer must distinguish allocated storage from the amount of text stored inside it. Errors in either quantity can lead to out-of-bounds reads, corrupted memory or undefined behavior. Review <a href="https://bitcoinversus.tech/2026/11/18/osc-007-c-arrays-indexing-initialization-bounds-safety-sizeof/">array bounds and sizeof</a> before proceeding.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Know character arrays, functions, conditional branches and basic compilation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Explain null termination and distinguish a character array from a valid string.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Calculate string length and available buffer capacity.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Read bounded text using fgets and handle end-of-file, newline and overlong input.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Explain pointer and array capacity differences in function parameters.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Compile and test a safe, bounded example.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Null termination and capacity</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The declaration char name[8] = "cat"; allocates eight bytes. Positions 0, 1 and 2 contain c, a and t. Position 3 contains '\0', the null terminator; the remaining positions are zero-initialized. A string of seven ordinary single-byte characters fits in eight bytes because the final byte holds the terminator. A character array with no terminator is not a valid C string. Harvard's <a href="https://cs50.harvard.edu/summer/2022/notes/2/">CS50 arrays lecture notes</a> explain the representation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=4vU4aEFmTSo","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=4vU4aEFmTSo
+</div><figcaption class="wp-element-caption">Harvard CS50x 2024: Lecture 2, Arrays. The strings section begins at 1:13:59. <a href="https://www.youtube.com/watch?v=4vU4aEFmTSo">Watch on YouTube</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Length versus storage</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The expression sizeof name returns eight for the local array; strlen(name) returns three for the initialized example. The latter counts bytes before the first null character, not allocated capacity or Unicode characters. It requires a valid terminated string. When an array is passed to a function, its parameter normally becomes a pointer; sizeof applied to that pointer reports pointer size, not the caller's buffer capacity. Pass the capacity separately, as explained in <a href="https://bitcoinversus.tech/2026/11/18/osc-008-c-pointer-parameters-nonce-buffers-proof-of-work-sha256/">OSC.008 on pointer parameters</a>. See the <a href="https://en.cppreference.com/c/string/byte/strlen">strlen reference</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=1ogEw57L4Gw","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=1ogEw57L4Gw
+</div><figcaption class="wp-element-caption">Neso Academy: String Length Function, strlen(). <a href="https://www.youtube.com/watch?v=1ogEw57L4Gw">Watch on YouTube</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Bounded input example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The following program accepts a single line of ordinary text containing no embedded NUL bytes. The <a href="https://en.cppreference.com/c/io/fgets">fgets function</a> reads at most capacity minus one characters and retains a newline if it fits. A null return indicates failure or end-of-file before any input. Remove a retained newline using strchr. When seven characters fill the buffer, inspect the next input character: a newline or clean EOF is acceptable; an additional character indicates excessive length. The program exits with code 2 on overlong input rather than silently treating a partial line as complete. Review <a href="https://bitcoinversus.tech/2026/10/14/osc-004-c-control-flow-if-else-switch-ternary/">conditional control flow</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>#include &lt;stdio.h&gt;<br>#include &lt;string.h&gt;<br>int main(void) {<br>&nbsp;&nbsp;&nbsp;&nbsp;char name[8];<br>&nbsp;&nbsp;&nbsp;&nbsp;if (fgets(name, sizeof name, stdin) == NULL) return 1;<br>&nbsp;&nbsp;&nbsp;&nbsp;char *newline = strchr(name, '\n');<br>&nbsp;&nbsp;&nbsp;&nbsp;if (newline != NULL) *newline = '\0';<br>&nbsp;&nbsp;&nbsp;&nbsp;else if (strlen(name) == sizeof name - 1) {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int next = getchar();<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (next != '\n' &amp;&amp; next != EOF) return 2;<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (next == EOF &amp;&amp; ferror(stdin)) return 1;<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;printf("Length: %zu\n", strlen(name));<br>&nbsp;&nbsp;&nbsp;&nbsp;return 0;<br>}</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Build and validate</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the program as strings.c. Following the <a href="https://bitcoinversus.tech/2026/10/09/osc-001-c-compiler-toolchain-gcc-preprocessing-compilation-assembly-linking-first-build/">C toolchain lesson</a>, compile it using:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>cc -std=c11 -Wall -Wextra -Werror -pedantic strings.c -o strings</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Run ./strings in a local training environment. Enter cat and expect Length: 3. An empty line returns Length: 0; abcdefg returns Length: 7; abcdefgh exits with status 2. Immediate EOF exits with status 1. A file ending after abc or abcdefg without a newline is also accepted. These seven cases were compiled and executed successfully. For binary input or embedded NUL bytes, use an explicitly length-aware design instead.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safety, exercises and answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Never use an unbounded input function or copy into a destination without checking capacity. Avoid entering secrets into a training example. Treat external input as untrusted.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>How many bytes store the string "hello" including termination? Answer: six.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>What is the maximum text length in char buf[16]? Answer: 15 bytes.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Does strlen report the array capacity? Answer: no.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Why inspect fgets before using its destination? Answer: the read can fail or encounter immediate EOF.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>What should a function receive alongside a buffer pointer? Answer: its valid capacity, with length when needed.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Featured photograph: <a href="https://commons.wikimedia.org/wiki/File:PDP-11_at_the_Computer_History_Museum.jpg">DEC PDP-11 at the Computer History Museum, Todd Dailey</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>, cropped.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>We volunteer daily to ensure the credibility of the information on this platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} -->
+<figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Optional 5,000-satoshi contribution QR" class="wp-image-24043" /><figcaption class="wp-element-caption">Optional 5,000-satoshi contribution. Independently confirm the wallet address 3C9o19EH5HSiwEPyCTmEKzxhNCbo2X6TTb and payment amount before sending.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.tech is not a financial advisor. This media platform reports on financial subjects purely for informational purposes.</em></p>
+<!-- /wp:paragraph -->
