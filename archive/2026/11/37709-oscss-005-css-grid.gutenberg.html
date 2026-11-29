@@ -1,0 +1,95 @@
+<!-- wp:paragraph -->
+<p>Open-Source CSS Programming • Intermediate • Estimated study time: 35 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>CSS Grid organizes HTML elements along rows and columns. Unlike the primarily one-dimensional Flexbox model, Grid coordinates both dimensions in a single layout. A technician can use Grid to arrange equipment inventory, maintenance records or monitoring summaries without relying on fixed-width positioning. Review the <a href="https://bitcoinversus.tech/2026/11/29/oscss-004-css-flexbox-main-cross-axes-alignment-wrapping-flexible-sizing/">Flexbox lesson</a> before comparing the two layout systems.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Know basic HTML, CSS selectors, properties and responsive units. By the end, learners should be able to distinguish explicit and implicit tracks, size columns using fractional units, build a responsive grid using repeat and minmax, explain auto-fit versus auto-fill, and preserve logical reading order.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Grid containers, tracks and placement</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Applying display: grid to a parent creates a grid formatting context for its direct children. The space between neighboring grid lines forms a track; a cell is the intersection of a row and column. A declared grid-template-columns or grid-template-rows establishes explicit tracks. Additional tracks created as items exceed the declared grid are implicit. The gap property separates adjacent tracks without introducing outer margins. See <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Basic_concepts">MDN's basic concepts of Grid</a> and revisit <a href="https://bitcoinversus.tech/2026/11/05/oscss-001-css-selectors-types-classes-ids-attributes-relationships/">CSS selectors</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The fr unit allocates a share of available flexible space after applicable sizing constraints and gaps. Two columns declared as 1fr and 2fr divide the available flexible space in a one-to-two ratio, subject to minimum track sizes and content constraints.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=sKFW3wek21Q","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=sKFW3wek21Q
+</div><figcaption class="wp-element-caption">Kevin Powell: building a responsive CSS Grid layout.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Responsive track sizing</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The repeat function can generate a specified number of tracks or determine how many fit. The minmax function sets a minimum and maximum track sizing function. Combining auto-fit with a fractional maximum allows occupied columns to expand when unused repeated tracks collapse. Auto-fill instead retains empty repeated tracks. The inner min function below caps the preferred minimum at the available container width to help avoid horizontal overflow on small screens. Review <a href="https://bitcoinversus.tech/2026/11/19/oscss-003-css-units-responsive-sizing-em-rem-percentages-clamp/">responsive CSS units</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Create a local HTML file using the following complete training example:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>&lt;!doctype html&gt;<br>&lt;html lang="en"&gt;<br>&lt;meta charset="utf-8"&gt;<br>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;<br>&lt;title&gt;Training inventory&lt;/title&gt;<br>&lt;style&gt;<br>&nbsp;&nbsp;body { margin: 1rem; }<br>&nbsp;&nbsp;.inventory {<br>&nbsp;&nbsp;&nbsp;&nbsp;display: grid;<br>&nbsp;&nbsp;&nbsp;&nbsp;grid-template-columns:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;repeat(auto-fit, minmax(min(100%, 14rem), 1fr));<br>&nbsp;&nbsp;&nbsp;&nbsp;gap: 1rem;<br>&nbsp;&nbsp;}<br>&nbsp;&nbsp;.inventory article {<br>&nbsp;&nbsp;&nbsp;&nbsp;min-width: 0;<br>&nbsp;&nbsp;&nbsp;&nbsp;overflow-wrap: anywhere;<br>&nbsp;&nbsp;}<br>&lt;/style&gt;<br>&lt;main class="inventory"&gt;<br>&nbsp;&nbsp;&lt;article&gt;&lt;h2&gt;Switch&lt;/h2&gt;&lt;p&gt;Ready&lt;/p&gt;&lt;/article&gt;<br>&nbsp;&nbsp;&lt;article&gt;&lt;h2&gt;Router&lt;/h2&gt;&lt;p&gt;Ready&lt;/p&gt;&lt;/article&gt;<br>&nbsp;&nbsp;&lt;article&gt;&lt;h2&gt;Server&lt;/h2&gt;&lt;p&gt;Maintenance&lt;/p&gt;&lt;/article&gt;<br>&lt;/main&gt;<br>&lt;/html&gt;</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Open the saved file in a browser and resize the viewport. The occupied columns adapt to available width. A collapsed empty track can still appear as zero pixels in computed browser styles. Inspect grid lines using browser developer tools. Read <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Grids">MDN's Grid learning guide</a> for additional examples.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=bj0Z_GncIwY","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=bj0Z_GncIwY
+</div><figcaption class="wp-element-caption">Kevin Powell: breakpoint-free Grid layouts, minmax, auto-fit and auto-fill.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Accessibility and safe testing</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Visual placement does not ordinarily alter document reading order or keyboard navigation. Keep source order meaningful and avoid relying on dense packing or explicit placement to communicate a sequence. Test locally with fictional inventory rather than uploading production equipment data. Read <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Accessibility">MDN's Grid accessibility guidance</a> and revisit the <a href="https://bitcoinversus.tech/2026/11/08/oscss-002-css-cascade-specificity-layers-importance-inheritance/">cascade and specificity lesson</a> when styles conflict.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Identify the property that creates the grid container. 2. Explain the difference between explicit and implicit tracks. 3. Replace auto-fit with auto-fill and inspect empty columns at a wide viewport. 4. Explain why the minimum uses min(100%, 14rem). 5. Check whether visual changes alter the document source order.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. display: grid. 2. Explicit tracks are declared; implicit tracks are generated as needed. 3. Auto-fill retains unused repeated tracks, whereas auto-fit collapses them. 4. The minimum can shrink to the container width, reducing narrow-screen overflow. 5. Grid placement alone does not normally change source order.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>We volunteer daily to ensure the credibility of the information on this platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} -->
+<figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Optional 5,000-satoshi contribution QR" class="wp-image-24043" /><figcaption class="wp-element-caption">Optional 5,000-satoshi contribution. Independently confirm the wallet address 3C9o19EH5HSiwEPyCTmEKzxhNCbo2X6TTb and payment amount before sending.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.tech is not a financial advisor. This media platform reports on financial subjects purely for informational purposes.</em></p>
+<!-- /wp:paragraph -->
