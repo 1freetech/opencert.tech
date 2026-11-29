@@ -1,0 +1,99 @@
+<!-- wp:paragraph -->
+<p>Open-Source PowerShell Programming • Intermediate • Estimated study time: 35 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>PowerShell functions turn repeated operations into reusable commands. Infrastructure technicians can combine input validation, calculations and structured output under a descriptive verb-noun name. A function should reject invalid input before performing operations and return useful data rather than requiring callers to interpret formatted screen text. Review <a href="https://bitcoinversus.tech/2026/10/09/ospowershell-001-cmdlets-verb-noun-commands-get-command-get-help-first-workflow/">cmdlet naming conventions</a> before writing reusable commands.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Know variables, integer arithmetic, conditional expressions and basic command invocation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item --><li>Define and invoke a named PowerShell function.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Declare typed, mandatory and optional parameters with defaults.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Use validation attributes and check relationships between arguments.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Emit structured objects for downstream pipeline commands.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Test normal, boundary and invalid input without modifying production systems.</li><!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Functions and parameters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A function declaration begins with the function keyword, a name and a statement block. Place a param declaration near the beginning of the function body. Named parameters make calls easier to review; explicit types describe expected data and allow PowerShell to attempt conversion. The <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_functions?view=powershell-7.6">Microsoft function documentation</a> explains naming, parameter declarations and invocation. Revisit <a href="https://bitcoinversus.tech/2026/11/05/ospowershell-004-variables-assignment-objects-strings-types-scope/">variables and scope</a> for the distinction between local variables and surrounding session state.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=fgGlSH3F6pg","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=fgGlSH3F6pg
+</div><figcaption class="wp-element-caption">PowerShell Functions – The Basics: function declarations and mandatory parameters.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Input validation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The CmdletBinding attribute enables advanced function behavior, including common parameters. Parameter(Mandatory) requires a value; in an interactive session PowerShell may prompt for a missing required parameter. ValidateNotNullOrEmpty rejects null or empty input. ValidateRange checks numerical bounds on supplied values. Independently check relationships between multiple parameters: a permitted used-slot count may still exceed a particular rack's capacity. A conditional throw terminates the function when that relationship is invalid. See <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_functions_advanced_parameters?view=powershell-7.6">Microsoft's advanced parameter reference</a> and the earlier lesson on <a href="https://bitcoinversus.tech/2026/11/19/ospowershell-006-conditionals-if-elseif-else-switch-comparison-operators/">conditional expressions</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice: a training rack inventory function</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The example uses fictional rack-slot counts, not measured data-center capacity. It accepts a required name, defaults to 42 available slots and zero used slots, checks bounds and produces an object. Define the following function in an authorized local PowerShell training session:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>function Get-TrainingRack {<br>&nbsp;&nbsp;&nbsp;&nbsp;[CmdletBinding()]<br>&nbsp;&nbsp;&nbsp;&nbsp;param(<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Parameter(Mandatory)]<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ValidateNotNullOrEmpty()]<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[string]$Name,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ValidateRange(1, 48)]<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[int]$Capacity = 42,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ValidateRange(0, 48)]<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[int]$Used = 0<br>&nbsp;&nbsp;&nbsp;&nbsp;)<br>&nbsp;&nbsp;&nbsp;&nbsp;if ($Used -gt $Capacity) {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw 'Used slots exceed capacity.'<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;[pscustomobject]@{<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Name = $Name<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Capacity = $Capacity<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Used = $Used<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Free = $Capacity - $Used<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>}</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Invoke the function with named arguments using the following command:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Get-TrainingRack -Name R01 -Capacity 42 -Used 12</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The expected object has Name R01, Capacity 42, Used 12 and Free 30. Omitting optional arguments uses their declared defaults. The object can travel through the pipeline for filtering or selection. Review <a href="https://bitcoinversus.tech/2026/10/19/ospowershell-003-the-pipeline-object-flow-filtering-sorting-parameter-binding/">pipeline object flow</a>. Use Select-Object to select properties before displaying results. Avoid writing diagnostic strings to the success output stream when consumers expect only structured records.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=kOZr9Ur0u2M","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=kOZr9Ur0u2M
+</div><figcaption class="wp-element-caption">How to Create Functions in PowerShell: parameters, defaults and reusable logic.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Test and safety</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Check the expected results locally before reusing the logic. Use a capacity of 1 with one occupied slot to exercise a boundary. A used count of 49 should fail parameter validation, while capacity 10 with used count 11 should trigger the relationship check. Supplying an empty name should be rejected. These are expected results for validation, not recorded runtime tests. Never interpret the example as a physical rack capacity approval; power, cooling, weight and equipment geometry impose separate limits.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item --><li>Which parameter is required? Answer: Name.</li><!-- /wp:list-item --><!-- wp:list-item --><li>What is Free when Capacity is 42 and Used is 12? Answer: 30.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Why check Used against Capacity after validating individual ranges? Answer: each input can satisfy its own bounds while their relationship remains invalid.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Why return a custom object? Answer: downstream commands can inspect, filter and select named properties.</li><!-- /wp:list-item --><!-- wp:list-item --><li>What should happen when Used exceeds Capacity? Answer: the function throws an error.</li><!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p><em>We volunteer daily to ensure the credibility of the information on this platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} -->
+<figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Optional 5,000-satoshi contribution QR" class="wp-image-24043" /><figcaption class="wp-element-caption">Optional 5,000-satoshi contribution. Independently confirm the wallet address 3C9o19EH5HSiwEPyCTmEKzxhNCbo2X6TTb and payment amount before sending.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.tech is not a financial advisor. This media platform reports on financial subjects purely for informational purposes.</em></p>
+<!-- /wp:paragraph -->
