@@ -1,0 +1,131 @@
+<!-- wp:paragraph -->
+<p>Open-Source Rust Programming • Intermediate • Estimated study time: 40 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Infrastructure software often needs to represent equipment, identifiers and counters together. Rust structs combine related values under a named type, while methods attach behavior to that type. Instead of passing unrelated variables between functions, a programmer can express a rack inventory as a single value with clearly defined operations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Review <a href="https://bitcoinversus.tech/2026/10/10/osrust-003-scalar-and-compound-data-types-integers-floats-bool-char-tuples-arrays-and-type-annotations/">Rust scalar and compound types</a> and understand variables, functions and references.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Define and instantiate a named-field struct.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Distinguish owned fields from borrowed references.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Define methods and associated functions with impl.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Explain the difference between &amp;self, &amp;mut self and self.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Validate state changes and handle numeric overflow without unsafe code.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Named fields and ownership</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A struct declaration assigns a type to every field. An instance supplies the values for those fields. For example, Rack contains an owned String label and an unsigned 32-bit server count. Named fields communicate meaning more clearly than a tuple containing two values. Dot notation accesses a field. A mutable binding permits changes to its fields. Moving an owned String into a struct transfers ownership; the original variable cannot be used as though it still owns the string. Review <a href="https://bitcoinversus.tech/2026/11/01/osrust-006-ownership-moves-borrowing-references-memory-safety/">ownership and borrowing</a> for the underlying rules. The <a href="https://doc.rust-lang.org/stable/book/ch05-01-defining-structs.html">Rust Book</a> documents initialization and field shorthand.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=n3bPhdiJm9I","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=n3bPhdiJm9I
+</div><figcaption class="wp-element-caption">Let's Get Rusty: Structs in Rust. Follow the examples of defining types and attaching behavior. <a href="https://www.youtube.com/watch?v=n3bPhdiJm9I">Watch on YouTube</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Methods and associated functions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An impl block defines behavior for a type. A function without a receiver, such as Rack::new, is an associated function. Rust has no mandatory constructor syntax; new is a naming convention. The shorthand Self { label, servers } constructs an instance using parameter names matching field names.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A method accepting &amp;self borrows its instance for reading. A method accepting &amp;mut self requires an exclusive mutable borrow and may update fields. A method accepting self takes ownership of the instance, which is useful for consuming operations. The compiler enforces borrowing rules. A reference returned from a method may remain tied to the instance's lifetime. See <a href="https://doc.rust-lang.org/book/ch05-03-method-syntax.html">the Rust Book's methods chapter</a> and the earlier lesson on <a href="https://bitcoinversus.tech/2026/11/07/osrust-007-slices-utf8-borrowed-text-byte-boundaries-safe-indexing/">borrowed string slices</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=PCjuO-Bv5FI","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=PCjuO-Bv5FI
+</div><figcaption class="wp-element-caption">Structs in Rust: beginner tutorial covering custom data types. <a href="https://www.youtube.com/watch?v=PCjuO-Bv5FI">Watch on YouTube</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice: rack inventory</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The program below models a fictional rack. The label method returns a borrowed string slice without cloning the owned String. The add_server method uses checked_add to prevent counter overflow. When the addition exceeds u32::MAX, the question-mark operator returns None before assignment. Successful updates return Some(()). Review <a href="https://bitcoinversus.tech/2026/11/18/osrust-008-result-option-safe-network-challenge-parsing/">Option and Result</a> for early-return behavior.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>struct Rack {<br>&nbsp;&nbsp;&nbsp;&nbsp;label: String,<br>&nbsp;&nbsp;&nbsp;&nbsp;servers: u32,<br>}<br><br>impl Rack {<br>&nbsp;&nbsp;&nbsp;&nbsp;fn new(label: String, servers: u32) -&gt; Self {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Self { label, servers }<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;fn label(&amp;self) -&gt; &amp;str {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;self.label<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;fn add_server(&amp;mut self) -&gt; Option&lt;()&gt; {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.servers = self.servers.checked_add(1)?;<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Some(())<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>}<br><br>fn main() {<br>&nbsp;&nbsp;&nbsp;&nbsp;let mut rack = Rack::new(String::from("R01"), 12);<br>&nbsp;&nbsp;&nbsp;&nbsp;assert_eq!(rack.label(), "R01");<br>&nbsp;&nbsp;&nbsp;&nbsp;assert_eq!(rack.add_server(), Some(()));<br>&nbsp;&nbsp;&nbsp;&nbsp;assert_eq!(rack.servers, 13);<br>&nbsp;&nbsp;&nbsp;&nbsp;let mut full = Rack::new(String::from("R02"), u32::MAX);<br>&nbsp;&nbsp;&nbsp;&nbsp;assert_eq!(full.add_server(), None);<br>&nbsp;&nbsp;&nbsp;&nbsp;assert_eq!(full.servers, u32::MAX);<br>&nbsp;&nbsp;&nbsp;&nbsp;println!("{}: {} servers", rack.label(), rack.servers);<br>}</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Build and verify</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the program as rack.rs. Compile with an installed Rust toolchain using the command below, then run ./rack on Linux or macOS:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>rustc --edition=2021 -D warnings rack.rs -o rack</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Expected output: R01: 13 servers. The assertions check label access, successful increment and rejection of overflow without altering the maximum count. A failed assertion terminates the program. Run the example locally before using related logic in production. A real rack capacity policy must separately enforce physical space, power and cooling limits; the numeric type's maximum is not an equipment limit.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Which method receiver permits field mutation? Answer: &amp;mut self.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Why does label return &amp;str instead of String? Answer: borrowing avoids transferring ownership or copying the label.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>How is the constructor called? Answer: Rack::new(...).</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>What happens when the counter is already u32::MAX? Answer: checked_add returns None; the field remains unchanged.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Why avoid treating a numeric overflow check as physical capacity validation? Answer: physical constraints require independent limits.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Featured photograph: <a href="https://commons.wikimedia.org/wiki/File:RustCodeOnScreen.jpg">Rust code on a laptop, Slashme, Wikimedia Commons</a>, CC0.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>We volunteer daily to ensure the credibility of the information on this platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} -->
+<figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Optional 5,000-satoshi contribution QR" class="wp-image-24043" /><figcaption class="wp-element-caption">Optional 5,000-satoshi contribution. Independently confirm the wallet address 3C9o19EH5HSiwEPyCTmEKzxhNCbo2X6TTb and payment amount before sending.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.tech is not a financial advisor. This media platform reports on financial subjects purely for informational purposes.</em></p>
+<!-- /wp:paragraph -->
