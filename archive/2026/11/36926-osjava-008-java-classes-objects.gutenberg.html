@@ -1,0 +1,117 @@
+<!-- wp:paragraph --><p>Object-oriented Java organizes data and operations into types. A class defines a common structure; an object is a particular instance of that structure. Consider a monitoring application that models server devices: each needs an identifier and its own load value, while every device follows the same validation rules. A class lets programmers enforce those rules without repeating validation throughout an application.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The lesson builds on <a href="https://bitcoinversus.tech/2026/11/18/osjava-007-java-methods-parameters-return-values-overloading-pass-by-value/">OSJava.007 on methods and parameters</a>. Review <a href="https://bitcoinversus.tech/2026/11/07/osjava-006-java-arrays-indexing-bounds-copying/">arrays and references</a>, <a href="https://bitcoinversus.tech/2026/11/01/osjava-005-java-strings-literals-immutability-equals-length-substring/">String immutability and equality</a>, and <a href="https://bitcoinversus.tech/2026/11/01/osjava-004-control-flow-if-switch-for-while-do-while-break-continue/">control flow</a>. The examples use synthetic readings, not operational thresholds.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and learning objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A local JDK 11 or newer, terminal access, and familiarity with variables, conditional statements and methods. The laboratory was compiled and run with OpenJDK 21.0.12.1.</p><!-- /wp:paragraph -->
+
+<!-- wp:list --><ul class="wp-block-list"><!-- wp:list-item --><li>Distinguish classes, objects, fields, methods and references.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Construct objects using new, overloaded constructors and constructor delegation.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Explain instance state, shared aliases and static members.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Enforce a state invariant through private fields and validated methods.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Compile and test an isolated Java program, including rejected inputs, and explain its security boundaries.</li><!-- /wp:list-item --></ul><!-- /wp:list -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">1. Class architecture and instance state</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A class declaration establishes a named reference type and its members. Fields represent state; methods operate on state or perform related tasks. An instance field belongs to an individual object, while a static field belongs to the loaded class rather than each object. A static method does not receive an implicit current-object reference. An instance method can access its receiver's fields.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>In <code>Device a = new Device("A", 30);</code>, Device is the declared reference type, a is a variable, new creates an instance and the constructor initializes it. Two successful calls to new create distinct instances. Assignment <code>Device alias = a;</code> copies a reference, not the object. Mutations through either reference affect the same instance. An uninitialized local reference cannot be read; a reference containing null points to no object and dereferencing it normally raises NullPointerException.</p><!-- /wp:paragraph -->
+
+<!-- wp:shortcode -->
+[youtube https://www.youtube.com/watch?v=DYbi93vuSaU&amp;w=640&amp;h=360]
+<!-- /wp:shortcode -->
+<!-- wp:paragraph --><p>Bro Code, Java object-oriented programming, December 5, 2024. Supplementary introduction to classes and objects.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">2. Constructors and initialization</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A constructor has the class name and no declared return type. The compiler selects among overloads according to argument types and arity. If no constructor is explicitly declared, Java supplies a default no-argument constructor, subject to superclass initialization requirements. Declaring a parameterized constructor does not preserve an automatically supplied no-argument constructor.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The sample offers a one-argument constructor that delegates to the two-argument form with an initial load of zero. In Java 21, the explicit constructor invocation <code>this(id, 0)</code> must be the first constructor statement. The expression <code>this.id</code> identifies the receiver's field rather than the parameter of the same name. A final instance field can be assigned during initialization and cannot subsequently be reassigned. A final reference alone does not make a referenced mutable object immutable.</p><!-- /wp:paragraph -->
+
+<!-- wp:shortcode -->
+[youtube https://www.youtube.com/watch?v=ZD7CB6wKg8A&amp;w=640&amp;h=360]
+<!-- /wp:shortcode -->
+<!-- wp:paragraph --><p>Bro Code, Java constructors, December 5, 2024. Separate tutorial on initializing instances.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">3. Encapsulation and invariants</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>An invariant is a condition valid objects must preserve. The demonstration requires a nonblank identifier and a load from 0 through 100 inclusive. Both fields are private, so ordinary unrelated client classes cannot directly assign them. Read methods expose the values; setLoad checks proposed values before changing the field. A rejected assignment throws IllegalArgumentException and leaves the previous value intact. The class is final to prevent subclassing.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Member access modifiers include public, protected, package-private (no modifier), and private. The laboratory uses a nested class, so the enclosing class and nested class have special private-member access permitted by Java; ordinary unrelated callers do not. Encapsulation reduces accidental misuse but does not provide encryption, authentication, authorization, or thread safety. A real multi-threaded monitoring service would need synchronization or another explicit concurrency design. Input validation is also required at external trust boundaries.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">4. Reproducible laboratory</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save the following source as DeviceLab.java in a new local practice directory. The program uses no network, production data, external libraries, administrator privileges or filesystem changes beyond local compilation.</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><pre style="background:transparent;border:0;box-shadow:none;padding:0;margin:0 0 1em 0;white-space:pre-wrap;max-width:100%"><code>public class DeviceLab {
+    static final class Device {
+        private final String id;
+        private int load;
+        Device(String id) { this(id, 0); }
+        Device(String id, int load) {
+            if (id == null || id.isBlank()) {
+                throw new IllegalArgumentException("id required");
+            }
+            this.id = id;
+            setLoad(load);
+        }
+        String getId() { return id; }
+        int getLoad() { return load; }
+        void setLoad(int value) {
+            if (value &lt; 0 || value &gt; 100) {
+                throw new IllegalArgumentException("load: 0..100");
+            }
+            load = value;
+        }
+    }
+    static void check(boolean ok) {
+        if (!ok) throw new AssertionError("check failed");
+    }
+    public static void main(String[] args) {
+        Device a = new Device("A", 30);
+        Device b = new Device("B");
+        check(a.getId().equals("A"));
+        check(a.getLoad() == 30);
+        check(b.getLoad() == 0);
+        check(a != b);
+        Device alias = a;
+        alias.setLoad(70);
+        check(a.getLoad() == 70);
+        check(b.getLoad() == 0);
+        try { a.setLoad(101); throw new AssertionError(); }
+        catch (IllegalArgumentException expected) { check(a.getLoad() == 70); }
+        try { new Device("", 0); throw new AssertionError(); }
+        catch (IllegalArgumentException expected) { check(true); }
+        a.setLoad(100);
+        check(a.getLoad() == 100);
+        System.out.println("9 checks passed; A=100, B=0");
+    }
+}</code></pre><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>From the practice directory, run:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><pre style="background:transparent;border:0;box-shadow:none;padding:0;margin:0 0 1em 0;white-space:pre-wrap;max-width:100%"><code>javac -Xlint:all DeviceLab.java
+java DeviceLab</code></pre><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>Observed output from OpenJDK 21.0.12.1:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><pre style="background:transparent;border:0;box-shadow:none;padding:0;margin:0 0 1em 0;white-space:pre-wrap;max-width:100%"><code>9 checks passed; A=100, B=0</code></pre><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>The tests establish independent objects, constructor defaults, aliasing, boundary acceptance, rejection of invalid input and preservation of the old state. The explicit check method throws AssertionError when a condition fails; unlike Java's assert keyword, it does not require the -ea runtime flag. The test suite is illustrative, not a comprehensive security or production-readiness assessment.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">5. Safe workflow and security boundaries</h2><!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} --><ol class="wp-block-list"><!-- wp:list-item --><li>Use a local sandbox and synthetic device values; verify the installed JDK with javac -version.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Compile with warnings enabled and stop on compile errors. Read the reported exception and confirm its origin.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Test lower and upper limits, invalid identifiers, rejected loads and reference aliasing before changing the class.</li><!-- /wp:list-item --><!-- wp:list-item --><li>For production use, obtain authorization and change approval, review input and concurrency boundaries, test in staging, and define rollback. Never use synthetic 0–100 values as approved facility operating limits.</li><!-- /wp:list-item --></ol><!-- /wp:list -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">6. Practice exercises and knowledge check</h2><!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} --><ol class="wp-block-list"><!-- wp:list-item --><li>Create two devices with initial loads of 10 and 20. Change only the first to 40. Predict both values.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Create an alias of the second device and set its load to 55. Does the original reference observe the change?</li><!-- /wp:list-item --><!-- wp:list-item --><li>Attempt a load of -1 and catch IllegalArgumentException. Verify the previous load remains intact.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Why does a class with an explicit Device(String id) constructor not automatically accept new Device()?</li><!-- /wp:list-item --><!-- wp:list-item --><li>Explain why a private field does not prevent two threads from racing over its value.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Write an additional test for a null identifier and another for a valid load of zero. Use synthetic inputs only.</li><!-- /wp:list-item --></ol><!-- /wp:list -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">7. Answer key</h2><!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} --><ol class="wp-block-list"><!-- wp:list-item --><li>The first load becomes 40; the second stays 20 because they are separate objects.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Yes. Both variables hold references to the same object, whose load becomes 55.</li><!-- /wp:list-item --><!-- wp:list-item --><li>The exception is thrown before assignment; the previous value remains unchanged.</li><!-- /wp:list-item --><!-- wp:list-item --><li>An explicit constructor suppresses the compiler-provided default constructor. A zero-argument overload must be declared if required.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Access control restricts which code can access the member; it does not make a sequence of reads and writes atomic or coordinate concurrent callers.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Construct new Device(null, 0) inside a try/catch and expect IllegalArgumentException. For zero, construct a valid device with load 0 and check getLoad() == 0.</li><!-- /wp:list-item --></ol><!-- /wp:list -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Glossary</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>Class:</strong> declared type and member definitions. <strong>Instance:</strong> individual object. <strong>Field:</strong> member variable. <strong>Constructor:</strong> initialization declaration. <strong>Reference:</strong> value identifying an object or null. <strong>Alias:</strong> another reference to the same object. <strong>Encapsulation:</strong> controlled access to representation and behavior. <strong>Invariant:</strong> condition preserved across valid operations.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Primary references</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Official Java documentation: <a href="https://dev.java/learn/language/oop/classes-objects/creating-classes/">Creating Classes</a>; <a href="https://dev.java/learn/classes-objects/defining-constructors/">Providing Constructors</a>; <a href="https://dev.java/learn/language/oop/classes-objects/creating-objects/">Creating and Using Objects</a>; <a href="https://dev.java/learn/language/oop/classes-objects/more-on-classes/">More on Classes and access control</a>.</p><!-- /wp:paragraph -->
