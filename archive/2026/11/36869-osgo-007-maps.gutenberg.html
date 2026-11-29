@@ -1,0 +1,103 @@
+<!-- wp:paragraph -->
+<p>Open-Source Go Programming • Intermediate • Estimated study time: 35 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A map associates unique keys with values. Infrastructure software can use maps to count equipment events, associate identifiers with records or summarize inventory. Unlike a slice, which uses numerical positions, a map retrieves values using keys of a comparable type. Review <a href="https://bitcoinversus.tech/2026/11/18/osgo-006-go-arrays-slices-length-capacity-append-copy/">Go arrays and slices</a> for the distinction.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Understand variables, zero values, loops and basic Go compilation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item --><li>Create initialized maps and distinguish nil maps from initialized maps.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Insert, update and delete key-value pairs.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Use comma-OK lookups to distinguish missing keys from stored zero values.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Iterate in deterministic order by sorting keys.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Explain shared map behavior and safe concurrent access.</li><!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Creating and updating maps</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The type map[string]int associates string keys with integer values. A literal such as map[string]int{"R01": 0} creates an initialized map with one entry. The expression make(map[string]int) creates an empty initialized map. A declaration var m map[string]int creates a nil map: reads return the element type's zero value, but assignment to an entry panics. The <a href="https://go.dev/ref/spec#Map_types">Go language specification</a> defines which key types are permitted. Comparable values such as strings and integers can be keys; slices cannot.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Assign counts["R02"] = 1 to insert or replace a value. The expression counts["R02"]++ increments its current count. The built-in delete(counts, "R02") removes the entry; deleting a missing key is harmless. len(counts) returns the number of entries.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Uv4ZLaV6a9g","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Uv4ZLaV6a9g
+</div><figcaption class="wp-element-caption">sentdex: Maps — Go Lang Practical Programming Tutorial, part 14. Practical key-value storage examples. <a href="https://www.youtube.com/watch?v=Uv4ZLaV6a9g">Watch on YouTube</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Missing versus zero</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Reading an absent integer key returns zero, which is also a valid stored value. Use n, ok := counts["R03"] to obtain both the value and a boolean indicating presence. If ok is false, the key is absent. The earlier <a href="https://bitcoinversus.tech/2026/10/10/osgo-002-variables-constants-zero-values-and-basic-types-var-int-float64-bool-string-byte-and-rune/">variables and zero values lesson</a> explains default values. The official <a href="https://go.dev/tour/moretypes/22">Tour of Go</a> demonstrates mutation and presence checks.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=1sM2bDSz5QA","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=1sM2bDSz5QA
+</div><figcaption class="wp-element-caption">colllten: Program with Go #14 — Maps. Covers initialization, reading, comma-OK checks and deletion. <a href="https://www.youtube.com/watch?v=1sM2bDSz5QA">Watch on YouTube</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice: inventory event counts</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The following fictional inventory example counts three events, preserves a deliberately stored zero and removes one key. The iteration order of a Go map is unspecified. Collect its keys into a slice and sort them before producing a deterministic report. Review <a href="https://bitcoinversus.tech/2026/11/01/osgo-004-control-flow-if-switch-for-range-break-continue/">for and range control flow</a> for the loops.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>package main<br>import (<br>&nbsp;&nbsp;&nbsp;&nbsp;"fmt"<br>&nbsp;&nbsp;&nbsp;&nbsp;"sort"<br>)<br>func main() {<br>&nbsp;&nbsp;&nbsp;&nbsp;counts := map[string]int{"R01": 0}<br>&nbsp;&nbsp;&nbsp;&nbsp;for _, rack := range []string{"R02", "R01", "R02"} {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;counts[rack]++<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;counts["R03"] = 0<br>&nbsp;&nbsp;&nbsp;&nbsp;delete(counts, "R01")<br>&nbsp;&nbsp;&nbsp;&nbsp;if _, ok := counts["R01"]; ok { panic("delete failed") }<br>&nbsp;&nbsp;&nbsp;&nbsp;if n, ok := counts["R03"]; !ok || n != 0 { panic("zero lookup failed") }<br>&nbsp;&nbsp;&nbsp;&nbsp;keys := make([]string, 0, len(counts))<br>&nbsp;&nbsp;&nbsp;&nbsp;for k := range counts { keys = append(keys, k) }<br>&nbsp;&nbsp;&nbsp;&nbsp;sort.Strings(keys)<br>&nbsp;&nbsp;&nbsp;&nbsp;for _, k := range keys { fmt.Printf("%s: %d\n", k, counts[k]) }<br>}</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Build and interpret</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the program as maps.go. Following the <a href="https://bitcoinversus.tech/2026/10/08/osgo-001-what-is-go-packages-toolchain-go-run-go-build-first-program/">Go toolchain lesson</a>, run go run maps.go. Expected output, in order:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>R02: 2<br>R03: 0</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The two explicit checks terminate the program if deletion or zero-value lookup behaves incorrectly. The example is sequential and uses fictional data. Assigning one map variable to another does not independently copy its entries: changes through either variable affect the shared map. Ordinary maps need synchronization when shared across goroutines with writes. Use a mutex or another suitable ownership strategy. Consult <a href="https://go.dev/blog/maps">Go maps in action</a>. Do not use production inventory records in unsupervised practice.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item --><li>What does an absent integer key return? Answer: zero; use comma-OK to determine presence.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Can a nil map accept a new entry? Answer: no; initialize it first.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Does range guarantee sorted map keys? Answer: no; extract and sort keys.</li><!-- /wp:list-item --><!-- wp:list-item --><li>How many entries remain after removing R01 in the example? Answer: two.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Does assigning a map to another variable create an independent copy? Answer: no.</li><!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Featured photograph: <a href="https://commons.wikimedia.org/wiki/File:Golang_Gopher.jpg">Go gopher, SimonWaldherr, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; cropped.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>We volunteer daily to ensure the credibility of the information on this platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} -->
+<figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Optional 5,000-satoshi contribution QR" class="wp-image-24043" /><figcaption class="wp-element-caption">Optional 5,000-satoshi contribution. Independently confirm the wallet address 3C9o19EH5HSiwEPyCTmEKzxhNCbo2X6TTb and payment amount before sending.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.tech is not a financial advisor. This media platform reports on financial subjects purely for informational purposes.</em></p>
+<!-- /wp:paragraph -->
