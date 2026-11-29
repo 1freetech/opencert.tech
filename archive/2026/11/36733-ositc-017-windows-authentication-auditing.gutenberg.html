@@ -66,13 +66,9 @@ https://www.youtube.com/watch?v=6xR1BnPVNU0
 <p>In Event Viewer, navigate to Windows Logs → Security and select Filter Current Log. Enter event IDs 4624,4625 and constrain the time range. Inspect the Details tab for structured event data. Alternatively, run the following read-only query in an authorized PowerShell session:</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:code -->
-<pre class="wp-block-code"><code>Get-WinEvent -FilterHashtable @{
-    LogName = 'Security'
-    Id = 4624, 4625
-    StartTime = (Get-Date).AddHours(-24)
-} | Select-Object TimeCreated, Id, MachineName</code></pre>
-<!-- /wp:code -->
+<!-- wp:paragraph -->
+<p>Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4624, 4625; StartTime = (Get-Date).AddHours(-24) } | Select-Object TimeCreated, Id, MachineName</p>
+<!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
 <p>The filter limits retrieval to the previous 24 hours. The selected columns provide a compact inventory, not a complete forensic record. Inspect individual event details before interpreting results. Insufficient permissions or unavailable logs require escalation, not security bypass. See <a href="https://learn.microsoft.com/en-us/powershell/scripting/samples/creating-get-winevent-queries-with-filterhashtable">Microsoft's filter documentation</a>.</p>
