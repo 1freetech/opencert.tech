@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Container query lab</title>
+<style>
+  .slot { container: device / inline-size; }
+  .narrow { width: min(100%, 280px); }
+  .wide { width: min(100%, 560px); }
+  .device {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+  .device h2 { margin: 0; font-size: clamp(1rem, 5cqi, 1.5rem); }
+  @container device (min-width: 400px) {
+    .device { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+<main>
+  <section class="slot narrow" aria-label="Narrow component">
+    <article class="device"><h2>Switch A</h2><p>Ready</p></article>
+  </section>
+  <section class="slot wide" aria-label="Wide component">
+    <article class="device"><h2>Switch B</h2><p>Ready</p></article>
+  </section>
+</main>
+</html>
