@@ -1,0 +1,135 @@
+<!-- wp:paragraph -->
+<p>Open-Source Chef Infra Programming • Intermediate • Estimated study time: 40 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A cookbook can be syntactically valid while configuring a server incorrectly. Infrastructure testing separates the desired configuration from observable evidence of the resulting system state. Test Kitchen provisions isolated test instances, applies configuration and invokes a verifier. Chef InSpec evaluates the configured system against declared expectations. Review <a href="https://bitcoinversus.tech/2026/11/05/oschefinfra-001-chef-infra-architecture-workstation-cookbooks-nodes-convergence/">Chef architecture and convergence</a> for the relationship between a workstation, cookbook and managed node.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use an authorized workstation with Chef Workstation, an appropriate supported virtualization driver and a disposable Linux test instance. Confirm installation, licensing requirements, available resources and driver compatibility.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Distinguish syntax checks from integration and state verification.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Explain platforms, suites, instances, drivers and verifiers.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Create a minimal cookbook recipe and InSpec file assertions.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Interpret convergence, verification and repeated-run results.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Use isolated environments and appropriate cleanup procedures.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Integration testing architecture</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A platform defines the operating environment; a suite defines the configuration to test. Each platform-suite combination forms a test instance. The driver manages its lifecycle, the provisioner applies cookbook configuration and the verifier checks resulting state. The configuration file kitchen.yml connects these components. Consult the <a href="https://docs.chef.io/workstation/25/tools/kitchen/">Test Kitchen documentation</a> for driver and suite configuration. The earlier <a href="https://bitcoinversus.tech/2026/11/08/oschefinfra-002-chef-infra-recipes-resources-convergence-notifications/">recipes and resource lifecycle lesson</a> explains how Chef applies changes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=T66PB-Kn0kE","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=T66PB-Kn0kE
+</div><figcaption class="wp-element-caption">Lance Albertson, Oregon State University: Introduction to Test-kitchen and InSpec, covering drivers, provisioners and integration testing. <a href="https://www.youtube.com/watch?v=T66PB-Kn0kE">Watch at the original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice: desired state and independent checks</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Create a training cookbook and configure a disposable Linux instance with an InSpec verifier. Retain the generated configuration appropriate to your installed Workstation version. Following the <a href="https://bitcoinversus.tech/2026/11/19/oschefinfra-003-cookbooks-node-attributes-erb-templates/">cookbooks and templates lesson</a>, place the following recipe in recipes/default.rb:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>file '/tmp/chef-training-state.txt' do<br>&nbsp;&nbsp;content "ready\n"<br>&nbsp;&nbsp;mode '0644'<br>&nbsp;&nbsp;action :create<br>end</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The recipe requests a regular file containing the word ready and a newline, with permissions 0644. Add the following InSpec control to the configured test suite's test directory:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>describe file('/tmp/chef-training-state.txt') do<br>&nbsp;&nbsp;it { should be_file }<br>&nbsp;&nbsp;its('content') { should eq "ready\n" }<br>&nbsp;&nbsp;its('mode') { should cmp '0644' }<br>end</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The three assertions independently check file type, exact content and permission mode. See the <a href="https://docs.chef.io/inspec/7.3/resources/core/file/">InSpec file resource reference</a>. The test should fail if the file is absent, contains different text or has incorrect permissions. Syntax checking alone cannot establish any of those properties.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Execute and interpret</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>From the training cookbook directory, inspect the target list and run the following commands, one at a time:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>kitchen list<br>kitchen converge<br>kitchen verify<br>kitchen converge<br>kitchen verify</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The first converge should establish the file state and the first verify should pass all three assertions. The second converge should leave the already-correct file unchanged; the second verify should still pass. Inspect the resource update report rather than assuming identical verification results prove idempotence. These are expected results, not recorded Chef execution measurements. The broader <a href="https://bitcoinversus.tech/2026/10/29/osfec-013-hardware-in-the-loop-firmware-testing-test-rigs-fault-injection-ci/">hardware-in-the-loop testing lesson</a> illustrates the same separation between implementation and measured evidence.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=79idfrEDrKQ","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=79idfrEDrKQ
+</div><figcaption class="wp-element-caption">ChefConf 2019: Writing Better Cookbooks with Testing, discussing Cookstyle, ChefSpec and Test Kitchen/InSpec integration tests. <a href="https://www.youtube.com/watch?v=79idfrEDrKQ">Watch at the original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safety and cleanup</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Review target identifiers before running any action. Use a dedicated disposable instance, not a production server. Capture convergence and verification logs before cleanup. After confirming the listed instance belongs solely to the lab, run kitchen destroy to remove it. A cloud driver may create billable resources; check termination and billing separately. The <a href="https://docs.chef.io/workstation/25/tools/kitchen/ctl_kitchen/">Kitchen command reference</a> explains lifecycle commands.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>What does a successful syntax check prove? Answer: the source parses, not that the configuration succeeds.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>What creates the test instance? Answer: the driver.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>What should happen if the file content differs? Answer: verification fails the content assertion.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Why repeat convergence? Answer: to inspect whether the correct resource remains unchanged.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Why confirm the target before destruction? Answer: cleanup removes infrastructure and must affect only the disposable lab.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p><em>We volunteer daily to ensure the credibility of the information on this platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} -->
+<figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Optional 5,000-satoshi contribution QR" class="wp-image-24043" /><figcaption class="wp-element-caption">Optional 5,000-satoshi contribution. Independently confirm the wallet address 3C9o19EH5HSiwEPyCTmEKzxhNCbo2X6TTb and payment amount before sending.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.tech is not a financial advisor. This media platform reports on financial subjects purely for informational purposes.</em></p>
+<!-- /wp:paragraph -->
