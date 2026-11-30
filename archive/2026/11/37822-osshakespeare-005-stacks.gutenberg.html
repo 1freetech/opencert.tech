@@ -1,0 +1,91 @@
+<!-- wp:paragraph -->
+<p>Open-Source Shakespeare Programming • Intermediate • Estimated study time: 30 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The Shakespeare Programming Language (SPL) gives each character an integer value and an independent memory stack. Its theatrical dialogue expresses operations that conventional programming languages usually represent with short function calls. Stacks retain values in reverse insertion order, making them useful for studying temporary state and nested operations. The required programming foundation is <a href="https://bitcoinversus.tech/2026/10/08/osshakespeare-001-how-a-shakespeare-program-is-structured/">SPL program structure</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Know character declarations, stage directions, integer constants and dialogue addressing. Learners will distinguish a character's current value from its stack, identify which character owns a stack, use Remember and Recall, predict last-in-first-out output, and avoid an empty-stack operation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Memory and ownership</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A stack follows last-in-first-out (LIFO) order. Pushing a value adds it to the top; popping removes the top value. Every declared SPL character has a separate stack, distinct from its current integer value. During dialogue, the addressed character owns the stack affected by a Remember or Recall instruction. A character standing on stage does not automatically share another character's memory. Revisit <a href="https://bitcoinversus.tech/2026/11/05/osshakespeare-002-characters-variables-values-dialogue-stage-addressing/">characters and dialogue addressing</a> for speaker and listener rules.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=lhhyE7NVcbg","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=lhhyE7NVcbg
+</div><figcaption class="wp-element-caption">GeeksforGeeks: introductory explanation of stack operations and last-in-first-out behavior. <a href="https://www.youtube.com/watch?v=lhhyE7NVcbg">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Remember and Recall</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Remember yourself pushes the addressee's current value onto the addressee's stack. Remember me instead pushes the speaker's value onto the same addressee-owned stack. Recall removes the most recently stored value and assigns it to the addressee's current integer. Assignment alone does not remove stored values. The <a href="https://krayon.github.io/shakespearelang/docs/shakespeare.html">original SPL specification</a> describes the stack semantics and warns against popping an empty stack.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice: restoring two integers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Positive nouns represent one, and adjectives double the magnitude of a noun phrase. Good king therefore represents two, and good good king represents four. Review <a href="https://bitcoinversus.tech/2026/11/08/osshakespeare-003-arithmetic-expressions-sums-products-numeric-output/">arithmetic and numeric output</a>. Save the following original practice program as memory.spl:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The Memory of Juliet.<br><br>Romeo, a curious prince.<br>Juliet, a patient listener.<br><br>Act I: A lesson in memory.<br>Scene I: Two values.<br><br>[Enter Romeo and Juliet]<br><br>Romeo:<br>&nbsp;&nbsp;You are a good king.<br>&nbsp;&nbsp;Remember yourself.<br>&nbsp;&nbsp;You are a good good king.<br>&nbsp;&nbsp;Remember yourself.<br>&nbsp;&nbsp;Recall your past.<br>&nbsp;&nbsp;Open your heart!<br>&nbsp;&nbsp;Recall your past.<br>&nbsp;&nbsp;Open your heart!<br><br>[Exeunt]</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Romeo first assigns Juliet the value two and stores it. He next assigns four and stores that value above two. The first Recall removes four, and the second removes two. Open your heart prints the addressed character's integer in decimal; without explicit separators, the expected numeric output is the adjacent digits 42. A debugger can show the two successive values individually.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=5m_5r3pCXa0","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=5m_5r3pCXa0
+</div><figcaption class="wp-element-caption">StatLearn Tech: push, pop and peek operations in conventional stack data structures; the concepts transfer to SPL. <a href="https://www.youtube.com/watch?v=5m_5r3pCXa0">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Testing and error prevention</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use an isolated local environment and a trusted SPL interpreter. The <a href="https://shakespearelang.com/1.0/">shakespearelang documentation</a> explains the Python interpreter and its debugger, which displays the current character value separately from stored integers. The example is a deterministic trace, not a measured production workload. Avoid adding a third Recall because the two previous removals leave Juliet's stack empty. A separate arithmetic assignment does not replenish it. For related control flow, review <a href="https://bitcoinversus.tech/2026/11/19/osshakespeare-004-questions-conditions-scene-jumps/">questions and scene jumps</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Which character owns the stack in the example? Answer: Juliet. 2. Which value is removed first? Answer: four. 3. What does Remember me store when Romeo speaks? Answer: Romeo's current integer, stored on Juliet's stack. 4. What remains after both Recall operations? Answer: an empty stack and Juliet's current value of two. 5. Why avoid a third Recall? Answer: popping from an empty stack causes an error.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The reference stack trace was checked with an equivalent Python list model. The SPL interpreter itself must be run separately to establish interpreter-specific behavior.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>We volunteer daily to ensure the credibility of the information on this platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} -->
+<figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Optional 5,000-satoshi contribution QR" class="wp-image-24043" /><figcaption class="wp-element-caption">Optional 5,000-satoshi contribution. Independently confirm the wallet address 3C9o19EH5HSiwEPyCTmEKzxhNCbo2X6TTb and payment amount before sending.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.tech is not a financial advisor. This media platform reports on financial subjects purely for informational purposes.</em></p>
+<!-- /wp:paragraph -->
