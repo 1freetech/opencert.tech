@@ -1,0 +1,107 @@
+<!-- wp:paragraph -->
+<p>Open-Source .NET Programming • Intermediate • Estimated study time: 35 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Application configuration separates operational settings from compiled program logic. A .NET application can read a default service name from a file, accept a deployment-specific replacement from its environment, and expose the result through a single configuration interface. Changing a supported setting does not require editing the application's C# source. Review <a href="https://bitcoinversus.tech/2026/11/08/osdotnet-004-sdk-style-projects-target-frameworks-restore-msbuild/">SDK-style projects and MSBuild</a> before assembling the training application.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Know the .NET SDK, basic C# expressions, JSON syntax and terminal commands. Learners will build an explicit provider chain, read nested settings, predict provider precedence, validate input, and distinguish public configuration from sensitive credentials.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Configuration providers and precedence</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The Microsoft.Extensions.Configuration libraries combine settings from sources such as JSON files, environment variables and command-line arguments. IConfiguration exposes a unified key-value view. A colon separates hierarchical key segments; nested JSON becomes a set of addressable configuration keys. Providers registered later override matching keys supplied earlier. Nonmatching keys remain available from earlier providers. See <a href="https://learn.microsoft.com/dotnet/core/extensions/configuration">Microsoft's configuration guide</a> and <a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/configuration-providers">configuration provider reference</a>. A plain console project does not automatically establish the provider chain used by an ASP.NET Core application.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=aOXaBZFB0-0","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=aOXaBZFB0-0
+</div><figcaption class="wp-element-caption">.NET Conf 2023: .NET Configuration In Depth, covering configuration sources and providers. <a href="https://www.youtube.com/watch?v=aOXaBZFB0-0">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice: create a local training application</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use a supported .NET SDK in an authorized development environment. Restore the provider packages through the normal NuGet workflow. Review <a href="https://bitcoinversus.tech/2026/11/19/osdotnet-005-nuget-packages-lock-files-dependency-security/">NuGet dependency security</a> before accepting restored dependencies. Create the project and install its packages with the following commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>dotnet new console -n ConfigLab<br>cd ConfigLab<br>dotnet add package Microsoft.Extensions.Configuration.Json<br>dotnet add package Microsoft.Extensions.Configuration.EnvironmentVariables</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Create appsettings.json in the project directory with the following fictional settings:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>{<br>&nbsp;&nbsp;"Training": {<br>&nbsp;&nbsp;&nbsp;&nbsp;"Mode": "practice",<br>&nbsp;&nbsp;&nbsp;&nbsp;"Retries": 3<br>&nbsp;&nbsp;}<br>}</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Replace Program.cs with the following original example, which loads JSON from the current directory, adds prefixed environment overrides and rejects malformed retry counts:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>using Microsoft.Extensions.Configuration;<br><br>IConfiguration config = new ConfigurationBuilder()<br>&nbsp;&nbsp;&nbsp;&nbsp;.SetBasePath(Directory.GetCurrentDirectory())<br>&nbsp;&nbsp;&nbsp;&nbsp;.AddJsonFile("appsettings.json", optional: false)<br>&nbsp;&nbsp;&nbsp;&nbsp;.AddEnvironmentVariables(prefix: "LAB_")<br>&nbsp;&nbsp;&nbsp;&nbsp;.Build();<br><br>string mode = config["Training:Mode"] ?? "practice";<br><br>if (!int.TryParse(config["Training:Retries"], out int retries)<br>&nbsp;&nbsp;&nbsp;&nbsp;|| retries &lt; 0)<br>{<br>&nbsp;&nbsp;&nbsp;&nbsp;Console.Error.WriteLine("Invalid retry count.");<br>&nbsp;&nbsp;&nbsp;&nbsp;return 1;<br>}<br><br>Console.WriteLine($"{mode}: {retries}");<br>return 0;</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Run from the project directory using the following Bash commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>dotnet run<br>LAB_Training__Retries=5 dotnet run<br>LAB_Training__Retries=bad dotnet run</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>With no preexisting LAB_ overrides, the expected first output is practice: 3. The second invocation produces practice: 5 because the environment provider is registered after JSON. The third prints an error and exits with status 1. The double underscore maps to a hierarchical colon; the LAB_ prefix is stripped by the provider. The example uses process-local environment assignments on Bash. On PowerShell, set $env:LAB_Training__Retries before running and remove it afterward.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=yD-pB1LNXHc","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=yD-pB1LNXHc
+</div><figcaption class="wp-element-caption">Tim Corey: Accessing Settings During Setup in ASP.NET Core / .NET 8. The demonstration uses a web host rather than the standalone console lab. <a href="https://www.youtube.com/watch?v=yD-pB1LNXHc">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Validation and operational security</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Configuration values arrive as data and require explicit validation. A missing required JSON file prevents initialization; a malformed integer is rejected by TryParse. For a broader understanding of managed execution and exit behavior, revisit <a href="https://bitcoinversus.tech/2026/10/08/osdotnet-002-what-common-language-runtime-does/">the common language runtime</a>. Do not commit passwords, API tokens or connection strings containing credentials. Environment variables are not an encrypted vault and can be exposed to authorized process inspection or diagnostic systems. Use an approved secret provider and avoid logging entire configuration trees.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Which provider wins for Training:Retries when both supply it? Answer: the last registered environment provider. 2. What key does LAB_Training__Retries become? Answer: Training:Retries. 3. Why reject a negative retry count? Answer: parsing alone cannot enforce the allowed range. 4. Does an override for Retries erase Mode? Answer: no, unrelated keys remain. 5. Should credentials be committed to appsettings.json? Answer: no. Use the platform's approved secret-management workflow.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The sample has deterministic expected behavior; run the commands in a local .NET environment to confirm package compatibility and actual output. Continue with <a href="https://bitcoinversus.tech/2026/10/08/osdotnet-001-what-is-dotnet-platform-runtime-sdk-libraries/">the .NET platform overview</a> if the distinction between SDK, runtime and application libraries needs review.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>We volunteer daily to ensure the credibility of the information on this platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} -->
+<figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Optional 5,000-satoshi contribution QR" class="wp-image-24043" /><figcaption class="wp-element-caption">Optional 5,000-satoshi contribution. Independently confirm the wallet address 3C9o19EH5HSiwEPyCTmEKzxhNCbo2X6TTb and payment amount before sending.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.tech is not a financial advisor. This media platform reports on financial subjects purely for informational purposes.</em></p>
+<!-- /wp:paragraph -->
