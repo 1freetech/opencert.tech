@@ -1,0 +1,118 @@
+<!-- wp:paragraph --><p><strong>Open-Source Zig Programming • Beginner to intermediate • Estimated study time: 45 minutes</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Fixed-size arrays and slices organize contiguous memory without requiring a dynamically growing collection. An embedded application might keep a fixed buffer of sensor readings while handing only a selected region to a processing function. Continue from <a href="https://bitcoinversus.tech/2026/11/19/oszig-004-while-for-loops-ranges-break-continue/">OSZig.004 on loops and ranges</a>. All data in the exercises are fictional. The <a href="https://ziglang.org/documentation/0.17.1/">Zig 0.17.1 language reference</a> is the primary syntax reference.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites, materials and learning objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use a local computer, UTF-8 text editor, terminal and Zig 0.17.1 toolchain. Review <a href="https://bitcoinversus.tech/2026/11/05/oszig-002-variables-types-const-var-mutability/">OSZig.002 on variables and mutability</a>. No physical equipment or production access is required. Work in an isolated training directory.</p><!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} --><ol class="wp-block-list"><!-- wp:list-item --><li>Declare fixed-length arrays and explain value-copy behavior.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Pass a mutable slice and demonstrate changes to its backing storage.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Use read-only slices to accept different array lengths.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Reject invalid indices and handle empty slices.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Explain the difference between a slice, its backing storage and its lifetime.</li><!-- /wp:list-item --></ol><!-- /wp:list -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Arrays have a compile-time length</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>An array type such as <code>[4]u16</code> includes the number of elements as part of its type. The inferred-length notation <code>[_]u16</code> lets the compiler count initializer elements. Array indexing starts at zero; the final valid index is one less than the length. Assigning an array value to another array variable copies its elements. Mutating the copy does not change the source. The following test demonstrates independent values:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><div style="white-space:pre;font-family:monospace;line-height:1.55;padding:0;margin:1em 0;background:transparent;border:0;color:inherit">const std = @import("std");
+
+test "array length and value copy" {
+    const source = [_]u16{ 10, 20, 30, 40 };
+    var copy = source;
+    copy[1] = 99;
+
+    try std.testing.expectEqual(@as(usize, 4), source.len);
+    try std.testing.expectEqual(@as(u16, 20), source[1]);
+    try std.testing.expectEqual(@as(u16, 99), copy[1]);
+}</div><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>The expected original second value remains 20 while the copied second value becomes 99. Both arrays have four elements. In contrast, a slice does not copy the underlying element sequence.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=UAS0f42_3uU","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=UAS0f42_3uU
+</div><figcaption class="wp-element-caption">Zig Programming Language — Beginner's Guide; the arrays and slices chapter begins at approximately 22:56. Use the versioned reference for syntax differences. <a href="https://www.youtube.com/watch?v=UAS0f42_3uU">Watch at source</a>.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Slices share contiguous backing memory</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A slice carries an element pointer and length. A half-open range <code>[start..end]</code> includes the starting index and excludes the ending index. In a fixed array, compile-time-known bounds can infer a pointer-to-array type rather than a slice. An explicit <code>[]u16</code> destination requests a mutable slice through coercion. A constant slice binding can still permit changes to mutable elements. The following function increments only the selected region:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><div style="white-space:pre;font-family:monospace;line-height:1.55;padding:0;margin:1em 0;background:transparent;border:0;color:inherit">fn increment(values: []u16) void {
+    for (values) |*value| {
+        value.* += 1;
+    }
+}
+
+test "slice mutates backing array" {
+    var readings = [_]u16{ 10, 20, 30, 40 };
+    const window: []u16 = readings[1..3];
+    increment(window);
+
+    try std.testing.expectEqual(@as(usize, 2), window.len);
+    try std.testing.expectEqual(@as(u16, 10), readings[0]);
+    try std.testing.expectEqual(@as(u16, 21), readings[1]);
+    try std.testing.expectEqual(@as(u16, 31), readings[2]);
+    try std.testing.expectEqual(@as(u16, 40), readings[3]);
+}</div><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>The expected backing values become 10, 21, 31 and 40. The first and fourth elements remain unchanged. A slice is a borrowed view; it neither allocates storage nor automatically extends the lifetime of the memory it references. Do not return a slice to a local array whose lifetime ends when the function returns. Keep backing memory valid for every use, and never use a view after its allocation has been freed.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=N2YD_EuP8wI","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=N2YD_EuP8wI
+</div><figcaption class="wp-element-caption">Beginner's Guide to Zig Part 2 — Slices, Printing, If Statements and Loops. Earlier-version conceptual explanation; use current course reference for exact code. <a href="https://www.youtube.com/watch?v=N2YD_EuP8wI">Watch at source</a>.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Read-only access and explicit index validation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A parameter declared <code>[]const u16</code> prevents mutation through that view, even when the underlying array belongs to a mutable caller. Read-only access does not guarantee global immutability if another mutable alias exists. A slice has a length but no inherent ownership or resizing capacity. An ordinary slice cannot be indexed at its length, and an empty slice cannot be indexed at zero. Runtime bounds checking is generally enabled in Debug and ReleaseSafe builds, but release modes without safety checks must not be relied upon to reject invalid inputs. Review <a href="https://bitcoinversus.tech/2026/11/08/oszig-003-zig-control-flow-if-switch-optional-values/">OSZig.003 on optional values</a> before implementing a checked lookup. The following helper explicitly returns absence rather than accessing an invalid index:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><div style="white-space:pre;font-family:monospace;line-height:1.55;padding:0;margin:1em 0;background:transparent;border:0;color:inherit">fn get(values: []const u16, index: usize) ?u16 {
+    if (index &gt;= values.len) return null;
+    return values[index];
+}
+
+test "checked lookups and empty slices" {
+    const values = [_]u16{ 7, 8, 9 };
+    try std.testing.expectEqual(@as(?u16, 8), get(&amp;values, 1));
+    try std.testing.expectEqual(@as(?u16, null), get(&amp;values, 3));
+    try std.testing.expectEqual(@as(?u16, null), get(values[0..0], 0));
+}</div><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>A valid index returns an optional containing a value. Index three in a three-element input returns null. The empty input also returns null. Validate both range endpoints before slicing externally supplied offsets: require start ≤ end ≤ length. Avoid converting unchecked signed offsets to unsigned indices.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">A single function handles different lengths</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Using a read-only slice lets the same function consume multiple array sizes without encoding the array length into its signature. Widening the accumulator from u16 to u64 prevents overflow for the small examples, though a production algorithm must still establish a bound or explicitly handle overflow. Compare <a href="https://bitcoinversus.tech/2026/11/18/osgo-006-go-arrays-slices-length-capacity-append-copy/">OSGo.006 on Go arrays and slices</a> for the distinction between languages: Zig slices do not provide Go's capacity or append behavior. The following tests demonstrate reuse across differently sized arrays and empty ranges:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><div style="white-space:pre;font-family:monospace;line-height:1.55;padding:0;margin:1em 0;background:transparent;border:0;color:inherit">fn sum(values: []const u16) u64 {
+    var total: u64 = 0;
+    for (values) |value| total += value;
+    return total;
+}
+
+test "read-only views of different lengths" {
+    const a = [_]u16{ 10, 20, 30 };
+    const b = [_]u16{ 3, 4 };
+    try std.testing.expectEqual(@as(u64, 60), sum(&amp;a));
+    try std.testing.expectEqual(@as(u64, 7), sum(&amp;b));
+    try std.testing.expectEqual(@as(u64, 0), sum(a[1..1]));
+}</div><!-- /wp:html -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical lab and assessment</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Copy the four examples in order into one file named <code>slices.zig</code>, keeping the initial import once. Run the following commands locally:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><div style="white-space:pre;font-family:monospace;line-height:1.55;padding:0;margin:1em 0;background:transparent;border:0;color:inherit">zig version
+zig test slices.zig</div><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>The expected result is four passing tests. Compare the actual compiler output with the expected assertions; report any compiler mismatch rather than treating the predicted result as an executed test.</p><!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} --><ol class="wp-block-list"><!-- wp:list-item --><li>Change the second element of the copied array to 50. What value remains in source[1]?</li><!-- /wp:list-item --><!-- wp:list-item --><li>Select readings[0..2] in the mutation test. Which elements change?</li><!-- /wp:list-item --><!-- wp:list-item --><li>What does get(&amp;values, 2) return, and what does get(&amp;values, 3) return?</li><!-- /wp:list-item --><!-- wp:list-item --><li>What is the length of readings[2..2]? Can its index zero be read?</li><!-- /wp:list-item --><!-- wp:list-item --><li>Why must a slice returned from a function not reference expired local storage?</li><!-- /wp:list-item --></ol><!-- /wp:list -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Answer key and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} --><ol class="wp-block-list"><!-- wp:list-item --><li>20; modifying the copied array does not modify the original.</li><!-- /wp:list-item --><!-- wp:list-item --><li>The first two elements become 11 and 21; the remaining values are 30 and 40. Update the test assertions accordingly.</li><!-- /wp:list-item --><!-- wp:list-item --><li>The first lookup contains 9; the second returns null.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Zero; there is no valid element index.</li><!-- /wp:list-item --><!-- wp:list-item --><li>A view does not own its backing storage or extend its lifetime. Access to expired storage is invalid.</li><!-- /wp:list-item --></ol><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>If a compiler rejects mutation, inspect whether the destination type is read-only and whether the source storage is mutable. If an index fails, verify the half-open range, the slice length and whether the supplied position is relative to the slice rather than the original array. The <a href="https://ziglang.org/documentation/0.17.1/#Slices">official slice reference</a> provides further examples.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Technical verification: examples were reviewed against the versioned language reference. The editorial environment did not have a Zig compiler, so the expected test outcomes are not reported as executed results.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>We volunteer daily to ensure the credibility of the information on the platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"full","linkDestination":"none"} --><figure class="wp-block-image size-full"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Original BitcoinVersus.Tech optional donation QR" class="wp-image-24043" /></figure><!-- /wp:image -->
