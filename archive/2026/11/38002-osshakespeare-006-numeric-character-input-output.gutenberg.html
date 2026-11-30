@@ -1,0 +1,177 @@
+<!-- wp:paragraph -->
+<p>Open-Source Shakespeare Programming Language • Beginner to intermediate • Estimated study time: 35 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary overview</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A program often needs to receive information and produce a result. A character in the Shakespeare Programming Language (SPL) holds an integer, much like a variable in a conventional programming language. A number can represent a quantity or a letter. The instruction used to display it determines whether the reader sees digits or a character. Review <a href="https://bitcoinversus.tech/2026/11/05/osshakespeare-002-characters-variables-values-dialogue-stage-addressing/">characters and variables</a> before exploring input and output.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use a text editor, a local training environment, and the <a href="https://shakespearelang.com/1.0/">shakespearelang 1.0 Python interpreter</a> or a compatible SPL implementation. Learn to distinguish four input/output instructions, identify the character whose integer is affected, predict the numeric and character representations of a value, execute a deterministic input test, and recognize input-format and encoding limitations. Use fictional input rather than passwords or production records.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=6avJHaC3C2U","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=6avJHaC3C2U
+</div><figcaption class="wp-element-caption">NDC Conferences: Dylan Beattie's The Art of Code provides context for esoteric programming languages, including theatrical programming; not a dedicated I/O tutorial. <a href="https://www.youtube.com/watch?v=6avJHaC3C2U">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Two output instructions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>SPL dialogue is executed as an instruction directed from one character to another. In a scene with Romeo and Juliet on stage, Romeo can instruct Juliet to display her current integer. The <a href="https://krayon.github.io/shakespearelang/docs/shakespeare.html">original language documentation</a> defines numerical and character output separately. The command <code>Open your heart!</code> displays the addressee’s value in decimal notation. <code>Speak your mind!</code> outputs the character associated with the value in the implementation’s character set. The first operation preserves the numerical interpretation, while the second interprets the integer as a character code.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>In ASCII, decimal 65 corresponds to uppercase A, 66 to B and 97 to lowercase a. Printing the decimal integer 65 yields two digits; printing the corresponding character yields A. Neither operation necessarily changes the stored integer. Review <a href="https://bitcoinversus.tech/2026/11/08/osshakespeare-003-arithmetic-expressions-sums-products-numeric-output/">arithmetic expressions and numeric output</a> for how SPL constructs integer constants.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=I-pQH_krD0M","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=I-pQH_krD0M
+</div><figcaption class="wp-element-caption">Computer Science Lessons: ASCII and Unicode Character Sets explains the encoding distinction underlying character output; the presentation uses conventional computing terminology. <a href="https://www.youtube.com/watch?v=I-pQH_krD0M">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Reading a decimal integer</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The input command <code>Listen to your heart!</code> reads a number into the character receiving the instruction. It replaces that character’s current integer rather than adding to it. Save the following original play as number.spl:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A Number on the Stage.<br>
+<br>
+Romeo, a curious prince.<br>
+Juliet, a patient listener.<br>
+<br>
+Act I: A conversation.<br>
+Scene I: Reading a number.<br>
+<br>
+[Enter Romeo and Juliet]<br>
+<br>
+Romeo:<br>
+&nbsp;&nbsp;Listen to your heart!<br>
+&nbsp;&nbsp;Open your heart!<br>
+&nbsp;&nbsp;Speak your mind!<br>
+<br>
+[Exeunt]</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>With the Python interpreter installed, supply a decimal integer from the shell. In a POSIX-compatible terminal, run the following commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>printf '65\n' | shakespeare run number.spl</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The expected program output is:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>65A</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The number-reading instruction stores 65 in Juliet. The next instruction emits the decimal digits 65; the final instruction emits A. No separator is requested by the play, so the digits and letter appear adjacent. The <a href="https://shakespearelang.com/1.0/CLI/">interpreter command-line reference</a> describes basic mode for piped input and unadorned output. Its interactive and verbose modes can add prompts or diagnostic formatting.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Reading a character</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The command <code>Open your mind!</code> instead reads a character into the addressee as an integer code. Entering the digit character 7 is not equivalent to entering the integer 7 in numeric mode: the ASCII code for the digit 7 is 55. Save the following play as letter.spl:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A Letter on the Stage.<br>
+<br>
+Romeo, a curious prince.<br>
+Juliet, a patient listener.<br>
+<br>
+Act I: A conversation.<br>
+Scene I: Reading a character.<br>
+<br>
+[Enter Romeo and Juliet]<br>
+<br>
+Romeo:<br>
+&nbsp;&nbsp;Open your mind!<br>
+&nbsp;&nbsp;Open your heart!<br>
+&nbsp;&nbsp;Speak your mind!<br>
+<br>
+[Exeunt]</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Supply a single ASCII character using the following command:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>printf '7' | shakespeare run letter.spl</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The expected program output is:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>557</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Juliet receives the character code 55. Numeric output produces the two digits 55, and character output produces the digit 7. Do not treat every Unicode symbol as a single ASCII character. The original language refers to the host character set, and individual implementations can differ in Unicode, end-of-input handling and invalid numeric input. Consult the chosen runtime documentation before depending on those behaviors.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Testing and troubleshooting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Keep input fixtures separate from program text. Begin with one valid ASCII character or a newline-terminated decimal integer. Check that the correct two characters are on stage and the speaker addresses the intended variable. If the output appears concatenated, remember that output instructions do not automatically imply spaces. Do not assume that end-of-input is represented identically in all interpreters. For repetition and conditional validation, revisit <a href="https://bitcoinversus.tech/2026/11/19/osshakespeare-004-questions-conditions-scene-jumps/">conditional questions and scene jumps</a>. To preserve a value before replacing it with input, review <a href="https://bitcoinversus.tech/2026/11/29/osshakespeare-005-stacks-remember-recall-lifo/">stack memory</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Predict number.spl output when supplied 66. 2. Predict letter.spl output for input A. 3. Identify the integer stored when Romeo reads the character 0 into Juliet. 4. Explain why numerical input 7 and character input 7 differ. 5. Explain which character owns the value after Romeo gives an input instruction.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. 66B. 2. 65A. 3. 48 in ASCII. 4. The first reads an integer quantity, whereas the second reads a character code (55). 5. Juliet, the addressee. These are expected reference traces for the stated ASCII examples, not reported execution results from an SPL runtime.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Reading and displaying a number is different from reading and displaying a letter. SPL stores both as integers, but the instruction tells the computer which interpretation to use. Choosing the correct input and output operations prevents a program from confusing a number with the symbol used to write it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>We volunteer daily to ensure the credibility of the information on this platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} -->
+<figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Optional 5,000-satoshi contribution QR" class="wp-image-24043" /><figcaption class="wp-element-caption">Optional 5,000-satoshi contribution. Independently confirm the wallet address 3C9o19EH5HSiwEPyCTmEKzxhNCbo2X6TTb and payment amount before sending.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.tech is not a financial advisor. This media platform reports on financial subjects purely for informational purposes.</em></p>
+<!-- /wp:paragraph -->
