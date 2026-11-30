@@ -1,0 +1,142 @@
+<!-- wp:paragraph -->
+<p>Open-Source Chef Infra Programming • Intermediate • Estimated study time: 40 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Configuration drift can occur when separate servers resolve cookbook dependencies at different times. Chef Policyfiles address that risk by recording a resolved configuration before deployment. Instead of relying on whatever compatible cookbook happens to be available later, operators can promote an identified set of cookbook contents through test and production groups. Review <a href="https://bitcoinversus.tech/2026/11/05/oschefinfra-001-chef-infra-architecture-workstation-cookbooks-nodes-convergence/">Chef Infra architecture</a> for the workstation, server and client relationship.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use a supported Chef Workstation installation, Ruby-compatible editor, Git repository and an authorized disposable Linux instance. Confirm the installed toolchain and licensing requirements. Learners will distinguish a Policyfile from its generated lock, define a run list and local cookbook source, inspect a resolved policy, explain installation versus dependency updates, and promote a reviewed revision without changing its locked contents.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Policy definition and resolved dependencies</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Policyfile.rb is an input written in Ruby DSL syntax. It declares a policy name, cookbook sources and recipes. Chef resolves the requirements on the workstation and records the resulting cookbook identities and run list in Policyfile.lock.json. The <a href="https://docs.chef.io/client/19/policy/policyfile/">Chef Policyfile reference</a> explains how a policy name and policy group determine the revision used by managed nodes. A policy group is a deployment boundary, not automatically an isolated network or security boundary.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=gq9R7xG6Q54","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=gq9R7xG6Q54
+</div><figcaption class="wp-element-caption">ChefConf 2017: Policyfiles, a historical explanation of the policy-based deployment model. Consult current documentation for command syntax. <a href="https://www.youtube.com/watch?v=gq9R7xG6Q54">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical laboratory: lock a local cookbook</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Create a disposable directory named policy-lab containing a cookbook folder named training_policy and its recipes subdirectory. The <a href="https://bitcoinversus.tech/2026/11/19/oschefinfra-003-cookbooks-node-attributes-erb-templates/">cookbook structure lesson</a> explains recipe placement. In training_policy/metadata.rb, declare the cookbook as follows:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>name 'training_policy'<br>
+version '0.1.0'</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Create training_policy/recipes/default.rb with the following harmless training resource:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>file '/tmp/chef-policy-lab.txt' do<br>
+&nbsp;&nbsp;content "revision-one\n"<br>
+&nbsp;&nbsp;mode '0644'<br>
+&nbsp;&nbsp;action :create<br>
+end</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Create Policyfile.rb in policy-lab, alongside the cookbook directory, with the following policy definition:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>name 'training_policy'<br>
+default_source :supermarket<br>
+run_list 'training_policy::default'<br>
+cookbook 'training_policy', path: './training_policy'</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>From policy-lab, generate the locked policy and inspect selected fields using the following commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>chef install Policyfile.rb<br>
+ruby -rjson -e 'p JSON.parse(File.read("Policyfile.lock.json")).values_at("name", "revision_id", "run_list")'</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Expect a generated JSON file containing the policy name, revision identifier and a run list containing the training recipe. The revision identifier is computed from the resolved policy; do not expect a fixed sample hash. Inspect the cookbook_locks object for cookbook identity, version and source metadata. The install step resolves and caches cookbook contents; it does not converge a production node.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=n4rbrYpcuMk","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=n4rbrYpcuMk
+</div><figcaption class="wp-element-caption">Introduction to Policyfiles (Part 1): Creating and Testing (Demo), showing a policy development and testing workflow. <a href="https://www.youtube.com/watch?v=n4rbrYpcuMk">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Change, verify and promote</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Change the recipe content to revision-two followed by a newline, and increment its metadata version to 0.2.0. Intentionally refresh dependencies using the following commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>chef update Policyfile.rb<br>
+git diff -- Policyfile.rb Policyfile.lock.json training_policy/</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The new revision should capture the changed cookbook content. Commit the original lock before editing if a meaningful Git diff is required. Review the complete lock change, including any additional dependencies. The <a href="https://docs.chef.io/workstation/26.2/tools/ctl_chef/">Chef command reference</a> distinguishes install, update, push and show-policy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Use the integration and state assertions taught in <a href="https://bitcoinversus.tech/2026/11/29/oschefinfra-004-test-kitchen-inspec-cookbook-integration-testing/">Test Kitchen and InSpec</a> to check the file content and permissions in a disposable node before promotion. On an explicitly authorized training Chef server, upload the reviewed lock to a lab group using the following commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>chef push lab Policyfile.rb<br>
+chef show-policy training_policy lab</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The push uploads the locked cookbook set and assigns the revision to the named group. It does not force every client to converge immediately. A later promotion must use the same reviewed lock rather than resolving dependencies again. Verify the target group and revision identifier before any deployment. Preserve previous approved locks and required cookbook artifacts for rollback; reassigning a previous policy does not reverse every external side effect.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer explanations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Which file declares intent? Policyfile.rb; the JSON lock records its resolved result. 2. Does install configure a remote node? No; it prepares cookbook dependencies and policy metadata. 3. Why compare lock revisions? A small source change may alter the resolved cookbook set. 4. Why avoid updating dependencies between staging and production? A new resolution could introduce untested contents. 5. Why verify rollback separately? Restoring configuration cannot guarantee reversal of data deletion or external state changes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Verification and troubleshooting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If resolution fails, check cookbook names, source paths, metadata and compatible dependencies. If server upload fails, confirm credentials and authorization without exposing secret keys. Review <a href="https://bitcoinversus.tech/2026/11/08/oschefinfra-002-chef-infra-recipes-resources-convergence-notifications/">resource convergence and notifications</a> to understand why applying the policy and verifying state remain separate steps. Keep the laboratory isolated; never run the promotion commands against production without approved change control.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>We volunteer daily to ensure the credibility of the information on the platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} -->
+<figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Optional 5,000-satoshi contribution QR" class="wp-image-24043" /><figcaption class="wp-element-caption">Optional 5,000-satoshi contribution. Independently confirm the wallet address 3C9o19EH5HSiwEPyCTmEKzxhNCbo2X6TTb and payment amount before sending.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.tech is not a financial advisor. The media platform reports on financial subjects purely for informational purposes.</em></p>
+<!-- /wp:paragraph -->
