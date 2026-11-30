@@ -1,0 +1,214 @@
+<!-- wp:paragraph -->
+<p>Open-Source .NET Programming • Intermediate • Estimated study time: 40 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Applications become difficult to test when a component constructs every object it uses. Dependency injection (DI) separates object creation from object use. A monitoring service can receive an interface for reporting device status rather than constructing a particular console or database writer. The preceding <a href="https://bitcoinversus.tech/2026/11/29/osdotnet-006-configuration-json-providers-environment-overrides-validation/">configuration lesson</a> established a related principle: operational choices can be separated from business logic.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use a supported .NET SDK, terminal and C# editor. Know classes, interfaces, constructors, generic methods and using declarations. By the end, learners will register a service and inject it through a constructor, predict object identity for transient, scoped and singleton registrations, create and dispose a scope, identify invalid lifetime combinations, and substitute a test implementation without changing the consumer.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">From direct construction to constructor injection</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A dependency is an object that another object needs to perform its work. An interface defines the operations available to a consumer. Constructor injection supplies an implementation through the constructor rather than embedding a construction decision in the consumer. Microsoft documents the built-in container in its <a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection">dependency injection guide</a>. Registration describes how to construct a service; resolution requests an instance from the service provider.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The following complete program shows constructor injection without an external container. Create a console project and replace Program.cs with the code:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>IStatusWriter writer = new ConsoleStatusWriter();<br>
+var reporter = new RackReporter(writer);<br>
+reporter.Report("rack-a");<br>
+<br>
+public interface IStatusWriter<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;void Write(string message);<br>
+}<br>
+<br>
+public sealed class ConsoleStatusWriter : IStatusWriter<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public void Write(string message)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; Console.WriteLine(message);<br>
+}<br>
+<br>
+public sealed class RackReporter<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;private readonly IStatusWriter _writer;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public RackReporter(IStatusWriter writer)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_writer = writer;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public void Report(string rack)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&gt; _writer.Write(rack + ": ready");<br>
+}</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Expected output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>rack-a: ready</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>RackReporter only knows the interface. A test can supply an implementation that records messages in memory rather than writing to the terminal. The constructor makes the dependency explicit and prevents the class from choosing an unrelated concrete writer internally.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=LpBdpoHD50I","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=LpBdpoHD50I
+</div><figcaption class="wp-element-caption">Microsoft .NET for Beginners: Dependency injection for .NET APIs, illustrating interface-based services in a web application rather than the console lab. <a href="https://www.youtube.com/watch?v=LpBdpoHD50I">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Build a service lifetime laboratory</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Install the dependency injection package in a separate console project. Review <a href="https://bitcoinversus.tech/2026/11/19/osdotnet-005-nuget-packages-lock-files-dependency-security/">NuGet dependency security</a> before restoring packages. Use the following terminal commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>dotnet new console -n LifetimeLab<br>
+cd LifetimeLab<br>
+dotnet add package Microsoft.Extensions.DependencyInjection</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A transient registration creates an instance for every resolution. A scoped registration reuses one instance within a particular scope; a different scope receives a different instance. A singleton registration reuses one instance across resolutions within the same root provider. The <a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-lifetimes">Microsoft service lifetime reference</a> describes the boundaries. A web request commonly defines a scope, but a plain console program must establish its own scopes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Replace Program.cs with the following complete example. ReferenceEquals checks object identity, not equality of object contents:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>using Microsoft.Extensions.DependencyInjection;<br>
+<br>
+var services = new ServiceCollection();<br>
+services.AddTransient&lt;TransientProbe&gt;();<br>
+services.AddScoped&lt;ScopedProbe&gt;();<br>
+services.AddSingleton&lt;SingletonProbe&gt;();<br>
+services.AddTransient&lt;Reporter&gt;();<br>
+<br>
+using var provider = services.BuildServiceProvider(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;new ServiceProviderOptions<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ValidateScopes = true,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ValidateOnBuild = true<br>
+&nbsp;&nbsp;&nbsp;&nbsp;});<br>
+<br>
+using var a = provider.CreateScope();<br>
+using var b = provider.CreateScope();<br>
+<br>
+var a1 = a.ServiceProvider.GetRequiredService&lt;Reporter&gt;();<br>
+var a2 = a.ServiceProvider.GetRequiredService&lt;Reporter&gt;();<br>
+var b1 = b.ServiceProvider.GetRequiredService&lt;Reporter&gt;();<br>
+<br>
+Console.WriteLine(ReferenceEquals(a1.Transient, a2.Transient));<br>
+Console.WriteLine(ReferenceEquals(a1.Scoped, a2.Scoped));<br>
+Console.WriteLine(ReferenceEquals(a1.Scoped, b1.Scoped));<br>
+Console.WriteLine(ReferenceEquals(a1.Singleton, b1.Singleton));<br>
+<br>
+public sealed class TransientProbe { }<br>
+public sealed class ScopedProbe { }<br>
+public sealed class SingletonProbe { }<br>
+<br>
+public sealed class Reporter<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public Reporter(TransientProbe transient,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ScopedProbe scoped, SingletonProbe singleton)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Transient = transient;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Scoped = scoped;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Singleton = singleton;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public TransientProbe Transient { get; }<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public ScopedProbe Scoped { get; }<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public SingletonProbe Singleton { get; }<br>
+}</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Execute the project with the following command:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>dotnet run</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Expected output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>False<br>
+True<br>
+False<br>
+True</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Both reporters in scope a receive separate transient objects and the same scoped object. Scope b receives another scoped object. Both scopes share the singleton from their common root provider. The using declarations dispose the scopes before the provider, allowing the container to release its owned disposable services. Review <a href="https://bitcoinversus.tech/2026/11/08/osdotnet-004-sdk-style-projects-target-frameworks-restore-msbuild/">SDK-style projects</a> if the project does not build.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=gBhmRpF__dU","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=gBhmRpF__dU
+</div><figcaption class="wp-element-caption">Dependency Injection in ASP.NET 6: Service Lifetimes, an independent explanation of transient, scoped and singleton behavior in a web host. <a href="https://www.youtube.com/watch?v=gBhmRpF__dU">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Avoid captive dependencies and resource leaks</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A singleton must not directly hold a scoped service from a short-lived operation. Otherwise the shorter-lived object may be retained beyond its intended boundary. The validation settings in the lab help expose invalid registrations. Change Reporter from transient to singleton while leaving its ScopedProbe dependency scoped; the provider build should fail validation. A long-lived background worker should create and dispose a separate scope per operation using IServiceScopeFactory when it needs scoped services. See the <a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/guidelines">Microsoft DI guidelines</a>. Singleton services used concurrently must be thread-safe. A consumer normally must not dispose an object whose lifetime the container owns.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Change TransientProbe to scoped and predict all four output lines. 2. Change ScopedProbe to singleton and predict the third line. 3. Register Reporter as singleton in the original example and explain the validation error. 4. Add an implementation of IStatusWriter that stores messages in a List&lt;string&gt; and inject it into RackReporter. 5. Explain why creating a fresh root provider for every operation is not equivalent to creating scopes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Assessment and answer explanations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. True, True, False, True; both reporters in scope a now receive the same formerly transient probe. 2. True, because both scopes resolve the same singleton. 3. A singleton cannot directly capture ScopedProbe, whose lifetime belongs to a narrower scope. 4. Implement Write by appending to a list; after calling Report, check that its sole item equals rack-a: ready. No changes to RackReporter are necessary. 5. Each root provider has its own singleton instances and disposal boundary. Creating scopes from one provider preserves shared singleton identity while isolating scoped objects.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Verification and troubleshooting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Run the original program before changing registrations. If the package cannot restore, inspect the package source, installed SDK and network policy. If scope validation fails, examine the full dependency chain rather than disabling validation. Compare each output line with its expected identity relationship. Revisit <a href="https://bitcoinversus.tech/2026/10/08/osdotnet-002-what-common-language-runtime-does/">the common language runtime lesson</a> for managed object behavior. The lab uses synthetic device identifiers and requires no production infrastructure.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>We volunteer daily to ensure the credibility of the information on the platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} -->
+<figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Optional 5,000-satoshi contribution QR" class="wp-image-24043" /><figcaption class="wp-element-caption">Optional 5,000-satoshi contribution. Independently confirm the wallet address 3C9o19EH5HSiwEPyCTmEKzxhNCbo2X6TTb and payment amount before sending.</figcaption></figure>
+<!-- /wp:image -->
