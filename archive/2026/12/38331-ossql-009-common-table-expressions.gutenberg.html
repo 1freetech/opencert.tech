@@ -1,0 +1,59 @@
+<!-- wp:paragraph --><p>Open-Source SQL Programming • Intermediate • Estimated study time: 30 minutes.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A common table expression (CTE) names a query result for use within a single SQL statement. Naming intermediate results makes multi-stage queries easier to read, inspect and maintain. In the preceding <a href="https://bitcoinversus.tech/2026/11/29/ossql-008-sql-subqueries-scalar-in-exists-null/">subqueries lesson</a>, nested SELECT statements supplied intermediate values. An ordinary CTE offers another way to express related query stages.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and learning objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use the <a href="https://www.sqlite.org/download.html">SQLite command-line shell</a> or a local SQLite graphical client. Review <a href="https://bitcoinversus.tech/2026/11/19/ossql-007-aggregate-functions-group-by-having-count-sum-avg/">aggregate functions and GROUP BY</a>. By completion, learners can define a statement-scoped CTE, chain two CTEs, filter aggregated results, preserve missing-data semantics and distinguish CTEs from persistent database objects. Run all examples against disposable local data, never production telemetry.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Statement scope and syntax</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The <a href="https://www.sqlite.org/lang_with.html">SQLite WITH clause reference</a> explains ordinary and recursive CTEs. An ordinary CTE is declared with WITH name AS followed by a parenthesized query. The following SELECT can reference the declared name as a relation. The name is not a permanent table or view. Multiple CTE definitions share a single WITH keyword and are separated by commas. Recursive CTEs are a separate technique for iterative and hierarchical queries.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=K1WeoKxLZ5o","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=K1WeoKxLZ5o
+</div><figcaption>Alex The Analyst introduces common table expressions and named query results. The demonstration uses a different SQL dialect; the laboratory below uses SQLite. <a href="https://www.youtube.com/watch?v=K1WeoKxLZ5o">Watch at source.</a></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Laboratory: simulated rack telemetry</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Open a local SQLite session using sqlite3 :memory: and enter the following synthetic dataset:</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><code>CREATE TABLE readings(rack TEXT, temp REAL);</code><br><code>INSERT INTO readings VALUES</code><br><code>&nbsp;&nbsp;('A',24),('A',30),('B',36),('B',40),('C',NULL);</code></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Each row represents a simulated temperature reading in degrees Celsius. Rack C has an unknown reading, not a measured zero. Calculate one average per rack using the following query:</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><code>WITH rack_avg AS (</code><br><code>&nbsp;&nbsp;SELECT rack, AVG(temp) AS mean_temp</code><br><code>&nbsp;&nbsp;FROM readings GROUP BY rack</code><br><code>)</code><br><code>SELECT rack, mean_temp FROM rack_avg</code><br><code>ORDER BY rack;</code></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Rack A returns 27.0°C, rack B returns 38.0°C, and rack C returns NULL. The <a href="https://www.sqlite.org/lang_aggfunc.html">SQLite aggregate function reference</a> confirms that AVG ignores NULL inputs and returns NULL when no non-NULL input exists. The final ORDER BY ensures predictable presentation; a CTE does not guarantee output order.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Chaining named query stages</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Separate aggregation from filtering by adding a second CTE. The same principle applies when combining results from <a href="https://bitcoinversus.tech/2026/11/08/ossql-006-inner-left-joins-missing-matches/">SQL joins</a> with subsequent transformations. Execute the following statement:</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><code>WITH rack_avg AS (</code><br><code>&nbsp;&nbsp;SELECT rack, AVG(temp) AS mean_temp</code><br><code>&nbsp;&nbsp;FROM readings GROUP BY rack</code><br><code>), hot AS (</code><br><code>&nbsp;&nbsp;SELECT rack, mean_temp FROM rack_avg</code><br><code>&nbsp;&nbsp;WHERE mean_temp &gt;= 30</code><br><code>)</code><br><code>SELECT rack, mean_temp FROM hot ORDER BY rack;</code></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Only rack B qualifies, with 38.0°C. Rack C does not satisfy the comparison because NULL represents an unknown value. The 30°C threshold is illustrative, not a recommended facility alarm setting. The database optimizer may inline or materialize intermediate results; naming a CTE alone does not guarantee caching or improved performance.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=QNfnuK-1YYY","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=QNfnuK-1YYY
+</div><figcaption>The SQL WITH Clause tutorial demonstrates common table expressions and how to organize query logic. <a href="https://www.youtube.com/watch?v=QNfnuK-1YYY">Watch at source.</a></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Missing data and scope</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use IS NULL to distinguish missing information from valid readings. Identify racks without a usable average using the following statement:</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><code>WITH rack_avg AS (</code><br><code>&nbsp;&nbsp;SELECT rack, AVG(temp) AS mean_temp</code><br><code>&nbsp;&nbsp;FROM readings GROUP BY rack</code><br><code>)</code><br><code>SELECT rack FROM rack_avg WHERE mean_temp IS NULL;</code></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Rack C is returned. After the terminating semicolon, rack_avg no longer exists unless a separate database object with that name was created. Unlike a stored view or temporary table, an ordinary CTE is available only within its enclosing statement.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Exercise 1: Change the chained query threshold to 27°C. Exercise 2: Explain why rack C is omitted by a numeric comparison. Exercise 3: Identify the syntax separating two CTE definitions. Exercise 4: Explain why a CTE name cannot normally be queried in a subsequent statement.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Answers: 1. Racks A and B qualify. 2. A comparison with NULL yields unknown, which WHERE does not retain. 3. A comma separates the definitions following WITH. 4. The CTE is statement-scoped rather than a separately created table. Four query-result assertions and one statement-scope failure assertion passed in SQLite 3.46.1. The examples contain synthetic data.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Conclusion</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>CTEs organize complex relational operations into named stages without requiring permanent objects. Validate each stage, account for NULL explicitly and use <a href="https://bitcoinversus.tech/2026/10/15/ossql-004-order-by-sorting-rows-asc-desc-multiple-columns-null-placement/">ORDER BY</a> for reproducible reports. Consult the official SQLite documentation before relying on engine-specific optimization behavior.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
