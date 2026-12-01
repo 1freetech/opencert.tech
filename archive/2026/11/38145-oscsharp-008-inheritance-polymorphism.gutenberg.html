@@ -1,0 +1,168 @@
+<!-- wp:paragraph -->
+<p>Open-Source C# Programming • Intermediate • Estimated study time: 35 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>An equipment inventory may contain switches, routers and generic devices. Each has an identifier, but each may describe its function differently. Inheritance models a shared contract while allowing specialized behavior. The preceding <a href="https://bitcoinversus.tech/2026/11/29/oscsharp-007-csharp-classes-objects-constructors-properties-encapsulation/">classes and objects lesson</a> introduced constructors, properties and encapsulation. The next step is to reuse those structures without duplicating their behavior.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Install a supported .NET SDK using the <a href="https://bitcoinversus.tech/2026/10/09/oscsharp-001-dotnet-sdk-compiler-install-verify-create-build-run-csharp-toolchain/">C# toolchain lesson</a>. Use a terminal and text editor in a disposable project directory. Learners will declare a derived class, initialize a base constructor, override a virtual method, predict dispatch through base references and distinguish overriding from hiding.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Inheritance and virtual dispatch</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The colon following a class name identifies its base class. C# permits a class to inherit directly from one class, although it may implement multiple interfaces. Constructors are not inherited. A derived constructor can invoke a base constructor with base(arguments). The base type exposes a contract that derived objects must respect. Microsoft’s <a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/inheritance">inheritance reference</a> distinguishes accessible inherited members from constructors and other implementation details.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Teddy Smith demonstrates inheritance and the virtual and override modifiers in the following original YouTube tutorial:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=QlWheJk4yNM","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=QlWheJk4yNM
+</div><figcaption class="wp-element-caption">Teddy Smith explains how a derived C# class can specialize inherited behavior. <a href="https://www.youtube.com/watch?v=QlWheJk4yNM">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>A virtual method permits specialization. An override replaces the inherited virtual implementation for runtime dispatch. By contrast, a nonvirtual method cannot be overridden. A method declared with new hides an inherited member, so ordinary calls can select different methods depending on the compile-time reference type. Revisit <a href="https://bitcoinversus.tech/2026/11/19/oscsharp-006-csharp-methods-parameters-return-values-overloading/">method overloading</a> for the separate concept of choosing among signatures.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Laboratory: polymorphic device inventory</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Create a console application in an empty local directory using the following commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>dotnet new console -n InventoryLab<br>
+cd InventoryLab</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Replace Program.cs with the following complete source:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>using System;<br>
+<br>
+class Device<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public string Name { get; }<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public Device(string name) =&gt; Name = name;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public virtual string Describe() =&gt; Name + ": device";<br>
+}<br>
+<br>
+class Switch : Device<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public Switch(string name) : base(name) { }<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public override string Describe() =&gt; Name + ": switch";<br>
+}<br>
+<br>
+class Router : Device<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public Router(string name) : base(name) { }<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public override string Describe() =&gt; Name + ": router";<br>
+}<br>
+<br>
+class Program<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;static void Main()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Device[] inventory = {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;new Device("A"),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;new Switch("B"),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;new Router("C")<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;};<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;foreach (Device item in inventory)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Console.WriteLine(item.Describe());<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Compile and execute the program using the following commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>dotnet build<br>
+dotnet run --no-build</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The expected output is:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A: device<br>
+B: switch<br>
+C: router</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Although every array element is referenced as Device, the runtime object determines which virtual implementation runs. The constructor for Switch passes its identifier to Device, which initializes the read-only Name property. The foreach loop does not need a separate conditional branch for each subtype. The expected output follows from language semantics; it has not been executed in the editorial environment.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Overriding versus hiding</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Replace the Switch override declaration with public new string Describe() while leaving the other code unchanged. The call through Device now uses Device.Describe for the switch element, yielding B: device. A direct call through a Switch variable instead selects the hidden member. Consult Microsoft’s <a href="https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/versioning-with-the-override-and-new-keywords">override and new reference</a> for the distinction.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=wInamwMedCQ","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=wInamwMedCQ
+</div><figcaption class="wp-element-caption">The instructor demonstrates inheritance and polymorphism as related object-oriented programming techniques. <a href="https://www.youtube.com/watch?v=wInamwMedCQ">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Verification and troubleshooting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If the compiler rejects override, verify the inherited method is virtual and that the signature matches. If a constructor requires an argument, supply it using base. Use the debugger to inspect the runtime type of each object. Compare the output against the expected sequence rather than relying on compilation alone. The <a href="https://bitcoinversus.tech/2026/11/08/oscsharp-005-csharp-control-flow-conditions-switch-loops/">control flow lesson</a> explains the foreach loop used to traverse the inventory.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Add a Firewall subclass with an overridden description. 2. Explain why all subclasses fit in Device[]. 3. Predict the output when the Router override is removed. 4. Explain why removing virtual prevents the existing overrides. 5. Describe when composition may be preferable to inheritance.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. Inherit from Device, call base(name) and return Name + ": firewall" from an override. 2. Each object is assignable to its base type. 3. C: device. 4. The base member no longer supports virtual dispatch. 5. Prefer composition when an object merely uses another service rather than representing a genuine specialization.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Inheritance shares a common type and behavior; polymorphism allows specialized objects to respond differently through that shared type. Use <a href="https://bitcoinversus.tech/2026/11/29/oscsharp-007-csharp-classes-objects-constructors-properties-encapsulation/">encapsulation</a> to preserve the base contract and verify both the general and specialized behaviors before deploying a class hierarchy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>We volunteer daily to ensure the credibility of the information on the platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} -->
+<figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Optional 5,000-satoshi contribution QR" class="wp-image-24043" /><figcaption class="wp-element-caption">Optional 5,000-satoshi contribution. Independently confirm the wallet address 3C9o19EH5HSiwEPyCTmEKzxhNCbo2X6TTb and payment amount before sending.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.tech is not a financial advisor. The media platform reports on financial subjects purely for informational purposes.</em></p>
+<!-- /wp:paragraph -->
