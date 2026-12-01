@@ -1,0 +1,76 @@
+<!-- wp:paragraph --><p>Open-Source Bash Programming • Intermediate • Estimated study time: 30 minutes.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Infrastructure scripts frequently process lists of devices and associate each identifier with a configuration value. A single space-delimited string cannot reliably preserve a list of names containing spaces. Arrays solve that representation problem. After studying <a href="https://bitcoinversus.tech/2026/11/29/osbash-008-bash-pipelines-pipefail-pipestatus-reliable-error-handling/">pipeline status and error handling</a>, learners can organize the inputs and outputs of those automation workflows using native Bash collections.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and learning objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use Bash 4 or later in a local terminal. Bash 3 lacks associative arrays; check the interpreter version with bash --version. Review <a href="https://bitcoinversus.tech/2026/10/15/osbash-003-variables-expansion-assignment-parameter-expansion-quoting-environment-command-substitution/">variables, expansion and quoting</a>. Learners will declare and append indexed arrays, use string-keyed associative arrays, preserve argument boundaries, identify sparse indices and handle missing keys.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Indexed and associative arrays</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Indexed arrays use integer subscripts, starting at zero for ordinary sequential assignments. Associative arrays use nonempty string keys and must be declared with declare -A. The <a href="https://www.gnu.org/software/bash/manual/html_node/Arrays.html">GNU Bash array documentation</a> describes both forms. Quoted expansion with "${array[@]}" produces a separate shell argument for each element, retaining spaces inside individual values. Quoted "${array[*]}" instead joins the elements into one argument using the first character of IFS. Unquoted expansions can introduce word splitting and pathname expansion.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Dave Eddy demonstrates associative arrays in the following original Bash programming course video:</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=CUBDuDmzFCw","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=CUBDuDmzFCw
+</div><figcaption>Dave Eddy explains string-keyed arrays in his Bash scripting course. <a href="https://www.youtube.com/watch?v=CUBDuDmzFCw">Watch at source.</a></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Laboratory: simulated rack inventory</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save the following script as inventory.sh in a disposable working directory. It reads no production devices and makes no network requests:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>#!/usr/bin/env bash
+racks=('Rack A' 'Rack B' 'Rack C')
+racks+=('Rack D')
+declare -A status=(["Rack A"]=ready ["Rack B"]=hold ["Rack C"]=ready)
+for rack in "${racks[@]}"; do
+    printf '%s: %s\n' "$rack" "${status[$rack]-unknown}"
+done
+printf 'Count: %s\n' "${#racks[@]}"
+unset 'racks[1]'
+for index in "${!racks[@]}"; do
+    printf '%s=%s\n' "$index" "${racks[$index]}"
+done</code></pre><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>Run the syntax check and execute the script using the following commands:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>bash -n inventory.sh
+bash inventory.sh</code></pre><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>The verified output under GNU Bash 5.2.37 is:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>Rack A: ready
+Rack B: hold
+Rack C: ready
+Rack D: unknown
+Count: 4
+0=Rack A
+2=Rack C
+3=Rack D</code></pre><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>The indexed array defines traversal order. The associative array stores a simulated status for three rack identifiers. The missing Rack D entry receives an explicit fallback through parameter expansion. The single hyphen substitutes unknown only when the element is unset; an existing empty value remains empty. A colon before the hyphen would also substitute for an empty value.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Sparse indices and iteration</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Removing index 1 does not renumber the remaining elements. The length expansion reports the number of assigned elements, not the largest index plus one. Use "${!racks[@]}" to retrieve assigned indices instead of assuming every index below the length exists. The earlier <a href="https://bitcoinversus.tech/2026/11/02/bash-loops-for-while-until-break-continue-safe-file-iteration/">Bash loops lesson</a> explains the for construct used here. Associative arrays have no guaranteed insertion order; traverse an independent ordered list when reports require predictable ordering.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The following supplementary video explores key-value dictionaries in Bash:</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=HxGC7SS3WWI","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=HxGC7SS3WWI
+</div><figcaption>The tutorial covers associative arrays as key-value dictionaries. <a href="https://www.youtube.com/watch?v=HxGC7SS3WWI">Watch at source.</a></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. Add Rack E without a status. 2. Predict the indices after removing index 0 as well. 3. Explain why quoting the array expansion matters. 4. Assign an empty status to Rack D and predict the resulting output.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Answers: 1. Append Rack E to racks; its status is unknown. 2. Indices 2 and 3 remain in the original example. 3. Quoting preserves element boundaries and prevents glob expansion. 4. Rack D receives an empty displayed status rather than the unset-key fallback. Use the colon-hyphen form when both missing and empty values require a fallback.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Conclusion</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Arrays preserve structured arguments, while associative arrays provide efficient key-based lookup for shell scripts. Combine predictable traversal with explicit missing-value handling, and consult <a href="https://bitcoinversus.tech/2026/11/08/osbash-006-bash-functions-arguments-scope-exit-codes/">Bash functions and scope</a> before incorporating array processing into reusable automation.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>We volunteer daily to ensure the credibility of the information on the platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} --><figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="BitcoinVersus.Tech donation QR code" class="wp-image-24043" /></figure><!-- /wp:image -->
