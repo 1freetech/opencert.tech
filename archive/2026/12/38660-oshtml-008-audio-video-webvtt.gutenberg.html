@@ -1,0 +1,121 @@
+<!-- wp:paragraph -->
+<p>Open-Source HTML Programming • Intermediate • Estimated study time: 40 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Native HTML media elements let a browser present sound and moving images without a proprietary playback plugin. The earlier <a href="https://bitcoinversus.tech/2026/11/29/oshtml-007-responsive-images-srcset-sizes-picture-accessible-image-selection/">responsive images lesson</a> explained selecting images appropriate to a device. Audio and video introduce timed playback, format compatibility, captions, transcripts and additional accessibility responsibilities.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Review <a href="https://bitcoinversus.tech/2026/10/09/oshtml-001-document-structure-doctype-html-head-body-metadata-first-page/">document structure</a>, <a href="https://bitcoinversus.tech/2026/10/15/oshtml-003-attributes-names-values-global-boolean-element-specific-configuration/">HTML attributes</a> and <a href="https://bitcoinversus.tech/2026/11/18/oshtml-006-semantic-html-headers-navigation-main-articles-landmarks/">semantic landmarks</a>. By completion, learners can construct native players, supply media sources and MIME types, associate a WebVTT caption file, provide text alternatives, and test playback and responsive sizing. Use original or appropriately licensed media. The laboratory creates synthetic files; keep listening volume comfortable.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Native media players</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_video_and_audio">MDN media guide</a> describes the audio and video elements. The controls Boolean attribute requests native playback controls. Preload is a loading hint rather than a guarantee. The metadata value requests information such as duration without requiring the whole resource to be loaded immediately. Avoid autoplay for instructional pages; user-initiated playback respects attention, bandwidth and accessibility needs.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Source elements provide candidate media resources. MIME types help the browser choose a supported resource. A container such as WebM can contain compressed video and audio streams; container and codec support both matter. Providing alternative encoded versions may improve compatibility. The fallback text inside a player is primarily for browsers that do not support the element; provide a separate visible download or transcript link when appropriate.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=HD13eq_Pmp8","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=HD13eq_Pmp8
+</div><figcaption>Bro Code introduces native HTML audio at 16:30 and video at 19:10 in an English-language beginner course. <a href="https://www.youtube.com/watch?v=HD13eq_Pmp8">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Captions, subtitles and transcripts</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Captions communicate speech and relevant non-speech audio, whereas subtitles commonly translate or transcribe dialogue. A transcript provides a separate reading alternative and can include important visual descriptions. The <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/track">track element reference</a> describes timed text tracks. The kind attribute identifies a track's purpose; srclang identifies its language, label identifies its display name and default requests default selection. Place track elements after the source elements. WebVTT stores timestamped cues in a plain-text file beginning with WEBVTT.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=G\u002d\u002dydg8EBrs","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=G--ydg8EBrs
+</div><figcaption>The HTML5 web development course lesson on track and WebVTT demonstrates attaching timed text tracks to native video. <a href="https://www.youtube.com/watch?v=G--ydg8EBrs">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Laboratory: create a local media player</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Install <a href="https://ffmpeg.org/">FFmpeg</a> with the VP9 and Opus encoders, Python 3 and a current browser. In an empty working directory, generate a two-second blue video containing a quiet test tone and a separate two-second WAV tone using the following commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">ffmpeg -f lavfi -i color=c=blue:s=640x360:d=2 -f lavfi -i sine=frequency=440:duration=2 -c:v libvpx-vp9 -c:a libopus -pix_fmt yuv420p -shortest demo.webm</code><br><code style="background:transparent;border:0;padding:0">ffmpeg -f lavfi -i sine=frequency=440:duration=2 tone.wav</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Save the following complete HTML document as index.html in the same directory:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">&lt;!doctype html&gt;</code><br><code style="background:transparent;border:0;padding:0">&lt;html lang="en"&gt;</code><br><code style="background:transparent;border:0;padding:0">&lt;head&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&lt;meta charset="utf-8"&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&lt;title&gt;Media laboratory&lt;/title&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&lt;style&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;video, audio { max-width: 100%; }</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;video { height: auto; }</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&lt;/style&gt;</code><br><code style="background:transparent;border:0;padding:0">&lt;/head&gt;</code><br><code style="background:transparent;border:0;padding:0">&lt;body&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&lt;main&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&lt;h1&gt;Media laboratory&lt;/h1&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&lt;video controls preload="metadata" width="640"&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;source src="demo.webm" type="video/webm"&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;track kind="captions" src="captions.vtt"</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;srclang="en" label="English" default&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;a href="demo.webm"&gt;Download the video&lt;/a&gt;.</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&lt;/video&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Transcript: [A steady test tone.]&lt;/p&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&lt;audio controls preload="metadata"&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;source src="tone.wav" type="audio/wav"&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;a href="tone.wav"&gt;Download the audio&lt;/a&gt;.</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&lt;/audio&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&lt;p&gt;Audio transcript: [A steady test tone.]&lt;/p&gt;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&lt;/main&gt;</code><br><code style="background:transparent;border:0;padding:0">&lt;/body&gt;</code><br><code style="background:transparent;border:0;padding:0">&lt;/html&gt;</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Create captions.vtt beside index.html using the following timed cue:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">WEBVTT</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">00:00:00.000 --&gt; 00:00:02.000</code><br><code style="background:transparent;border:0;padding:0">[A steady test tone.]</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The cue describes the non-speech audio in the synthetic video. For real instructional content, include speech, meaningful sounds and timing aligned to the recording. Add visual descriptions to the transcript when needed. Open a terminal in the laboratory directory and start a loopback-only server using the following command:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">python -m http.server 8000 --bind 127.0.0.1</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Visit http://127.0.0.1:8000/index.html in a browser, activate the players and select English captions if needed. Stop the server with Ctrl+C when finished. Keeping the resources on the same origin simplifies track loading. A production server must return appropriate content types, including text/vtt for captions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Verification and troubleshooting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The two generated files and the WebVTT cue were tested in Chromium 144.0.7559.96. Local HTTP navigation was blocked by the editorial browser environment, so the test substituted data URLs containing the exact generated media and caption bytes into the otherwise identical document. Six automated checks passed: video playback advanced, audio playback advanced, the expected caption loaded, the cue became active, and the document did not overflow horizontally at either 360 or 1280 CSS pixels. The test does not prove HTTP deployment, public WordPress rendering, audible speaker output or cross-browser accessibility.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>If a player fails, inspect its source URL, content type, codec support and network errors. If captions fail, inspect the track URL, server response, WEBVTT header, timestamp format and selected track. Test keyboard access, readable contrast and captions with a real user interface. Provide a transcript even if a third-party player supplies captions. Playback support and accessibility behavior must be evaluated on actual target devices.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Exercise 1: Explain why controls is preferable to autoplay for a learning page. Exercise 2: Identify the role of type on a source element. Exercise 3: Change the caption label without changing its language. Exercise 4: Explain why a transcript and captions serve different needs. Exercise 5: Predict what happens to a fixed-width video when max-width is removed on a narrow screen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. The learner decides when playback begins. 2. It describes the candidate media format to help browser selection. 3. Change label while retaining srclang=en. 4. Captions synchronize text with playback; a transcript can be read separately and include descriptions. 5. A 640-pixel player can extend beyond a narrower viewport unless another sizing rule constrains it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Native media players combine browser-supported playback with explicit source selection, timed text and accessible alternatives. Test resource delivery, actual playback, caption timing and layout independently. A valid HTML document alone does not establish usable media.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
