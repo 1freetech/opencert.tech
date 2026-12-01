@@ -1,0 +1,83 @@
+<!-- wp:paragraph --><p>Open-Source PowerShell • Intermediate • Estimated study time: 35 minutes.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Infrastructure automation must distinguish a failed operation from a completed operation that returned no data. A script that ignores a failed configuration read may proceed with invalid assumptions. Building upon <a href="https://bitcoinversus.tech/2026/11/29/ospowershell-008-functions-named-parameters-validation-object-output/">PowerShell functions and parameter validation</a>, learners will construct explicit error paths, inspect error records and perform cleanup without modifying production infrastructure.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and learning objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use PowerShell 7 in a disposable local directory with ordinary user permissions. Review <a href="https://bitcoinversus.tech/2026/10/09/ospowershell-001-cmdlets-verb-noun-get-command-get-help-first-workflow/">cmdlets and Get-Help</a>. By the end, distinguish terminating and non-terminating errors, escalate a cmdlet error with ErrorAction, inspect an ErrorRecord, use finally for cleanup and rethrow an unexpected failure.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Terminating and non-terminating errors</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>PowerShell commands may report a non-terminating error while continuing to process remaining input. A terminating error interrupts the affected statement or script and can transfer control to a matching catch block. For cmdlets supporting common parameters, -ErrorAction Stop escalates a non-terminating error into one that catch can handle. The <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_error_handling?view=powershell-7.6">Microsoft error-handling reference</a> documents these distinctions.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The following original tutorial demonstrates the try, catch and finally control structures:</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=LFWxH-bexNk","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=LFWxH-bexNk
+</div><figcaption>The tutorial demonstrates exception handling and separate catch clauses for PowerShell errors. <a href="https://www.youtube.com/watch?v=LFWxH-bexNk">Watch at source.</a></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Laboratory: read a configuration safely</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Create a uniquely named temporary directory and a sample file, then execute the following code. No administrator rights or production paths are required:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>$lab = Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $lab -ErrorAction Stop | Out-Null
+try {
+    $path = Join-Path $lab 'config.txt'
+    Set-Content -LiteralPath $path -Value 'mode=lab' -ErrorAction Stop
+    Get-Content -LiteralPath $path -ErrorAction Stop
+    Get-Content -LiteralPath (Join-Path $lab 'missing.txt') -ErrorAction Stop
+    'Unreachable after failed read'
+}
+catch [System.Management.Automation.ItemNotFoundException] {
+    'Missing configuration file'
+}
+finally {
+    Remove-Item -LiteralPath $lab -Recurse -Force -ErrorAction Stop
+    'Cleanup complete'
+}</code></pre><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>The expected output is:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>mode=lab
+Missing configuration file
+Cleanup complete</code></pre><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>The first read succeeds. The second encounters a nonexistent path, so ErrorAction Stop transfers control to the typed catch. The finally clause removes only the GUID-named laboratory directory. Do not replace the temporary directory variable with a production path. Compare the control transfer with <a href="https://bitcoinversus.tech/2026/11/21/ospowershell-006-conditionals-if-elseif-else-switch-comparison-operators/">conditional branching</a>. The output is predicted from documented semantics, not an executed runtime test.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Inspecting and propagating unexpected errors</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Inside catch, $_ represents the current error record. Its Exception, FullyQualifiedErrorId and CategoryInfo properties provide diagnostic context. Avoid suppressing unexpected faults merely to keep automation running. Use a bare throw to propagate the current error to the caller. The following function illustrates that pattern:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>function Read-LabConfig {
+    param([string]$Path)
+    try {
+        Get-Content -LiteralPath $Path -ErrorAction Stop
+    }
+    catch {
+        Write-Warning $_.FullyQualifiedErrorId
+        throw
+    }
+}</code></pre><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>A caller can decide whether to retry, use a documented fallback or terminate the job. Review <a href="https://bitcoinversus.tech/2026/10/10/ospowershell-002-objects-properties-methods-types-get-member/">PowerShell objects and Get-Member</a> to inspect error-record properties. Do not assume that native executable exit codes follow the same rules; inspect $LASTEXITCODE or explicitly configure and test native-command handling for your PowerShell version.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The following supplementary lesson covers ErrorAction, throw and diagnostic commands:</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=u8HHsT0W4gs","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=u8HHsT0W4gs
+</div><figcaption>The instructor explains script error handling and diagnostic commands for PowerShell automation. <a href="https://www.youtube.com/watch?v=u8HHsT0W4gs">Watch at source.</a></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. Explain why the missing file enters catch. 2. Predict the effect of replacing Stop with Continue in the failed read. 3. Identify the cleanup clause. 4. Explain why a bare throw is appropriate for an unexpected error.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Answers: 1. Stop escalates the cmdlet error. 2. Under the ordinary Continue preference, the non-terminating error is reported and the following string executes. 3. Finally runs when control leaves the try/catch construct. 4. It propagates failure instead of falsely reporting success.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Conclusion</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Reliable automation treats failure as an explicit control-flow outcome. Use narrowly scoped recovery, inspect error records and release resources predictably. Consult the <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_try_catch_finally?view=powershell-7.6">Microsoft try/catch/finally reference</a> before integrating the pattern into a production script.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>We volunteer daily to ensure the credibility of the information on the platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} --><figure class="wp-block-image size-medium"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="BitcoinVersus.Tech donation QR code" class="wp-image-24043" /></figure><!-- /wp:image -->
