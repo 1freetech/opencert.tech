@@ -1,0 +1,109 @@
+<!-- wp:paragraph -->
+<p>Open-Source Solidity Programming • Intermediate • Estimated study time: 40 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A struct defines a custom record type by grouping named fields that belong together. Unlike a mapping, which selects a value by key, a struct describes the shape of each value. Combining both lets a smart contract associate an account with several related properties. The preceding <a href="https://bitcoinversus.tech/2026/11/29/ossolidity-006-mappings-key-value-storage-default-values-presence-checks/">Solidity mappings lesson</a> introduced keyed storage and presence checks; the laboratory extends those ideas to structured records.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Review <a href="https://bitcoinversus.tech/2026/11/02/ossolidity-002-contract-structure-spdx-pragma-state-variables-functions-remix/">contract structure and Remix</a>, <a href="https://bitcoinversus.tech/2026/11/08/ossolidity-003-value-types-function-parameters-data-locations/">value types and data locations</a>, and <a href="https://bitcoinversus.tech/2026/11/19/ossolidity-005-function-visibility-public-external-internal-private-view-pure/">function visibility and mutability</a>. By completion, learners should be able to declare and initialize a struct, store records in a mapping, distinguish storage references from memory copies, handle absent and deleted records, and test account isolation. Use only a disposable local Remix VM. Never deploy the teaching contract to a public network, use real funds, or enter private telemetry.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Declaring and initializing a record</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://docs.soliditylang.org/en/stable/types.html#structs">Solidity language reference</a> defines structs as user-defined types. A declaration names the type and its fields; it does not create a persistent record on its own. Field names identify members with dot notation. For example, the following declaration groups a numerical measurement and a presence flag:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">struct Device {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;uint256 reading;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;bool exists;</code><br><code style="background:transparent;border:0;padding:0">}</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A mapping from an address to Device supplies a record for each address. An unwritten key produces default values: zero for the integer and false for the Boolean. A valid measurement may also equal zero, so the Boolean carries distinct information. Named initialization makes the correspondence between fields and values explicit.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=RQzuQb0dfBM","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=RQzuQb0dfBM
+</div><figcaption>Dapp University introduces Solidity fundamentals in English, including mappings at 08:21 and structs at 09:43. <a href="https://www.youtube.com/watch?v=RQzuQb0dfBM">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Laboratory: a per-account record registry</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Open <a href="https://remix.ethereum.org/">Remix</a>, create LabRegistry.sol, select a compatible Solidity 0.8.x compiler at or above 0.8.24, and use a local Remix VM in the Deploy &amp; Run Transactions panel. Select the matching contract, compile it and deploy without Ether. The following complete example maintains a separate record for each caller:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">// SPDX-License-Identifier: MIT</code><br><code style="background:transparent;border:0;padding:0">pragma solidity ^0.8.24;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">contract LabRegistry {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;struct Device {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;uint256 reading;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;bool exists;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;mapping(address =&gt; Device) private devices;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;function register(uint256 reading) external {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;require(!devices[msg.sender].exists, "Already registered");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;devices[msg.sender] = Device({</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reading: reading,</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;exists: true</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;function updateReading(uint256 reading) external {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Device storage record = devices[msg.sender];</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;require(record.exists, "Missing device");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;record.reading = reading;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;function preview(uint256 reading)</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;external view returns (Device memory)</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;{</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Device memory copy = devices[msg.sender];</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;require(copy.exists, "Missing device");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;copy.reading = reading;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return copy;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;function read(address account)</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;external view returns (uint256, bool)</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;{</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Device storage record = devices[account];</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return (record.reading, record.exists);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;function remove() external {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;delete devices[msg.sender];</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">}</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The register function writes a new record for msg.sender and rejects duplicate registration. The updateReading function selects the caller's existing record and modifies one field without replacing its presence flag. The read function accepts any account and returns two separate scalar values. A private mapping restricts direct Solidity-level access from other contracts; it does not encrypt blockchain storage. Anyone can inspect public-chain state, and the read function deliberately exposes the fields.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Storage reference versus memory copy</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://docs.soliditylang.org/en/stable/types.html#data-location-and-assignment-behaviour">data-location assignment rules</a> explain why the two update operations behave differently. A local storage reference aliases existing persistent data. Assigning through record.reading changes the mapping value. Copying from storage into memory instead creates independent data for the duration of the call. The preview function modifies only its copy and returns the proposed record without changing persistent state. Memory-to-memory assignments can alias one another; the independence here specifically follows from the storage-to-memory copy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=wOCIhzAuhgs","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=wOCIhzAuhgs
+</div><figcaption>Smart Contract Programmer explains storage, memory and calldata in English, including how reference types use different data locations. <a href="https://www.youtube.com/watch?v=wOCIhzAuhgs">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Verification procedure</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Start with account A and a freshly deployed instance. Call read(A) and expect (0, false). Register a reading of 24 using A, then read(A) and expect (24, true). Call preview(99) and expect a returned record containing 99 and true. Read A again and expect (24, true), proving that the preview did not change persistent storage. Call updateReading(30) and expect read(A) to return (30, true). A second registration by A should revert.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Switch to account B. Before registration, read(B) should return (0, false), and updateReading(1) should revert. Register B with 0 and verify (0, true), demonstrating that a zero measurement can be present. Read A and confirm (30, true). Switch to A and call remove; read(A) should return (0, false) while B remains (0, true). Expected outputs are derived from the language rules. The compiler and EVM runtime were unavailable during editorial preparation, so compilation and execution remain learner verification steps rather than completed tests.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Engineering limitations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Deleting the simple record restores default values for both fields. A mapping cannot enumerate its own keys; an iterable registry needs an additional index and a deletion strategy. Avoid loops over unbounded state in transactions because gas consumption may eventually exceed practical limits. The laboratory uses only scalar fields; structs containing mappings have additional storage restrictions and deletion considerations. A production registry also needs explicit authorization policies, validated units, appropriate events and independent security review. The example accepts arbitrary integer readings and is not a calibrated monitoring system.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Exercise 1: Add a view function named exists(address account) returning a Boolean. Exercise 2: Predict the outcome of assigning 100 to a memory copy and then reading the original record. Exercise 3: Explain why zero cannot act as the absence sentinel. Exercise 4: Explain how msg.sender prevents one caller from using updateReading to modify another caller's key. Exercise 5: Add a delete operation limited to the caller and explain why the original record can be registered again afterward.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. Return devices[account].exists from a view function. 2. The original reading is unchanged because the copy is independent of storage. 3. Zero can be valid measured data. 4. The function derives the mapping key from the calling account rather than accepting an arbitrary address. 5. The existing remove function implements the requested behavior; deleting the scalar record restores exists to false, satisfying the registration guard.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Structs organize related fields, mappings supply keyed access, and storage references permit deliberate persistent mutation. Use memory copies for isolated calculations and previews. Always distinguish an absent record from a valid default-valued record and verify state transitions under multiple accounts before considering deployment.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
