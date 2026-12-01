@@ -1,0 +1,109 @@
+<!-- wp:paragraph -->
+<p>Open-Source PHP Programming • Intermediate • Estimated study time: 40 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>File persistence preserves data beyond the lifetime of a PHP process. Unlike a variable that disappears when a script terminates, a file can retain bytes for a subsequent process. JSON (JavaScript Object Notation) provides a language-independent text representation of structured information. The previous <a href="https://bitcoinversus.tech/2026/11/29/osphp-008-php-sessions-cookies-persistent-state-session-ids-security/">sessions and cookies lesson</a> introduced request-to-request state; file handling extends the course to application-owned storage.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Install PHP 8.4 or a compatible supported PHP 8 release and review <a href="https://bitcoinversus.tech/2026/10/09/osphp-001-php-runtime-cli-php-v-running-scripts-built-in-development-server/">CLI execution</a>, <a href="https://bitcoinversus.tech/2026/10/15/osphp-004-arrays-indexed-associative-nested-access-update-iteration/">associative arrays</a> and <a href="https://bitcoinversus.tech/2026/11/08/osphp-006-php-exceptions-try-catch-finally-safe-error-handling/">exception handling</a>. By completion, learners should be able to encode and decode JSON, detect file operation failures, validate decoded records, handle malformed data without confusing it with legitimate zero values, and explain file locking and its limitations. Run the laboratory locally using synthetic measurements, not production files, customer data or secrets.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Serialization and deserialization</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Serialization transforms an in-memory value into bytes suitable for transmission or storage. The PHP manual documents <a href="https://www.php.net/manual/en/function.json-encode.php">json_encode</a> for serialization and <a href="https://www.php.net/manual/en/function.json-decode.php">json_decode</a> for deserialization. With the second decode argument set to true, JSON objects become associative arrays. JSON_THROW_ON_ERROR converts encoding or decoding failures into JsonException rather than relying on a separate error-status check. A valid JSON document can still contain an invalid application record; checking syntax alone cannot establish correctness.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Ua8oqm_HBSY","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Ua8oqm_HBSY
+</div><figcaption>Traversy Media demonstrates reading and interpreting JSON data with PHP. The older introductory video illustrates the basic conversion; the laboratory uses modern exception-based error handling. <a href="https://www.youtube.com/watch?v=Ua8oqm_HBSY">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Reading, writing and detecting errors</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.php.net/manual/en/function.file-put-contents.php">file_put_contents reference</a> describes a whole-file write and its returned byte count. The <a href="https://www.php.net/manual/en/function.file-get-contents.php">file_get_contents reference</a> describes reading a file into a string. Both operations may fail and emit warnings. Test the returned result with strict comparison against false. An empty string or zero-byte write is not necessarily a failed operation. Use a trusted local pathname rather than concatenating arbitrary request parameters into a path.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=p7F2GgVxHc0","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=p7F2GgVxHc0
+</div><figcaption>Program With Gio explains PHP filesystem operations, including reading files and writing content with file_put_contents. <a href="https://www.youtube.com/watch?v=p7F2GgVxHc0">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Laboratory: a synthetic rack-temperature record</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A record contains a rack identifier and an integer temperature in degrees Celsius. The program creates a disposable temporary file, encodes and writes a record, reads it back, checks the decoded fields, then exercises malformed input and an incorrect field type. The program removes its temporary file in a finally block. Save the following complete program as rack_lab.php:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">&lt;?php</code><br><code style="background:transparent;border:0;padding:0">declare(strict_types=1);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">function saveReading(string $path, array $record): void {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;$json = json_encode($record, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;$bytes = file_put_contents($path, $json, LOCK_EX);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;if ($bytes === false || $bytes !== strlen($json)) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw new RuntimeException('Incomplete write');</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">function loadReading(string $path): array {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;$json = file_get_contents($path);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;if ($json === false) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw new RuntimeException('Read failed');</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;$record = json_decode($json, true, 512, JSON_THROW_ON_ERROR);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;if (!is_array($record) || !isset($record['rack'], $record['temp_c']) ||</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;!is_string($record['rack']) || !is_int($record['temp_c'])) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw new UnexpectedValueException('Invalid record');</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;return $record;</code><br><code style="background:transparent;border:0;padding:0">}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">$path = tempnam(sys_get_temp_dir(), 'rack-');</code><br><code style="background:transparent;border:0;padding:0">if ($path === false) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;throw new RuntimeException('Cannot create lab file');</code><br><code style="background:transparent;border:0;padding:0">}</code><br><code style="background:transparent;border:0;padding:0">try {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;saveReading($path, ['rack' =&gt; 'A', 'temp_c' =&gt; 24]);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;$record = loadReading($path);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;echo $record['rack'], ': ', $record['temp_c'], " C\n";</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;if ($record !== ['rack' =&gt; 'A', 'temp_c' =&gt; 24]) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw new RuntimeException('Round trip failed');</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;echo "PASS round trip\n";</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;saveReading($path, ['rack' =&gt; 'A', 'temp_c' =&gt; 0]);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;if (loadReading($path)['temp_c'] !== 0) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw new RuntimeException('Zero lost');</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;echo "PASS zero preserved\n";</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;file_put_contents($path, '{bad');</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;try {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;loadReading($path);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw new RuntimeException('Malformed JSON accepted');</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;} catch (JsonException $e) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;echo "PASS malformed JSON rejected\n";</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;file_put_contents($path, '{"rack":"A","temp_c":"24"}');</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;try {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;loadReading($path);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;throw new RuntimeException('Wrong type accepted');</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;} catch (UnexpectedValueException $e) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;echo "PASS wrong type rejected\n";</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">} finally {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;unlink($path);</code><br><code style="background:transparent;border:0;padding:0">}</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Open a terminal in the directory containing rack_lab.php and run the following commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">php -l rack_lab.php</code><br><code style="background:transparent;border:0;padding:0">php rack_lab.php</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The laboratory was syntax-checked and executed using PHP 8.4.24. The following output was observed:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">A: 24 C</code><br><code style="background:transparent;border:0;padding:0">PASS round trip</code><br><code style="background:transparent;border:0;padding:0">PASS zero preserved</code><br><code style="background:transparent;border:0;padding:0">PASS malformed JSON rejected</code><br><code style="background:transparent;border:0;padding:0">PASS wrong type rejected</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Understanding each verification</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The first test checks whether the decoded record is identical to the original associative array. The second preserves an integer zero; using a truthiness check would confuse zero with missing data. The third intentionally writes invalid JSON and verifies that parsing raises JsonException. The fourth supplies syntactically valid JSON with a string instead of an integer and verifies rejection by the record-validation function. The laboratory demonstrates both syntactic and semantic validation. A valid measurement of zero is not evidence that a sensor has failed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Locking, concurrency and durability</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>LOCK_EX requests an exclusive lock during the file write. It does not guarantee that an unrelated reader acquires a shared lock, nor does it make an entire read-modify-write sequence atomic. An interrupted write can leave partial content. Cooperating processes need a consistent locking protocol; production systems may use a carefully designed temporary-file replacement strategy or a transactional database. Whole-file reads also consume memory proportional to file size. Large datasets may require streaming, record-oriented storage or a database. Store sensitive data outside public document roots and apply least-privilege filesystem permissions. The laboratory uses a trusted temporary file and a single process, not a multi-user database.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Exercise 1: Replace the saved temperature with -5 and predict the decoded type. Exercise 2: Explain why an empty file should not be mistaken for false. Exercise 3: Replace the JSON input with a record missing temp_c and predict the exception. Exercise 4: Explain why LOCK_EX during a write cannot protect an earlier read. Exercise 5: Describe why a JSON string containing digits should not automatically become an integer measurement.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. The value remains an integer and satisfies the current schema. 2. A successful read can return an empty string, whereas false denotes failure; empty text still fails JSON decoding. 3. UnexpectedValueException because the required field is absent. 4. Another process may change the file between reading and acquiring the write lock. 5. Automatic conversion can hide input-schema errors; type conversion should be an explicit policy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>PHP file operations and JSON serialization offer a useful foundation for configuration files, small local datasets and data exchange. Check filesystem failures, validate the application schema independently of JSON syntax, preserve legitimate zero values and choose storage mechanisms appropriate to concurrency and durability requirements.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
