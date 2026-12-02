@@ -1,0 +1,150 @@
+<!-- wp:paragraph -->
+<p>Open-Source C Programming • Foundational • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A C structure groups related values under a single type. After learning <a href="https://bitcoinversus.tech/2026/11/29/osc-009-c-strings-null-termination-buffer-capacity-safe-input/">strings and buffer capacity</a>, learners can combine a rack identifier, a temperature and a validity flag into one record without managing disconnected variables.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use a C17 compiler. Review <a href="https://bitcoinversus.tech/2026/11/18/osc-007-c-arrays-indexing-initialization-bounds-safety-sizeof/">arrays</a> and <a href="https://bitcoinversus.tech/2026/11/18/osc-008-c-pointer-parameters-nonce-buffers-proof-of-work-sha256/">pointer parameters</a>. By completion, learners can define and initialize a structure, access members directly and through pointers, distinguish value copying from mutation, maintain arrays of records and explain why padding matters.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Structure definitions and member access</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A structure definition describes named members and their types; declaring a variable of that type creates an object. C99 designated initializers identify members by name, and unspecified members in an aggregate initializer are initialized to zero or the appropriate null value. The <a href="https://www.gnu.org/software/gnu-c-manual/gnu-c-manual.html">GNU C Reference Manual</a> explains structure declarations and pointer access. Use the dot operator for an object and the arrow operator for a valid pointer to an object. The expression p-&gt;temp_c is equivalent to (*p).temp_c.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=zmRxC7gYw-g","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=zmRxC7gYw-g
+</div><figcaption>Neso Academy introduces structures in C. <a href="https://www.youtube.com/watch?v=zmRxC7gYw-g">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Value copies and pointer parameters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Assignment between objects of the same structure type copies member values, including embedded arrays. A pointer member, by contrast, copies an address rather than cloning its target. C passes arguments by value: a function accepting a structure receives a separate value, while a function accepting a pointer can modify the pointed-to object. A null check protects against null dereference but cannot prove that a non-null pointer is valid. A const-qualified pointed-to type prevents modification through that access path.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=xND0t1pr3KY","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=xND0t1pr3KY
+</div><figcaption>Bro Code’s C Programming Full Course (2025) explains structs at 05:35:54, arrays of structs at 05:48:08 and pointers at 05:54:48. <a href="https://www.youtube.com/watch?v=xND0t1pr3KY">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Laboratory: synthetic rack readings</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The laboratory uses fixed-size identifiers and integer temperatures. The accepted interval of −40 to 125 °C is an illustrative validation rule, not a hardware specification. A separate validity flag distinguishes missing readings from a measured zero. Save the following complete program as reading.c:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">#include &lt;assert.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;stddef.h&gt;
+#include &lt;stdio.h&gt;
+
+struct Reading {
+    char id[8];
+    int temp_c;
+    bool valid;
+};
+
+static void change_copy(struct Reading r) {
+    r.temp_c = 99;
+    assert(r.temp_c == 99);
+}
+
+static bool set_temp(struct Reading *r, int value) {
+    if (r == NULL || value &lt; -40 || value &gt; 125) return false;
+    r-&gt;temp_c = value;
+    r-&gt;valid = true;
+    return true;
+}
+
+int main(void) {
+    struct Reading a = {.id = "R1", .temp_c = 24, .valid = true};
+    struct Reading b = a;
+    b.id[0] = 'X';
+    assert(a.id[0] == 'R' &amp;&amp; b.id[0] == 'X');
+    puts("PASS array member copied");
+    change_copy(a);
+    assert(a.temp_c == 24);
+    puts("PASS by-value isolation");
+    assert(set_temp(&amp;a, 30) &amp;&amp; a.temp_c == 30);
+    puts("PASS pointer update");
+    assert(!set_temp(NULL, 30) &amp;&amp; !set_temp(&amp;a, 200));
+    assert(a.temp_c == 30);
+    puts("PASS rejected input");
+    struct Reading rack[] = {a, b, {.id = "R3"}};
+    assert(sizeof rack / sizeof rack[0] == 3 &amp;&amp; !rack[2].valid);
+    puts("PASS array and missing reading");
+    printf("sizeof Reading=%zu; temp_c offset=%zu\n",
+           sizeof a, offsetof(struct Reading, temp_c));
+    return 0;
+}</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Compile and run the program with strict C17 warnings using the following commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">cc -std=c17 -Wall -Wextra -Wpedantic -Werror reading.c -o reading
+./reading</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>GCC 14.2.0 on x86-64 compiled and executed the program successfully with strict warnings enabled, producing the following output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">PASS array member copied
+PASS by-value isolation
+PASS pointer update
+PASS rejected input
+PASS array and missing reading
+sizeof Reading=16; temp_c offset=8</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Memory layout and safe engineering practice</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The observed object occupies 16 bytes and temp_c begins at offset 8 on the tested platform. C permits internal and trailing padding to satisfy alignment; another compiler or architecture can produce different sizes. Use sizeof and offsetof rather than assuming fixed offsets. Never transmit raw structure bytes as a portable network protocol: explicitly encode each field, specify byte order and validate incoming lengths. Keep experiments local and synthetic rather than writing to production telemetry or memory-mapped hardware.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Exercise A: Predict a.id[0] after b.id[0] changes. Exercise B: Explain why change_copy cannot update a. Exercise C: Predict the outcome of set_temp(&amp;a, 0). Exercise D: Explain why the third record is initially invalid. Exercise E: Explain why sizeof cannot define a portable packet format. Exercise F: Declare and initialize a new Reading named sensor with ID R4, temperature 21 and valid true. Given a pointer p to sensor, write an expression that reads its temperature.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: A. R, because the embedded array was copied. B. The parameter receives a separate value. C. The call succeeds, temp_c becomes zero and valid becomes true. D. Its omitted valid member is zero-initialized. E. Padding, alignment, representation and byte order can differ between systems. F. Use the following declaration and member access: struct Reading sensor = {.id = &quot;R4&quot;, .temp_c = 21, .valid = true}; then p-&gt;temp_c when p points to sensor.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Structures combine related fields, while pointers enable controlled mutation of existing objects. Apply the <a href="https://bitcoinversus.tech/2026/11/07/osc-006-c-functions-prototypes-parameters-return-values-scope/">function parameter principles</a> and test copies, pointer writes, invalid inputs and missing observations separately. Consult the <a href="https://www.gnu.org/software/c-intro-and-ref/manual/html_node/Structures.html">GNU C Language Manual structures chapter</a> and <a href="https://en.cppreference.com/c/language/operator_member_access">member access reference</a> for additional detail.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
