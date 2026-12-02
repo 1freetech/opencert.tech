@@ -1,0 +1,143 @@
+<!-- wp:paragraph -->
+<p>Open-Source Information Technology Certification • Foundational • Estimated study time: 40 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A domain-joined Windows computer can receive administrative settings from several Group Policy Objects (GPOs). A setting that appears correct in the management console may never reach the intended user or computer. After investigating <a href="https://bitcoinversus.tech/2026/11/29/ositc-018-windows-account-lockout-investigation-4740-4771-4776/">account lockouts</a>, an IT technician must learn to distinguish intended configuration from the effective configuration and identify where policy processing failed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Review <a href="https://bitcoinversus.tech/2026/10/12/ositc-006-windows-users-groups-permissions/">Windows users, groups and permissions</a>, <a href="https://bitcoinversus.tech/2026/10/09/ositc-004-windows-event-viewer-fundamentals-logs-levels-event-ids-sources-filtering-troubleshooting/">Event Viewer fundamentals</a> and basic Active Directory domain concepts. By completion, learners can distinguish user and computer policy, collect a Resultant Set of Policy report, correlate one processing instance by ActivityID, interpret common errors and document a controlled verification after an approved change.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Group Policy scope and resultant settings</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A GPO contains administrative settings that may target computer accounts, user accounts or both. In Active Directory, links to sites, domains and organizational units determine potential scope. Security filtering, Windows Management Instrumentation (WMI) filters, inheritance and policy precedence can change the effective outcome. Computer policy generally applies in the computer context; user policy generally applies in the user context. Loopback processing can alter which user settings are selected based on the computer. A policy being linked does not prove it applies.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Resultant Set of Policy (RSoP) describes the accumulated policy outcome for a particular target. Microsoft distinguishes <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-modeling-results">Group Policy Results and Modeling</a>: results retrieve actual reporting data, whereas modeling predicts a hypothetical configuration. A simulation is not evidence of what happened on a client.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=lFKhox1OljI","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=lFKhox1OljI
+</div><figcaption>A Windows Server 2025 Group Policy troubleshooting tutorial covers GPResult and Event Viewer as complementary diagnostic tools. <a href="https://www.youtube.com/watch?v=lFKhox1OljI">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Collect evidence with GPResult</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use the affected workstation and the affected user context. Open Command Prompt in an authorized lab; computer-scope evidence may require elevation. Avoid collecting another person's data without permission. Run the following read-only diagnostic commands, which write reports to the temporary directory without changing policy:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">gpresult /scope user /r
+gpresult /scope computer /r
+gpresult /h "%TEMP%\gp-before.html"
+gpresult /r &gt; "%TEMP%\gp-before.txt"</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>The /r switch returns a summary; /h produces an HTML report and /scope restricts the report to one policy context. Review applied and denied GPOs, denial reasons and the relevant setting. Use unique filenames for successive captures because /f intentionally overwrites existing reports. A missing RSoP result may indicate insufficient permissions, unavailable data or an incorrect target rather than a missing policy. Microsoft documents the syntax in the <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpresult">GPResult command reference</a>. On ARM64, the SysWow64 copy supports HTML reporting.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=cM2TjEsPy5o","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=cM2TjEsPy5o
+</div><figcaption>An earlier Windows Server training lesson introduces RSoP and GPResult; compare the historical interface with current Microsoft documentation. <a href="https://www.youtube.com/watch?v=cM2TjEsPy5o">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Correlate policy processing with ActivityID</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use Event Viewer to locate relevant Group Policy warnings and errors under Windows Logs → System. Open the Details tab and record the ActivityID under System → Correlation. Each processing instance has its own identifier, so events from overlapping user and computer refreshes should not be mixed. Open Applications and Services Logs → Microsoft → Windows → GroupPolicy → Operational. In a custom view, select the XML editor and replace the demonstration GUID with the exact observed value in the following filter:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">&lt;QueryList&gt;
+  &lt;Query Id="0" Path="Microsoft-Windows-GroupPolicy/Operational"&gt;
+    &lt;Select Path="Microsoft-Windows-GroupPolicy/Operational"&gt;
+      *[System/Correlation/@ActivityID='{11111111-2222-3333-4444-555555555555}']
+    &lt;/Select&gt;
+  &lt;/Query&gt;
+&lt;/QueryList&gt;</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>The GUID above is synthetic and will not match a real processing instance unless the observed identifier happens to be identical. Keep the braces around the actual value. Inspect the beginning and ending events and intermediate errors within the same activity. The <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/applying-group-policy-troubleshooting-guidance">Microsoft troubleshooting guide</a> identifies 4016 as client-side extension processing start and 5016 as successful completion. Pair events by extension and activity rather than by event number alone.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Interpret errors and isolate dependencies</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Event 1129 indicates a domain-controller connectivity problem during Group Policy application. Event 1006 reports a failure to authenticate to Active Directory during an LDAP bind. Event 1058 indicates failure to read a policy-related file on a domain controller. Examine the accompanying error code, server name and affected user or computer; none of the IDs alone proves a single root cause. Apply the principles from <a href="https://bitcoinversus.tech/2026/10/14/ositc-008-windows-network-troubleshooting/">Windows network troubleshooting</a> before escalating a suspected DNS, domain-controller or SYSVOL access problem.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Export evidence without clearing logs. In an approved Command Prompt session, save the Group Policy operational log to a new file using the following command:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">wevtutil epl Microsoft-Windows-GroupPolicy/Operational "%TEMP%\GroupPolicy-before.evtx"</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://bitcoinversus.tech/2026/11/20/windows-command-55-wevtutil-epl-export-event-logs-evtx/">event log export lesson</a> explains EVTX evidence preservation. Reports can contain account names, organizational structure and security settings; store them in approved restricted locations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked scenario and safe verification</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Consider a fictional training workstation where a mapped drive is absent. The RSoP report lists the expected user GPO as denied by security filtering, while an older System log contains event 1129 from a different ActivityID. The strongest evidence is the current denial reason, not the unrelated older network event. Confirm intended group membership and the policy's target with the administrator. Do not grant access or remove filters merely to make a test pass.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>After an authorized correction, an administrator may choose to wait for normal processing or refresh the affected policy context. A forced refresh can reapply settings and disrupt a session; it is not a read-only command. In an approved lab only, use the following command to request a user policy refresh:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">gpupdate /target:user
+gpresult /h "%TEMP%\gp-after.html"</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Record the new ActivityID and compare before-and-after reports, event evidence and the actual mapped drive behavior. If policy reports success but the drive is absent, investigate the relevant extension, network resource and permissions rather than declaring the incident resolved. No Windows execution results are asserted here; commands are documentation-based laboratory instructions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Exercise A: Which report scope helps diagnose a user-specific mapped drive? Exercise B: How does actual RSoP differ from modeling? Exercise C: Why should unrelated ActivityIDs be excluded? Exercise D: An event 1058 appears; what evidence should be inspected before assigning a cause? Exercise E: What three observations are needed after an approved repair?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: A. User scope, while checking computer-dependent behavior if relevant. B. Results describe collected policy data; modeling predicts a hypothetical outcome. C. Each ID identifies a separate processing instance. D. Inspect the affected file path, domain controller, error code and correlated events. E. Compare before-and-after RSoP, the new activity's events and actual user-visible behavior.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Group Policy troubleshooting is evidence correlation. Compare intended scope against reported effective settings, isolate one processing instance, preserve the diagnostic evidence and verify the actual behavior after a controlled repair. Continue applying the event correlation principles from <a href="https://bitcoinversus.tech/2026/11/28/ositc-017-windows-authentication-auditing-4624-4625-logon-types/">Windows authentication auditing</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
