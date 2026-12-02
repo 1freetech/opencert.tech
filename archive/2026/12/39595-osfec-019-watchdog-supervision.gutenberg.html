@@ -1,0 +1,174 @@
+<!-- wp:paragraph -->
+<p>Open-Source Firmware Engineering • Intermediate • Estimated study time: 60 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A hardware watchdog can reset a stalled processor, but a periodic feed from an otherwise healthy interrupt can conceal a deadlocked application task. The <a href="https://bitcoinversus.tech/2026/10/07/osftc-005-watchdog-timers-reset-loops-timeouts-feeding-reset-causes-firmware-troubleshooting/">watchdog troubleshooting lesson</a> explains reset diagnosis; the engineering problem is designing a supervisor that distinguishes useful task progress from mere execution.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Review C structures, unsigned arithmetic and <a href="https://bitcoinversus.tech/2026/10/14/osfec-011-rtos-synchronization-concurrency/">RTOS synchronization</a>. Learners will distinguish hardware and task watchdogs, define useful progress checkpoints, compute wrap-safe elapsed times, implement startup and fault-latching behavior, and design timing and recovery verification.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Supervision architecture</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A hardware watchdog runs from a configured timer and can trigger reset when its feed deadline is missed. A task watchdog tracks individual execution contexts. The <a href="https://docs.zephyrproject.org/latest/samples/subsys/task_wdt/README.html">Zephyr task watchdog sample</a> demonstrates an intentionally stalled control thread while the main thread remains active, with optional hardware fallback. The <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/wdts.html">ESP-IDF watchdog documentation</a> distinguishes interrupt monitoring from task monitoring and describes task and user subscriptions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A heartbeat should follow completion of a meaningful unit of work, such as validating a sensor sample or committing a verified command, rather than an unconditional timer interrupt. A single supervisor evaluates all required tasks before authorizing a hardware feed. If the supervisor stalls, the independent hardware timeout remains necessary. A windowed peripheral may additionally prohibit feeding too early.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=jeWLei8C0S0","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=jeWLei8C0S0
+</div><figcaption>Using The Watchdog Timer To Find Bugs? Embedded System Explained — introductory discussion of watchdog implementation and timeout selection. <a href="https://www.youtube.com/watch?v=jeWLei8C0S0">Original video.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Deadlines, startup and clock arithmetic</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The illustrative tasks use deadlines of 100, 200 and 300 ms. All required tasks must demonstrate initial progress before the supervisor authorizes feeding. A task arriving exactly at its deadline is late. After a deadline violation, a fault remains latched until an authorized restart; a late heartbeat cannot hide it. The boot design must allow initialization without exceeding the real hardware watchdog timeout. Select each deadline from measured worst-case progress intervals plus justified scheduling and clock margins, while satisfying the maximum permitted fault-response time.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A 32-bit unsigned millisecond timestamp wraps after approximately 49.71 days. Subtract the previous timestamp from the current timestamp and convert to uint32_t to obtain elapsed time modulo 2³². The result is meaningful only when the actual elapsed interval is less than one complete counter period and observations arrive in chronological order. Frequent polling is essential; the model cannot distinguish additional unobserved counter revolutions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Executable C17 host laboratory</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the following program as supervisor.c. The supervisor state belongs to one serialized execution context; an RTOS implementation must synchronize reports or pass them through a queue, including ordering and timestamp validation. The example does not touch hardware registers or invoke a physical watchdog. The original laboratory code follows:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">#include &lt;stdbool.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+#define TASKS 3u
+#define ALL ((1u &lt;&lt; TASKS) - 1u)
+
+typedef struct {
+    uint32_t last[TASKS];
+    unsigned seen;
+    bool fault;
+} Supervisor;
+
+static const uint32_t deadline[TASKS] = {100u, 200u, 300u};
+
+static bool healthy(Supervisor *s, uint32_t now) {
+    if (s-&gt;fault) return false;
+    for (unsigned i = 0; i &lt; TASKS; ++i) {
+        if ((uint32_t)(now - s-&gt;last[i]) &gt;= deadline[i]) {
+            s-&gt;fault = true;
+            return false;
+        }
+    }
+    return s-&gt;seen == ALL;
+}
+
+static bool progress(Supervisor *s, unsigned id, uint32_t now) {
+    if (id &gt;= TASKS || s-&gt;fault) return false;
+    (void)healthy(s, now); /* Check expiry before accepting progress. */
+    if (s-&gt;fault) return false;
+    s-&gt;last[id] = now;
+    s-&gt;seen |= 1u &lt;&lt; id;
+    return true;
+}
+
+static Supervisor start(uint32_t now) {
+    return (Supervisor){{now, now, now}, 0u, false};
+}
+
+#define CHECK(x) do { if (!(x)) { puts("FAIL: " #x); return 1; } } while (0)
+int main(void) {
+    Supervisor s = start(0u);
+    CHECK(!healthy(&amp;s, 0u));
+    CHECK(progress(&amp;s, 0u, 10u));
+    CHECK(progress(&amp;s, 1u, 20u));
+    CHECK(progress(&amp;s, 2u, 30u));
+    CHECK(healthy(&amp;s, 109u));
+    puts("PASS: startup and healthy tasks");
+    CHECK(!healthy(&amp;s, 110u));
+    CHECK(!progress(&amp;s, 0u, 111u));
+    CHECK(!healthy(&amp;s, 112u));
+    puts("PASS: exact deadline and latched fault");
+    s = start(0u);
+    CHECK(!progress(&amp;s, TASKS, 1u));
+    CHECK(!progress(&amp;s, 0u, 100u));
+    puts("PASS: invalid ID and late progress");
+    s = start(UINT32_MAX - 20u);
+    CHECK(progress(&amp;s, 0u, UINT32_MAX - 10u));
+    CHECK(progress(&amp;s, 1u, UINT32_MAX - 9u));
+    CHECK(progress(&amp;s, 2u, UINT32_MAX - 8u));
+    CHECK(healthy(&amp;s, 88u));
+    CHECK(!healthy(&amp;s, 89u));
+    puts("PASS: timestamp wraparound");
+    return 0;
+}
+</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Compile and execute the program on a Linux host with GCC using the following command:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">gcc -std=c17 -Wall -Wextra -Wpedantic -Werror -fsanitize=undefined -O1 supervisor.c -o supervisor
+./supervisor</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Expected output, independently reproduced with GCC 14.2.0:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">PASS: startup and healthy tasks
+PASS: exact deadline and latched fault
+PASS: invalid ID and late progress
+PASS: timestamp wraparound</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Timing and hardware validation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://interrupt.memfault.com/blog/firmware-watchdog-best-practices">Memfault watchdog guide</a> illustrates why one functioning task cannot establish overall application health. Apply the earlier <a href="https://bitcoinversus.tech/2026/11/18/osfec-016-interrupt-latency-jitter-nvic-priority-isr-timing-trace-validation/">interrupt latency and jitter lesson</a> to measure worst-case supervisor polling latency. Account for fault detection delay, the remaining hardware countdown, reset propagation and safe-output transition. For example, with a 100 ms task deadline, 10 ms polling and a 500 ms hardware countdown, a conservative illustrative upper bound before reset initiation is 610 ms, assuming bounded scheduling, no feed after fault recognition and a functioning watchdog clock. Do not treat the example as a certified response-time guarantee.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=_Q7nhAwS2qs","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=_Q7nhAwS2qs
+</div><figcaption>STM32 Independent Watchdog (IWDG) Explained | Prevent Firmware Freezes — a device-specific configuration example; the portable host program above is not STM32 register code. <a href="https://www.youtube.com/watch?v=_Q7nhAwS2qs">Original video.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Use the <a href="https://bitcoinversus.tech/2026/10/29/osfec-013-hardware-in-the-loop-firmware-testing-test-rigs-fault-injection-ci/">hardware-in-the-loop testing lesson</a> to design controlled stalls, blocked resources, boot delays, timer wraparound and reset-cause checks. Verify safe outputs and preserve diagnostic evidence before restarting where practical. Use an isolated low-voltage development board and disconnect hazardous actuators. Never intentionally stall a live production or safety-critical controller. Host tests establish logic behavior only; target clock, reset circuitry, scheduling, and independent watchdog response require separate validation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A. Why is one periodic interrupt insufficient evidence of application health? B. Where should a task report progress? C. What is elapsed time at now = 89 and last = UINT32_MAX − 10? D. Can a late heartbeat clear a latched fault? E. Name three hardware-in-the-loop checks.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: A. A critical task may be blocked while the interrupt still runs. B. After completing meaningful validated work. C. 100 ms modulo 2³². D. No; recovery requires authorized reinitialization. E. Verify independent watchdog timeout, safe output state and persistent reset-cause evidence, among other target-specific requirements.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
