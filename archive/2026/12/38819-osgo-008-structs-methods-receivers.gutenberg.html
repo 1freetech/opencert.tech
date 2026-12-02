@@ -1,0 +1,105 @@
+<!-- wp:paragraph -->
+<p>Open-Source Go Programming • Intermediate • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A struct groups related fields into a single composite value. Methods associate behavior with a named type, allowing programmers to represent a device record together with operations that inspect or modify it. The preceding <a href="https://bitcoinversus.tech/2026/11/29/osgo-007-go-maps-key-value-comma-ok-sorted-iteration/">Go maps lesson</a> introduced keyed lookup; the current laboratory combines keyed records with explicit value and pointer semantics.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Review <a href="https://bitcoinversus.tech/2026/10/10/osgo-002-variables-constants-zero-values-and-basic-types-var-int-float64-bool-string-byte-and-rune/">Go variables and zero values</a>, <a href="https://bitcoinversus.tech/2026/11/07/osgo-005-functions-parameters-multiple-results-error-returns/">functions and parameters</a> and <a href="https://bitcoinversus.tech/2026/11/18/osgo-006-go-arrays-slices-length-capacity-append-copy/">arrays and slices</a>. Install Go and use a local terminal. Learners will declare and initialize structs, explain assignment copies, distinguish value and pointer receivers, use pointer aliases, and update struct values stored in maps. All temperatures are synthetic; do not use the program for equipment control.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Structs and named fields</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The official <a href="https://go.dev/tour/moretypes/2">Tour of Go</a> introduces structs as collections of fields. A struct type defines each field's name and type. A keyed composite literal initializes selected fields explicitly; omitted fields receive their zero values. The dot operator selects a field. Assigning a struct copies its fields, so changing an integer field in a copy does not change the original. A copy of a pointer, map or slice field may still reference shared data. Do not equate a struct assignment with recursive deep copying.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=zfMhSFpBSaw","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=zfMhSFpBSaw
+</div><figcaption>Net Ninja explains custom Go types and struct declarations in lesson 15 of the Go tutorial series. <a href="https://www.youtube.com/watch?v=zfMhSFpBSaw">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Methods and receivers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A method has a receiver parameter in addition to its ordinary parameters. A value receiver receives a copy of the original struct; assigning its scalar fields modifies the local copy. A pointer receiver receives a copy of the address, allowing changes to the referenced struct. The <a href="https://go.dev/tour/methods">Tour of Go methods section</a> and <a href="https://go.dev/doc/effective_go#pointers_vs_values">Effective Go</a> explain receiver behavior. A pointer's zero value is nil; dereferencing nil or accessing fields through nil can panic. Unlike C, Go does not support pointer arithmetic in ordinary safe Go.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=KcrqXzIbvq0","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=KcrqXzIbvq0
+</div><figcaption>The Go pointer-receiver tutorial explains how methods can update fields in the original struct. <a href="https://www.youtube.com/watch?v=KcrqXzIbvq0">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>For an addressable value r, calling a pointer-receiver method r.Update(30) is shorthand for calling (&amp;r).Update(30). Map elements are not addressable in the same way. To update a struct stored by value in a map, retrieve a copy, update it, and assign the new value back to the key. A map of pointers is another design, but introduces shared mutation and nil-pointer considerations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Laboratory: rack records and temperature updates</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The example declares a rack record with an identifier and temperature in degrees Celsius. It implements a value-receiver preview and a pointer-receiver update. Save the complete example as main.go:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">package main</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">import "fmt"</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">type Rack struct {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;ID    string</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;TempC int</code><br><code style="background:transparent;border:0;padding:0">}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">func (r Rack) Preview(temp int) Rack {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;r.TempC = temp</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;return r</code><br><code style="background:transparent;border:0;padding:0">}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">func (r *Rack) Update(temp int) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;r.TempC = temp</code><br><code style="background:transparent;border:0;padding:0">}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">func check(ok bool, name string) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;if !ok {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;panic(name)</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;fmt.Println("PASS", name)</code><br><code style="background:transparent;border:0;padding:0">}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">func main() {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;r := Rack{ID: "R1", TempC: 24}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;check(r.ID == "R1" &amp;&amp; r.TempC == 24, "named fields")</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;copy := r</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;copy.TempC = 30</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;check(r.TempC == 24 &amp;&amp; copy.TempC == 30, "independent value copy")</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;preview := r.Preview(99)</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;check(preview.TempC == 99 &amp;&amp; r.TempC == 24, "value receiver")</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;r.Update(30)</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;check(r.TempC == 30, "pointer receiver")</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;p := &amp;r</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;p.Update(0)</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;check(r.TempC == 0, "pointer alias and zero")</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;byID := map[string]Rack{r.ID: r}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;x := byID["R1"]</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;x.Update(42)</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;check(byID["R1"].TempC == 0, "map value copy")</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;byID["R1"] = x</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;check(byID["R1"].TempC == 42 &amp;&amp; r.TempC == 0, "map writeback")</code><br><code style="background:transparent;border:0;padding:0">}</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Run the formatter, execute the program and perform static analysis using the following commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">gofmt -w main.go</code><br><code style="background:transparent;border:0;padding:0">go run main.go</code><br><code style="background:transparent;border:0;padding:0">go vet main.go</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The laboratory was executed using Go 1.23.2 on linux/amd64. The program returned the following seven successful checks, and go vet exited successfully without diagnostics:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">PASS named fields</code><br><code style="background:transparent;border:0;padding:0">PASS independent value copy</code><br><code style="background:transparent;border:0;padding:0">PASS value receiver</code><br><code style="background:transparent;border:0;padding:0">PASS pointer receiver</code><br><code style="background:transparent;border:0;padding:0">PASS pointer alias and zero</code><br><code style="background:transparent;border:0;padding:0">PASS map value copy</code><br><code style="background:transparent;border:0;padding:0">PASS map writeback</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Engineering interpretation and limitations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The preview returns a proposed record without changing the source. Update modifies the original via its receiver. The pointer p refers to the same rack, so setting the temperature to zero through p changes r. The map stores a separate value copy of r. Updating x changes the local copy until assignment writes x back to the map. The original r remains independent. For concurrent applications, shared mutation needs synchronization or another ownership policy; pointers alone do not make operations thread-safe. Large structs may be costly to copy, but receiver choice should reflect mutation semantics, method sets and consistency rather than presumed performance. Benchmark real workloads before optimizing. The example uses a local variable named copy; in production, avoid shadowing the built-in copy function unless intentional.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Exercise 1: Declare Rack{} and predict its fields. Exercise 2: Explain why preview.TempC is 99 while r.TempC remains 24 immediately after Preview. Exercise 3: Predict r.TempC after p.Update(0). Exercise 4: Explain why the map still contains zero after x.Update(42) but before writeback. Exercise 5: Explain why calling a pointer-receiver method directly on byID["R1"] does not compile.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. ID is the empty string and TempC is zero. 2. The value receiver holds a copy. 3. Zero because p refers to r. 4. x is a copy of the stored record. 5. A map index expression is not addressable; retrieve into a local variable and write back, or intentionally store pointers.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Structs model related data, and methods organize its behavior. Value receivers preserve independent scalar copies, while pointer receivers permit deliberate updates. Choose copy or alias semantics consciously, and verify map writeback, zero values and shared state before integrating the pattern into production software.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
