@@ -1,0 +1,129 @@
+<!-- wp:paragraph -->
+<p>Open-Source Java Programming • Intermediate • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Generics allow classes, interfaces and methods to declare type parameters, enabling reusable code with compile-time type checks. The Java Collections Framework supplies common data structures through interfaces and implementations. The preceding <a href="https://bitcoinversus.tech/2026/11/29/osjava-010-java-interfaces-abstract-classes-default-methods/">interfaces and abstract classes lesson</a> introduced programming against a contract; collections put that principle into practice.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Install JDK 21 or a compatible newer release. Review <a href="https://bitcoinversus.tech/2026/11/07/osjava-006-java-arrays-indexing-bounds-copying/">arrays</a>, <a href="https://bitcoinversus.tech/2026/11/18/osjava-007-java-methods-parameters-return-values-overloading-pass-by-value/">methods and parameters</a> and <a href="https://bitcoinversus.tech/2026/11/29/osjava-008-java-classes-objects-constructors-instance-state-encapsulation/">classes and objects</a>. By completion, learners can declare parameterized collection types, choose an implementation through its interface, preserve ordered observations and duplicates in a list, identify unique elements with a set, and maintain keyed readings in a map while distinguishing zero from missing data. All measurements in the laboratory are synthetic.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Type parameters and type safety</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The official <a href="https://dev.java/learn/language/fp/generics/intro/">Dev.java generics guide</a> explains parameterized types. List&lt;String&gt; accepts string elements, and Map&lt;String, Integer&gt; associates string keys with boxed integer values. Primitive types such as int cannot directly serve as generic type arguments, so Integer supplies the corresponding reference type. Autoboxing converts int values to Integer where appropriate; unboxing a null Integer throws NullPointerException. The diamond operator infers constructor type arguments from context. Generic checks occur primarily at compile time, with most type arguments erased during compilation. Avoid raw collection types because they bypass useful checks.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=K1iu1kXkVoA","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=K1iu1kXkVoA
+</div><figcaption>Coding with John introduces Java generics and explains how type parameters support reusable, type-safe programs. <a href="https://www.youtube.com/watch?v=K1iu1kXkVoA">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Selecting a collection by its contract</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://dev.java/learn/api/collections-and-streams/collections-framework/lists/">List reference tutorial</a> explains position-based access. ArrayList is a resizable array implementation; a List retains element order and permits duplicates. Indexed access is constant time for ArrayList, while insertion into the middle can require shifting elements. The <a href="https://dev.java/learn/api/collections-and-streams/collections-framework/sets/">Set tutorial</a> describes collections that exclude duplicate elements. HashSet supplies hash-based membership checks without promising an iteration order. LinkedHashSet preserves insertion order, and TreeSet maintains sorted order according to its ordering rules.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A <a href="https://dev.java/learn/api/collections-and-streams/collections-framework/maps/">Map</a> associates keys with values, with at most one value per key. Map is part of the framework but does not extend Collection. HashMap provides expected constant-time lookup and insertion under good hash distribution; it does not guarantee iteration order. LinkedHashMap can preserve encounter order, while TreeMap sorts keys and ordinarily provides logarithmic lookup and insertion. When a key already exists, put replaces its mapped value. Different keys may share a value. Use containsKey when absence matters, especially with maps permitting null values.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=BGTx91t8q50","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=BGTx91t8q50
+</div><figcaption>Telusko covers the Java Collections API beginning at 11:03:45, including ArrayList, Set and Map in successive sections. <a href="https://www.youtube.com/watch?v=BGTx91t8q50&amp;t=39825s">Watch the collections chapter at 11:03:45.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Laboratory: rack observations and keyed readings</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The program records a synthetic sequence of rack visits, identifies unique rack identifiers, and stores the most recent integer temperature reading for each rack. Declare variables using List, Set and Map interfaces while constructing concrete ArrayList, HashSet and HashMap objects. Save the following complete program as Main.java:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">import java.util.ArrayList;</code><br><code style="background:transparent;border:0;padding:0">import java.util.HashMap;</code><br><code style="background:transparent;border:0;padding:0">import java.util.HashSet;</code><br><code style="background:transparent;border:0;padding:0">import java.util.List;</code><br><code style="background:transparent;border:0;padding:0">import java.util.Map;</code><br><code style="background:transparent;border:0;padding:0">import java.util.Set;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">public class Main {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;static void check(boolean condition, String name) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (!condition) throw new AssertionError(name);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;System.out.println("PASS " + name);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;public static void main(String[] args) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;List&lt;String&gt; observations = new ArrayList&lt;&gt;();</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;observations.add("R1");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;observations.add("R2");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;observations.add("R1");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;check(observations.equals(List.of("R1", "R2", "R1")),</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"list order and duplicates");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Set&lt;String&gt; racks = new HashSet&lt;&gt;(observations);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;check(racks.equals(Set.of("R1", "R2")), "unique racks");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;check(!racks.add("R1"), "duplicate rejected");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Map&lt;String, Integer&gt; readings = new HashMap&lt;&gt;();</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;readings.put("R1", 24);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;readings.put("R2", 0);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;readings.put("R1", 30);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;check(readings.size() == 2 &amp;&amp; readings.get("R1") == 30,</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"key replacement");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;check(readings.containsKey("R2") &amp;&amp; readings.get("R2") == 0,</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"zero is present");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;check(!readings.containsKey("R3") &amp;&amp; readings.get("R3") == null,</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"missing key");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">}</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Compile with strict lint warnings enabled and execute the program using the following commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">javac -Xlint:all -Werror Main.java</code><br><code style="background:transparent;border:0;padding:0">java Main</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>OpenJDK 21.0.12.1 compiled the program successfully and produced the following output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">PASS list order and duplicates</code><br><code style="background:transparent;border:0;padding:0">PASS unique racks</code><br><code style="background:transparent;border:0;padding:0">PASS duplicate rejected</code><br><code style="background:transparent;border:0;padding:0">PASS key replacement</code><br><code style="background:transparent;border:0;padding:0">PASS zero is present</code><br><code style="background:transparent;border:0;padding:0">PASS missing key</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A deliberate compile-time error</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The compiler protects a typed list against accidentally inserting incompatible values. Save the following intentionally invalid example in a separate file named Invalid.java:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">import java.util.ArrayList;</code><br><code style="background:transparent;border:0;padding:0">import java.util.List;</code><br><code style="background:transparent;border:0;padding:0">class Invalid {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;void invalid() {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;List&lt;String&gt; names = new ArrayList&lt;&gt;();</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;names.add(42);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">}</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Run the following command to observe the expected compiler rejection:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">javac Invalid.java</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The actual test returned a nonzero exit status and reported that int cannot be converted to String. Keep the invalid example separate from Main.java. The rejection is the intended result, not a defect in the functioning laboratory.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Engineering interpretation and limitations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The list preserves a record of repeated visits, whereas the set removes duplicates using equality semantics. The map represents latest values rather than a historical series. In the laboratory, rack R2 has a legitimate zero reading; R3 has no entry. A real monitoring system would require timestamps, measurement units, validation and a defined retention policy. The sample collections are not synchronized for concurrent modification. Hash-based collections depend on consistent equals and hashCode implementations, so avoid changing fields used in hashing while an object is a key or set element. Choose ordered or concurrent alternatives when operational requirements demand them.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Exercise 1: Add another R2 observation and predict the list size and unique rack count. Exercise 2: Explain why adding R1 to the set returns false. Exercise 3: Put another reading for R2 and predict the map size. Exercise 4: Explain why containsKey distinguishes an absent entry from a present null mapping in HashMap. Exercise 5: Explain why List&lt;String&gt; rejects an integer argument.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. If added before the set is constructed, the list contains four observations and the set contains two unique identifiers. 2. The element already exists, so the set does not change. 3. The value changes but the map still contains two keys. 4. get can return null for both cases, whereas containsKey detects an existing mapping. 5. The declared element type is String, and the compiler rejects an incompatible argument.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Generic collections combine reusable interfaces with type-safe data handling. Select lists for ordered sequences, sets for unique membership and maps for keyed associations. Test ordering, duplicate behavior, missing values and compile-time constraints separately. Choose an implementation according to the application rather than assuming every collection guarantees the same performance or ordering.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
