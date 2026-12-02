@@ -1,0 +1,129 @@
+<!-- wp:paragraph -->
+<p>Open-Source Rust Programming • Intermediate • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>An enum represents a value that belongs to one of several named alternatives. Each alternative, called a variant, may carry a different payload. The preceding <a href="https://bitcoinversus.tech/2026/11/29/osrust-009-rust-structs-methods-fields-impl-ownership-mutable-receivers/">Rust structs and methods lesson</a> grouped fields into records; enums express mutually exclusive states. Combining both techniques helps encode application constraints in the type system rather than relying entirely on runtime conventions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Install Rust using <a href="https://rustup.rs/">rustup</a> and review <a href="https://bitcoinversus.tech/2026/11/01/osrust-006-ownership-moves-borrowing-references-memory-safety/">ownership and borrowing</a>, <a href="https://bitcoinversus.tech/2026/11/07/osrust-007-slices-utf8-borrowed-text-byte-boundaries-safe-indexing/">borrowed text and slices</a> and <a href="https://bitcoinversus.tech/2026/11/18/osrust-008-result-option-safe-network-challenge-parsing/">Result and Option</a>. By completion, learners can declare payload-bearing variants, destructure variants with match, apply guards, borrow rather than move payloads, and recognize the compiler's exhaustiveness requirement. Use only synthetic monitoring data in the laboratory.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Variants and payloads</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The official <a href="https://doc.rust-lang.org/stable/book/ch06-00-enums.html">Rust Book chapter on enums</a> introduces enumeration types. An enum value has exactly one active variant. A unit-like variant has no payload, a tuple-like variant contains positional fields, and a struct-like variant contains named fields. For a rack monitor, Offline carries no reading, Online carries a temperature and Fault carries a diagnostic message. The type prevents construction of an Offline value containing an Online payload. An integer temperature of zero remains a valid measurement rather than a special absence marker.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=7dXQLr014JU","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=7dXQLr014JU
+</div><figcaption>RustCurious 6: Enums and Polymorphism covers enum alternatives and pattern matching, including if let and nested matches. <a href="https://www.youtube.com/watch?v=7dXQLr014JU">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exhaustive matches and guards</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A match expression compares a value against patterns in order and evaluates the first eligible arm. The <a href="https://doc.rust-lang.org/stable/book/ch06-02-match.html">Rust Book match chapter</a> explains the compiler's coverage requirement. Every possible input must be covered. A guard adds a Boolean condition after a pattern; if it fails, evaluation continues to later arms. A guarded Online arm alone does not cover all Online values. A second unguarded Online arm handles the remaining readings. All arms must produce compatible result types. A wildcard can deliberately accept remaining cases, but explicit variants are often more maintainable for closed application states.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=bvuM3ZYixQc","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=bvuM3ZYixQc
+</div><figcaption>Learn Rust: Enums, Option, and Pattern Matching introduces enum values and the match construct. <a href="https://www.youtube.com/watch?v=bvuM3ZYixQc">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Borrowing payloads</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Matching against a shared reference can bind references to the contained data through Rust's match ergonomics. The diagnostic String remains owned by the RackState value in the laboratory because label accepts &amp;RackState. The integer payload is accessed through a borrowed binding and copied when necessary. A match on an owned value can instead move non-Copy payloads, so choose the scrutinee according to ownership requirements. The <a href="https://doc.rust-lang.org/stable/book/ch19-03-pattern-syntax.html">pattern syntax chapter</a> explains destructuring and guards. The if let construct offers a concise conditional match when only one variant matters; it does not itself require explicit coverage of every alternative.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Laboratory: a typed rack-monitoring state</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The sample models three states, classifies synthetic temperatures at a threshold of 35 degrees Celsius, and exposes a reading only for an Online variant. The threshold is an arbitrary instructional value, not a recommended operating limit. Save the following complete program as main.rs:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">enum RackState {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;Offline,</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;Online { temp_c: i32 },</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;Fault(String),</code><br><code style="background:transparent;border:0;padding:0">}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">fn label(state: &amp;RackState) -&gt; String {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;match state {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RackState::Offline =&gt; "offline".to_owned(),</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RackState::Online { temp_c } if *temp_c &gt;= 35 =&gt; {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;format!("hot: {temp_c} C")</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RackState::Online { temp_c } =&gt; {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;format!("normal: {temp_c} C")</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RackState::Fault(message) =&gt; {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;format!("fault: {message}")</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">fn temperature(state: &amp;RackState) -&gt; Option&lt;i32&gt; {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;if let RackState::Online { temp_c } = state {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Some(*temp_c)</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;} else {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;None</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">fn main() {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;let state = RackState::Online { temp_c: 24 };</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;println!("{}", label(&amp;state));</code><br><code style="background:transparent;border:0;padding:0">}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">#[cfg(test)]</code><br><code style="background:transparent;border:0;padding:0">mod tests {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;use super::*;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;#[test]</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;fn offline() {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert_eq!(label(&amp;RackState::Offline), "offline");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert_eq!(temperature(&amp;RackState::Offline), None);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;#[test]</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;fn zero_is_valid() {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;let state = RackState::Online { temp_c: 0 };</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert_eq!(temperature(&amp;state), Some(0));</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert_eq!(label(&amp;state), "normal: 0 C");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;#[test]</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;fn threshold() {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert_eq!(label(&amp;RackState::Online { temp_c: 34 }),</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"normal: 34 C");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert_eq!(label(&amp;RackState::Online { temp_c: 35 }),</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"hot: 35 C");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;#[test]</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;fn borrowed_fault() {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;let state = RackState::Fault("sensor unavailable".into());</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert_eq!(label(&amp;state), "fault: sensor unavailable");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert_eq!(temperature(&amp;state), None);</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;assert_eq!(label(&amp;state), "fault: sensor unavailable");</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">}</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Compile and execute the program, then build and run the four built-in test functions using the following commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">rustc --edition=2021 main.rs -o rack_demo</code><br><code style="background:transparent;border:0;padding:0">./rack_demo</code><br><code style="background:transparent;border:0;padding:0">rustc --edition=2021 --test main.rs -o rack_tests</code><br><code style="background:transparent;border:0;padding:0">./rack_tests</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Expected results: the executable prints normal: 24 C. All four test functions should pass, checking offline state, a legitimate zero reading, the threshold boundary, and repeated access to a borrowed fault payload. The editorial environment did not provide rustc or Cargo, so the example and tests were reviewed against documented language rules but were not compiled or executed. Actual results must be confirmed in a local Rust toolchain.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Deliberately incomplete match</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the following intentionally invalid example as incomplete.rs:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">enum State { Offline, Online }</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">fn label(state: State) -&gt; &amp;'static str {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;match state {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;State::Offline =&gt; "offline",</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;</code><br><code style="background:transparent;border:0;padding:0">fn main() {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;println!("{}", label(State::Offline));</code><br><code style="background:transparent;border:0;padding:0">}</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Compile the isolated example with the following command:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">rustc --edition=2021 incomplete.rs</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Expected outcome: the compiler rejects the missing Online arm with a non-exhaustive pattern diagnostic (E0004). Add an explicit Online arm returning an appropriate string to repair the example. Compiler rejection has not been executed in the editorial environment.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Engineering limitations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The enum represents a single state, not a complete device lifecycle. A production monitor must define authorized transitions, timestamps, calibrated sensor limits and concurrency rules. A shared reference prevents ordinary direct mutation of the payload during the call, but does not make every possible type thread-safe. Explicitly matching variants improves coverage when the enum evolves; wildcard arms may conceal a newly added state. Use a meaningful application policy rather than assigning fabricated values to missing readings.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Exercise 1: Add a Maintenance variant and explain which match must change. Exercise 2: Predict the label for 35 C. Exercise 3: Explain why temperature returns Some(0) for an online zero reading. Exercise 4: Explain why label can inspect the same Fault value twice. Exercise 5: Describe the role of the unguarded Online arm.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. The exhaustive match in label needs an additional arm; temperature already has an else branch. 2. hot: 35 C because the guard includes equality. 3. The variant establishes presence independently of the numeric value. 4. The function borrows the enum and does not move the String. 5. It covers online readings that fail the guard.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Enums represent mutually exclusive alternatives and carry state-specific data. Exhaustive matches translate those alternatives into explicit behavior, guards refine decisions, and borrowed patterns preserve ownership. Verify both valid behavior and intended compile-time failures before relying on the model in operational software.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
