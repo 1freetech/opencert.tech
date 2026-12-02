@@ -1,0 +1,109 @@
+<!-- wp:paragraph -->
+<p>Open-Source JavaScript Programming • Intermediate • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A function packages a computation or operation into a callable value. JavaScript functions can be assigned to variables, supplied to another function and returned from a function. The preceding <a href="https://bitcoinversus.tech/2026/11/29/osjavascript-007-javascript-objects-properties-references-shallow-copies/">objects lesson</a> established how values and references behave; functions extend those concepts to reusable behavior and controlled state.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Install a supported Node.js release and review <a href="https://bitcoinversus.tech/2026/10/15/osjavascript-003-variables-constants-let-const-var-reassignment-scope-temporal-dead-zone/">variables and scope</a>, <a href="https://bitcoinversus.tech/2026/11/08/osjavascript-005-javascript-control-flow-conditions-loops-break-continue/">control flow</a> and <a href="https://bitcoinversus.tech/2026/11/18/osjavascript-006-javascript-arrays-indexing-length-mutation-copying/">arrays</a>. By completion, learners can declare functions and supply arguments, use default parameters and return values, distinguish declarations from arrow expressions, pass a callback to an array operation, and create closures with independent state. All laboratory measurements are synthetic; do not use the exercise to control electrical equipment.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Parameters, arguments and return values</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions">MDN JavaScript functions guide</a> distinguishes a function definition from a call. Parameters name inputs in the definition; arguments supply values at invocation. The return statement ends a call and supplies its result. A function without an explicit returned value produces undefined. Default parameters are applied when an argument is omitted or explicitly undefined, not when the argument is zero or null. A declaration can be available before its textual definition in an ordinary function or script scope, while a const-bound function expression cannot be used before initialization.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=HFaxylC7bUc","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=HFaxylC7bUc
+</div><figcaption>Bro Code demonstrates JavaScript functions, parameters, arguments and returned results. <a href="https://www.youtube.com/watch?v=HFaxylC7bUc">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Arrow expressions and callbacks</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An arrow expression produces a callable function value. An expression-bodied arrow implicitly returns its expression, while a brace-delimited body needs an explicit return to produce a result. Arrow functions also inherit the surrounding receiver binding rather than creating their own; they are not constructors and should not replace ordinary methods indiscriminately. See the <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions">arrow-function reference</a>. A callback is a function supplied to other code for invocation. Array.filter invokes its callback for existing elements and returns a new array containing those for which the callback returns a truthy value. Callback invocation need not be asynchronous.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Lexical scope and closures</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A closure retains access to bindings in its surrounding lexical environment. For example, a factory can create a local counter and return a function that increments it. The returned function continues accessing the same binding after the factory call ends. Separate calls to the factory create separate bindings. The <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures">MDN closures guide</a> describes the relationship between functions and lexical environments. Capturing a binding does not automatically make a snapshot of its value; later updates can be observed by functions sharing the binding.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=47SPG8TvUXA","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=47SPG8TvUXA
+</div><figcaption>Web Dev Simplified explains closures and why persistent lexical state is useful. <a href="https://www.youtube.com/watch?v=47SPG8TvUXA">Watch at source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Laboratory: power calculation, filtering and state</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The laboratory models ideal DC electrical power using the product of voltage and current, filters synthetic readings, and creates two independent counters. The finite-number guard rejects numeric strings rather than silently coercing them. It is a teaching example, not a complete electrical validation model; finite negative inputs remain permitted, and the function does not check whether the product overflows. Save the following complete program as lab.cjs:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">'use strict';</code><br><code style="background:transparent;border:0;padding:0">const assert = require('node:assert/strict');</code><br><code style="background:transparent;border:0;padding:0">function watts(volts, amps = 1) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;if (!Number.isFinite(volts) || !Number.isFinite(amps)) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;&nbsp;&nbsp;throw new TypeError('Finite numbers required');</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;}</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;return volts * amps;</code><br><code style="background:transparent;border:0;padding:0">}</code><br><code style="background:transparent;border:0;padding:0">const isAbove = (value, limit) =&gt; value &gt; limit;</code><br><code style="background:transparent;border:0;padding:0">function makeCounter(start = 0) {</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;let count = start;</code><br><code style="background:transparent;border:0;padding:0">&nbsp;&nbsp;return () =&gt; ++count;</code><br><code style="background:transparent;border:0;padding:0">}</code><br><code style="background:transparent;border:0;padding:0">const a = makeCounter();</code><br><code style="background:transparent;border:0;padding:0">const b = makeCounter(10);</code><br><code style="background:transparent;border:0;padding:0">assert.equal(watts(12, 2), 24);</code><br><code style="background:transparent;border:0;padding:0">assert.equal(watts(12), 12);</code><br><code style="background:transparent;border:0;padding:0">assert.equal(watts(12, 0), 0);</code><br><code style="background:transparent;border:0;padding:0">assert.throws(() =&gt; watts('12', 2), TypeError);</code><br><code style="background:transparent;border:0;padding:0">assert.deepEqual([20, 35, 40].filter(n =&gt; isAbove(n, 30)), [35, 40]);</code><br><code style="background:transparent;border:0;padding:0">assert.deepEqual([a(), a(), b(), a(), b()], [1, 2, 11, 3, 12]);</code><br><code style="background:transparent;border:0;padding:0">console.log('PASS 6 assertions');</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Run the syntax check and then execute the CommonJS script using the following commands:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">node --check lab.cjs</code><br><code style="background:transparent;border:0;padding:0">node lab.cjs</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Node.js v22.16.0 completed the syntax check and produced the following output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code style="background:transparent;border:0;padding:0">PASS 6 assertions</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Engineering interpretation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The six assertions establish multiplication, default-argument behavior, preservation of zero, rejection of a string argument, callback filtering and counter independence. In the final assertion, counter A returns 1, 2 and 3 while counter B returns 11 and 12. Each call to makeCounter owns a different count binding. No global counter is needed. Functions can isolate calculations and state, but closures that retain large objects can extend their lifetime. Keep captured data limited to what the operation needs. For telemetry, define units and acceptable ranges explicitly; validate inputs and outputs, including overflow and missing values, before relying on calculated results.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Exercise 1: Predict watts(12, undefined). Exercise 2: Predict watts(12, 0). Exercise 3: Explain why watts('12', 2) throws. Exercise 4: Modify the filter threshold to 35 and predict the resulting array. Exercise 5: Explain why two calls to makeCounter do not share count.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. 12 because the default current is 1. 2. 0 because zero is a supplied argument. 3. Number.isFinite rejects a string. 4. Only 40 remains because the comparison is strictly greater than 35. 5. Each factory invocation creates its own lexical environment with a separate local binding.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Functions make computational behavior reusable, callbacks compose operations, and closures enable controlled state without shared global variables. Choose explicit parameters, verify return values, avoid accidental coercion and test state isolation independently.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
