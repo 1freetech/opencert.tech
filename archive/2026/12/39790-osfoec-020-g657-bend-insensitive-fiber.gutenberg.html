@@ -11,42 +11,44 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Review decibels, single-mode propagation and <a href="https://bitcoinversus.tech/2026/10/04/osfoec-001-optical-link-budget-engineering-db-power-loss-design-margin/">optical link-budget engineering</a>. By the end, learners can explain bend-induced attenuation, distinguish G.657.A1, A2 and B3, compare standardized test limits at identical geometry, calculate remaining power margin, and specify a safe validation plan.</p>
+<p>Review decibels, single-mode propagation and <a href="https://bitcoinversus.tech/2026/10/04/osfoec-001-optical-link-budget-engineering-db-power-loss-design-margin/">optical link-budget engineering</a>. By the end, learners can <a href="#bend-loss">explain bend-induced attenuation</a>, <a href="#g657">distinguish A1, A2 and B3</a>, <a href="#comparison">compare standardized test limits at identical geometry</a>, <a href="#budget">calculate remaining power margin</a>, and <a href="#verification">plan safe validation</a>.</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:heading -->
-<h2 class="wp-block-heading">Optical confinement and bend loss</h2>
+<!-- wp:heading {"anchor":"bend-loss"} -->
+<h2 class="wp-block-heading" id="bend-loss">Optical confinement and bend loss</h2>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
 <p>A guided optical mode extends beyond the core into the surrounding cladding. Curvature can increase radiation from the guided mode, reducing transmitted optical power. Macrobending refers to larger-scale curvature, such as a loop around a mandrel. Microbending involves small, distributed distortions caused by localized mechanical stress. A depressed-index trench surrounding the core can improve confinement and reduce bend sensitivity. The <a href="https://foa.org/tech/ref/fiber/BIfiber.html">Fiber Optic Association’s engineering reference</a> illustrates trench-assisted designs and explains mode-field compatibility.</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:embed {"url":"https://www.youtube.com/watch?v=UkkrB-up2KA","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
-<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
-https://www.youtube.com/watch?v=UkkrB-up2KA
-</div><figcaption>What Is Bend Insensitive Fiber? — educational introduction to optical confinement and bend-resistant fiber construction. <a href="https://www.youtube.com/watch?v=UkkrB-up2KA">Original video.</a></figcaption></figure>
-<!-- /wp:embed -->
-
-<!-- wp:heading -->
-<h2 class="wp-block-heading">Interpreting ITU-T G.657</h2>
+<!-- wp:heading {"anchor":"g657"} -->
+<h2 class="wp-block-heading" id="g657">Interpreting ITU-T G.657</h2>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>The <a href="https://www.itu.int/rec/T-REC-G.657-202408-I/en">August 2024 edition of ITU-T G.657</a> specifies A1 and A2 within category A, compatible with G.652.D transmission and interconnection requirements. Category B3 targets more restrictive installation geometry but does not necessarily satisfy every G.652.D characteristic. The 2024 revision merges the former B2 category into A2. Nominal minimum design radii are 10 mm for A1, 7.5 mm for A2 and 5 mm for B3; these fiber design values do not override a finished cable’s installation or static bend-radius requirements.</p>
+<p>The <a href="https://www.itu.int/rec/T-REC-G.657-202408-I/en">August 2024 edition of ITU-T G.657</a> specifies A1 and A2 within category A, compatible with G.652.D transmission and interconnection requirements. B3 supports tighter geometry and is system compatible with G.652.D in access networks, but a B3 fiber may fall outside G.652.D requirements for chromatic dispersion or polarization mode dispersion. The 2024 revision merges the former B2 category into A2. The fiber design radii are 10 mm for A1, 7.5 mm for A2 and 5 mm for B3. The assembled cable has its own installation and static bend limits.</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:heading -->
-<h2 class="wp-block-heading">Controlled macrobend comparisons</h2>
+<!-- wp:video {"id":39827,"preload":"metadata"} -->
+<figure class="wp-block-video"><video controls preload="metadata" src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/read-g657-bend-limits.mp4"></video><figcaption class="wp-element-caption">The walkthrough reads ITU-T G.657 test limits and uses a Corning cable specification to distinguish fiber design radius from installation limits.</figcaption></figure>
+<!-- /wp:video -->
+
+<!-- wp:heading {"anchor":"comparison"} -->
+<h2 class="wp-block-heading" id="comparison">Controlled macrobend comparisons</h2>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>For a single turn around a 10 mm radius mandrel, the standard specifies maximum additional uncabled-fiber loss at 1550 and 1625 nm, respectively: A1, 0.75 and 1.50 dB; A2, 0.10 and 0.20 dB; B3, 0.03 and 0.10 dB. At a 7.5 mm radius, A2 permits 0.50 and 1.00 dB, while B3 permits 0.08 and 0.25 dB for one turn. These are compliance ceilings, not typical measurements. Source: <a href="https://www.itu.int/rec/dologin_pub.asp?id=T-REC-G.657-202408-I%21%21PDF-E&amp;lang=e">G.657 (2024), clause 8, tables 1–2, printed pages 8–9</a>. Compare identical radii, wavelengths and turn counts; never interpolate an unverified universal loss curve.</p>
+<p>For one turn around a 10 mm radius mandrel, <a href="https://www.itu.int/epublications/publication/itu-t-g-657-2024-08-characteristics-of-a-bending-loss-insensitive-single-mode-optical-fibre-and-cable">G.657 (2024), clause 8, Tables 1–2</a> gives maximum additional loss at 1550 nm and 1625 nm, respectively. A1 permits 0.75 and 1.50 dB, A2 permits 0.10 and 0.20 dB, and B3 permits 0.03 and 0.10 dB. The limits apply to uncabled fiber under the stated test conditions.</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:image {"id":39794,"sizeSlug":"full","linkDestination":"none"} -->
-<figure class="wp-block-image size-full"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osfoec-020-g657-macrobend-limits-smartchart.png" alt="Grouped bars comparing maximum additional macrobend loss in dB for three G.657 fiber classes at 1550 and 1625 nm, at one turn and 10 mm radius." class="wp-image-39794" /><figcaption class="wp-element-caption">SmartChart format: grouped bars. Source: ITU-T G.657 (08/2024), tables 1–2. Specification ceilings, not measured losses. BitcoinVersus.Tech.</figcaption></figure>
+<!-- wp:image {"id":39805,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/g657-macrobend-loss-limits.png" alt="Paired bars show maximum loss at 1550 and 1625 nm. A1: 0.75 and 1.50 dB. A2: 0.10 and 0.20 dB. B3: 0.03 and 0.10 dB." class="wp-image-39805" /><figcaption class="wp-element-caption">ITU-T G.657 gives maximum losses for one turn of uncabled fiber around a 10 mm radius. Each pair shows the limits at 1550 nm and 1625 nm.</figcaption></figure>
 <!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>At a 7.5 mm radius with one turn, A2 permits 0.50 dB at 1550 nm and 1.00 dB at 1625 nm. B3 permits 0.08 dB and 0.25 dB. At 5 mm, Table 2 gives B3 limits of 0.15 dB and 0.45 dB for one turn. Table 1 gives no A1 value at 7.5 mm. Compare classes at the same radius, wavelength and turn count. Use the listed conditions when specifying compliance.</p>
+<!-- /wp:paragraph -->
 
 <!-- wp:heading -->
 <h2 class="wp-block-heading">Mode field and splice compatibility</h2>
@@ -56,38 +58,36 @@ https://www.youtube.com/watch?v=UkkrB-up2KA
 <p>Mode-field diameter describes the spatial extent of the optical field, not the physical core diameter. Fiber mismatch can introduce splice loss and change backscatter levels. A one-direction optical time-domain reflectometer (OTDR) trace can therefore report an apparent gain or exaggerate a loss. Use <a href="https://bitcoinversus.tech/2026/10/29/osfoec-013-bidirectional-otdr-engineering-gainers-event-loss-trace-validation/">bidirectional OTDR analysis</a> to improve splice-event estimates; use an optical loss test set for end-to-end insertion loss.</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:heading -->
-<h2 class="wp-block-heading">Worked optical power budget</h2>
+<!-- wp:heading {"anchor":"budget"} -->
+<h2 class="wp-block-heading" id="budget">Worked optical power budget</h2>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Suppose a 1550 nm design has 3.0 dB of available loss margin after connectors, splices, fiber attenuation and other fixed allowances. Allocate two independent 10 mm-radius, one-turn equivalents. Under the uncabled-fiber specification limits, the illustrative bend allowances are 1.50 dB for A1, 0.20 dB for A2 and 0.06 dB for B3. Remaining margins are 1.50, 2.80 and 2.94 dB. The permitted loss is not a prediction of real installed-cable performance. Follow cable-specific installation limits and verify the assembled path. The power fraction corresponding to a 0.75 dB loss is 10 raised to −0.75/10, or approximately 84.1%.</p>
+<p>Suppose a 1550 nm design has 3.0 dB of available loss margin after connectors, splices, fiber attenuation and other fixed allowances. Allocate two independent 10 mm-radius, one-turn equivalents. Under the uncabled-fiber specification limits, the illustrative bend allowances are 1.50 dB for A1, 0.20 dB for A2 and 0.06 dB for B3. Remaining margins are 1.50, 2.80 and 2.94 dB. The example treats specified loss ceilings as allowances. The installed link still needs a measurement. A 0.75 dB loss leaves 10 raised to −0.75/10 of the input optical power, or approximately 84.1%.</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:heading -->
-<h2 class="wp-block-heading">Verification and safe deployment</h2>
+<!-- wp:heading {"anchor":"verification"} -->
+<h2 class="wp-block-heading" id="verification">Verification and safe deployment</h2>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Measure the intended route against the manufacturer’s minimum bend radius under both installation load and static conditions. Use correctly sized guides, trays and strain relief; avoid tight cable ties, crushing and uncontrolled tension. On an authorized isolated test path, inspect and clean connector end faces using approved equipment, establish a reference, measure insertion loss, then collect comparable OTDR traces at the appropriate wavelengths. Greater event loss at a longer wavelength can suggest bending, but does not uniquely establish the cause. Confirm location, routing and physical condition before repair. Do not deliberately overbend installed service fiber or disconnect live circuits without authorization. Never look into an optical connector; verify de-energization with appropriate instruments and collect bare fiber fragments in a dedicated sharps container. Consult the <a href="https://bitcoinversus.tech/2026/10/12/osfotc-009-fiber-optic-link-testing-certification/">fiber link testing and certification lesson</a> for additional test planning.</p>
+<p>Measure the intended route against the finished cable’s mechanical specifications. For example, <a href="https://www.corning.com/catalog/coc/documents/product-specifications/CRR-975-AEN.pdf#page=3">Corning’s Clear Fiber Drop Cable specification</a> lists B3 fiber and cable radii of 50 mm dynamic and 25 mm static. The dynamic limit applies under installation conditions and the static limit applies after installation. The G.657 fiber design radius does not replace either number. Use correctly sized guides, trays and strain relief; avoid tight cable ties, crushing and uncontrolled tension. On an authorized isolated test path, inspect and clean connector end faces using approved equipment, establish a reference, measure insertion loss, then collect comparable OTDR traces at the appropriate wavelengths. The <a href="https://www.exfo.com/contentassets/bdcc389882fe477da0fba1a7eb145552/user_guide_ox1_english_6001.pdf#page=155">EXFO OX1 user guide</a> shows how a test instrument flags possible macrobends when comparing wavelengths. Greater event loss at a longer wavelength can suggest bending, but does not uniquely establish the cause. Confirm location, routing and physical condition before repair. Do not deliberately overbend installed service fiber or disconnect live circuits without authorization. Follow the <a href="https://thefoa.org/tech/ref/1pstandards/NECA301-16_P.pdf#page=14">NECA/FOA fiber safety guidance</a>. Verify the fiber is dark using an appropriate power meter before opening the optical path to inspection. Never look into a connector. Collect glass fragments in a dedicated sharps container. Consult the <a href="https://bitcoinversus.tech/2026/10/12/osfotc-009-fiber-optic-link-testing-certification/">fiber link testing and certification lesson</a> for additional test planning.</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:embed {"url":"https://www.youtube.com/watch?v=3RRL9peZBQA","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
-<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
-https://www.youtube.com/watch?v=3RRL9peZBQA
-</div><figcaption>Specialized Products Company demonstrates EXFO Optical Explorer macrobend identification using 1310 nm and 1550 nm measurements. <a href="https://www.youtube.com/watch?v=3RRL9peZBQA">Original video.</a></figcaption></figure>
-<!-- /wp:embed -->
+<!-- wp:video {"id":39829,"preload":"metadata"} -->
+<figure class="wp-block-video"><video controls preload="metadata" src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/budget-and-verify-g657-fiber.mp4"></video><figcaption class="wp-element-caption">The worked example allocates bend loss, calculates the remaining margin, and explains how to verify the assembled optical path.</figcaption></figure>
+<!-- /wp:video -->
 
 <!-- wp:heading -->
 <h2 class="wp-block-heading">Exercises and answer key</h2>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>A. Why can a bend increase attenuation? B. Which G.657 categories retain G.652.D compatibility? C. Compare A1 and A2 at 1625 nm for one 10 mm-radius turn. D. If an A2 design begins with 2.0 dB of margin and allocates three identical 10 mm-radius turns at 1550 nm, what margin remains? E. Is a 5 mm radius specification permission to route any finished B3 cable around a 5 mm guide? F. How should a suspected bend be verified?</p>
+<p>A. Why can a bend increase attenuation? B. Which G.657 subcategories comply with G.652.D by definition? C. Compare A1 and A2 at 1625 nm for one 10 mm-radius turn. D. If an A2 design begins with 2.0 dB of margin and allocates three identical 10 mm-radius turns at 1550 nm, what margin remains? E. Is a 5 mm radius specification permission to route any finished B3 cable around a 5 mm guide? F. How should a suspected bend be verified?</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p>Answers: A. Curvature weakens optical confinement and increases radiation loss. B. A1 and A2. C. A1 allows 1.50 dB and A2 allows 0.20 dB, a 1.30 dB difference in the ceilings. D. 2.0 − (3 × 0.10) = 1.70 dB. E. No; obey the finished cable’s mechanical and optical limits. F. Compare relevant wavelength traces, inspect the identified routing under authorization and verify end-to-end insertion loss. The examples are engineering calculations, not laboratory measurements.</p>
+<p>Answers: A. Curvature weakens optical confinement and increases radiation loss. B. A1 and A2. B3 is system compatible in access networks and may differ in dispersion requirements. C. A1 allows 1.50 dB and A2 allows 0.20 dB, a 1.30 dB difference in the ceilings. D. 2.0 − (3 × 0.10) = 1.70 dB. E. No; obey the finished cable’s mechanical and optical limits. F. Compare relevant wavelength traces, inspect the identified routing under authorization and verify end-to-end insertion loss. The budget inputs are illustrative. Use the assembled link’s measured insertion loss for acceptance.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:block {"ref":33935} /-->
