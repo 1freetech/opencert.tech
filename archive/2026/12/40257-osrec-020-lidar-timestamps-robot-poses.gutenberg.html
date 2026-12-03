@@ -1,0 +1,94 @@
+<!-- wp:paragraph -->
+<p>A mobile robot can paint two copies of the same wall on a map even if its range sensor is accurate. The problem can be time, not distance: projecting an old reading with the robot’s newest pose puts the return in the wrong place. This lesson uses an offline warehouse cart example to show how to look up the right transform and measure the effect of choosing the wrong one.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What you will learn</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>By the end, you should be able to distinguish measurement time, receipt time and transform time; identify the roles of lidar, base, odometry and map frames; compute the translation error from a timing mismatch; and choose what to do when a transform is missing. Before starting, review <a href="https://bitcoinversus.tech/2026/10/04/osrec-001-robot-kinematics-coordinate-frames-forward-inverse-kinematics/">robot coordinate frames</a> and be comfortable converting milliseconds to seconds.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Use the pose from when the ray was measured</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An acquisition timestamp identifies when a reading was taken. Receipt time records when another component received it, which can be later because of buffering or transport. A transform relates coordinates between two frames at a specified time. The <a href="https://github.com/ros2/common_interfaces/blob/jazzy/sensor_msgs/msg/LaserScan.msg">ROS 2 LaserScan message definition</a> defines the header stamp as the time of the first ray. The time increment gives the interval between rays. Treating the entire scan as instantaneous can be an approximation, especially when the base turns during a scan.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The scanner has a frame fixed relative to the cart’s body, base_link. The body pose in odom changes as the cart moves. <a href="https://github.com/ros-infrastructure/rep/blob/master/rep-0105.rst">ROS REP 105</a> describes odom as continuous but subject to drift, while map is a global reference that can jump when localization corrects its pose. Work in odom for this short local calculation. The <a href="https://github.com/ros2/geometry2/blob/jazzy/tf2_ros_py/tf2_ros/buffer.py">ROS 2 tf2 Buffer implementation</a> documents that requesting time zero returns the latest available transform, not necessarily the transform for a saved scan. This matters downstream in <a href="https://bitcoinversus.tech/2026/11/16/osrec-015-occupancy-grid-mapping-log-odds-lidar-navigation-costmaps/">occupancy-grid mapping</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A straight-line worked example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Assume the scanner is aligned with the cart’s forward axis. At the first ray’s acquisition time, the scanner origin is at x = 1.20 m in odom and the ray measures a wall 2.00 m ahead, so the return projects to x = 3.20 m. At 0.60 m/s the cart moves 0.072 m in 120 ms. Using that later pose to project the same ray places the return at x = 3.272 m, or 7.2 cm too far forward. This is a toy model with constant speed, no turning and a stationary wall. It is not a general error bound for scans collected while turning.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The size of this particular error is speed times the difference between the pose and acquisition timestamps. Here is the same calculation at four offsets:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40253,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osrec020-lidar-time-alignment-smartchart.png" alt="At a cart speed of 0.60 meters per second, pose offsets of 0, 50, 120 and 200 milliseconds produce 0.0, 3.0, 7.2 and 12.0 centimeters of straight-line position error." class="wp-image-40253" /><figcaption class="wp-element-caption">The modeled position error grows with the delay between the acquisition time and the chosen robot pose. The example assumes straight-line motion at 0.60 m/s.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The following Python 3 exercise checks the numbers without ROS, connected hardware or a motor command:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre class="osrec020-test-code" style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>from decimal import Decimal as D
+
+speed_m_per_s = D(&quot;0.60&quot;)
+for lag_ms in (0, 50, 120, 200):
+    offset_cm = speed_m_per_s * D(lag_ms) / 1000 * 100
+    print(f&quot;{lag_ms:3} ms -&gt; {offset_cm:4.1f} cm&quot;)</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>The expected offsets are 0.0, 3.0, 7.2 and 12.0 cm, in order. Repeating the calculation at different speeds helps distinguish a time mismatch from a fixed offset in the sensor mount. A turning platform can show both translation and rotation error, so check more than a single straight run before drawing conclusions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:video {"id":40256} -->
+<figure class="wp-block-video"><video controls playsinline preload="metadata" src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osrec020-lidar-time-alignment-explainer.mp4"></video><figcaption class="wp-element-caption">This walkthrough shows why a valid new pose can still be wrong for a saved lidar return.</figcaption></figure>
+<!-- /wp:video -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What to do with a missing transform</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Log the message timestamp, source frame, requested target frame and lookup result. If transform data for that timestamp are still arriving, a bounded wait may be appropriate in offline replay. If the transform cannot be resolved within the configured window, report the gap rather than silently substituting the newest pose. Compare clock sources before blaming latency: mismatched clocks can produce a constant offset or a growing difference. This complements <a href="https://bitcoinversus.tech/2026/10/31/osrec-013-robot-state-estimation-kalman-filters-sensor-fusion-uncertainty/">robot state estimation</a> and is a separate check from <a href="https://bitcoinversus.tech/2026/11/28/osrec-019-pure-pursuit-path-tracking-mobile-robots/">path tracking</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Use saved data or synthetic inputs for this exercise. It does not validate a sensor used for safeguarding or authorize changes to a live robot. Follow the facility’s approved procedures; <a href="https://www.osha.gov/otm/section-4-safety-hazards/chapter-4">OSHA’s robotics technical manual</a> treats verification and validation as part of the application’s risk assessment.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:video {"id":40255} -->
+<figure class="wp-block-video"><video controls playsinline preload="metadata" src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osrec020-first-last-ray-replay.mp4"></video><figcaption class="wp-element-caption">This example calculates how much the cart moves between the first and last ray of one synthetic scan.</figcaption></figure>
+<!-- /wp:video -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item --><li>At 0.80 m/s and a 50 ms pose offset, what is the straight-line error?</li><!-- /wp:list-item --><!-- wp:list-item --><li>If a scan takes 40 ms between its first and last ray, how far does a cart at 0.60 m/s move during that time?</li><!-- /wp:list-item --><!-- wp:list-item --><li>Why can a map correction resemble a bad timestamp? What would you check first?</li><!-- /wp:list-item --><!-- wp:list-item --><li>A scan is older than the transform buffer’s retained data. Why not fall back to the latest transform?</li><!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item --><li>4.0 cm: 0.80 m/s multiplied by 0.050 s is 0.040 m.</li><!-- /wp:list-item --><!-- wp:list-item --><li>2.4 cm: 0.60 m/s multiplied by 0.040 s. The first and last rays did not come from the same point along the path.</li><!-- /wp:list-item --><!-- wp:list-item --><li>A global correction can jump even when odom is continuous. Inspect the acquisition and transform times, then compare the same return in odom before blaming the sensor.</li><!-- /wp:list-item --><!-- wp:list-item --><li>The latest pose can misplace the old ray. Record the missing time and use the replay’s documented drop or reprocessing rule instead.</li><!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:block {"ref":33935} /-->
