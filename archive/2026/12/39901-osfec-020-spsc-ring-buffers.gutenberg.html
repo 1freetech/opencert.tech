@@ -1,0 +1,117 @@
+<!-- wp:paragraph -->
+<p>Open-Source Firmware Engineer • Intermediate/advanced • Estimated study time: 60 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Firmware producers and consumers often operate at different times. A sensor ISR may deliver events while a task processes them. A bounded ring buffer avoids shifting queued items or allocating memory for every event. Build on <a href="https://bitcoinversus.tech/2026/10/14/osfec-011-rtos-synchronization-concurrency/">RTOS synchronization and concurrency</a> and <a href="https://bitcoinversus.tech/2026/11/25/osfec-017-continuous-adc-sampling-dma-double-buffering-overrun-prevention/">continuous ADC buffering</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Know arrays, unsigned arithmetic, C17, threads and interrupts. Learners will define a bounded FIFO, distinguish full and empty conditions, explain acquire/release publication, calculate backlog capacity, apply backpressure and validate wraparound and overflow behavior.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Ownership and capacity</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A single-producer single-consumer (SPSC) ring uses a fixed array and two positions. The producer alone advances head; the consumer alone advances tail. Head is the next write index and tail the next read index. Reserving one slot avoids ambiguity: equal positions mean empty, while advancing head one position would equal tail when full. An eight-slot ring therefore holds seven items. Wrap uses modulo N, or a bitmask only when N is a power of two. The <a href="https://www.kernel.org/doc/html/v6.1/core-api/circular-buffers.html">Linux kernel circular buffer documentation</a> describes the ownership and memory-barrier pattern; its kernel macros are not portable C atomics.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Acquire and release memory ordering</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The producer writes the item before publishing a new head using a release store. The consumer reads head using an acquire load before accessing the published item. The consumer then releases tail after reading, so the producer's acquire load of tail prevents premature reuse of the slot. Relaxed loads of the owner's own index suffice in the stated SPSC design. Volatile alone does not create C synchronization; see the <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf">WG14 C draft</a>, §7.17.3. The <a href="https://docs.zephyrproject.org/latest/kernel/data_structures/ring_buffers.html">Zephyr ring-buffer documentation</a> describes concurrency limits and the importance of visibility across processors. Multi-producer queues, DMA and noncoherent caches require other designs or target-specific coordination.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:video {"id":40060} -->
+<figure class="wp-block-video"><video controls playsinline preload="metadata" src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osfec-020-ring-buffer-walkthrough.mp4"></video><figcaption class="wp-element-caption">Original lesson walkthrough: distinguish empty and full, follow release/acquire ownership, and see the output from the actual sequential and two-thread host tests. English narration and on-screen captions. <a href="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osfec-020-ring-buffer-walkthrough.mp4">Open the video directly</a>.</figcaption></figure>
+<!-- /wp:video -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A bounded C17 example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The following host example uses two C atomic indices, never overwrites unread data, and exercises empty, full, FIFO and wraparound behavior in a single-threaded test:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre aria-label="Single-producer single-consumer C17 example" style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code style="background:transparent;border:0;box-shadow:none;padding:0">#include &lt;assert.h&gt;
+#include &lt;stdbool.h&gt;
+#include &lt;stdatomic.h&gt;
+#include &lt;stdio.h&gt;
+#define N 8u
+struct ring { unsigned data[N]; atomic_uint head, tail; };
+static bool push(struct ring *q, unsigned v) {
+    unsigned h = atomic_load_explicit(&amp;q-&gt;head, memory_order_relaxed);
+    unsigned n = (h + 1u) % N;
+    if (n == atomic_load_explicit(&amp;q-&gt;tail, memory_order_acquire)) return false;
+    q-&gt;data[h] = v;
+    atomic_store_explicit(&amp;q-&gt;head, n, memory_order_release);
+    return true;
+}
+static bool pop(struct ring *q, unsigned *v) {
+    unsigned t = atomic_load_explicit(&amp;q-&gt;tail, memory_order_relaxed);
+    if (t == atomic_load_explicit(&amp;q-&gt;head, memory_order_acquire)) return false;
+    *v = q-&gt;data[t];
+    atomic_store_explicit(&amp;q-&gt;tail, (t + 1u) % N, memory_order_release);
+    return true;
+}
+int main(void) {
+    struct ring q = {0};
+    unsigned v;
+    assert(!pop(&amp;q, &amp;v));
+    for (unsigned i = 0; i &lt; N - 1u; ++i) assert(push(&amp;q, i));
+    assert(!push(&amp;q, 99));
+    for (unsigned i = 0; i &lt; 4u; ++i) { assert(pop(&amp;q, &amp;v)); assert(v == i); }
+    for (unsigned i = 7u; i &lt; 11u; ++i) assert(push(&amp;q, i));
+    for (unsigned i = 4u; i &lt; 11u; ++i) { assert(pop(&amp;q, &amp;v)); assert(v == i); }
+    assert(!pop(&amp;q, &amp;v));
+    puts("Empty, full, FIFO and wrap checks passed");
+}</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Expected output: Empty, full, FIFO and wrap checks passed. The exact example passed under GCC with C17, strict warnings and optimization, including an undefined-behavior sanitizer run. A separate host harness using the same push and pop functions transferred 2,000,000 numbered items between two threads in order. Neither result proves interrupt safety or real-time deadlines. Check atomic_is_lock_free for the actual target objects and the toolchain's interrupt rules before use in an ISR.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Sizing and backpressure</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If a producer emits 2,000 items/s while a consumer is temporarily unable to run for 20 ms, a worst-case periodic backlog is approximately 40 arrivals, allowing additional margin for boundary timing, existing occupancy and jitter. With zero starting backlog, a 64-slot reserved-slot ring holds 63 items. If the producer runs at 2,000 items/s and the consumer at 1,500 items/s for 100 ms, the net backlog grows by approximately 50 items, assuming continuous service. A finite queue cannot absorb an indefinite positive rate mismatch. When full, return failure and choose an explicit policy such as dropping a new telemetry sample with a counter, throttling a producer where possible, or escalating a safety-relevant loss. Never silently overwrite an unread control event. A bounded queue may provide a predictable storage limit, but not a guaranteed latency bound without scheduling analysis.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40059,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osfec-020-backlog-smartchart.png" alt="Calculated net arrivals and stored items over time; an initially empty 63-item queue fills at 126 milliseconds in the model." class="wp-image-40059" /><figcaption class="wp-element-caption">At 500 net items per second, a 63-item ring fills in about 126 ms in the continuous-rate model. After it fills, offered backlog and stored items diverge. Actual arrival and service timing can shift the first rejection.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Verification and safe integration</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use deterministic test sequences for empty, full, wraparound and FIFO order; then use a two-thread host stress test, target-specific concurrency checks and overrun counters. Check clock and ISR service latency using the <a href="https://bitcoinversus.tech/2026/11/18/osfec-016-interrupt-latency-jitter-nvic-priority-isr-timing-trace-validation/">interrupt latency and jitter lesson</a>. Validate input bursts, paused consumers, recovery and fault handling against defined deadlines, including <a href="https://bitcoinversus.tech/2026/12/01/osfec-019-task-level-watchdog-supervision-progress-deadlines-fault-latching-timer-wraparound/">task-level watchdog supervision</a>. Use an isolated development board and approved low-voltage setup; do not deploy a demonstration queue into a live control system without engineering review and fault-injection tests.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A. How many items fit in a 32-slot reserved-slot ring? B. What distinguishes full from empty? C. Why release-store head? D. At 4,000 items/s and a 10 ms service pause, estimate arrivals. E. Why is a positive long-term rate mismatch impossible to solve by sizing alone? F. What additional tests are needed for ISR use?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: A. 31. B. Empty: head equals tail; full: next head equals tail. C. Publish payload writes before the consumer observes the new index. D. About 40, plus margin. E. Backlog grows without bound until the finite ring fills. F. Verify target lock-free atomic behavior, interrupt semantics, timing, concurrency, and hardware fault response. Host sequential tests do not establish target safety.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
