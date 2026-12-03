@@ -1,0 +1,93 @@
+<!-- wp:paragraph -->
+<p>Open-Source Firmware Technician • Intermediate • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Timer input capture lets a microcontroller record an incoming signal's edge timing in hardware. Unlike the output waveform generation taught in <a href="https://bitcoinversus.tech/2026/11/17/osftc-017-mcu-timer-pwm-diagnostics-prescalers-duty-cycle-oscilloscope-checks/">MCU timer and PWM diagnostics</a>, input capture measures a signal supplied to the timer. The distinction matters when diagnosing fan tachometers, sensor pulses and digital timing faults.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Review <a href="https://bitcoinversus.tech/2026/12/02/osftc-020-mcu-gpio-diagnostics-logic-thresholds-pull-resistors-open-drain-outputs/">GPIO thresholds and open-drain outputs</a>, clock trees and basic C arithmetic. Learners will identify capture registers and edge selection, calculate timer tick duration, frequency and duty cycle, handle rollover, distinguish missed captures from missing input signals, and validate a capture routine with safe bench tests.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Capture hardware and clock configuration</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A timer counts using a peripheral clock. An accepted rising or falling edge copies its count into a capture register; the device may signal an interrupt or use DMA or a FIFO to deliver the value. Capture hardware reduces the influence of software interrupt latency on timestamps, but unread captures can be overwritten or lost. See <a href="https://community.st.com/stm32-mcus-60/how-to-use-the-input-capture-feature-137597">STMicroelectronics’ input-capture guide</a> and <a href="https://onlinedocs.microchip.com/oxy/GUID-3AFF556D-77AD-488F-9A04-CD7AAB8F7DBC-en-US-1/GUID-007859D2-FBC0-4166-A4AC-4027D5E147D3.html">Microchip’s input capture mode description</a> for concrete examples of different peripheral implementations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Determine the actual timer clock from the device clock tree; it need not equal the CPU clock or peripheral bus clock. In the common STM32 prescaler convention, f_tick = f_timer / (PSC + 1). A 48 MHz timer clock and PSC = 47 produce 1 MHz, or a 1 µs tick. Consult the target reference manual for alternate-function pin mapping, prescaler semantics and digital input filter settings. The <a href="https://bitcoinversus.tech/2026/11/07/osftc-016-mcu-clock-source-diagnostics-oscillators-pll-clock-failure/">clock source diagnostics lesson</a> explains why oscillator and PLL settings matter.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=9HpiXjB3kkc","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=9HpiXjB3kkc
+</div><figcaption>STM32World tutorial: Timer Input Capture — frequency and duty cycle measurement. Verify the specific target's configuration independently. <a href="https://www.youtube.com/watch?v=9HpiXjB3kkc">Original video.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Period and duty cycle</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Capture two successive rising edges with timestamps A and C; capture the intervening falling edge B using hardware that supports the required edge configuration. The period in ticks is the elapsed count from A to C, and high time is the elapsed count from A to B. At 1 MHz, 1,000 period ticks correspond to 1 ms and 1,000 Hz. A 250-tick high interval corresponds to 250 µs and 25% duty cycle. Reject impossible or stale samples and do not divide by zero. A frequency estimate based on one tick has limited resolution; averaging valid periods may reduce quantization noise but cannot correct a wrong clock frequency.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Counter rollover and measurement range</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A full-range 16-bit up-counter repeats every 65,536 ticks. For an interval shorter than one complete count cycle, elapsed ticks equal the modular difference of the two counts. For example, 65,000 followed by 464 yields 1,000 ticks. A configurable auto-reload register changes the modulus to ARR + 1; the 16-bit cast below is valid only when ARR is 65,535. Equal timestamps are ambiguous without extra overflow information. Longer intervals require reliable overflow accounting or a wider or slower timer. At 1 MHz the largest unambiguous positive interval is 65.535 ms, corresponding to a minimum single-period frequency near 15.26 Hz. At 2 MHz the interval is 32.7675 ms; at 4 MHz it is 16.38375 ms. Faster ticks improve nominal time resolution but shorten the unambiguous interval.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":39867,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osftc-021-16-bit-capture-interval-chart.png" alt="Calculated maximum unambiguous 16-bit timer interval at 1, 2 and 4 MHz." class="wp-image-39867" /><figcaption class="wp-element-caption">Calculated full-range 16-bit counter limits: 65,535 ticks divided by tick frequency. Not measured hardware data. SmartChart format: bar comparison.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The following portable C17 example tests modular arithmetic for a full-range 16-bit counter; it does not configure real hardware:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>#include &lt;stdint.h&gt;<br>#include &lt;assert.h&gt;<br>#include &lt;stdio.h&gt;<br><br>/* Full-range 16-bit up-counter; interval must be 1..65535 ticks. */<br>static uint16_t elapsed(uint16_t first, uint16_t second) {<br>&nbsp;&nbsp;&nbsp;&nbsp;return (uint16_t)((uint32_t)second - (uint32_t)first);<br>}<br><br>int main(void) {<br>&nbsp;&nbsp;&nbsp;&nbsp;assert(elapsed(1000, 2000) == 1000);<br>&nbsp;&nbsp;&nbsp;&nbsp;assert(elapsed(65000, 464) == 1000);<br>&nbsp;&nbsp;&nbsp;&nbsp;assert(elapsed(65535, 0) == 1);<br>&nbsp;&nbsp;&nbsp;&nbsp;assert(elapsed(42, 42) == 0); /* ambiguous/invalid measurement */<br>&nbsp;&nbsp;&nbsp;&nbsp;printf("4/4 capture arithmetic checks passed\n");<br>&nbsp;&nbsp;&nbsp;&nbsp;return 0;<br>}</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Expected output: 4/4 capture arithmetic checks passed. Host execution was tested with GCC 14.2.0 and Clang 17.0.0, each with C17 and strict warnings enabled. Target MCU register access, interrupts, overflow accounting and live timing are outside the host test.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=rh4pdNWKLJY","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=rh4pdNWKLJY
+</div><figcaption>ControllersTech tutorial: STM32 Timer Input Capture — measuring frequency and pulse width using HAL. <a href="https://www.youtube.com/watch?v=rh4pdNWKLJY">Original video.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safe bench validation and fault isolation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use an authorized low-voltage development board, a signal generator within the input's specified voltage and frequency range, and a correctly rated oscilloscope. Confirm common reference potential before connecting a grounded bench probe; never attach a ground clip to an unknown energized node. Power down before rewiring when required. Configure the correct pin and capture edge, verify the input waveform independently, then compare captured ticks with the expected period at a known timer clock. Inspect filter and prescaler settings if the measured frequency is wrong. Check overcapture status or FIFO/DMA errors, interrupt enablement and software data handoff if events disappear. For an open-drain input verify pull-up voltage, current and rise time. Keep a timeout and invalidate stale readings rather than reporting an old frequency as current. Review <a href="https://bitcoinversus.tech/2026/11/18/osfec-016-interrupt-latency-jitter-nvic-priority-isr-timing-trace-validation/">interrupt latency and jitter</a> for the distinction between recorded timestamps and software servicing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A. What does the capture register store? B. Calculate tick frequency for a 48 MHz clock and PSC = 95. C. At 1 MHz, calculate elapsed ticks and frequency for successive rising timestamps 65,000 and 464. D. What is the duty cycle for a 250-tick high interval and a 1,000-tick period? E. Why is a zero modular difference not a valid frequency measurement? F. What would distinguish missing input edges from missed software servicing?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: A. Counter value at the accepted input edge. B. 500 kHz. C. 1,000 ticks and 1,000 Hz, assuming less than a complete cycle. D. 25%. E. It may represent no elapsed ticks or an exact multiple of the modulus; division by zero is invalid. F. Compare the signal on a scope with hardware capture/overcapture status and software logs. Supervised target testing is required for field competency.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
