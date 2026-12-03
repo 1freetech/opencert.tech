@@ -1,0 +1,52 @@
+<!-- wp:paragraph --><p>An air blast made it possible to turn a large batch of molten pig iron into steel without firing the converter itself. But that breakthrough only solved part of the problem: removing carbon did not guarantee that the steel met its phosphorus limit. The Bessemer converter shows why a manufacturing process can succeed on one specification and fail on another.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Prerequisites:</strong> Know how to turn a mass percentage into a decimal and read a mass balance. <strong>Learning objectives:</strong> Explain where the heat came from, distinguish carbon removal from phosphorus removal, and check both elements against an assumed steel specification. This is a historical desk exercise, not an operating procedure. Do not attempt a molten-metal demonstration.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">What the air blast changed</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A blast furnace makes pig iron from ore. A Bessemer converter starts with that iron already molten and refines it. That distinction matters: neither the air nor the converter starts with cold ore. In his <a href="https://patents.google.com/patent/US16082A/en">1856 U.S. patent</a>, Henry Bessemer described putting air through the molten bath. His <a href="https://patents.google.com/patent/US117968A/en">1871 steelworks patent</a> describes the industrial sequence from molten charge to cast product. Small openings that admit the blast are called <em>tuyères</em>. Compare this refining step with <a href="https://bitcoinversus.tech/2026/11/22/oshms-005-ancient-iron-smelting-bloomery-furnace-bloom-slag/">bloomery smelting</a>, which starts with ore and makes an iron bloom.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Oxygen reacted with carbon, silicon and manganese. Carbon left principally in gases, while oxidized silicon and manganese helped form slag. The oxidation released heat inside the bath, so the converter did not need to burn fuel to sustain the blow. That did not eliminate the energy needed to make the pig iron, keep it molten or compress the air. Carbon content also had to land in the required range: a low-carbon result was not automatically the right grade. The <a href="https://bitcoinversus.tech/2026/12/03/oshe-012-crystal-palace-glass-24-foot-grid-prefabrication/">Crystal Palace lesson</a> illustrates another route to industrial scale: standardizing parts rather than changing bath chemistry.</p><!-- /wp:paragraph -->
+
+<!-- wp:video {"id":40262} --><figure class="wp-block-video"><video controls preload="metadata" src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/oshms009-video-1.mp4"></video><figcaption class="wp-element-caption">How the air blast changed bath chemistry. Original English narration with on-screen captions.</figcaption></figure><!-- /wp:video -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Why the lining mattered</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The early acid-lined process was poorly suited to high-phosphorus feed. <em>Acid</em> and <em>basic</em> here describe high-temperature oxide chemistry, not measured aqueous pH. Slag is the separate oxide-rich phase above the metal. An acidic silica lining is not suited to sustaining the lime-rich basic slag that holds oxidized phosphorus. <a href="https://patents.google.com/patent/US217495A/en">Sidney Gilchrist Thomas’s 1879 patent</a> documents the combination of a basic lining and a basic slag for more complete phosphorus removal. When that slag is separated, the phosphorus it holds leaves with it. The point is not that basic means better for every charge. The slag, lining and feed must work together. Compare how a different material system depends on feed chemistry in <a href="https://bitcoinversus.tech/2026/12/01/oshms-008-roman-concrete-pozzolanic-chemistry-hot-mixing-self-healing/">the Roman concrete lesson</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:video {"id":40261} --><figure class="wp-block-video"><video controls preload="metadata" src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/oshms009-video-2.mp4"></video><figcaption class="wp-element-caption">Why phosphorus needed a different slag. Original English narration with on-screen captions.</figcaption></figure><!-- /wp:video -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Worked example: check both elements</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Start with an illustrative 1,000 kg charge containing 3.50% carbon and 0.080% phosphorus by mass. Assume that 930 kg of steel leaves the process with 0.20% carbon and a phosphorus maximum of 0.020%. Element mass equals total mass times the element percentage divided by 100. Compare the input and output on their own mass bases.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Carbon falls from 35.00 kg in the charge to 1.86 kg in the steel. The difference is 33.14 kg. Phosphorus starts at 0.800 kg, but at the specification limit the steel can retain only 0.186 kg. At least 0.614 kg must be removed from the final metal. This is an inventory difference, not a claim about the exact partition into slag or gases. The model assumes no carbon or phosphorus is added downstream.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40260,"sizeSlug":"full","linkDestination":"none"} --><figure class="wp-block-image size-full"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/oshms009-phosphorus-smartchart.png" alt="0.800 kilograms of phosphorus in the charge and at most 0.186 kilograms allowed in the steel" class="wp-image-40260" /><figcaption class="wp-element-caption">Hypothetical phosphorus inventory and finished-steel limit. The difference is the minimum amount that must leave the metal, not a measured plant result.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:paragraph --><p>Run this example with Python 3. Expected output: 33.14 kg carbon absent from the steel and 0.614 kg phosphorus removal needed. For contrast, see <a href="https://bitcoinversus.tech/2025/06/05/13749/">SSAB’s fossil-free steel work</a>, which asks how to change the upstream way the iron is produced.</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><pre style="background:transparent;border:0;box-shadow:none;white-space:pre-wrap"><code style="background:transparent;border:0;box-shadow:none">from decimal import Decimal as D
+
+def element_kg(bath_kg, percent):
+    return D(bath_kg) * D(percent) / D("100")
+
+def moved_kg(charge_kg, start_pct, steel_kg, end_pct):
+    return element_kg(charge_kg, start_pct) - element_kg(steel_kg, end_pct)
+
+assert moved_kg("1000", "3.50", "930", "0.20") == D("33.140")
+assert moved_kg("1000", "0.080", "930", "0.020") == D("0.6140")
+assert moved_kg("1000", "0.080", "900", "0.020") == D("0.6200")
+assert moved_kg("1000", "0.160", "930", "0.020") == D("1.4140")
+print(f"Carbon absent from steel: {moved_kg('1000', '3.50', '930', '0.20'):.2f} kg")
+print(f"Phosphorus removal needed: {moved_kg('1000', '0.080', '930', '0.020'):.3f} kg")</code></pre><!-- /wp:html -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1.</strong> Keep the same charge but reduce the steel yield to 900 kg. How much phosphorus must leave the metal? <strong>Answer:</strong> 0.620 kg. At 0.020%, only 0.180 kg can stay in the steel.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2.</strong> Double the input phosphorus to 0.160%, with steel output back at 930 kg. Does the removal requirement exactly double? <strong>Answer:</strong> No. It rises to 1.414 kg because the allowable 0.186 kg in the steel stays fixed.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3.</strong> The batch meets its carbon target and pours cleanly. Can you accept it for a grade with a phosphorus limit? <strong>Answer:</strong> No. Neither observation measures phosphorus. Check the grade’s separate phosphorus requirement against a composition measurement.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
