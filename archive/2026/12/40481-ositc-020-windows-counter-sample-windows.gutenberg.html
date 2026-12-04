@@ -1,0 +1,100 @@
+<!-- wp:paragraph -->
+<p>A Windows workstation can feel slow for two seconds and still look quiet in a 20-second report. A technician who knows how the counter was computed can explain why both observations can be true: a point-in-time reading and a rate averaged over a window answer different questions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Read <a href="https://bitcoinversus.tech/2026/11/01/ositc-012-windows-performance-monitor-perfmon-counters-baselines-data-collector-sets/">the Performance Monitor setup lesson</a> first. You need basic arithmetic and Python 3 for the offline exercise. By the end, you should be able to identify a counter and its instance, calculate an event rate from two samples, choose a sampling window for a reported symptom, and reject a rate when its inputs are invalid.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A gauge is not a cumulative count</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Windows groups related metrics in a <strong>counterset</strong>. An <strong>instance</strong> identifies the specific process, adapter, or other entity being measured. A <strong>sample</strong> supplies a raw value and, when needed by the counter, timing information. <a href="https://learn.microsoft.com/en-us/windows/win32/perfctrs/about-performance-counters">Microsoft’s counter architecture guide</a> distinguishes a raw count that represents a current level, such as memory in use, from a running event count that needs two observations to produce a rate. A <strong>gauge</strong> such as available memory can rise or fall at any sample. A valid <strong>cumulative count</strong> normally rises with activity until its source resets or the count wraps.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:video {"id":40479} -->
+<figure class="wp-block-video"><video controls preload="metadata" src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/counter-rate.mp4"></video><figcaption class="wp-element-caption">The first original, captioned demonstration converts two raw event totals into events per second and compares short and long windows.</figcaption></figure>
+<!-- /wp:video -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What a longer sampling window can hide</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Match the same source, instance, counter type, and units. For a simple cumulative event counter, subtract the earlier count from the later count and divide by actual elapsed seconds. Microsoft’s <a href="https://learn.microsoft.com/en-us/windows/win32/perfctrs/collecting-performance-data">performance-data collection guide</a> explains why formatted CPU percentages also need two readings. Do not apply the simple events-per-second formula to every Windows counter type; some use different timestamps or base counters.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Suppose the event count is 1,000 at 0 seconds, 1,600 at 2 seconds, and 2,500 at 20 seconds. The first window averages 300 events per second. The next 18 seconds average 50. Across all 20 seconds, the rate is 75, not the unweighted mean of 300 and 50. None of those figures identifies the peak within a window.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40477,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/ositc020-rate-windows.png" alt="Synthetic sample rates: 300 events per second from 0 to 2 seconds, 50 from 2 to 20, and 75 across 0 to 20" class="wp-image-40477" /><figcaption class="wp-element-caption">The same synthetic trace gives 300, 50, or 75 events per second depending on the selected window. These are teaching values, not measurements from a Windows host.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>For a symptom that lasts about two seconds, an approved one-second capture is a better starting point than a 20-second capture. It can still average away shorter events. Use <a href="https://bitcoinversus.tech/2026/10/28/ositc-011-windows-resource-monitor-cpu-memory-disk-network-troubleshooting/">Windows Resource Monitor</a> for a process-level check, then correlate findings with the timestamps of the observed slowdown. For longer trend captures, use a longer interval and bounded storage. Record the interval, source, units, start and stop times, and sample count so another technician can reproduce the comparison.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Invalid samples and safe collection</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Reject duplicate timestamps and do not compute a delta across a process restart, source change, or unexplained counter drop. If a provider explicitly documents wrap behavior, apply its rules rather than guessing. Check the provider’s validity status before using raw data, as the <a href="https://learn.microsoft.com/en-us/windows/win32/perfctrs/displaying-performance-data">Microsoft raw-data guide</a> recommends. On an approved lab host, use the <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter?view=powershell-7.5">documented Get-Counter options</a> to set the interval and a finite sample count; confirm the localized counter path first. Do not elevate permissions or start a persistent collector merely to obtain a sample. Use the approach to <a href="https://bitcoinversus.tech/2026/12/01/ositc-019-windows-group-policy-troubleshooting-gpresult-rsop-activityid/">timestamp correlation from the prior IT lesson</a> if multiple logs need comparing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:video {"id":40480} -->
+<figure class="wp-block-video"><video controls preload="metadata" src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/counter-reset.mp4"></video><figcaption class="wp-element-caption">The second original, captioned demonstration shows why a counter reset invalidates a rate and why a memory gauge is read differently.</figcaption></figure>
+<!-- /wp:video -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Offline practice and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The tested Python exercise computes rates and guards against a reset or nonpositive interval:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre aria-label="Python example for rate calculation" tabindex="0" style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;max-width:100%"><code style="background:transparent;border:0;color:inherit">def events_per_second(a, b):
+    ta, ca = a
+    tb, cb = b
+    if tb &lt;= ta or cb &lt; ca:
+        return None
+    return (cb - ca) / (tb - ta)
+
+samples = [(0, 1000), (2, 1600), (20, 2500)]
+for i, j in [(0, 1), (1, 2), (0, 2)]:
+    a, b = samples[i], samples[j]
+    print(f"{a[0]}-{b[0]} s: {events_per_second(a, b):.1f} events/s")
+assert events_per_second((20, 2500), (21, 12)) is None
+assert events_per_second((20, 2500), (20, 2600)) is None
+assert events_per_second((20, 2500), (30, 2500)) == 0</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Running the program with Python 3 produces the following output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre aria-label="Expected console output" tabindex="0" style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;max-width:100%"><code style="background:transparent;border:0;color:inherit">0-2 s: 300.0 events/s
+2-20 s: 50.0 events/s
+0-20 s: 75.0 events/s</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Try three checks before going back to <a href="https://bitcoinversus.tech/2026/10/27/ositc-010-windows-reliability-monitor-crash-history-perfmon-rel/">Windows Reliability Monitor</a>: What is the rate if a stable counter gains 24 events over 3 seconds? What should you do if one process instance restarts between the samples? Is a 20-second rate of 75 proof that no faster burst occurred?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 8 events per second; discard the cross-restart pair and collect two valid samples from the new instance; no, the 20-second average can mask a shorter burst.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
