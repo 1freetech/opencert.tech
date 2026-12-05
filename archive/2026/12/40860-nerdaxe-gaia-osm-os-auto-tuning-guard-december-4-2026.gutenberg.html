@@ -1,0 +1,65 @@
+<!-- wp:paragraph -->
+<p>OpenSourceMiners' December 4 OSM-OS update exposes an optional auto-optimization control on the Nerdaxe Gaia and Gaia Copper Pro desktop Bitcoin miners. The retailer's <a href="https://bitaxe.de/en/axeos-firmware-update">firmware release history</a> identifies version 1.1.3.3-osm as the interface change and 1.1.3.4-osm as a rebuild of the same code. The change is distinct from the original <a href="https://github.com/shufps/ESP-Miner-NerdQAxePlus/releases/tag/v1.1.3">NerdOS 1.1.3</a> maintenance release on December 3.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The control is disabled by default. The retailer describes a system that tries a higher clock step after sustained thermal and current headroom, retaining the setting only if hashrate increases. Its documented temperature guard also backs the clock off before the chip reaches the configured shutdown threshold. These are vendor-described safeguards, not a guarantee of electrical safety or stable operation for every board.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=SqAlbMQXuqs","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=SqAlbMQXuqs
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>BitMaker's earlier Gaia hardware presentation provides device context. It predates the December firmware change and does not demonstrate the new retailer build.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why additional clock speed is not free</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A mining ASIC converts electrical energy into hash attempts and heat. Raising the operating frequency increases the potential rate of calculations, but electrical current, voltage, switching losses and cooling capacity limit the useful result. A regulator can reach its current limit even when the ASIC temperature appears acceptable. Monitoring both variables is therefore important.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>In its December 3 tests on four standard Gaia units, the retailer reports 2.47–2.50 TH/s at a conservative operating point and greater current margin than at a higher clock. A separate auto-optimization example increased indicated hashrate from 2.41 to 2.48 TH/s, a calculated gain of approximately 2.9%. The reported tests are small, vendor-run observations rather than independent long-duration benchmarks.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40858,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/gaia-thermal-control-historical-miners.jpg" alt="Historical home bitcoin mining hardware with fans" class="wp-image-40858" /><figcaption class="wp-element-caption">Steve Rainwater / <a href="https://commons.wikimedia.org/wiki/File:New_Bitcoin_Miners.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Historical equipment, not the Gaia or the vendor test setup.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Hashrate and efficiency are different measurements</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Efficiency in joules per terahash is J = P / H, where P is electrical power in watts and H is hashrate in TH/s. A higher hashrate does not necessarily reduce J: power can increase more rapidly than throughput. Without paired power readings before and after the automatic change, the published 2.9% throughput gain cannot establish an efficiency gain. Use the same measurement boundary, such as wall power, when comparing results.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/BitAxe/comments/1q9c17p/bitaxe_temperature_tuner_settle/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/BitAxe/comments/1q9c17p/bitaxe_temperature_tuner_settle/
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Earlier community discussion of a separate Bitaxe temperature-tuning project illustrates the broader control problem; it is not evidence about this release.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>BitcoinVersus.tech previously covered <a href="https://bitcoinversus.tech/2026/12/04/nerdqaxe-stable-firmware-security-updates-rust-feature-freeze/">NerdOS's upstream maintenance release</a>, <a href="https://bitcoinversus.tech/2026/11/29/nerdqaxe-113-rc1-bitcoin-mining-dual-fan-ethernet-november-2026/">dual-fan telemetry</a>, <a href="https://bitcoinversus.tech/2026/12/01/nerdqaxe-plus-plus-startup-psu-fault-power-telemetry-november-2026/">power-supply fault diagnosis</a> and <a href="https://bitcoinversus.tech/2026/12/01/bitaxe-bm1373-6904-active-small-cores-naja-duo-telemetry-december-2026/">BM1373 hashing-unit research</a>. The new switch adds a separate retailer-specific operating feature. It does not reverse the upstream project's feature freeze or establish that every compatible device can achieve the same performance.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Operators should retain manufacturer-rated power supplies, current protections and adequate airflow; no firmware control should be used to justify bypassing hardware ratings. A credible comparison would log accepted shares, rejected shares, wall power, temperatures and stability over a sustained period, rather than relying solely on a dashboard's instantaneous hashrate.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Featured cover: AI-generated conceptual editorial illustration. The dashboard values are fictional, not measurements of the Gaia device or recommended operating settings.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
