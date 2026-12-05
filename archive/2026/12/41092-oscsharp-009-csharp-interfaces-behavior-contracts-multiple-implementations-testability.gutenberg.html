@@ -1,0 +1,139 @@
+<!-- wp:paragraph -->
+<p>Open-Source C# Programming • Foundational • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A monitoring application should be able to read power from different devices without requiring a separate reporting function for each implementation. A C# interface defines a contract that unrelated classes can implement. This lesson follows <a href="https://bitcoinversus.tech/2026/11/30/oscsharp-008-csharp-inheritance-virtual-methods-runtime-polymorphism/">inheritance and runtime polymorphism</a> and <a href="https://bitcoinversus.tech/2026/11/29/oscsharp-007-csharp-classes-objects-constructors-properties-encapsulation/">classes and encapsulation</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Declare an interface; implement it in two classes; call methods through interface references; substitute a test implementation; distinguish an interface from a base class; validate measurement values.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=JeHNRQiA1-0","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=JeHNRQiA1-0
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Beginner C# tutorial demonstrating interfaces.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Behavior rather than shared implementation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/interfaces">Microsoft interface guide</a> and <a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/interfaces">language specification</a> describe the rules for implementation. A class can have one direct base class but implement multiple interfaces. In a basic interface such as IPowerSource, the caller knows the method signature without needing the implementation's private fields. Modern C# also supports default interface members; this example intentionally uses the simpler abstract-member contract.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41072,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/oscsharp009-circuit-board.jpg" alt="Circuit board components" class="wp-image-41072" /><figcaption class="wp-element-caption">Ingo Dierking / <a href="https://commons.wikimedia.org/wiki/File:Macro_circuit_board.JPG">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Contextual hardware photograph.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: two telemetry implementations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The reporting method uses <a href="https://bitcoinversus.tech/2026/11/19/oscsharp-006-csharp-methods-parameters-return-values-overloading/">methods and parameters</a> and <a href="https://bitcoinversus.tech/2026/11/08/oscsharp-005-csharp-control-flow-conditions-switch-loops/">control flow</a>. Create a console project with dotnet new console, replace Program.cs with this code and run dotnet run locally. No network connection or physical equipment is needed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">using System;
+
+public interface IPowerSource
+{
+    double ReadWatts();
+}
+
+public sealed class FixedSource : IPowerSource
+{
+    private readonly double watts;
+    public FixedSource(double watts) { this.watts = watts; }
+    public double ReadWatts() { return watts; }
+}
+
+public sealed class VoltageCurrentSource : IPowerSource
+{
+    private readonly double volts, amps;
+    public VoltageCurrentSource(double volts, double amps)
+    { this.volts = volts; this.amps = amps; }
+    public double ReadWatts() { return volts * amps; }
+}
+
+public static class Program
+{
+    public static double ReadTotal(IPowerSource[] sources)
+    {
+        double total = 0;
+        foreach (IPowerSource source in sources)
+        {
+            double watts = source.ReadWatts();
+            if (double.IsNaN(watts) || double.IsInfinity(watts) || watts &lt; 0)
+                throw new ArgumentException("Invalid reading");
+            total += watts;
+            if (double.IsInfinity(total))
+                throw new ArgumentException("Total overflow");
+        }
+        return total;
+    }
+    public static void Main()
+    {
+        IPowerSource[] sources = {
+            new FixedSource(100),
+            new VoltageCurrentSource(48, 2.5)
+        };
+        double total = ReadTotal(sources);
+        if (total != 220) throw new Exception("Unexpected total");
+        Console.WriteLine("Total: " + total + " W");
+        try {
+            ReadTotal(new IPowerSource[] { new FixedSource(-1) });
+            throw new Exception("Invalid input accepted");
+        } catch (ArgumentException) {
+            Console.WriteLine("Invalid input rejected");
+        }
+    }
+}</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Expected output: Total: 220 W; Invalid input rejected. The arithmetic and control flow were reviewed, but a C# compiler/runtime was unavailable, so the example was not executed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Measurement calculation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For a DC load, P = V × I, where V is voltage in volts and I is current in amperes. The second source gives 48 × 2.5 = 120 W; the combined synthetic load is 100 + 120 = 220 W. At constant load for half an hour, E = P × t = 110 Wh. This simple formula is not a universal AC power calculation. Reject invalid values rather than treat missing measurements as zero.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/csharp/comments/1g19r69","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/csharp/comments/1g19r69
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Community discussion: why an interface may be useful even when only one implementation currently exists. Testability and decoupling can justify the abstraction, but not every class needs an interface.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safety and exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use synthetic data and verify units, timing, calibration and numeric ranges before adapting the example for operational monitoring. Never connect it directly to safety-critical control equipment. A. What does IPowerSource require? B. Which source calculates watts from voltage and current? C. Why can ReadTotal use either class? D. What is the total for an empty array? E. What is the total energy at 220 W for two hours? Answers: A. A ReadWatts method returning double. B. VoltageCurrentSource. C. Both implement the contract. D. Zero for this implementation; a production system may need to distinguish missing input. E. 440 Wh.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Cover: CSIRO / <a href="https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_2042_A_row_of_computer_servers_in_a_server_rack.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cropped; contextual server photograph.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
