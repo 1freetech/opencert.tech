@@ -1,0 +1,124 @@
+<!-- wp:paragraph -->
+<p>Open-Source Linux Command Series • Command #73 • 30–40 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A directory can exist even when the storage expected to be mounted there is absent. The findmnt command helps you distinguish the filesystem containing a path from a mount that exists at that exact location. This matters when checking container volumes, data disks and service storage.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Read the active mount table; identify a filesystem by path; distinguish target and mountpoint matching; select stable output columns; interpret JSON and exit status. Review <a href="https://bitcoinversus.tech/2026/11/26/linux-command-71-lsns-inspect-linux-namespaces/">mount namespaces</a> and <a href="https://bitcoinversus.tech/2026/11/29/linux-command-72-nsenter-enter-existing-namespaces/">namespace diagnostics</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=6JzfuBIhpUk","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=6JzfuBIhpUk
+</div><figcaption class="wp-element-caption">BlueMonkey 4n6, June 25, 2023: Linux command-line forensics tutorial #44 on findmnt. Compare target and mountpoint filters from 2:37 and explicit output columns from 9:02. <a href="https://www.youtube.com/watch?v=6JzfuBIhpUk">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Inspect the filesystem containing a path</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://man7.org/linux/man-pages/man8/findmnt.8.html">findmnt manual</a> documents current mount information, configured filesystem tables and explicit column selection. This lesson uses read-only queries. The following command was executed with util-linux 2.41.5 inside a Linux container.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>findmnt --target /proc --output TARGET,SOURCE,FSTYPE</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>TARGET SOURCE FSTYPE
+/proc  proc   proc</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>The target is the mount location, the source describes its origin, and FSTYPE identifies the filesystem type. proc is a virtual filesystem, not a physical disk partition. A separate <a href="https://bitcoinversus.tech/2026/09/24/command-25-lsblk-linux-os/">lsblk</a> query answers a different question about block devices.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41084,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/linux73-arch-laptop-solijon-solayev.jpg" alt="Arch Linux terminal on an Acer laptop during a software update" class="wp-image-41084" /><figcaption class="wp-element-caption">Solijon Solayev, March 7, 2026. <a href="https://commons.wikimedia.org/wiki/File:Arch_Linux_system_update_via_pacman_on_an_Acer_laptop.jpg">Original photograph</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The photo illustrates a Linux workstation, not the findmnt exercise.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Containing filesystem versus exact mount point</h2>
+<!-- /wp:heading -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>findmnt --target /proc/self/status --output TARGET,FSTYPE --json</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>{
+   "filesystems": [
+      {
+         "target": "/proc",
+         "fstype": "proc"
+      }
+   ]
+}</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>A normal file can belong to a mounted filesystem without itself being a mount point. Test the exact mount-point path instead:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>findmnt --mountpoint /proc --noheadings --output FSTYPE
+findmnt --mountpoint /proc/self/status --noheadings --output FSTYPE</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>The first query returned proc and exit status 0; the second returned no matching row and status 1. Status 1 can also signal an error, so inspect diagnostics before inferring a missing mount. Use the exact mountpoint form when checking whether an expected volume is actually attached.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Script-friendly output</h2>
+<!-- /wp:heading -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>findmnt --types proc --output TARGET,FSTYPE</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>The test returned /proc and several subordinate mounts. The set of results varies with the environment. Specify output columns because defaults can change between util-linux versions. Use JSON where a program needs structured records rather than parsing indentation. See <a href="https://github.com/util-linux/util-linux/blob/master/misc-utils/findmnt.8.adoc">upstream util-linux documentation</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/linuxadmin/comments/13fjqg2","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/linuxadmin/comments/13fjqg2
+</div><figcaption class="wp-element-caption">May 12, 2023: Linux administrators discuss preferring findmnt over legacy mount listing for customizable inspection, including network and virtual filesystems. <a href="https://www.reddit.com/r/linuxadmin/comments/13fjqg2">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Active mounts and configured mounts</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>findmnt normally inspects the current process's mount namespace. The --fstab option reads configured entries rather than proving they are active. A container may see a different mount table from the host. Compare the expected volume, source, filesystem type and options with the approved configuration; see <a href="https://bitcoinversus.tech/2026/09/27/linux-command-29-df-check-available-disk-space/">df for capacity checks</a>. Never change mount configuration or enter another namespace without authorization.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Which option finds the mount containing an ordinary file? 2. Which option tests the exact mount path? 3. Does an fstab entry prove an active mount? 4. Why select output columns explicitly?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. --target. 2. --mountpoint. 3. No. 4. To reduce reliance on version-dependent defaults. All examples are read-only; observed output is from the isolated test environment, not a production host.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em><strong>Editor’s Note:</strong> We volunteer daily to ensure the credibility of the information on this platform is Verifiably True.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.Tech publishes technology and financial journalism for informational purposes and does not provide financial, investment, or legal advice.</em></p>
+<!-- /wp:paragraph -->
