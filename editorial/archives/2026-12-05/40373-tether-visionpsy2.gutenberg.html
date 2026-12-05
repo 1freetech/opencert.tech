@@ -1,0 +1,56 @@
+<!-- Editorial archive: WordPress #40373; Tether Releases Two Vision AI Models That Run Offline on Smartphones; https://bitcoinversus.tech/2026/12/05/tether-visionpsy2-490m-850m-on-device-vision-language-ai-december-2026/; status: publish confirmed by WordPress readback; independent public fetch failed; cover #40371 metadata 1376x768, watermark unverified; two SmartChart attachments #40374/#40376 and originating X embed saved; rendering/playback, mobile/desktop and full prior-media review not verified. No cursor advancement. -->
+<!-- wp:paragraph -->
+<p>Tether AI Research <a href="https://tether.io/news/tethers-850m-vision-ai-model-outscored-larger-google-and-liquid-ai-models-in-tests/">released VisionPsy2 on December 3, 2026</a>: two vision-language models containing approximately 490 million and 850 million parameters, designed for local inference on phones and other constrained devices. The models are available under Apache 2.0 in the <a href="https://huggingface.co/collections/qvac/visionpsy2">QVAC model collection</a>. Their significance is not simply smaller model files, but the developer's reported combination of visual reasoning accuracy, memory consumption and response speed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://x.com/qvac/status/2128489893164925229","type":"rich","providerNameSlug":"twitter","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-twitter wp-block-embed-twitter"><div class="wp-block-embed__wrapper">
+https://x.com/qvac/status/2128489893164925229
+</div><figcaption class="wp-element-caption">QVAC’s December 3 demonstration of local visual inference. <a href="https://qvac.tether.io/blog/on-device-vision-ai-visionpsy2">Original demonstration and technical notes</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Measuring quality against model size</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>QVAC reports that the 850M version obtained an average normalized score of 69.30 across 26 multimodal benchmarks, compared with 60.98 for the 490M version and 51.81 for the earlier 460M VisionPsy-Nano evaluated again under the same conditions. The smaller new model therefore improves the reported average by 9.17 points, while the larger model improves it by 17.49 points. Those numbers describe an aggregate benchmark, not the probability that an arbitrary image question will be answered correctly. Our <a href="https://bitcoinversus.tech/2026/12/03/mlperf-client-2-5-local-ai-agent-benchmark-december-2026/">MLPerf Client analysis</a> explains why local AI evaluation requires more than a throughput measurement.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40374,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/visionpsy2-benchmark-smartchart.png" alt="Normalized scores: 69.30, 60.98 and 51.81 for VisionPsy2 850M, 490M and Nano 460M" class="wp-image-40374" /><figcaption class="wp-element-caption">SmartChart #9: QVAC's in-house normalized averages across 26 benchmarks, evaluated using a common suite.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://qvac.tether.io/blog/on-device-vision-ai-visionpsy2">developer's results</a> put the larger variant narrowly ahead of Qwen3.5-2B in the reported evaluation, by 0.05 points. The comparison does not establish statistically significant superiority: uncertainty intervals and independent replication would be required to evaluate such a small difference.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Compression and memory</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://huggingface.co/qvac/VisionPsy2-490M">490M model card</a> describes reducing the original decoder from 24 to 16 layers, removing selected feed-forward channels and narrowing its vocabulary, followed by training to recover capabilities lost during compression. Reducing depth changes how often a representation is transformed; reducing width changes the number of intermediate features each layer can calculate. Vocabulary pruning also limits coverage of non-Latin writing systems. The approach complements hardware specialization, as explored in our <a href="https://bitcoinversus.tech/2026/12/02/asicland-funzin-custom-ai-asic-aerospace-physical-ai-november-2026/">custom AI semiconductor analysis</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>At an idealized four bits per parameter, the nominal weight storage for 490 million parameters is 245 MB, compared with 425 MB for 850 million. Actual runtime memory is larger because quantization metadata, visual features, attention state and temporary allocations also consume memory. QVAC reports approximately 0.8 GB and 1.2 GB respectively on a Galaxy S26+ in its tests. The smaller model reportedly generated a 128-token response in 2.9 seconds. Our <a href="https://bitcoinversus.tech/2026/12/01/ddr5-gddr7-hbm3e-hbm4-hbm4e-ai-infrastructure-memory-bandwidth-2026/">memory technology comparison</a> separates capacity from data movement.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40376,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/visionpsy2-galaxy-s26-plus-memory-smartchart.png" alt="Rounded reported memory of 1.2 GB and 0.8 GB for 850M and 490M models" class="wp-image-40376" /><figcaption class="wp-element-caption">SmartChart #9: QVAC-reported memory usage on the Samsung Galaxy S26+ with 4-bit builds; rounded figures.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Local inference and deployment constraints</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Keeping inference on the device can reduce the need to transfer sensitive images to a remote service, provided the surrounding application also avoids uploading them. Local processing does not itself establish application privacy or security. The <a href="https://bitcoinversus.tech/2026/12/02/android-december-drop-tap-to-share-asl-transcription-december-2026/">Android feature analysis</a> illustrates another direction for mobile computing. Developers should test image resolution, sustained thermal behavior, memory pressure, language coverage and failure rates on representative hardware. QVAC's reported benchmark and timing results are manufacturer measurements rather than independent validation of production deployments.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For infrastructure operators, the distinction is where inference takes place. A local model can eliminate the remote inference request for compatible tasks, but its battery consumption, sustained performance and error rate still require measurement. QVAC provides <a href="https://huggingface.co/blog/qvac/visionpsy2-blog">deployment documentation</a> for both server and device runtimes, and identifies the models as research and educational releases rather than validated safety-critical systems.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
