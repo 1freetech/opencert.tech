@@ -1,0 +1,112 @@
+<!-- wp:paragraph -->
+<p>Open-Source PowerShell Programming • Foundational • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A data center technician may need to save structured equipment readings for another shift or import a report for analysis. CSV represents tabular data as text, not a full copy of PowerShell's object types. This lesson extends <a href="https://bitcoinversus.tech/2026/11/30/ospowershell-009-error-handling-try-catch-finally-erroraction/">error handling</a> and <a href="https://bitcoinversus.tech/2026/11/29/ospowershell-008-functions-named-parameters-validation-object-output/">object output</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Export objects with selected properties; import CSV rows; explain type loss; validate and convert integer readings; calculate aggregate power; use a private temporary workspace and clean up on exit.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Irr-n0KZ1Lw","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Irr-n0KZ1Lw
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Instructional demonstration of CSV import and export in PowerShell.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Objects and text</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/export-csv?view=powershell-7.5">Microsoft Export-Csv reference</a> describes saving selected object properties as CSV. <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/import-csv?view=powershell-7.6">Import-Csv</a> reconstructs rows as custom objects whose property values are strings. A string comparison may put 100 before 80 because it compares text; convert and validate numeric values before numerical sorting or filtering. Export the objects themselves rather than Format-Table output, which contains formatting instructions rather than the original records.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41047,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/ospowershell010-filesystem-racks.jpg" alt="Rear of distributed filesystem servers at NERSC" class="wp-image-41047" /><figcaption class="wp-element-caption">Derrick Coetzee / <a href="https://commons.wikimedia.org/wiki/File:Rear_of_distributed_filesystem_servers_in_rack_at_NERSC.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Historical contextual photograph, not the example's equipment.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: round-trip a small telemetry report</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The example uses <a href="https://bitcoinversus.tech/2026/10/19/ospowershell-003-the-pipeline-object-flow-filtering-sorting-parameter-binding/">object pipelines</a> and <a href="https://bitcoinversus.tech/2026/11/21/ospowershell-007-loops-foreach-foreach-object-while/">foreach loops</a>. Run in PowerShell 7 in a disposable environment. It creates a unique directory in the system temporary location, writes synthetic data and deletes only that directory. Do not change the cleanup path to an arbitrary user-supplied value.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">$ErrorActionPreference = 'Stop'
+$dir = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $dir | Out-Null
+try {
+    $file = Join-Path $dir 'readings.csv'
+    $rows = @(
+        [pscustomobject]@{ Rack = 'A'; Watts = 100 }
+        [pscustomobject]@{ Rack = 'B'; Watts = 250 }
+        [pscustomobject]@{ Rack = 'C'; Watts = 80 }
+    )
+    $rows | Export-Csv -LiteralPath $file -NoTypeInformation -Encoding utf8
+    $loaded = @(Import-Csv -LiteralPath $file)
+    $typed = foreach ($r in $loaded) {
+        $n = 0
+        if (-not [int]::TryParse($r.Watts, [ref]$n) -or $n -lt 0) {
+            throw 'Invalid power reading'
+        }
+        [pscustomobject]@{ Rack = $r.Rack; Watts = $n }
+    }
+    $total = ($typed | Measure-Object -Property Watts -Sum).Sum
+    $above = @($typed | Where-Object Watts -gt 100).Count
+    if ($loaded.Count -ne 3 -or $total -ne 430 -or $above -ne 1) {
+        throw 'Unexpected result'
+    }
+    "rows=$($loaded.Count) total=$total above100=$above"
+} finally {
+    Remove-Item -LiteralPath $dir -Recurse -Force
+}</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Expected output: rows=3 total=430 above100=1. The arithmetic is independently checked; the PowerShell executable was not available in the preparation environment, so the script itself was not executed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Measurement interpretation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For simultaneous power readings the combined load is P = Σ Pi, where Pi is each rack's measured power in watts. Here 100 + 250 + 80 = 430 W. For constant load over an interval t in hours, E = P × t Wh; a half-hour at 430 W would consume 215 Wh. Measurements taken at different times are not necessarily a simultaneous total.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/PowerShell/comments/10gaa6f","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/PowerShell/comments/10gaa6f
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Community discussion about Import-Csv returning strings; use the official documentation for behavior.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safety, exercises and answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use synthetic input, verify headers and units, reject missing or malformed values, and avoid overwriting production reports. For CSV opened in spreadsheets, untrusted formula-like cells require additional protection. Exercise A: What is the imported type of Watts? B: Why validate before casting? C: Which rack exceeds 100 W? D: What is the total? E: Why use finally? Answers: A. String. B. Prevent invalid data becoming misleading measurements. C. B. D. 430 W. E. Ensure cleanup on handled exit paths.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Cover: Abigor / <a href="https://commons.wikimedia.org/wiki/File:Servers_in_a_Rack.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; cropped to 1200 × 630, historical server photograph.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
