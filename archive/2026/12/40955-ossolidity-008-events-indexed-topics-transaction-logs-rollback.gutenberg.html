@@ -1,0 +1,99 @@
+<!-- wp:paragraph -->
+<p>Open-Source Solidity Programming • Foundational • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>An Ethereum application may need to display historical updates without asking a contract to store a growing array of every past measurement. Solidity events expose transaction logs for external software to retrieve and interpret. This lesson extends <a href="https://bitcoinversus.tech/2026/12/01/ossolidity-007-structs-storage-references-memory-copies/">storage and memory</a> and <a href="https://bitcoinversus.tech/2026/11/29/ossolidity-006-mappings-key-value-storage-default-values-presence-checks/">mappings</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Declare and emit events; distinguish topics, log data and persistent contract state; filter indexed addresses; explain rollback and chain reorganizations; estimate the raw gas cost of a simple log.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=1zKdrvp5nSQ","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=1zKdrvp5nSQ
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Forge College tutorial on event declarations, emission and inspecting transaction logs.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Events versus storage</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://docs.solidity.org/en/latest/contracts.html#events">Solidity documentation</a> explains that events provide an abstraction over EVM logging. A conventional non-anonymous event can contain up to three indexed parameters; the first topic is the Keccak-256 hash of the canonical event signature. Static indexed types occupy their own 32-byte topic; dynamic indexed values are represented by a hash rather than the recoverable original text. Non-indexed values are ABI encoded in the log data. Contracts cannot directly read historical logs using ordinary Solidity operations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40936,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/ossolidity008-circuit-board.jpg" alt="Macro photograph of a circuit board" class="wp-image-40936" /><figcaption class="wp-element-caption">Tobias Hanf / <a href="https://commons.wikimedia.org/wiki/File:Circuit_Board_(260854457).jpeg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Illustrative computing hardware, not an Ethereum node.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: recording a reading</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use the structure introduced in <a href="https://bitcoinversus.tech/2026/11/02/ossolidity-002-contract-structure-spdx-pragma-state-variables-functions-remix/">contract structure</a> and the <a href="https://bitcoinversus.tech/2026/11/19/ossolidity-005-function-visibility-public-external-internal-private-view-pure/">function visibility lesson</a>. This local-only demonstration records an unsigned value per caller. It is not an authenticated telemetry system.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code style="background:transparent;border:0;padding:0">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+contract ReadingLog {
+    mapping(address =&gt; uint256) public latest;
+    event ReadingRecorded(address indexed reporter, uint256 value);
+    function record(uint256 value) external {
+        latest[msg.sender] = value;
+        emit ReadingRecorded(msg.sender, value);
+    }
+    function recordThenRevert(uint256 value) external {
+        latest[msg.sender] = value;
+        emit ReadingRecorded(msg.sender, value);
+        revert("demo rollback");
+    }
+}</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>In Remix, select a Solidity 0.8.x compiler compatible with the pragma and deploy to a local simulated VM. Call record(42), then inspect latest for the sender and the transaction logs. Expect topic 0 to identify ReadingRecorded(address,uint256), topic 1 to encode the sender and the 32-byte data field to contain 42. Call recordThenRevert(99): expect failure, unchanged latest and no surviving event from that reverted call. These are expected outcomes from language semantics, not executed tests; a Solidity compiler and EVM runtime were unavailable during preparation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Raw log gas</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For a conventional EVM LOG operation, G = 375 + 375t + 8b, where t is the number of topics and b the number of bytes of log data. Here t = 2 and b = 32, so G = 1,381 gas. This excludes memory expansion, storage writes, transaction overhead and other execution costs. It is not a complete transaction fee estimate.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/solidity/comments/1tep9gv/gas_tradeoffs_between_indexed_topics_and/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/solidity/comments/1tep9gv/gas_tradeoffs_between_indexed_topics_and/
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Community discussion of topic filtering and gas trade-offs. Treat the protocol specification as authoritative.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safety and exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Events are public and cannot be used to hide secrets. An indexer should check contract address, chain identity, receipt status and confirmation policy; reconcile reorganizations before treating events as final. Avoid production deployments, real funds and private keys for this exercise.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Exercises: A. How many topics does ReadingRecorded emit? B. Can a contract directly read an old event? C. Does a reverted call retain its log? D. What is raw log gas with one topic and 64 bytes? Answers: A. Two. B. No. C. No. D. 1,262 gas. Additional reference: <a href="https://ethereum.org/developers/tutorials/logging-events-smart-contracts/">Ethereum event tutorial</a>. Featured cover is conceptual artwork.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
