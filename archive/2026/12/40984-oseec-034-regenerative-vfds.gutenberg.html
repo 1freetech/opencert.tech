@@ -1,0 +1,87 @@
+<!-- wp:paragraph -->
+<p>Open-Source Electrical Engineering • Super-fundamental curriculum • 40–50 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>When an industrial motor decelerates a heavy load, energy flows back into its drive. The question is where that energy goes. An active front end (AFE) can return electrical energy to a compatible AC supply rather than turning all of the recoverable braking energy into resistor heat.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Distinguish a diode rectifier, brake chopper and regenerative front end; explain bidirectional power flow; estimate recoverable energy and average power; and identify the limits of a harmonic-mitigation claim. Review <a href="https://bitcoinversus.tech/2026/11/21/oseec-030-vfd-braking-resistors-dc-bus-overvoltage-choppers/">braking resistors and DC bus overvoltage</a> and <a href="https://bitcoinversus.tech/2026/11/26/oseec-033-vfd-line-reactors-dc-link-chokes-harmonics/">line reactors and DC chokes</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The motor can regenerate before the supply can</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A conventional VFD converts AC into DC using a rectifier and converts DC into controlled AC for the motor. During regenerative braking, the motor and output inverter can deliver energy into the DC link. A conventional diode input bridge cannot intentionally export that energy to the AC supply. The bus voltage therefore rises unless energy is absorbed elsewhere. <a href="https://moen.nidec.com/en-US/drives/News-And-Media/Blog/Technical/Articles/2016/03/22/Basic-Principles-Of-Regenerative-Drive-Operation-Part-1">Nidec's regenerative-drive guide</a> explains the distinction between a diode input and an actively controlled input stage.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40988,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/oseec034-vfd-terminals-suyash-dwivedi.jpeg" alt="Photograph of the electrical terminal compartment of a variable-frequency drive." class="wp-image-40988" /><figcaption class="wp-element-caption">Variable-frequency drive terminals, photographed January 18, 2018, by Suyash.dwivedi. <a href="https://commons.wikimedia.org/wiki/File:Variable_Frequency_Drive_(VFD)_-_2.jpeg">Original photograph</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The photograph shows a conventional drive's connections; it does not establish that the device has a regenerative front end.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What changes with an active front end</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An AFE uses controlled semiconductor switches with line-side filtering and control to regulate DC-link voltage. A regenerative configuration permits reverse real-power flow to a compatible AC network. A brake resistor instead dissipates the energy as heat; a common DC bus may transfer it to another motoring drive. <a href="https://www.abb.com/global/en/areas/motion/drives/expertise-technology/power-regeneration">ABB's power-regeneration overview</a> describes the bidirectional supply unit. Not every low-harmonic product is necessarily configured or approved for regeneration. Check its exact ratings and instructions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=pAbTDZAgT7w","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=pAbTDZAgT7w
+</div><figcaption class="wp-element-caption">U.S. Drives and Automation Training (ABB), March 12, 2024: a technical training session comparing AFE and active filters. The AFE section begins at 18:19; comparison begins at 26:44. <a href="https://www.youtube.com/watch?v=pAbTDZAgT7w">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: recovered energy is not peak power</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Consider a hypothetical machine delivering 20 kW of electrical braking power into its DC link for 10 seconds, with a complete cycle every 60 seconds. The energy at the DC link is 200 kJ, or 0.0556 kWh. Assume the line-side regeneration path returns 90% of this energy: 180 kJ = 0.0500 kWh per cycle. Sixty identical cycles per hour would return 3.00 kWh, or 3.00 kW average. During the 10-second braking interval, the modeled returned power is 18 kW. These are illustrative assumptions, not measured drive performance or savings.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A design must account for peak power, braking duty, motor and converter losses, line receptivity and equipment ratings. The 3 kW average alone is not a valid basis for selecting an 18 kW regenerative path. Recovered energy does not automatically equal bill savings; the site's metering arrangement, other loads and tariff matter.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/PLC/comments/1pjl3z9/cable_rewind_line_using_shared_dc_bus_for/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/PLC/comments/1pjl3z9/cable_rewind_line_using_shared_dc_bus_for/
+</div><figcaption class="wp-element-caption">Community discussion of a cable rewind line and shared DC-bus regeneration. Compare the industrial scenario with the single-drive example; comments are anecdotal and are not equipment instructions. <a href="https://www.reddit.com/r/PLC/comments/1pjl3z9/cable_rewind_line_using_shared_dc_bus_for/">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Harmonics, measurement and safety</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An actively switched line stage can shape input current, but switching emissions, grid impedance, filters and loading still matter. <a href="https://automotive.eaton.com/us/en-us/products/controls-drives-automation-sensors/harmonics/mitigating-harmonics-with-vfds.html">Eaton's harmonic mitigation overview</a> distinguishes active correction and drive options. A drive-terminal current-distortion figure does not certify an entire installation. Review <a href="https://bitcoinversus.tech/2026/10/07/oseec-015-power-quality-engineering-harmonics-thd-voltage-sags-swells-transients-measurement/">power quality engineering</a> and <a href="https://bitcoinversus.tech/2026/11/20/oseec-029-safe-torque-off-sto-vfd-motor-safety-isolation/">safe torque off</a>. This is a desk exercise only: rotating machinery, stored DC-link energy and multiple power sources require approved isolation and qualified personnel. No live testing, parameter changes or wiring modifications are part of the lesson.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. At 50% of the example braking duration, with power unchanged, what energy is returned? 2. Can an ordinary diode bridge return braking energy to the AC supply? 3. Does low input current distortion guarantee site compliance? 4. Does a regenerative drive eliminate the need to assess stopping safety?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. 90 kJ, or 0.025 kWh. 2. No, not through the conventional input bridge. 3. No; assess the applicable system measurement location and conditions. 4. No; braking function and safety requirements must be evaluated separately.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em><strong>Editor’s Note:</strong> We volunteer daily to ensure the credibility of the information on this platform is Verifiably True.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.Tech publishes technology and financial journalism for informational purposes and does not provide financial, investment, or legal advice.</em></p>
+<!-- /wp:paragraph -->
