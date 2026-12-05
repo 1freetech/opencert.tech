@@ -1,0 +1,133 @@
+<!-- wp:paragraph -->
+<p>Open-Source C Programming • Foundational • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A monitoring program might receive four temperature samples today and thousands tomorrow. A fixed-size array is not always sufficient. Dynamic allocation allows a C program to obtain storage at runtime, extend it when necessary and return it when the data is no longer needed. This lesson follows <a href="https://bitcoinversus.tech/2026/12/01/osc-010-c-structures-records-member-access-value-copies-pointer-parameters/">C structures and pointer parameters</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>By the end, you should be able to distinguish automatic from allocated storage; calculate the bytes required by an array; use malloc, calloc, realloc and free; preserve the original allocation on a failed resize; and prevent arithmetic overflow, invalid access and memory leaks.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Four allocation functions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>malloc(bytes) obtains uninitialized storage. calloc(count, size) obtains storage with all bits zero. realloc(pointer, bytes) changes the size of an existing allocation and may move it; on failure for a nonzero size, the original allocation remains valid. free(pointer) releases storage; free(NULL) does nothing. These interfaces are declared in &lt;stdlib.h&gt;. Review <a href="https://www.man7.org/linux/man-pages/man3/malloc.3.html">the Linux malloc(3) manual</a> for API details and platform-specific behavior.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=xa4ugmMDhiE","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=xa4ugmMDhiE
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Harvard CS50: Dynamic Memory Allocation, an instructional short introducing runtime allocation. <a href="https://cs50.harvard.edu/x//shorts/dynamic_memory_allocation/">Course materials and alternate video player</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Capacity and byte arithmetic</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>B = n × s, where B is the required number of bytes, n is the element count, and s = sizeof(element) is the size of one element in bytes. On a system with four-byte int objects, four elements require 16 bytes; eight require 32 bytes. Use sizeof *pointer rather than assuming that an int always occupies four bytes. Before multiplying, reject n greater than SIZE_MAX / s. This is the allocation-size safeguard explained in the <a href="https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/rules/memory-management-mem/mem35-c/">SEI CERT MEM35-C rule</a>. A program must also track the number of initialized elements separately from its capacity.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: growing a telemetry buffer</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The following example builds on <a href="https://bitcoinversus.tech/2026/11/18/osc-007-c-arrays-indexing-initialization-bounds-safety-sizeof/">array indexing and bounds</a>, <a href="https://bitcoinversus.tech/2026/11/18/osc-008-c-pointer-parameters-nonce-buffers-proof-of-work-sha256/">pointer parameters</a> and <a href="https://bitcoinversus.tech/2026/11/29/osc-009-c-strings-null-termination-buffer-capacity-safe-input/">buffer capacity</a>. Four synthetic readings are preserved while capacity grows to eight. The new elements are explicitly initialized.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;assert.h&gt;
+int main(void) {
+    size_t n = 4, next = 8;
+    int *samples;
+    if (n == 0 || n &gt; SIZE_MAX / sizeof *samples) return EXIT_FAILURE;
+    samples = malloc(n * sizeof *samples);
+    if (!samples) return EXIT_FAILURE;
+    for (size_t i = 0; i &lt; n; ++i) samples[i] = (int)(i + 1);
+    if (next &lt;= n || next &gt; SIZE_MAX / sizeof *samples) {
+        free(samples); return EXIT_FAILURE;
+    }
+    int *tmp = realloc(samples, next * sizeof *samples);
+    if (!tmp) { free(samples); return EXIT_FAILURE; }
+    samples = tmp;
+    for (size_t i = n; i &lt; next; ++i) samples[i] = 0;
+    assert(samples[0] == 1 &amp;&amp; samples[3] == 4 &amp;&amp; samples[7] == 0);
+    printf("capacity=%zu, first=%d, last=%d\n", next, samples[0], samples[next-1]);
+    free(samples);
+    samples = NULL;
+    return EXIT_SUCCESS;
+}</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Compile locally with GCC or Clang and run the executable:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">cc -std=c17 -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined telemetry.c -o telemetry
+./telemetry</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>The exact example was compiled and executed with those options; its assertions passed and output was:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">capacity=8, first=1, last=0</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why a temporary pointer matters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Assigning realloc directly to samples can lose the only reference to the old allocation if the operation fails. Instead, assign to tmp, test tmp for NULL and only then update samples. If the resize succeeds, any previous alias into that storage must no longer be used. This applies even when the returned address happens to look unchanged.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/C_Programming/comments/1bc0ycg","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/C_Programming/comments/1bc0ycg
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Community discussion of realloc and dangling pointers; use the documented C behavior, not forum advice alone, as your authority.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Operational safety</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A leak can gradually exhaust a long-running monitoring service. A dangling pointer or out-of-bounds write can corrupt records or crash a process. Do not free automatic storage, free the same allocation twice, read uninitialized bytes, or use a pointer after its allocation is released. Avoid zero-size allocations and zero-size realloc in this exercise because their semantics differ across C revisions. <a href="https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/rules/memory-management-mem/mem34-c/">SEI CERT MEM34-C</a> describes valid release operations. Use synthetic data in a sandbox, not production infrastructure.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A. Calculate the allocation size for 128 eight-byte readings. B. What happens to the original allocation if realloc returns NULL for a nonzero request? C. Does malloc initialize its storage? D. Why test n &gt; SIZE_MAX / sizeof *samples? E. What happens if an old alias is dereferenced after successful realloc? F. How many elements may be read from the worked example after it initializes the new slots?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: A. 1,024 bytes. B. It remains allocated and can still be released or used. C. No. D. To avoid unsigned multiplication wrapping into a smaller allocation. E. The old alias is invalid; using it can cause undefined behavior. F. Eight elements, indexed zero through seven.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
