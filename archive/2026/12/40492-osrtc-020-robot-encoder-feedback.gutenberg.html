@@ -1,0 +1,83 @@
+<!-- wp:paragraph -->
+<p>Open-Source Robotics Technician Certification • Super-fundamental • Offline worked examples</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>An industrial robot can report a highly precise joint angle while its physical tool position is wrong. Encoder resolution, retained turn counts and the controller’s reference offset are separate properties: a technician must know which one a diagnostic screen actually represents.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Review <a href="https://bitcoinversus.tech/2026/11/28/osrtc-019-robot-positioning-accuracy-repeatability/">position accuracy and repeatability</a> and <a href="https://bitcoinversus.tech/2026/10/05/osrtc-003-robot-mastering-calibration-zero-position-encoders-reference-marks-recovery/">robot mastering and calibration</a>. By the end, calculate nominal encoder resolution, distinguish single-turn from multi-turn position, recognize invalid feedback and explain why an encoder reading does not prove physical accuracy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What the encoder measures</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An incremental encoder reports changes in position; a controller accumulates the changes from a known reference. An absolute encoder identifies a position using a position code. A single-turn absolute device distinguishes angles within a revolution; a multi-turn device also represents complete revolutions. <a href="https://www.sick.com/us/en/overview-and-application-for-encoders-and-inclination-sensors/w/encoders-definition">SICK’s encoder guide</a> explains the measurement principles. Some multi-turn devices retain turn information using a battery, while others use mechanical or energy-harvesting methods, as <a href="https://www.broadcom.com/products/motion-control-encoders/absolute-encoders">Broadcom’s absolute encoder overview</a> illustrates. Never infer the retention method solely from the word absolute.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Resolution is not accuracy</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For a hypothetical 12-bit single-turn encoder, N = 2¹² = 4,096 distinct positions. Nominal angular increment = 360° ÷ N = 0.087890625° per code. A 16-bit encoder has 65,536 positions and a nominal increment of 0.005493164° per code. These are ideal digital increments, not measured angular error. If a motor drives a hypothetical 100:1 reducer, the ideal output increment is the motor increment divided by 100; backlash, compliance and calibration uncertainty remain.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Encoder bits</th><th>Codes/turn</th><th>Degrees/code</th></tr></thead><tbody><tr><td>12</td><td>4096</td><td>0.087891</td></tr><tr><td>14</td><td>16384</td><td>0.021973</td></tr><tr><td>16</td><td>65536</td><td>0.005493</td></tr></tbody></table><figcaption class="wp-element-caption">Calculated ideal single-turn quantization; not measured robot accuracy.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Read the whole position</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For an ideal multi-turn encoder with 12 single-turn bits, a retained count of three complete turns and a within-turn code of 1,024 represents 3 × 360° + (1,024 ÷ 4,096) × 360° = 1,170° of motor rotation relative to its encoded origin. A controller additionally needs a valid reference relationship to the robot joint. A lost turn count can produce an incorrect estimate despite a plausible single-turn code.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=aSOXFyMUo3E","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=aSOXFyMUo3E
+</div><figcaption class="wp-element-caption">A third-party FANUC mastering demonstration illustrates the relationship between stored reference information and recovery after position loss. Observe terminology only; do not use the video as an authorization or service procedure. <a href="https://www.youtube.com/watch?v=aSOXFyMUo3E">Open original.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/robotics/comments/1h5rd8h","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/robotics/comments/1h5rd8h
+</div><figcaption class="wp-element-caption">Community discussion about retaining encoder position across power loss. Compare the examples with the manufacturer documentation; community comments are not equipment specifications. <a href="https://www.reddit.com/r/robotics/comments/1h5rd8h">Open original.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Technician diagnostic reasoning and safety</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Record the robot model, exact alarm, affected axis, timestamps, recent maintenance and whether the controller reports position validity. A battery warning, lost turn reference, communication fault and mechanical slip require different investigations. A repeated offset may indicate a reference error, while changed tool geometry may implicate the <a href="https://bitcoinversus.tech/2026/10/06/osrtc-004-end-effectors-tool-center-point-setup-grippers-tcp-calibration-payload-io-safe-verification/">tool center point</a>. Compare authorized maintenance history and escalate rather than clearing position alarms or changing offsets to make the display look correct.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Study recorded data only. Follow the site’s approved hazardous-energy isolation procedures and manufacturer instructions. Do not enter the robot cell, move axes, defeat safeguards or replace encoder batteries as part of the exercise. A battery replacement procedure can depend on controller design. Review <a href="https://www.osha.gov/otm/section-4-safety-hazards/chapter-4">OSHA robot safety guidance</a> and the <a href="https://bitcoinversus.tech/2026/11/15/osrtc-018-robot-safety-laser-scanner-protective-fields-ossd-reset/">protective-field lesson</a>. <a href="https://techtransfer.fanucamerica.com/tech-transfer/fanuc-multiple-mastering-methods">FANUC’s training resource</a> provides model-specific educational context.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Calculate the codes and ideal degrees per code of a 10-bit encoder. 2. A 12-bit multi-turn device reports two complete turns and code 2,048. Calculate motor rotation. 3. Can a 16-bit encoder prove that the tool tip is accurate to 0.0055°? 4. A controller reports invalid position after maintenance. Should a technician command normal production motion?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. 1,024 codes; 0.3515625° per code. 2. 720° + 180° = 900°. 3. No. Resolution is not accuracy, and motor angle is not tool pose. 4. No. Follow the approved safe-state and escalation procedure; verify position validity before any authorized return to service.</p>
+<!-- /wp:paragraph -->
