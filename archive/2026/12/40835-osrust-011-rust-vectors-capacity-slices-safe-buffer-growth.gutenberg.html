@@ -1,0 +1,127 @@
+<!-- wp:paragraph -->
+<p>Open-Source Rust Programming • Foundational • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>An infrastructure monitoring application rarely knows how many sensor readings it will receive in advance. Rust’s vector, Vec&lt;T&gt;, manages an expandable sequence while the compiler checks access and borrowing. This lesson builds on <a href="https://bitcoinversus.tech/2026/12/01/osrust-010-enums-pattern-matching-variants-payloads-exhaustive-state-handling/">enums and pattern matching</a> and connects to <a href="https://bitcoinversus.tech/2026/12/05/osc-011-c-dynamic-memory-allocation-malloc-realloc-safe-buffer-growth/">dynamic allocation in C</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Objectives and vocabulary</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Distinguish length, capacity, allocation and slice; calculate element storage; append and safely inspect readings; recognize why references cannot survive an incompatible mutation; and handle capacity allocation errors. A vector owns its elements. A slice borrows a contiguous sequence without taking ownership. Length is the number of initialized elements; capacity is the number of elements that fit before growth is needed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=yzL8aV_8Vno","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=yzL8aV_8Vno
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>JetBrains Academy live-stream lesson on Rust collections, including vectors, strings and hash maps.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Memory and capacity</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For nonzero-sized T, the element storage represented by capacity is B = C × S bytes, with C = capacity and S = size_of::&lt;T&gt;(). For a vector of u16 values with capacity 8, B = 16 bytes, excluding allocator overhead and vector metadata. If length is 5, only 10 bytes correspond to initialized elements; the remaining space cannot be read as initialized u16 values. The <a href="https://doc.rust-lang.org/std/vec/struct.Vec.html">standard-library Vec reference</a> does not promise a fixed growth multiplier.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40833,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/rust-011-ddr4-memory-photo.jpg" alt="DDR4 RAM module" class="wp-image-40833" /><figcaption class="wp-element-caption">Physical memory is the hardware underlying many allocations; the photo does not depict a particular vector layout. <a href="https://commons.wikimedia.org/wiki/File:RAM_Module_(SDRAM-DDR4).jpg">ElooKoN / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Unmodified source photograph.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: telemetry batch</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The example uses <a href="https://bitcoinversus.tech/2026/11/18/osrust-008-result-option-safe-network-challenge-parsing/">Result and Option</a> for errors and missing data, and <a href="https://bitcoinversus.tech/2026/11/07/osrust-007-slices-utf8-borrowed-text-byte-boundaries-safe-indexing/">slices</a> to pass readings without copying the collection. The five synthetic temperatures have a sum of 140 and mean of 28.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">fn average(readings: &amp;[u16]) -&gt; Option&lt;f64&gt; {
+    if readings.is_empty() { return None; }
+    let sum: u64 = readings.iter().map(|&amp;v| u64::from(v)).sum();
+    Some(sum as f64 / readings.len() as f64)
+}
+fn main() -&gt; Result&lt;(), std::collections::TryReserveError&gt; {
+    let mut readings: Vec&lt;u16&gt; = Vec::new();
+    readings.try_reserve(4)?;
+    readings.extend([24, 26, 28, 30]);
+    assert_eq!(readings.len(), 4);
+    assert!(readings.capacity() &gt;= 4);
+    assert_eq!(average(&amp;readings), Some(27.0));
+    assert_eq!(readings.get(4), None);
+    let first = readings[0]; // copy, not a retained reference
+    readings.try_reserve(1)?;
+    readings.push(32);
+    assert_eq!(first, 24);
+    assert_eq!(average(&amp;readings), Some(28.0));
+    println!("len={} average={:.1}", readings.len(),
+             average(&amp;readings).unwrap_or(0.0));
+    readings.clear();
+    assert_eq!(average(&amp;readings), None);
+    Ok(())
+}</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Save as main.rs and compile with rustc --edition=2021 -D warnings main.rs, then run the executable. Expected output (not executed in this environment):</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">len=5 average=28.0</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>The program uses try_reserve before extending and before pushing to handle allocation failures at those points. get returns None for an out-of-range index instead of panicking. clear drops the initialized elements but normally preserves the allocation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Borrowing across a possible resize</h2>
+<!-- /wp:heading -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">let mut v = vec![24, 26];
+let first = &amp;v[0];
+v.push(28);
+println!("{first}");</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>This example should be rejected by the borrow checker: the shared reference remains in use after a mutable operation on the vector. Growth could relocate elements. Copy the u16 value first, or finish using the reference before the mutation. This is not an assertion that every push relocates storage.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/learnrust/comments/1vnvtdl/can_you_verify_my_understanding_of_how_vect/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/learnrust/comments/1vnvtdl/can_you_verify_my_understanding_of_how_vect/
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Community discussion of vector resizing and reference validity. Consult the official documentation for guarantees, rather than assuming an observed allocation pattern is contractual.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A. A Vec&lt;u32&gt; has length 10 and capacity 16. How many element-storage bytes are represented by its capacity? B. What does get(10) return? C. Does reserve(4) change length? D. Why pass &amp;[u16] instead of &amp;Vec&lt;u16&gt; to the mean function? E. What happens to capacity after clear? F. Why should an infrastructure service limit batch size?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: A. 64 bytes. B. None. C. No. D. A slice permits any compatible contiguous borrowed data. E. The allocation is retained; length becomes zero. F. Bound memory consumption and reject untrusted input that might exhaust resources.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Safety: run examples locally against synthetic readings, never against a production control service. Do not use unsafe code to access uninitialized capacity. Further reading: <a href="https://doc.rust-lang.org/book/ch08-01-vectors.html">The Rust Book: Storing Lists of Values with Vectors</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
