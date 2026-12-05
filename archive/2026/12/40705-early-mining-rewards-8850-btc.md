@@ -1,22 +1,23 @@
 {
   "wordpress_id": 40705,
-  "title": "8,850 BTC in Early Bitcoin Mining Rewards Move After Years of Dormancy",
-  "url": "https://bitcoinversus.tech/2026/12/05/8850-btc-early-bitcoin-mining-rewards-dormancy-december-2026/",
+  "title": "At Least 6,950 BTC in Early Bitcoin Mining Rewards Move After Years of Dormancy",
+  "url": "https://bitcoinversus.tech/2026/12/05/early-bitcoin-mining-rewards-dormancy-december-2026/",
   "date": "2026-12-05T08:06:04",
   "status": "publish",
-  "featured_media": 40703,
+  "featured_media": 40708,
   "cover": {
     "style": "licensed authentic photography",
     "source": "https://commons.wikimedia.org/wiki/File:Transputer_and_Commodore_64_Bitcoin_miner.jpg",
     "author": "Someone Not Awful",
     "license": "CC BY-SA 4.0",
     "dimensions": [
-      4032,
-      1816
+      1200,
+      630
     ],
-    "watermark": "not applied",
-    "target_dimensions": "not 1200x630",
-    "visual_inspection": "not independently completed"
+    "watermark": "open: cover and asset downloads blocked by DNS",
+    "target_dimensions": "verified from new attachment metadata",
+    "visual_inspection": "not independently completed; signed-out OG image points to new attachment",
+    "original_media": 40703
   },
   "sources": [
     "https://onchainbeat.com/news/2026/12/arkham-s-satoshi-labeled-50-btc-matches-early-miner-wave/",
@@ -25,30 +26,42 @@
     "https://mempool.space/tx/31fa458a6a5abf63a74c832ca904f2207a56cfa6fa1c8f73ff486e1f2dd93140"
   ],
   "qa": {
-    "words": 473,
+    "words": 566,
     "internal_links": 4,
     "footer": 33935,
-    "photo": "40704 saved in content; visual rendering untested",
-    "social": "https://x.com/arkham/status/2129172963610046611; original URL corroborated by OnchainBeat; direct retrieval unsuccessful",
-    "youtube": "GmOzih6I1zs; saved; playback untested",
+    "photo": "40704 confirmed in rendered HTML; visual inspection open",
+    "social": "X URL saved and rendered content contains it; direct post retrieval failed, statement corroborated by The Defiant and BeInCrypto; interactive display open",
+    "youtube": "2013-04-09 animated Bitcoin Mining video title/date corroborated via search; iframe present in rendered content; playback open",
     "wordpress_readback": true,
-    "signed_out_access": "not yet verified",
-    "desktop_mobile_visual": "not tested",
-    "historical_multimedia_review": "incomplete",
-    "smartchart_review": "incomplete; no chart created",
-    "lieTracker_review": "incomplete",
-    "onchain_verification": "reported count attributed; raw transaction retrieval failed; not independently counted",
-    "dedup": "WordPress checked; Nairobi lab excluded as duplicate"
+    "signed_out_access": "HTTP 200; site public, old slug redirects to corrected article, title/canonical/description/og:image verified via server response",
+    "desktop_mobile_visual": "open; no interactive browser",
+    "historical_multimedia_review": "Retrospective saved-markup inspection of preceding ten Bitcoin-focused posts: 40698,40695,40691,40684,40465,40187,39987,39832,38853,38842; exact media IDs not reused. Some custom HTML media may not be captured.",
+    "smartchart_review": "targeted repository query 'mining rewards' returned no matches; comprehensive archive not reviewed",
+    "lieTracker_review": "targeted search for watermark returned no matches; comprehensive review not completed",
+    "onchain_verification": "Corrected to source-backed earlier minimum of 139 × 50 BTC = 6,950 BTC through 04:32 UTC; 177 later count could not be reverified. Raw recount remains open.",
+    "dedup": "WordPress checked; Nairobi lab excluded as duplicate",
+    "accessibility": "signed-out structure: 0 images missing alt attributes, 0 empty links; eight theme controls reported as links to nowhere"
   },
-  "rotation": "Bitcoin-only editorial override; all cursors unchanged"
+  "rotation": "Bitcoin-only editorial override; all cursors unchanged",
+  "correction_history": [
+    {
+      "original_title": "8,850 BTC in Early Bitcoin Mining Rewards Move After Years of Dormancy",
+      "original_url": "https://bitcoinversus.tech/2026/12/05/8850-btc-early-bitcoin-mining-rewards-dormancy-december-2026/",
+      "original_featured_media": 40703,
+      "updated_title": "At Least 6,950 BTC in Early Bitcoin Mining Rewards Move After Years of Dormancy",
+      "updated_url": "https://bitcoinversus.tech/2026/12/05/early-bitcoin-mining-rewards-dormancy-december-2026/",
+      "updated_featured_media": 40708,
+      "reason": "later count not reproducible or retrievable; use earlier documented minimum, not assertion original count false; preserve public correction note and prior Git history"
+    }
+  ]
 }
 
 <!-- wp:paragraph -->
-<p>A wave of transactions spending Bitcoin mining rewards from 2009 and 2010 reached 8,850 BTC on December 5, 2026, according to <a href="https://onchainbeat.com/news/2026/12/arkham-s-satoshi-labeled-50-btc-matches-early-miner-wave/">OnchainBeat’s updated blockchain analysis</a>: the tally includes 177 original 50-BTC rewards through 11:42 UTC. The report said the destination outputs had not been spent onward when checked at 11:44 UTC. The transfers do not establish that the coins were sold, stolen or controlled by Bitcoin’s pseudonymous creator.</p>
+<p>At least 6,950 BTC in original mining rewards from 2009 and 2010 moved between December 3 and December 5, 2026, according to <a href="https://onchainbeat.com/news/2026/12/139-early-bitcoin-mining-rewards-move-in-three-days/">OnchainBeat's count through 04:32 UTC on December 5</a>: the publication identified 139 previously unspent 50-BTC rewards. A later syndicated report from the same outlet describes a larger set, but its full underlying data could not be retrieved for this audit. The transfers do not establish that the coins were sold, stolen or controlled by Bitcoin's pseudonymous creator.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p>The activity accelerated on December 4. An <a href="https://onchainbeat.com/news/2026/12/139-early-bitcoin-mining-rewards-move-in-three-days/">earlier count</a> recorded 27 rewards moving on December 3 and 103 on December 4. The updated total implies another 47 on December 5 by the stated cutoff. These counts refer to original rewards, not necessarily distinct owners.</p>
+<p>The activity accelerated on December 4, when OnchainBeat counted 103 rewards moving, equivalent to 5,150 BTC. Its total is distinct from the smaller 3,400 BTC sample reported by CoinDesk using Arkham data. The counts overlap and must not be added together. Neither count establishes the number of distinct owners.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading -->
@@ -90,7 +103,7 @@ https://www.youtube.com/watch?v=GmOzih6I1zs
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Arkham addressed one particular 50-BTC transfer on December 5, saying its transaction behavior was consistent with the other early miner movements and likely attributable to that entity rather than Satoshi Nakamoto. The <a href="https://mempool.space/tx/31fa458a6a5abf63a74c832ca904f2207a56cfa6fa1c8f73ff486e1f2dd93140">transaction explorer record</a> is linked here for inspection; its raw data could not be independently retrieved during this report. Arkham’s statement is reproduced by OnchainBeat.</p>
+<p>Arkham addressed a particular 50-BTC transfer on December 5, saying its spending pattern was consistent with other early miner movements and likely attributable to another holder rather than Satoshi Nakamoto. <a href="https://thedefiant.io/news/blockchains/arkham-doubts-satoshi-moved-50-btc-mined-in-2009">The Defiant's report</a> identifies the original reward as block 30,178 and the confirmation as block 978,871. <a href="https://beincrypto.com/satoshi-wallet-50-btc-transfer-2009/">BeInCrypto reproduces Arkham's statement</a>. The <a href="https://mempool.space/tx/31fa458a6a5abf63a74c832ca904f2207a56cfa6fa1c8f73ff486e1f2dd93140">transaction explorer</a> remains linked, but independent retrieval of its raw data was unsuccessful.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:embed {"url":"https://x.com/arkham/status/2129172963610046611","type":"rich","providerNameSlug":"twitter","responsive":true} -->
@@ -104,7 +117,11 @@ https://x.com/arkham/status/2129172963610046611
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p><small>Featured photograph: <a href="https://commons.wikimedia.org/wiki/File:Transputer_and_Commodore_64_Bitcoin_miner.jpg">Transputer and Commodore 64 Bitcoin miner</a>, Someone Not Awful, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, photographed in 2022. Illustrative demonstration, not equipment identified in the current transfers.</small></p>
+<p><small>Featured photograph: <a href="https://commons.wikimedia.org/wiki/File:Transputer_and_Commodore_64_Bitcoin_miner.jpg">Transputer and Commodore 64 Bitcoin miner</a>, Someone Not Awful, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, photographed in 2022. Cropped to 1200 × 630 from the original photograph; illustrative demonstration, not equipment identified in the current transfers.</small></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Editorial correction — December 5, 2026:</strong> The original headline and opening reported 8,850 BTC (177 rewards). During re-verification we could corroborate the earlier 6,950 BTC count but could not retrieve the later full report or independently reproduce the 177-reward tally. The headline and opening now use the documented earlier minimum; this does not establish that the later count was false.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:block {"ref":33935} /-->
