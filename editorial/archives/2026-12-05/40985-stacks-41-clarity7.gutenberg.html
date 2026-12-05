@@ -1,0 +1,34 @@
+<!-- Publication #40985 | published; API rendered-content check; cover 40983 timeline fallback after image quota error; licensed CSIRO reference photograph 40980; social URL indexed but direct retrieval failed; playback, visual QA, exact watermark and comprehensive multimedia review outstanding; no rotation advanced. -->
+<!-- wp:paragraph --><p>Stacks Labs issued a <a href="https://www.stacks.co/blog/stacks-4-1-clarity-7-what-to-expect">December 3 operator bulletin</a> confirming the next mandatory Stacks network upgrade following the December 1 governance vote on SIP-046. Activation is tied to Bitcoin block 979,500, estimated to arrive around December 9. The upgrade changes contract deployment rules and the way Bitcoin deposits associated with Stacks mining are secured. It changes Stacks consensus, not Bitcoin’s consensus rules.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://twitter.com/Stacks/status/2128265214848299515","type":"rich","providerNameSlug":"twitter","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-twitter wp-block-embed-twitter"><div class="wp-block-embed__wrapper">
+https://twitter.com/Stacks/status/2128265214848299515
+</div><figcaption class="wp-element-caption">Stacks’ December 2 announcement describes the Clarity 7 and sBTC changes. The post was located in an indexed mirror; direct X retrieval was unavailable.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">The contract interface changes</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Smart contract developers will have to use Clarity 7 for new deployments. Older contracts retain their existing language version. The <a href="https://stacks.foundation/clarity7-sip">Stacks Foundation’s technical proposal</a> explains how inconsistencies between static analysis and execution motivated the change. For example, incompatible tuple structures or incorrect function argument counts could previously evade some analysis checks. Detecting these discrepancies before deployment makes contract behavior easier to reason about, although it does not eliminate application-level security risks.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Deployment tooling is particularly important. Software that constructs transactions with an explicitly selected Clarity version must instead use the unversioned deployment payload. This is an interface compatibility issue: a contract might be logically sound yet fail because the transaction format is no longer accepted. Our <a href="https://bitcoinversus.tech/2026/12/05/cardano-leios-musashi-w49-testnet-reset-december-2026/">Cardano Musashi coverage</a> illustrates a separate example of why software compatibility matters during protocol changes.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=rtTV6voyWuU","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=rtTV6voyWuU
+</div><figcaption class="wp-element-caption">Earlier discussion of building on Bitcoin using Stacks, PoX-5 and Clarity contracts. Background material, not a demonstration of the 4.1 activation.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">A different deposit authorization mechanism</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The new rules also change the Bitcoin address used for PoX-5 miner deposits. Instead of constructing the recipient from an aggregated signer public key, the software will construct a Taproot script-path deposit using the signer set and its required signature threshold. The transition occurs at the first applicable reward-cycle preparation phase after activation. This changes how authorization is represented; it is not a change to Bitcoin’s SHA-256 proof of work, and multisignature authorization alone does not establish quantum resistance. Our <a href="https://bitcoinversus.tech/2026/12/05/adam-back-bitcoin-quantum-threat-shrincs-post-quantum-signatures-december-2026/">Bitcoin signature research coverage</a> addresses that separate security question.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40980,"sizeSlug":"large","linkDestination":"none"} --><figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/stacks-41-csiro-server-racks-reference.jpg" alt="Row of server cabinets." class="wp-image-40980" /><figcaption class="wp-element-caption">Illustrative computing infrastructure, not a verified Stacks installation. <a href="https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_2042_A_row_of_computer_servers_in_a_server_rack.jpg">CSIRO / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, unmodified.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">The operational deadline is a block height</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The <a href="https://github.com/stacks-network/stacks-core/releases/tag/4.1.0">4.1.0 release notes</a>, dated November 25, require compatible node and signer binaries before the mainnet boundary. Existing 4.0.x chainstate directories remain usable, avoiding a full synchronization. Operators coming from 4.0.5 or earlier should review the database migration warning before upgrading, because older software may no longer be able to read migrated data. The package registry provides versioned container images with digest identifiers, allowing operators to pin the intended software.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Unlike a maintenance event scheduled by wall-clock time, a block-height transition follows the arrival of Bitcoin blocks. The featured timeline therefore presents December 9 as an estimate, not a guarantee. As in the <a href="https://bitcoinversus.tech/2026/12/02/ethereum-glamsterdam-hoodi-december-15-200-million-gas-limit-2026/">Ethereum Hoodi upgrade</a>, the meaningful evidence after activation will be compatible nodes continuing to process the chain. Earlier <a href="https://bitcoinversus.tech/2026/12/05/bitcoin-pacts-timestamp-collateral-quantum-vulnerable-coins-december-2026/">Bitcoin protocol research</a> provides a useful contrast between proposed changes and activated rules. Stacks 4.1 remains scheduled at publication; successful mainnet activation has not yet been established.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
