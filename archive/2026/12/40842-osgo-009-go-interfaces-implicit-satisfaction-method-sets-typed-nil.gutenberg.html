@@ -1,0 +1,140 @@
+<!-- wp:paragraph -->
+<p>Open-Source Go Programming • Foundational • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A monitoring application may obtain temperature readings from a local sensor, a remote service or a test fixture. The rest of the application should not need to understand how each source works. A Go interface specifies the behavior required by the caller. This lesson extends <a href="https://bitcoinversus.tech/2026/12/01/osgo-008-structs-methods-value-copies-pointers-receivers/">structs and receiver semantics</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Define an interface and its method set; demonstrate implicit satisfaction; substitute implementations; distinguish nil interfaces from interfaces containing typed nil pointers; and handle missing or failed readings without inventing a zero-temperature measurement.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=7Cmp8ySxauc","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=7Cmp8ySxauc
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Video: Why Go Interfaces? An instructional introduction to interface behavior and motivation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The interface contract</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An interface defines methods and their signatures. A concrete type satisfies a basic interface when its method set includes all required methods. No implements keyword is necessary. For a defined type T, its value method set includes methods with receiver T; *T includes both value and pointer receiver methods. The <a href="https://go.dev/ref/spec#Method_sets">Go specification</a> is the authoritative reference. A compile-time check such as var _ Sensor = Fixed{} documents the intended relationship without allocating a sensor for runtime use.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40837,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osgo009-nersc-rack.jpg" alt="Rear of a rack at NERSC" class="wp-image-40837" /><figcaption class="wp-element-caption">Networked servers can expose different telemetry mechanisms; a software interface can present uniform behavior to a caller. Derrick Coetzee / Wikimedia Commons, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Illustrative photo, not the lab hardware.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: a common telemetry reader</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>This example extends the <a href="https://bitcoinversus.tech/2026/11/07/osgo-005-functions-parameters-multiple-results-error-returns/">multiple return values and error handling</a> lesson. Fixed returns a synthetic temperature; Offline returns an explicit error. The report function depends only on the Sensor contract. The interface slice uses principles from <a href="https://bitcoinversus.tech/2026/11/18/osgo-006-go-arrays-slices-length-capacity-append-copy/">arrays and slices</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">package main
+
+import (
+    "errors"
+    "fmt"
+)
+
+type Sensor interface{ Read() (float64, error) }
+type Fixed struct{ Celsius float64 }
+
+func (f Fixed) Read() (float64, error) { return f.Celsius, nil }
+
+type Offline struct{}
+
+func (Offline) Read() (float64, error) { return 0, errors.New("offline") }
+
+var _ Sensor = Fixed{}
+var _ Sensor = Offline{}
+
+func report(s Sensor) string {
+    if s == nil {
+        return "missing sensor"
+    }
+    v, err := s.Read()
+    if err != nil {
+        return "error: " + err.Error()
+    }
+    return fmt.Sprintf("%.1f C", v)
+}
+func main() {
+    for _, s := range []Sensor{Fixed{24.5}, Offline{}, nil} {
+        fmt.Println(report(s))
+    }
+    var p *Fixed
+    var s Sensor = p
+    fmt.Println("typed nil interface:", s == nil)
+}</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Save as main.go. Run go vet main.go and go run main.go. Both completed successfully in the local Go environment. Actual program output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">24.5 C
+error: offline
+missing sensor
+typed nil interface: false</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The typed-nil trap</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An ordinary nil interface has no dynamic type or value. Assigning a nil *Fixed pointer to Sensor sets a dynamic type while leaving the pointer nil. The resulting interface is not equal to nil. Do not call its value-receiver Read method: dereferencing a nil pointer can panic. The <a href="https://go.dev/doc/faq#nil_error">Go FAQ</a> describes the same problem for errors. Return an explicit nil interface when there is no implementation, or design a pointer-receiver method that handles nil deliberately.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/golang/comments/1av5380","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/golang/comments/1av5380
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Community discussion of interfaces and typed-nil behavior. Treat the specification and FAQ as authoritative.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Measurement and operational safety</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For a real monitoring batch, mean temperature is T̄ = (Σ Ti) / n, where Ti is a valid reading in degrees Celsius and n is the count of valid readings. Example: 24.5 °C and 25.5 °C produce a 25.0 °C mean. A failed reading is not a measured 0 °C and must not silently enter the average. Return an error or missing-state indicator if n = 0. Use <a href="https://bitcoinversus.tech/2026/11/29/osgo-007-go-maps-key-value-comma-ok-sorted-iteration/">map lookups</a> to identify configured sensor sources. Test with synthetic values before connecting operational equipment; avoid using this demonstration as an equipment control or alarm system.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A. Does Fixed need an implements declaration? B. What happens if Read is defined only on *Fixed? C. Why is a nil *Fixed assigned to Sensor not a nil interface? D. What does report(Offline{}) return? E. Calculate the mean of 20, 22 and 24 °C, excluding one failed reading. F. How could you add an HTTP sensor without changing report?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: A. No. B. *Fixed satisfies the interface; Fixed does not. C. It contains a dynamic type. D. error: offline. E. 22 °C. F. Implement Read() (float64, error) on the new type and supply that implementation to report. Further reading: <a href="https://go.dev/tour/methods/9">A Tour of Go: Interfaces</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Cover photograph: <a href="https://commons.wikimedia.org/wiki/File:Servers_in_a_Rack.jpg">Abigor / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; cropped to 1200 × 630.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
