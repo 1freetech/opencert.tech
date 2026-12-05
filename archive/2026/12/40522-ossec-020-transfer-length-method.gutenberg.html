@@ -1,0 +1,75 @@
+<!-- wp:paragraph -->
+<p>Open-Source Semiconductor Engineering • Semiconductor characterization • Numerical laboratory exercise</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A transistor can lose current even when its channel is highly conductive: resistance at the metal–semiconductor interfaces and adjacent access regions can dominate the electrical measurement. The transfer length method (TLM) uses test structures of different spacing to separate two contributions under defined assumptions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>After completing the lesson, identify a TLM contact pair, distinguish contact resistance from sheet resistance, extract both from a linear fit, calculate an approximate specific contact resistivity, and recognize invalid assumptions. Review <a href="https://bitcoinversus.tech/2026/10/08/ossec-006-long-channel-mosfet-operation-channel-formation-linear-pinch-off-saturation-square-law/">long-channel MOSFET operation</a> and <a href="https://bitcoinversus.tech/2026/10/13/ossec-009-gate-all-around-nanosheet-electrostatics/">nanosheet electrostatics</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Resistance versus spacing</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use equally wide test strips with multiple contact spacings. The <a href="https://oxford-emat-lab.github.io/semiconductor-characterisation/tlm/">Oxford semiconductor characterization reference</a> and <a href="https://fabweb.ece.illinois.edu/lab/devices/contacts.aspx">University of Illinois contact test structures</a> explain the geometric basis. For identical ohmic contacts, uniform sheet resistance and constant width W, the ideal two-terminal total is R_total = 2R_c + R_sh × L/W. R_c is the resistance of one contact in ohms, R_sh is sheet resistance in ohms per square, and L is the gap between contacts. Use matching units for L and W.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=-ka0bqjR-Pg","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=-ka0bqjR-Pg
+</div><figcaption class="wp-element-caption">Academic Talks lecture on the transfer length method for metal–semiconductor contact resistance. Focus on the slope and intercept. <a href="https://www.youtube.com/watch?v=-ka0bqjR-Pg">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: extract the two resistances</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Assume a 10 μm-wide test strip and the following idealized readings, not measured production data. With L expressed in micrometers, the fitted slope is 10 Ω/μm and the intercept is 40 Ω.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Gap (μm)</th><th>Total resistance (Ω)</th></tr></thead><tbody><tr><td>2</td><td>60</td></tr><tr><td>4</td><td>80</td></tr><tr><td>6</td><td>100</td></tr><tr><td>8</td><td>120</td></tr><tr><td>10</td><td>140</td></tr></tbody></table><figcaption class="wp-element-caption">Synthetic teaching data, exactly linear by construction.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:image {"id":40528,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/ossec020-tlm-scatter.png" alt="Linear teaching dataset from 40 ohms at zero gap to 140 ohms at ten micrometers." class="wp-image-40528" /><figcaption class="wp-element-caption">Synthetic teaching model: slope 10 Ω/μm, intercept 40 Ω. Zero-gap point is extrapolated, not a measurement.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>R_sh = 10 Ω/μm × 10 μm = 100 Ω/□. One contact contributes R_c = 40/2 = 20 Ω. Width-normalized contact resistance is 200 Ω·μm. Under the additional long-contact approximation, equal sheet resistance beneath the contacts and between them, negligible metal resistance and uniform interfaces, L_T ≈ R_cW/R_sh = 2 μm. Then ρ_c ≈ R_sh × L_T² = 400 Ω·μm² = 4 × 10⁻⁶ Ω·cm². The transfer length characterizes current crowding near the contact edge; specific contact resistivity is not the same unit as contact resistance.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Failure modes and safe interpretation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use actual measured gap dimensions, a suitable bias range, temperature control, reference structures and repeat measurements. Non-ohmic contacts, finite contact length, asymmetry and inhomogeneous sheet resistance can invalidate a simple fit. A negative intercept is a reason to investigate the model and measurement system, not evidence of negative physical contact resistance. See the <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11924322/">published TLM reproducibility study</a>. Related lessons on <a href="https://bitcoinversus.tech/2026/10/29/ossec-013-statistical-process-control-control-charts-cp-cpk-semiconductor-drift/">process control</a> and <a href="https://bitcoinversus.tech/2026/10/25/ossec-011-backside-power-delivery-ir-drop/">IR drop</a> show how measurement quality affects engineering decisions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Semiconductors/comments/1uun2t5/how_do_i_build_a_diy_4point_probeam_i_on_the/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Semiconductors/comments/1uun2t5/how_do_i_build_a_diy_4point_probeam_i_on_the/
+</div><figcaption class="wp-element-caption">July 2026 community discussion about four-point sheet-resistance measurement and calibration. Contrast its independent voltage sensing with the two-terminal TLM experiment; forum comments are not validated procedures. <a href="https://www.reddit.com/r/Semiconductors/comments/1uun2t5/how_do_i_build_a_diy_4point_probeam_i_on_the/">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Analyze recorded data only for independent study. Actual wafer probing requires authorized equipment, ESD controls, qualified supervision, approved current compliance and facility procedures.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. A fit has a 30 Ω intercept. Find the resistance per identical contact. 2. A strip width is 20 μm and slope is 5 Ω/μm. Find sheet resistance. 3. Explain why a negative fitted intercept requires investigation. 4. When is the long-contact approximation questionable? Answers: 1. 15 Ω. 2. 100 Ω/□. 3. The assumed model or measurements may be invalid. 4. When contact length is not much larger than transfer length, or the assumed material/interface properties fail.</p>
+<!-- /wp:paragraph -->
