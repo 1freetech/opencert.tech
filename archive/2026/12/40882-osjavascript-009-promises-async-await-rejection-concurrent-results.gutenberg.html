@@ -1,0 +1,108 @@
+<!-- wp:paragraph -->
+<p>Open-Source JavaScript Programming • Foundational • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A monitoring service may request readings from several independent devices. One device may fail while the others return usable data. JavaScript promises represent the eventual outcomes of asynchronous operations, while async and await provide readable syntax for consuming those outcomes. This lesson builds on <a href="https://bitcoinversus.tech/2026/12/01/osjavascript-008-functions-parameters-return-values-callbacks-closures/">functions and callbacks</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Recognize pending, fulfilled and rejected promises; distinguish Promise.all from Promise.allSettled; use async and await with error handling; calculate a mean without treating failed requests as zero; explain why a promise does not automatically create a separate execution thread.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=2Ur9X4tUI9Y","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=2Ur9X4tUI9Y
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Tutorial: Understanding Promises and Async Await in JavaScript, including promise-chain error propagation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Promise behavior and concurrency</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An async function returns a promise. An await expression suspends that function's continuation until the awaited value settles; it does not block the entire JavaScript runtime. A rejection becomes a thrown exception at the await point. Promise.all fulfills when all inputs fulfill and rejects on the first observed rejection; it does not cancel work already started. Promise.allSettled waits for every outcome and returns an ordered array of status records. Read <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises">MDN's promise guide</a>. CPU-heavy synchronous code remains blocking unless moved to another execution context.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40874,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osjavascript009-code-photo.jpg" alt="JavaScript and HTML code on a monitor" class="wp-image-40874" /><figcaption class="wp-element-caption">Martin Vorel / <a href="https://commons.wikimedia.org/wiki/File:Programming_code.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Unmodified illustrative photograph.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: partial telemetry failure</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>This simulation reuses <a href="https://bitcoinversus.tech/2026/11/18/osjavascript-006-javascript-arrays-indexing-length-mutation-copying/">array operations</a>, <a href="https://bitcoinversus.tech/2026/11/29/osjavascript-007-javascript-objects-properties-references-shallow-copies/">object properties</a> and <a href="https://bitcoinversus.tech/2026/11/08/osjavascript-005-javascript-control-flow-conditions-loops-break-continue/">conditional control flow</a>. The simulated sensor B rejects. Valid readings A and C are 24 and 26 °C. The mean is T̄ = Σ Ti / n, where Ti is a valid measurement and n is its count. Here n = 2 and T̄ = 25 °C. A missing reading is not 0 °C.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">import assert from 'node:assert/strict';
+async function readSensor(id) {
+  if (id === 'B') throw new Error('offline');
+  return id === 'A' ? 24 : 26;
+}
+async function report(ids) {
+  const results = await Promise.allSettled(ids.map(readSensor));
+  const valid = results.filter(r =&gt; r.status === 'fulfilled').map(r =&gt; r.value);
+  return { valid: valid.length, failed: results.length - valid.length,
+    mean: valid.length ? valid.reduce((a,b) =&gt; a+b,0)/valid.length : null };
+}
+assert.deepEqual(await report(['A','B','C']), {valid:2,failed:1,mean:25});
+assert.deepEqual(await report(['B']), {valid:0,failed:1,mean:null});
+assert.deepEqual(await report([]), {valid:0,failed:0,mean:null});
+await assert.rejects(Promise.all(['A','B'].map(readSensor)), /offline/);
+console.log(JSON.stringify(await report(['A','B','C'])));</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Save as telemetry.mjs. Run node --check telemetry.mjs and node telemetry.mjs. Node.js v22.16.0 passed syntax checking and all four assertions. Actual output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">{"valid":2,"failed":1,"mean":25}</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/learnjavascript/comments/1xp3jah/why_does_await_inside_foreach_not_make_the_outer/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/learnjavascript/comments/1xp3jah/why_does_await_inside_foreach_not_make_the_outer/
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The community discussion illustrates why await inside a forEach callback does not make the outer function wait. Use a for...of loop for intentional sequential awaits, or map and an appropriate promise combinator for independent requests.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Operational considerations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>This is a deterministic simulation, not actual equipment I/O. Real requests may never settle, so set timeouts and use AbortController where the underlying API supports cancellation. Limit concurrency for large device fleets; Promise.allSettled does not impose a concurrency limit. Preserve timestamps, failed-device identifiers and error causes in production. Do not derive safety-critical decisions from a partial mean without an explicit policy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A. What does an async function return? B. Does Promise.all cancel other inputs when one rejects? C. Why does a missing reading not enter the denominator? D. What result is returned for an empty device list? E. Which combinator preserves individual outcomes? F. Does await block all JavaScript execution?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: A. A promise. B. No. C. It is not an observed measurement. D. valid=0, failed=0, mean=null. E. Promise.allSettled. F. No; it suspends its surrounding async continuation. Further reading: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled">Promise.allSettled reference</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Featured artwork is conceptual editorial illustration, not a screenshot of the example.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
