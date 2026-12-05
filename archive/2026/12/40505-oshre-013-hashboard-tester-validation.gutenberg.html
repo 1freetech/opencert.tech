@@ -1,0 +1,75 @@
+<!-- wp:paragraph -->
+<p>Open-Source Hashboard Repair Engineering • Super-fundamental • Offline diagnostic exercise</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A failed hashboard test does not necessarily establish a failed hashboard. A fixture can itself lose power, communication or its correct configuration: validating the measurement chain prevents unnecessary component replacement and misleading repair records.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Review <a href="https://bitcoinversus.tech/2026/11/01/hashboard-missing-asic-chip-diagnostics-test-fixtures-fault-localization/">missing ASIC diagnostics</a> and <a href="https://bitcoinversus.tech/2026/11/22/oshre-011-hashboard-bench-test-vs-full-miner-load-acceptance/">bench versus full-miner acceptance tests</a>. Learn to distinguish a tester fault from a board fault, use a compatible reference assembly, calculate repeatability from recorded test outcomes and document when a diagnostic result is invalid.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The tester is part of the measurement system</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A test fixture supplies or coordinates the interfaces necessary to identify chips and exchange test commands. Its power source, cables, firmware, selected board profile and host connection all affect what the technician observes. A blank screen, a communication timeout and a completed enumeration with zero chips are different observations. None independently proves a specific ASIC is defective.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=1hl_MRhEIr8","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=1hl_MRhEIr8
+</div><figcaption class="wp-element-caption">ARC tester troubleshooting demonstration: the fixture itself can fail. Observe the distinction between a tester fault and a board fault; the video is not a procedure for unsupervised energized work. <a href="https://www.youtube.com/watch?v=1hl_MRhEIr8">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Use reference results rather than assumptions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A compatible, previously validated reference board can help establish whether the test system remains capable of producing expected results. Read the approved reference records for the same board revision and test profile; a reference is not a universal standard. <a href="https://support.bitmain.com/hc/en-us/articles/360016420333-Troubleshooting-for-DR5-D5-hashboards">BITMAIN’s DR5/D5 support guidance</a> illustrates model-specific interpretation of ASIC counts. The <a href="https://d-central.tech/asic-hashboard-repair-guide/">D-Central repair overview</a> distinguishes chip enumeration from subsequent functional and frequency testing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table><thead><tr><th>Recorded trial</th><th>Reference board</th><th>Candidate board</th><th>Interpretation</th></tr></thead><tbody><tr><td>A</td><td>Expected response</td><td>Timeout</td><td>Candidate path suspect; repeat controlled test</td></tr><tr><td>B</td><td>Timeout</td><td>Timeout</td><td>Fixture or shared connection suspect</td></tr><tr><td>C</td><td>Expected response</td><td>Expected count</td><td>Enumeration only; not acceptance</td></tr></tbody></table><figcaption class="wp-element-caption">Hypothetical recorded outcomes; no live tests or model-specific pin voltages.</figcaption></figure>
+<!-- /wp:table -->
+
+<!-- wp:paragraph -->
+<p>For a fictional reference dataset, nine of ten trials returned the expected chip count. Observed success fraction = 9 ÷ 10 = 90%. A tenth failed trial warrants investigation rather than a pass based on the majority. If reference and candidate both fail in the same session, record a shared-system failure hypothesis; do not count either board as conclusively defective.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/BitcoinMining/comments/10i2b10","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/BitcoinMining/comments/10i2b10
+</div><figcaption class="wp-element-caption">An archived community discussion about selecting and using hashboard testers. Treat contributor experiences as anecdotal, not as validated hardware specifications or safety instructions. <a href="https://www.reddit.com/r/BitcoinMining/comments/10i2b10">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Record the boundaries of evidence</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Record fixture identity, software revision, board revision, test profile, timestamp, exact observed message and reference outcome. Use the <a href="https://bitcoinversus.tech/2026/11/01/oshre-005-hashboard-cable-connectors-contact-faults/">connector and cable lesson</a> to distinguish connection faults. Review the <a href="https://bitcoinversus.tech/2026/11/26/oshre-012-asic-hashboard-crc-hardware-error-counters/">CRC and hardware-error lesson</a> before interpreting a functional test. The <a href="https://support.bitmain.com/hc/en-us/articles/27245455307033-TIPS-for-Common-Scenario-of-Miners-Restart">manufacturer restart guidance</a> warns against repeated restarts under certain chip-detection faults.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For independent study use only recorded outcomes. Do not open energized supplies, bridge test points, bypass protection, attach a fixture to an energized board, or repeatedly restart suspect equipment. Qualified personnel must follow model-specific instructions, site isolation procedures and appropriate ESD controls. Refer suspected supply faults or damaged fixtures to approved repair personnel.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. A reference responds in 18 of 20 trials. Calculate the success fraction. 2. Both boards time out under the same profile. What conclusion is justified? 3. A candidate reports all expected chips. Is the board ready to ship? 4. A fixture gives inconsistent results after a software change. What records matter?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. 90%. 2. Investigate the common measurement system before condemning either board. 3. No; functional testing and authorized acceptance criteria are separate. 4. Record the previous and current fixture version, selected profile, compatible reference, timestamps and exact results.</p>
+<!-- /wp:paragraph -->
