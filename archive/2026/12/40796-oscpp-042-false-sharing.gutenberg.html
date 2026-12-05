@@ -1,0 +1,197 @@
+<!-- wp:paragraph -->
+<p><strong>Open Source C++ Programming · Super-Fundamental (042) · 35–45 minutes</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Two workers can update different counters without a data race and still make each other slower. Hardware typically maintains coherence over blocks of memory called <em>cache lines</em>, not one C++ object at a time. Adjacent counters can end up inside the same line. The previous lesson used <a href="https://bitcoinversus.tech/2026/11/26/oscpp-041-cpp20-latch-barrier-thread-coordination/">latches and barriers</a> to coordinate workers; here the barrier aligns the start of the example without fixing the data layout.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What you will learn</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Identify a plausible false-sharing layout, distinguish correctness from contention, and verify a proposed separation with object offsets. You should already be comfortable with <a href="https://bitcoinversus.tech/2026/11/20/oscpp-039-cpp20-jthread-stop-token-cooperative-cancellation/">starting and joining C++ threads</a> and <a href="https://bitcoinversus.tech/2026/11/22/oscpp-040-cpp20-atomic-wait-notify-release-acquire-thread-synchronization/">basic atomic operations</a>. Use a C++20 compiler from a local, authorized development environment. The example assumes a 64-byte boundary for illustration rather than detecting the current processor’s hardware line size.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why separate variables can contend</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A cache line is a unit of transfer and coherence. If two cores repeatedly write to different locations in the same line, a core that needs to modify that line can force a coherence exchange with another core. The updates do not logically share a counter. They do share a hardware unit. With <em>true sharing</em>, the workers access a value that is actually shared; padding cannot separate two writes to the same counter.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://upload.wikimedia.org/wikipedia/commons/6/62/Nehalem_Corei7-920_0005_after_cleaning_%2815990808944%29.jpg" alt="An Intel Core i7-920 processor with its heat spreader removed, exposing the silicon die" /><figcaption class="wp-element-caption">An exposed Intel Core i7-920 die provides physical context for a multicore processor. The photograph does not identify individual cache lines or depict the tested hardware. <a href="https://commons.wikimedia.org/wiki/File:Nehalem_Corei7-920_0005_after_cleaning_(15990808944).jpg">Fritzchens Fritz</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=JYo_4wXFdJc","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=JYo_4wXFdJc
+</div><figcaption class="wp-element-caption">Valigo’s demonstration introduces cache lines around 4:23 and shows how to inspect their addresses around 20:29.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>A race-free program is not necessarily a fast one. Conversely, separating fields does not repair a data race. Atomic operations still need to meet the program’s synchronization requirements. An independently updated counter can use relaxed ordering when it does not communicate readiness or publish other data. The <a href="https://bitcoinversus.tech/2026/11/22/oscpp-040-cpp20-atomic-wait-notify-release-acquire-thread-synchronization/">release/acquire lesson</a> explains why that choice does not transfer to a readiness flag.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Inspect the layout first</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The adjacent struct begins at a 64-byte boundary. Its two counters are checked at compile time to fit within the first 64 bytes. Each separated slot has a 64-byte alignment requirement, and the second slot starts at least 64 bytes into the object. The <a href="https://eel.is/c%2B%2Bdraft/hardware.interference">C++ draft’s interference-size provision</a> defines <code>std::hardware_destructive_interference_size</code> as an implementation-defined recommended separation. The value chosen by your toolchain is not proof of the physical line size on every deployment target.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The example keeps the same operation count and atomic operation in both runs. Joining the workers before reading their totals is the completion boundary. The relaxed increments keep each counter atomic without making either counter a signal for other memory. The earlier <a href="https://bitcoinversus.tech/2026/11/06/oscpp-037-std-packaged-task-move-only-futures-exceptions/">std::packaged_task lesson</a> shows a different approach, where a worker returns its result instead of updating a counter for each operation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>#include &lt;atomic&gt;
+#include &lt;barrier&gt;
+#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+using Raw = std::uint64_t;
+using Counter = std::atomic&lt;Raw&gt;;
+constexpr auto relaxed
+    = std::memory_order_relaxed;
+constexpr auto assumed_line = 64;
+constexpr std::uint64_t increments
+    = 100000;
+
+struct alignas(assumed_line) Adjacent {
+    Counter a{0};
+    Counter b{0};
+};
+struct alignas(assumed_line) Slot {
+    Counter value{0};
+};
+struct Separated {
+    Slot a;
+    Slot b;
+};
+
+static_assert(
+    offsetof(Adjacent, b)
+    + sizeof(Counter) &lt;= assumed_line
+);
+static_assert(
+    offsetof(Separated, b)
+    &gt;= assumed_line
+);
+
+void run(
+    const char* name,
+    Counter&amp; a, Counter&amp; b
+) {
+    std::barrier gate(3);
+    auto increment =
+        [&amp;](Counter&amp; target) {
+            gate.arrive_and_wait();
+            for (Raw i = 0;
+                 i &lt; increments; ++i) {
+                target.fetch_add(
+                    1, relaxed);
+            }
+        };
+    std::jthread first([&amp;] {
+        increment(a);
+    });
+    std::jthread second([&amp;] {
+        increment(b);
+    });
+    gate.arrive_and_wait();
+    first.join();
+    second.join();
+    std::cout &lt;&lt; name &lt;&lt; ": "
+        &lt;&lt; a.load(relaxed)
+        &lt;&lt; ' '
+        &lt;&lt; b.load(relaxed)
+        &lt;&lt; '\n';
+}
+
+int main() {
+    Adjacent adjacent;
+    Separated separated;
+    run("adjacent", adjacent.a,
+        adjacent.b);
+    run("separated", separated.a.value,
+        separated.b.value);
+    std::cout
+        &lt;&lt; "second-counter offsets: "
+        &lt;&lt; offsetof(Adjacent, b)
+        &lt;&lt; ' '
+        &lt;&lt; offsetof(Separated, b)
+        &lt;&lt; " bytes\n";
+}</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Save as <code>counters.cpp</code>. Build and run it from a terminal:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>g++ -std=c++20 -O2 -pthread \
+  -Wall -Wextra -Werror -pedantic \
+  counters.cpp -o counters
+./counters</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Observed output for the tested compiler and layout. Offsets can vary by target; each counter should still reach 100,000:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>adjacent: 100000 100000
+separated: 100000 100000
+second-counter offsets: 8 64 bytes</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshoot before optimizing</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The example measures no speed. Same-line writes may behave differently depending on whether workers run on separate physical cores, how the CPU implements atomic operations, and whether the program stays in the same socket. Padding can also increase memory footprint. When profiling your own code, compare only one change at a time, record the compiler and CPU, and repeat both layouts under the same workload. The Linux kernel’s <a href="https://docs.kernel.org/kernel-hacking/false-sharing.html">false-sharing guide</a> discusses cache-to-cache measurements and identifying contended lines. Respect host profiling permissions rather than changing system-wide settings for a lesson.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A practical alternative is to keep a plain counter local to each worker and combine the totals after joining. That removes repeated writes to shared storage during the loop. It works only when consumers do not need continuously updated totals.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40798,"sizeSlug":"full","linkDestination":"custom"} -->
+<figure class="wp-block-image size-full"><a href="https://www.linkedin.com/posts/garbuzegor_cpp-lowlatency-activity-7511079686089867264-_0Is"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/egor-garbuz-false-sharing-linkedin-excerpt.png" alt="Egor Garbuz’s LinkedIn post opens by describing a false-sharing demonstration that did not behave as expected." class="wp-image-40798" /></a><figcaption class="wp-element-caption"><a href="https://www.linkedin.com/posts/garbuzegor_cpp-lowlatency-activity-7511079686089867264-_0Is">Egor Garbuz’s experiment</a> illustrates why the loop’s exact operation matters: the difference he saw depended on whether the loop used an atomic read-modify-write or plain loads and stores. His benchmark results describe his setup, not a guaranteed speed difference. Cropped source screenshot.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Exercise:</strong> On the example target, which offsets can fall in the same 64-byte interval: 0 and 8, or 0 and 64? Would changing relaxed ordering to sequentially consistent ordering separate them?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Offsets 0 and 8 are in the same interval. Offset 64 starts the next interval on the assumed boundary. Ordering constraints do not change where an object is placed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Exercise:</strong> Replace the atomic increments with worker-local counts and a single write to each worker’s own result slot. Can the main thread read those plain results before joining?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> No, not without another synchronization mechanism. Each worker can write a separate result slot, but the main thread should wait for both joins before reading the plain results.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em><strong>Editor’s Note:</strong> We volunteer daily to ensure the credibility of the information on this platform is Verifiably True.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.Tech publishes technology and financial journalism for informational purposes and does not provide financial, investment, or legal advice.</em></p>
+<!-- /wp:paragraph -->
