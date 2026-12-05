@@ -16,3 +16,8 @@ OpenCert is the free version (`1freetech/opencert.tech`). TechCert is the backup
 ## Editorial governance — December 1, 2026
 
 [Master Recursive Learning & Content Engineer v12.0](https://github.com/1freetech/Bitcoinversus.tech/blob/main/editorial/MASTER_RECURSIVE_LEARNING_CONTENT_ENGINEER_V12.0.md). For new lesson authoring, curriculum verification and archival QA, apply v12.0 and retain established lesson identifiers, objective coverage and historical source fidelity.
+
+
+## Multimedia governance — December 4, 2026 (v13.3)
+
+Apply the [Multimedia Diversity & Anti-Monotony Protocol](editorial/MASTER_ROTATION_SYSTEM_V13.3.md) to new lessons alongside all existing curriculum, safety, authoring and archival requirements. Review the prior ten lessons in the applicable rotation, vary video creators and social platforms, require a relevant YouTube video plus a separate social embed, and verify actual reader-visible rendering and playback. Preserve both lesson cursors, identifiers and scheduling obligations.
