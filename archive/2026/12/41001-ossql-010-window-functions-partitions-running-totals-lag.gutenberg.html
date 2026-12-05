@@ -1,0 +1,108 @@
+<!-- wp:paragraph -->
+<p>Open-Source SQL Programming • Foundational • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Telemetry analysts often need to retain each individual record while calculating running totals or comparing it with a preceding observation. Window functions solve that problem without collapsing rows into a single result per group. This lesson extends <a href="https://bitcoinversus.tech/2026/12/01/ossql-009-common-table-expressions-with-named-queries-chained-results/">common table expressions</a> and <a href="https://bitcoinversus.tech/2026/11/19/ossql-007-aggregate-functions-group-by-having-count-sum-avg/">grouped aggregates</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Distinguish grouped aggregates from window functions; use PARTITION BY, ORDER BY, ROW_NUMBER, SUM and LAG; specify a deterministic row order and explicit frame; distinguish a sum of power samples from energy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Wvg4PjbMTO8","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Wvg4PjbMTO8
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Video: an extended SQL window functions tutorial, including running totals and row numbering.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Partition, order and frame</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.sqlite.org/windowfunctions.html">SQLite window-function documentation</a> explains that an aggregate window function returns a value for each row over its frame. PARTITION BY divides rows into independent groups; ORDER BY inside OVER specifies the sequence within each group. The outer ORDER BY determines presentation order. The explicit ROWS frame used here accumulates records through the current row. A default RANGE frame can include tied peers, so do not assume it is identical to ROWS.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40969,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/ossql010-nersc-front-racks.jpg" alt="Front of server racks at NERSC" class="wp-image-40969" /><figcaption class="wp-element-caption">Derrick Coetzee / <a href="https://commons.wikimedia.org/wiki/File:Front_of_server_racks_at_NERSC.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Historical contextual photograph; the example uses synthetic readings.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: rack power readings</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use the ordering principles from <a href="https://bitcoinversus.tech/2026/10/15/ossql-004-order-by-sorting-rows-asc-desc-multiple-columns-null-placement/">ORDER BY</a> and <a href="https://bitcoinversus.tech/2026/10/10/ossql-003-where-filtering-rows-conditions-and-or-not/">WHERE filtering</a>. The composite primary key makes the sample sequence unique per rack. Run in an empty local SQLite database.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code style="background:transparent;border:0;padding:0">CREATE TABLE readings (
+  rack TEXT, sample INTEGER, watts INTEGER,
+  PRIMARY KEY(rack,sample)
+);
+INSERT INTO readings VALUES
+ ('A',1,100),('A',2,150),('A',3,120),
+ ('B',1,80),('B',2,90);
+SELECT rack,sample,watts,
+ ROW_NUMBER() OVER (
+   PARTITION BY rack ORDER BY sample
+ ) AS seq,
+ SUM(watts) OVER (
+   PARTITION BY rack ORDER BY sample
+   ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+ ) AS running_sum,
+ LAG(watts) OVER (
+   PARTITION BY rack ORDER BY sample
+ ) AS previous
+FROM readings
+ORDER BY rack,sample;</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>SQLite 3.46.1: all five row assertions passed in an in-memory database. Output columns are rack, sample, watts, seq, running_sum and previous.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code style="background:transparent;border:0;padding:0">A | 1 | 100 | 1 | 100 | NULL
+A | 2 | 150 | 2 | 250 | 100
+A | 3 | 120 | 3 | 370 | 150
+B | 1 | 80  | 1 | 80  | NULL
+B | 2 | 90  | 2 | 170 | 80</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Power samples are not energy</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If each measurement represents the average power for an equal interval d in seconds, energy E = d × ΣP / 3600 Wh, where P is power in watts. At 60 seconds per interval, rack A consumes approximately 6.17 Wh. The raw sum 370 is a numerical sum of watt samples, not an energy reading. Irregular intervals require interval-specific integration. Do not feed synthetic or unvalidated data into equipment controls.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/learnSQL/comments/1tys7yh/sql_window_functions_for_data_analysts/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/learnSQL/comments/1tys7yh/sql_window_functions_for_data_analysts/
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Community example discusses running totals and ranking in analytics.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A. How many result rows remain? B. Why does B start with sequence 1? C. What is A's preceding value at sample 3? D. Why does the first LAG return NULL? E. What is the energy for B at 60-second intervals? Answers: A. Five. B. Separate partition. C. 150. D. No preceding row. E. Approximately 2.83 Wh. Cover: original technical illustration of the example.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
