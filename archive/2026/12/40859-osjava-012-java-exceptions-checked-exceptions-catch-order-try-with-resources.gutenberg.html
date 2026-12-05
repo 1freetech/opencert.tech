@@ -1,0 +1,135 @@
+<!-- wp:paragraph -->
+<p>Open-Source Java Programming • Foundational • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Monitoring applications need to distinguish a valid reading from a failed sensor, invalid text or inaccessible resource. Java exceptions make these abnormal outcomes explicit. This lesson follows <a href="https://bitcoinversus.tech/2026/12/01/osjava-011-generics-collections-type-safety-lists-sets-maps/">Java generics and collections</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Distinguish checked and unchecked exceptions; use throw, throws, try and catch; explain when finally executes; automatically close an AutoCloseable resource; preserve measurement integrity when input is invalid.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The exception contract</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A checked exception, such as IOException, generally must be caught or declared in a method's throws clause. RuntimeException and its subclasses are unchecked. Throwing transfers control to a matching handler, or propagates the exception to the caller. Catch specific subclasses before broader types. NumberFormatException extends IllegalArgumentException, so reversing those two catch clauses in the example would make the specific handler unreachable. See <a href="https://dev.java/learn/exceptions/catching-handling/">Dev.java's exception handling guide</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Jo0rGXu6tcU","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Jo0rGXu6tcU
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Dev Portal: tutorial on try/catch and try-with-resources. Review the official Java documentation alongside the video.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Resource lifetime</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The try-with-resources statement closes resources that implement AutoCloseable after the block completes, even when an exception occurs. Resources close in reverse initialization order. If work and closing both fail, the closing failure is normally attached as a suppressed exception. A finally clause is useful for other cleanup, but should not return a value or throw unnecessarily because this can obscure the original failure. Review <a href="https://dev.java/learn/java-io/reading-writing/common-operations/">Java I/O resource management</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40857,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osjava012-nersc-technician.jpg" alt="Technician using a laptop at a server rack" class="wp-image-40857" /><figcaption class="wp-element-caption">Derrick Coetzee / <a href="https://commons.wikimedia.org/wiki/File:Technician_with_laptop_working_on_server_rack_at_NERSC.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Historical illustrative photograph; not the test environment.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: valid and invalid telemetry batches</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A batch mean is T̄ = Σ Ti / n, where Ti is a valid reading in degrees Celsius and n is the number of readings. For 24 and 26 °C, T̄ = 25 °C. This deliberately strict batch parser rejects the entire batch when any reading is invalid. The program builds on <a href="https://bitcoinversus.tech/2026/11/18/osjava-007-java-methods-parameters-return-values-overloading-pass-by-value/">Java methods</a>, <a href="https://bitcoinversus.tech/2026/11/01/osjava-005-java-strings-literals-immutability-equals-length-substring/">strings</a> and <a href="https://bitcoinversus.tech/2026/11/29/osjava-010-java-interfaces-abstract-classes-default-methods/">interfaces</a>. The in-memory reader avoids production dependencies.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">import java.io.*;
+import java.util.Locale;
+public class Telemetry {
+    static double mean(String input) throws IOException {
+        double total = 0;
+        int count = 0;
+        try (BufferedReader r = new BufferedReader(new StringReader(input))) {
+            String line;
+            while ((line = r.readLine()) != null) {
+                double value = Double.parseDouble(line.strip());
+                if (!Double.isFinite(value)) throw new IllegalArgumentException("nonfinite reading");
+                total += value;
+                count++;
+            }
+        }
+        if (count == 0) throw new IllegalArgumentException("empty batch");
+        return total / count;
+    }
+    public static void main(String[] args) {
+        for (String batch : new String[]{"24\n26", "24\noffline", "", "NaN"}) {
+            try {
+                System.out.printf(Locale.ROOT, "mean=%.1f C%n", mean(batch));
+            } catch (NumberFormatException e) {
+                System.out.println("invalid numeric reading");
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            } catch (IOException e) {
+                System.out.println("read failed");
+            }
+        }
+    }
+}</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Compile and execute: javac -Xlint:all -Werror Telemetry.java, then java Telemetry. OpenJDK 21.0.12.1 successfully compiled and ran the exact source. Actual output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">mean=25.0 C
+invalid numeric reading
+empty batch
+nonfinite reading</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/learnjava/comments/1dyz0o7","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/learnjava/comments/1dyz0o7
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Community discussion on resource management and checked exceptions; the Java language documentation governs behavior.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Operational safety and limitations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Never convert failed readings to zero without a documented reason. In a real system, store timestamps, validity and error context, set input and numeric limits, and distinguish transient communication errors from permanent configuration failures. A sum of individually finite values can still overflow, so production code should bound plausible readings or use a numerically robust aggregation method. Avoid running a demonstration as an actual equipment control loop.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A. Is IOException checked? B. Why catch NumberFormatException first? C. What closes the reader? D. What does mean("20\n22") return? E. Why reject NaN? F. Why should an empty batch not produce zero?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: A. Yes. B. It is a subclass of IllegalArgumentException. C. try-with-resources. D. 21.0. E. NaN would invalidate arithmetic. F. There is no valid denominator or observed temperature.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Featured cover: AI-generated oil-painting-style editorial illustration. The pictured code is conceptual; use the tested example in this lesson.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
