@@ -1,0 +1,118 @@
+<!-- wp:paragraph -->
+<p>Open-Source Windows Command Series • Command #58 • 25–35 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Windows security events are evidence of activity, while audit policy determines which categories of activity Windows is configured to record. The read-only auditpol /get command helps administrators inspect effective audit settings before investigating missing events.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Retrieve system audit policy; narrow a report to a subcategory; distinguish success and failure auditing; interpret a synthetic CSV sample; and correlate policy with existing event evidence without changing security configuration. Review <a href="https://bitcoinversus.tech/2026/11/15/windows-command-54-wevtutil-qe-read-filter-event-logs/">event queries</a> and <a href="https://bitcoinversus.tech/2026/11/26/windows-command-57-wevtutil-ep-gp-event-publisher-metadata/">event publisher metadata</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41040,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/windows58-surface-kk-in-hk.jpg" alt="Photograph of a Microsoft Surface computer displaying the Windows 11 Start menu." class="wp-image-41040" /><figcaption class="wp-element-caption">Windows 11 computer photographed October 15, 2024, by KK IN HK. <a href="https://commons.wikimedia.org/wiki/File:Laptop_PC.jpg">Original photograph</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The original photographer blurred nonfree icons. This is platform context, not a screenshot of the exercise.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Read the current policy</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In an authorized Windows test environment, use a Command Prompt with the permissions required to read system audit policy. <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/auditpol-get">Microsoft's auditpol get reference</a> documents the syntax, including category and subcategory selectors and CSV reporting. These examples are read-only; they do not enable, disable or clear auditing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>auditpol /get /category:*</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>To narrow the output to the Logon subcategory on an English-language system:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>auditpol /get /subcategory:"Logon"</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Names can vary by display language. Discover the available names or GUIDs with the documented read-only list operation:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>auditpol /list /subcategory:* /r</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Qp805ie2gT4","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Qp805ie2gT4
+</div><figcaption class="wp-element-caption">Solvetic demonstrates the Windows auditpol utility. Focus on the read-only retrieval command; skip any configuration-changing actions. <a href="https://www.youtube.com/watch?v=Qp805ie2gT4">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Interpret the result, not just the command</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A setting of Success means successful auditable operations in that subcategory are selected; Failure means failed operations are selected; Success and Failure selects both, and No Auditing selects neither. These settings alone do not guarantee that every expected event is present, retained or forwarded. Some event types have additional prerequisites.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>Category/Subcategory       Setting
+Logon                     Success and Failure
+Process Creation          Success
+Logoff                    No Auditing</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>The preceding output is synthetic for training, not captured from Windows. Obtain a report-format view using the /r switch:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>auditpol /get /category:* /r</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>A CSV parser should use header names rather than fixed column positions, and treat localized settings carefully. Compare results against an approved baseline. Never publish actual hostnames or security policies without authorization.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Policy versus the event log</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If the approved baseline requires successful process creation auditing but a report says No Auditing, record that discrepancy for the authorized owner. If the policy matches but events are absent, investigate timing, retention, event source and collection. <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/auditpol-local-security-policy-results-differ">Microsoft explains</a> why Local Security Policy and AuditPol can display different values. Correlate with <a href="https://bitcoinversus.tech/2026/12/01/ositc-019-windows-group-policy-troubleshooting-gpresult-rsop-activityid/">Group Policy evidence</a> and <a href="https://bitcoinversus.tech/2026/11/21/ositc-016-windows-process-creation-auditing-event-4688-sysmon/">process creation events</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/WindowsServer/comments/13k9c9p","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/WindowsServer/comments/13k9c9p
+</div><figcaption class="wp-element-caption">May 2023 community discussion about inconsistent advanced audit-policy application on domain controllers. Use the report-versus-policy distinction as an investigation example; do not reproduce the commenters' configuration changes. <a href="https://www.reddit.com/r/WindowsServer/comments/13k9c9p">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Which command retrieves all system audit categories without changing policy? 2. Does Success and Failure prove a particular event exists? 3. If the console returns access denied, should you bypass permissions? 4. What does the /r switch change?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. auditpol /get /category:*. 2. No; it indicates selection, not event occurrence or retention. 3. No; obtain authorized access or escalate. 4. It displays report-format CSV rather than the ordinary human-readable listing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Verification note: command syntax checked against Microsoft Learn. Synthetic output is a teaching fixture, not native Windows execution. This lesson does not authorize any policy modifications.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em><strong>Editor’s Note:</strong> We volunteer daily to ensure the credibility of the information on this platform is Verifiably True.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.Tech publishes technology and financial journalism for informational purposes and does not provide financial, investment, or legal advice.</em></p>
+<!-- /wp:paragraph -->
