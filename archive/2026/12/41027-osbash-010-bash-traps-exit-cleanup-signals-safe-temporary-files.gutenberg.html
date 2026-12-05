@@ -1,0 +1,105 @@
+<!-- wp:paragraph -->
+<p>Open-Source Bash Programming • Foundational • Estimated study time: 45 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>An infrastructure diagnostic script may create temporary reports before collecting a result. If a command fails or the operator interrupts the script, those reports should not silently accumulate. Bash traps provide a controlled cleanup path. This lesson extends <a href="https://bitcoinversus.tech/2026/11/29/osbash-008-bash-pipelines-pipefail-pipestatus-reliable-error-handling/">pipeline error handling</a> and <a href="https://bitcoinversus.tech/2026/11/30/osbash-009-bash-arrays-indexed-associative-keys-safe-expansion/">safe expansion</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Create a private temporary workspace; register an EXIT trap; preserve exit status; handle INT and TERM; distinguish recoverable termination from signals that cannot be trapped; test cleanup without touching production files.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Tjbfe9dsGFU","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Tjbfe9dsGFU
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Tutorial: using Bash trap to clean up temporary files when a script exits.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Traps and exit status</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.gnu.org/software/bash/manual/bash.html#Bourne-Shell-Builtins">GNU Bash manual</a> documents trap. EXIT runs when the shell exits normally or through a handled exit path. INT and TERM may be trapped, while SIGKILL and SIGSTOP cannot. The conventional status for signal-driven termination is 128 + s, where s is the signal number: INT is 130, TERM is 143. Here the script explicitly chooses those statuses. Capture $? before other commands change it. The <a href="https://www.gnu.org/software/coreutils/manual/html_node/mktemp-invocation.html">GNU mktemp reference</a> explains secure temporary creation; a predictable filename is not an equivalent substitute.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41014,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osbash010-keyboard.jpg" alt="Black computer keyboard" class="wp-image-41014" /><figcaption class="wp-element-caption">Joe lope / <a href="https://commons.wikimedia.org/wiki/File:Computer_keyboard.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Contextual photograph.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: a temporary diagnostic report</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The cleanup function uses <a href="https://bitcoinversus.tech/2026/11/08/osbash-006-bash-functions-arguments-scope-exit-codes/">function scope and exit codes</a> and <a href="https://bitcoinversus.tech/2026/10/15/osbash-003-variables-expansion-assignment-parameter-expansion-quoting-environment-command-substitution/">parameter expansion and quoting</a>. Save as osbash010.sh. It creates its own directory and deletes only that path. Do not adapt the deletion command to accept an untrusted path or run it with elevated privileges.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">#!/usr/bin/env bash
+set -u
+work=$(mktemp -d) || exit 1
+cleanup() {
+    local status=$?
+    trap - EXIT
+    rm -rf -- "$work" || { printf 'cleanup failed\n' &gt;&amp;2; (( status != 0 )) || status=1; }
+    exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+printf 'workspace=%s\n' "$work"
+printf '%s\n' 'synthetic reading: 25 C' &gt; "$work/report" || exit 1
+case ${1:-ok} in
+    ok) cat -- "$work/report" || exit 1 ;;
+    fail) exit 7 ;;
+    term) kill -TERM "$$" ;;
+    int) kill -INT "$$" ;;
+    *) exit 2 ;;
+esac</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Local Bash 5.2.37: syntax check passed. Five execution tests confirmed the exit status and that the printed temporary directory no longer existed. Results: ok = 0; fail = 7; term = 143; int = 130; invalid = 2. Tests used synthetic data and local subprocesses.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/bash/comments/1rlrlom/stop_leaving_temp_files_behind_when_your_scripts/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/bash/comments/1rlrlom/stop_leaving_temp_files_behind_when_your_scripts/
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Community discussion of EXIT cleanup hooks. The GNU manual remains authoritative.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Operational limits</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The trap cannot guarantee cleanup after power failure, SIGKILL or all shell crashes. A signal while Bash waits on an external process can also be delayed. Production services need retention policies, independent recovery and bounded temporary storage. Never delete arbitrary directories. The example does not run against real infrastructure. Its cleanup reports failure and preserves an existing nonzero exit status.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A. Why call mktemp before installing the trap? B. Why save $? immediately? C. What status does TERM produce here? D. Can SIGKILL trigger the trap? E. What is the local pass rate? Answers: A. Establish a valid private path first. B. Later commands change it. C. 143. D. No. E. Five of five, or 100% for these cases only.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Cover: <a href="https://commons.wikimedia.org/wiki/File:IBM_3151_terminal.jpg">historical IBM 3151 terminal photograph</a>, Siddharth Patil / Wikimedia Commons, CC0; screen shows FreeBSD rather than the Bash example. Cropped to 1200 × 630.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
