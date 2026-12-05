@@ -1,0 +1,83 @@
+<!-- wp:paragraph -->
+<p>Open-Source PCB Engineering • Super-fundamental curriculum • 35–45 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A fine-pitch circuit board can pass a connectivity test and still be difficult to assemble: an open plated via inside a solderable land can draw molten solder away from the intended joint. Via-in-pad routing solves real density and electrical problems, but the designer must specify a compatible fabrication and assembly process.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Identify open, tented, plugged, and filled-and-capped vias; explain solder wicking; calculate illustrative hole volume; and prepare a fabrication handoff that distinguishes signal lands from exposed thermal pads. Review <a href="https://bitcoinversus.tech/2026/10/24/ospcb-002-pads-vias-through-holes/">pads and vias</a> and <a href="https://bitcoinversus.tech/2026/11/20/ospcb-009-pcb-assembly-bom-pick-place-solder-paste-stencil/">assembly and stencil basics</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why the via is inside the land</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A conventional dogbone escape uses a short trace to reach a nearby via. Moving that via into the land can free routing space beneath a ball-grid array (BGA) or shorten a connection to a reference plane. But a plated hole can wet with molten solder during reflow. Depending on geometry, wetting and available solder, this can reduce joint volume or contribute to voids. The <a href="https://resources.altium.com/p/dfm-guidebook">Altium manufacturing guide</a> recommends copper-capped vias in solderable pads. The previous <a href="https://bitcoinversus.tech/2026/11/22/ospcb-012-microvia-cracks-latent-failures-thermal-cycling-hdi/">microvia reliability lesson</a> addresses a different mechanism: interconnect cracking.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Ju2mdXo9aEE","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Ju2mdXo9aEE
+</div><figcaption class="wp-element-caption">Altium Academy PCB Design Office Hours: Zach Peterson answers via-in-pad questions, including filled through-hole versus dogbone microvia cost at 4:13. Compare the design alternatives rather than treating a single process as universal. <a href="https://www.youtube.com/watch?v=Ju2mdXo9aEE">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Specify the actual via construction</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An open via exposes the hole; a tented via is covered with solder mask; plugging introduces material into the hole. A filled-and-capped via is filled and plated over to provide a solderable surface when specified. These terms are not interchangeable. <a href="https://jlcpcb.com/help/article/pcb-via-covering">JLCPCB’s fabrication guide</a> distinguishes resin-filled copper-capped vias from copper-paste-filled options. Nonconductive fill does not eliminate the electrical path through the plated barrel. Confirm the actual material, planarization, copper cap, finish and permitted geometry with the chosen fabricator.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40909,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/ospcb014-filled-vias-phiarc.jpg" alt="Macro photograph of filled vias and surface-mount components on a green circuit board with a one-millimeter scale." class="wp-image-40909" /><figcaption class="wp-element-caption">Real filled vias on an assembled board, photographed by Phiarc, March 2023. <a href="https://commons.wikimedia.org/wiki/File:Filled_vias.jpg">Original photograph</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; no alteration. Surface appearance alone does not establish the internal fill material or cap thickness.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: how much space is in the hole?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Approximate an empty finished through-hole as a cylinder: V = π(d/2)²L, where d is finished internal diameter and L is hole length. For d = 0.20 mm and L = 1.60 mm, V ≈ 0.0503 mm³. A hypothetical 0.30 mm diameter sphere has volume πD³/6 ≈ 0.0141 mm³. The hole volume is about 3.56 times the sphere volume. This is a geometric comparison, not a prediction of solder loss: real solder balls, paste, wetting, trapped gas, temperature, and capillary behavior determine the joint.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/PrintedCircuitBoard/comments/1j5r3tu","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/PrintedCircuitBoard/comments/1j5r3tu
+</div><figcaption class="wp-element-caption">March 7, 2025: a community reflow experiment reports solder depletion at small component lands with uncapped vias. The photographs and discussion illustrate a possible failure mode, not a controlled qualification experiment. <a href="https://www.reddit.com/r/PrintedCircuitBoard/comments/1j5r3tu">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Design review and safety</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Mark the specific vias requiring fill and plating on the fabrication drawing. Confirm the accepted drill data, fabrication notes, pad openings and finish with both fabricator and assembler. A successful design-rule check does not confirm manufacturing capability. See <a href="https://bitcoinversus.tech/2026/11/14/ospcb-008-kicad-10-drc-gerber-drill-fabrication-handoff/">fabrication handoff</a> and <a href="https://bitcoinversus.tech/2026/11/21/ospcb-010-aoi-xray-in-circuit-functional-testing/">inspection and testing</a>. X-ray and cross-section evidence can complement electrical tests; acceptance limits are package- and process-specific. Large exposed thermal pads sometimes permit open thermal vias under a qualified package-specific assembly design; do not automatically apply a fine-pitch signal-land rule to them. Perform this exercise on drawings or a disposable CAD project, not energized equipment. Reflow and destructive inspection require approved equipment, ventilation, supervision and ESD controls.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Halve the finished hole diameter at constant length. What happens to volume? 2. Is tenting equivalent to copper capping? 3. Why can a continuity test miss a solder-joint weakness? 4. Who approves the via construction and inspection criteria?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. Volume becomes one quarter. 2. No; solder mask and plated copper serve different functions. 3. Present electrical connection does not establish joint geometry or long-term reliability. 4. The designer, fabricator and assembler agree on the applicable package and product requirements.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em><strong>Editor’s Note:</strong> We volunteer daily to ensure the credibility of the information on this platform is Verifiably True.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.Tech publishes technology and financial journalism for informational purposes and does not provide financial, investment, or legal advice.</em></p>
+<!-- /wp:paragraph -->
