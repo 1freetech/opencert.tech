@@ -1,0 +1,69 @@
+<!-- wp:paragraph -->
+<p>A PCI Express slot can be long enough for an x16 card yet expose fewer electrical lanes. It can also carry all sixteen lanes while supporting only one or two independent links. Understanding that difference helps explain why a passive four-drive M.2 carrier can detect only one SSD even when every connector appears physically compatible.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What bifurcation actually changes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>PCIe lanes carry serialized data in both directions. A link combines one or more lanes between two endpoints. Bifurcation divides a supported host lane group into multiple independent links, such as x8/x8 or x4/x4/x4/x4. The <a href="https://edc.intel.com/content/www/us/en/design/ipla/software-development-platforms/client/platforms/alder-lake-desktop/12th-generation-intel-core-processors-datasheet-volume-1-of-2/001/pci-express-support/">Intel 12th-generation desktop processor datasheet</a> documents x16 and x8/x8 arrangements for its sixteen-lane interface, but not four x4 links on that interface. A physical connector does not establish which arrangements the processor and motherboard support.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=W5IoC7R_JLQ","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=W5IoC7R_JLQ
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>An independent demonstration of NVMe RAID, platform lanes, bifurcation and storage performance. Its benchmarks apply to the tested hardware, not every platform.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Passive carriers versus PCIe switches</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A passive carrier routes individual lane groups to SSD connectors. It cannot create additional root ports. A board with an active PCIe switch instead provides downstream ports behind a shared upstream connection; switch-based cards may operate without host bifurcation, subject to hardware and firmware compatibility. They add cost, power consumption and possible contention. <a href="https://www.asus.com/us/support/faq/1037507/">ASUS's motherboard compatibility guidance</a> lists supported lane arrangements and drive counts for its Hyper M.2 cards.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40896,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/pcie-bifurcation-motherboard-lanes.jpg" alt="Motherboard connectors with annotated electrical lane labels" class="wp-image-40896" /><figcaption class="wp-element-caption">Physical slot length and electrical lane count can differ. Sayeen / <a href="https://commons.wikimedia.org/wiki/File:PCie_lanes.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Historical image, original annotation retained.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Calculating theoretical bandwidth</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For PCIe 4.0, each lane transfers 16 GT/s using 128b/130b encoding. One-direction coded-data ceiling = 16 × 128/130 × L / 8 GB/s, where L is the lane count. An x4 link gives approximately 7.88 GB/s; x16 gives approximately 31.51 GB/s. Four independent x4 links can therefore have the same combined coding-layer ceiling as one x16 link of the same generation. Protocol overhead, SSD performance, shared upstream paths, thermals and workload reduce observed transfer rates; these values are not measured SSD throughput.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/homelab/comments/1f9xa79","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/homelab/comments/1f9xa79
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>A homelab discussion describes a case where a server recognized additional NVMe drives after a bifurcation setting changed. This is an anecdotal troubleshooting example, not universal configuration guidance.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How to diagnose missing drives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Check the board manual and CPU specification before buying a carrier. Determine slot wiring, supported bifurcation settings, sharing with GPU or M.2 connectors, and whether the adapter contains an active switch. On Linux, lspci -tv shows the device tree and lspci -vv can expose negotiated link speed and width. NVMe enumeration does not establish that a device reaches its advertised performance. Power down and follow ESD precautions before changing non-hot-swappable hardware. Avoid changing production firmware settings without a maintenance plan.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This distinction also explains why <a href="https://bitcoinversus.tech/2026/10/12/microchip-64-lane-pcie-6-switch-ai-data-centers/">PCIe switch silicon</a>, <a href="https://bitcoinversus.tech/2026/11/05/astera-labs-q3-2026-revenue-154-scorpio-320-lane-switch-volume/">high-lane-count switches</a>, <a href="https://bitcoinversus.tech/2026/11/22/supermicro-pcie6-petascale-393-pb-2u-ai-storage-epyc-9006-2026/">dense flash storage servers</a> and <a href="https://bitcoinversus.tech/2026/10/12/astera-labs-unveils-orion-rack-for-up-to-160-gpus/">GPU scale-up fabrics</a> address topology, not just connector counts. A working storage design starts with the number of independent links required, the lanes available, and the upstream bandwidth shared by those links.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Featured cover: original conceptual editorial illustration of a hypothetical x16 host divided into four x4 links. It is not a board-specific wiring diagram.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
