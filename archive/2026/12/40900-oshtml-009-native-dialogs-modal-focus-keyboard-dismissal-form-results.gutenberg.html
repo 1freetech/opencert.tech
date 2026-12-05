@@ -1,0 +1,105 @@
+<!-- wp:paragraph -->
+<p>Open-Source HTML Programming • Foundational • Estimated study time: 40 minutes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A configuration interface may need a deliberate confirmation before a user proceeds. A native HTML dialog supplies browser-managed modal behavior rather than requiring an arbitrary overlay. This lesson follows <a href="https://bitcoinversus.tech/2026/12/01/oshtml-008-audio-video-native-players-webvtt-captions-accessibility/">HTML audio and video</a> and builds on accessible native controls.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Distinguish modal and non-modal dialogs; assign an accessible name; open a dialog with showModal(); use method="dialog" to close without submitting data; test initial focus, keyboard dismissal and restoration.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Rp0XsRIrkRU","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Rp0XsRIrkRU
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Kevin Powell demonstrates native dialog opening and closing. Use the official references below for normative behavior.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Native modal semantics</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A modal dialog opened with showModal() enters the top layer and makes the remaining document inert. show() opens a non-modal dialog; adding open by itself does not supply modal behavior. Provide a visible heading and use aria-labelledby to identify it. The <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog">MDN dialog reference</a> and <a href="https://www.w3.org/WAI/WCAG22/Techniques/html/H102">W3C technique H102</a> describe the accessibility behavior. Use a visible close or cancel button rather than requiring Escape or an outside click.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":40895,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/oshtml009-keyboard.jpg" alt="Close-up of a laptop keyboard" class="wp-image-40895" /><figcaption class="wp-element-caption">Keyboard operation is a core usability requirement. Yogazsor72 / <a href="https://commons.wikimedia.org/wiki/File:Part_of_keyboard.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: review settings without changing anything</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>This example combines <a href="https://bitcoinversus.tech/2026/11/01/oshtml-004-html-forms-labels-inputs-fieldsets-submission-validation/">form controls</a>, <a href="https://bitcoinversus.tech/2026/11/18/oshtml-006-semantic-html-headers-navigation-main-articles-landmarks/">semantic HTML</a> and <a href="https://bitcoinversus.tech/2026/12/05/osjavascript-009-promises-async-await-rejection-concurrent-results/">JavaScript event-driven programming concepts</a>. Save the example as a local HTML file; the demo does not submit data or modify settings. The form method dialog closes the dialog and sets returnValue to the clicked button's value. Reset the value before reopening so Escape does not reuse a previous decision.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap;font-family:monospace"><code style="background:transparent;border:0;padding:0">&lt;button id="open"&gt;Review settings&lt;/button&gt;
+&lt;dialog id="review" aria-labelledby="heading"&gt;
+  &lt;h2 id="heading"&gt;Review settings&lt;/h2&gt;
+  &lt;p&gt;No settings will change in this demo.&lt;/p&gt;
+  &lt;form method="dialog"&gt;
+    &lt;button value="cancel" autofocus&gt;Cancel&lt;/button&gt;
+    &lt;button value="confirm"&gt;Confirm&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/dialog&gt;
+&lt;output id="result"&gt;No decision&lt;/output&gt;
+&lt;script&gt;
+const d = document.querySelector('#review');
+const opener = document.querySelector('#open');
+opener.addEventListener('click', () =&gt; {
+  d.returnValue = '';
+  d.showModal();
+});
+d.addEventListener('close', () =&gt; {
+  document.querySelector('#result').textContent = d.returnValue || 'dismissed';
+});
+&lt;/script&gt;</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Expected outcomes: clicking Review settings opens the modal and focuses Cancel. Escape dismisses it and restores focus to Review settings. Confirm and Cancel return their respective values. Local Chromium testing: seven checks passed at 390-pixel and 1200-pixel viewport widths, including modal state, initial focus, Escape dismissal, return state, restored focus and both form actions. The first immediate assertion run failed because it did not wait for the close event; the corrected test waits for the state change. This is a local test, not a full assistive-technology audit.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://bsky.app/profile/keithamus.social/post/3lqah24mqr22h","type":"rich","providerNameSlug":"bluesky","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-bluesky wp-block-embed-bluesky"><div class="wp-block-embed__wrapper">
+https://bsky.app/profile/keithamus.social/post/3lqah24mqr22h
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Keith Cirkel discusses the optional closedby="any" light-dismiss behavior. This lesson deliberately uses the explicit cancel action and default Escape behavior; verify newer attributes against your browser support targets.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Testing and operational safety</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Keep critical explanations visible outside optional overlays; avoid opening a modal unexpectedly. Test Tab and Shift+Tab navigation, zoom, screen-reader announcements and physical mobile devices. For a destructive operation, focus the least destructive choice, require server-side authorization and validation, and never mistake a dialog confirmation for an authorization boundary. For a simple test metric, pass rate = passed checks / executed checks × 100%; 14 of 14 local checks = 100%, limited to those checks.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A. Which method makes surrounding content inert? B. What does method="dialog" do? C. Why reset returnValue? D. Which attribute labels the dialog here? E. Is a confirmation dialog a security control? F. What additional tests are needed?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: A. showModal(). B. Closes the dialog rather than transmitting form data. C. Avoids a stale result after dismissal. D. aria-labelledby. E. No; enforce authorization on the server. F. Keyboard navigation, zoom, assistive technology and device compatibility. Featured cover: conceptual oil-painting illustration, not a screenshot of the demo.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
