@@ -1,0 +1,105 @@
+<!-- wp:paragraph -->
+<p>Open-Source Python • OSPython.052 • 30–40 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>When a Linux service keeps a log file open, renaming the file does not automatically redirect its writes. A pathname and an open file descriptor are different things. Python's WatchedFileHandler detects replacement of the file and reopens it on a subsequent log emission, allowing an external rotation utility to manage retention.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Distinguish pathnames and inodes, compare application-owned and external rotation, reproduce a rename-and-create sequence in a temporary directory, and verify that later messages reach the new file. Review <a href="https://bitcoinversus.tech/2026/10/07/ospython-029-logging-to-files-with-filehandler/">FileHandler</a> and <a href="https://bitcoinversus.tech/2026/10/07/ospython-030-rotating-log-files-with-rotatingfilehandler/">RotatingFileHandler</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why an open descriptor survives a rename</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>On a Unix-like system, renaming a file changes its directory entry, not the identity of an existing open file. A normal file handler can continue appending to the renamed file. <a href="https://docs.python.org/3/library/logging.handlers.html#watchedfilehandler">Python's documentation</a> explains that WatchedFileHandler checks device and inode identity before emitting a record. When replacement is detected, it closes the old stream and opens the original pathname again. It does not schedule rotations, compress archives or implement retention. This handler is intended for Unix/Linux rather than Windows.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=wFbmPhSnM5Y","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=wFbmPhSnM5Y
+</div><figcaption class="wp-element-caption">Tech Tutorials: David McKone demonstrates configuring Linux logrotate. Use the tutorial to understand the external rotation process; the laboratory below does not change system configuration. <a href="https://www.youtube.com/watch?v=wFbmPhSnM5Y">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:image {"id":41150,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/ospython052-linux-laptop-kowalski7cc.jpg" alt="Linux laptop during Linux Day Milano" class="wp-image-41150" /><figcaption class="wp-element-caption">Kowalski7cc, October 22, 2022, <a href="https://commons.wikimedia.org/wiki/File:Hacker_typing_on_a_Linux_laptop_full_of_stickers.jpg">original photograph</a>, CC0. Linux workstation context, not a photograph of the test.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Executable lab: rename, replace, and emit</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Run the following example with Python on an authorized Unix-like test system. It creates and removes only its own temporary directory. The two writes bracket an external-style rotation; no privileged commands or live service logs are involved.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>import tempfile, pathlib, logging, logging.handlers
+
+with tempfile.TemporaryDirectory() as d:
+    p = pathlib.Path(d) / 'app.log'
+    old = p.with_suffix('.log.1')
+    h = logging.handlers.WatchedFileHandler(p, encoding='utf-8')
+    l = logging.getLogger('rotation_lab')
+    l.handlers = [h]
+    l.propagate = False
+    l.setLevel(logging.INFO)
+    try:
+        l.info('before')
+        inode = p.stat().st_ino
+        p.rename(old)
+        p.touch()
+        assert p.stat().st_ino != inode
+        l.info('after')
+        assert old.read_text() == 'before\n'
+        assert p.read_text() == 'after\n'
+        print('3 assertions passed')
+    finally:
+        h.close()
+        l.removeHandler(h)</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Native execution in Python 3.13.5 on Linux verified three assertions: the replacement inode differs, the archived file contains only before, and the replacement contains only after. The lab models rename-and-create; it does not run logrotate itself.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Operational boundaries</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A copy-and-truncate rotation normally retains the original inode, so it is not the same detection mechanism. It can also lose entries during the copy/truncate interval. Check the external utility's configuration, permissions, ownership and application error handling. Avoid two independent mechanisms rotating the same file. Multiprocess coordination is a separate problem; see <a href="https://bitcoinversus.tech/2026/10/12/ospython-038-multiprocessing-logging/">multiprocessing logging</a> and <a href="https://bitcoinversus.tech/2026/11/15/ospython-048-logging-shutdown-handler-flush-file-cleanup/">handler shutdown and cleanup</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/linuxadmin/comments/mfxc5x","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/linuxadmin/comments/mfxc5x
+</div><figcaption class="wp-element-caption">March 2021 administrator discussion about logrotate, open file references and copytruncate. Treat the comments as practical context rather than an approved configuration. <a href="https://www.reddit.com/r/linuxadmin/comments/mfxc5x">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Who schedules rotation? 2. Which file receives after? 3. Does a rename alone close the descriptor? 4. Is the handler a guarantee of lossless concurrent rotation?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. An external tool or process. 2. The newly created app.log. 3. No. 4. No; assess permissions, timing and concurrency separately.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em><strong>Editor’s Note:</strong> We volunteer daily to ensure the credibility of the information on this platform is Verifiably True.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.Tech publishes technology and financial journalism for informational purposes and does not provide financial, investment, or legal advice.</em></p>
+<!-- /wp:paragraph -->
