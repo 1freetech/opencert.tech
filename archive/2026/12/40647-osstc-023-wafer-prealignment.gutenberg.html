@@ -1,0 +1,89 @@
+<!-- wp:paragraph -->
+<p>Open-Source Semiconductor Technician • Wafer handling and equipment diagnostics • 35–45 minutes</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A wafer may reach a processing tool intact but still be incorrectly positioned: its center can be offset from the handling system, or its orientation notch can point in the wrong direction. A wafer pre-aligner establishes both a center reference and angular orientation before subsequent handling. This lesson explains how to interpret a simplified edge-sensor trace without operating production equipment.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Distinguish centering from angular orientation, identify a notch in an edge trace, calculate a simplified center offset, and recognize when an alignment fault needs escalation. Review <a href="https://bitcoinversus.tech/2026/10/04/osstc-002-wafer-handling-foups-automated-material-flow-basics/">wafer handling and FOUPs</a>, <a href="https://bitcoinversus.tech/2026/10/12/osstc-008-semiconductor-metrology-inspection-basics/">metrology</a> and basic coordinate geometry.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Two independent alignment measurements</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A rotating wafer can be observed by an optical edge sensor. Away from its notch, the measured edge position varies as an off-center wafer rotates. The notch or flat provides a separate angular reference. <a href="https://nidecgenmark.com/products/tool-automation/substrate-alignment/standalone-prealigner/">Nidec Genmark’s pre-aligner documentation</a> describes measuring displacement and orientation, calculating compensation, and orienting the wafer. Equipment may implement compensation differently; do not assume every pre-aligner moves the wafer mechanically in the same way.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Gkbt7RC949I","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Gkbt7RC949I
+</div><figcaption class="wp-element-caption">SinceVision’s SE1 sensor demonstration illustrates optical edge detection, wafer centering and notch sensing. Manufacturer demonstration, not an independent accuracy test. <a href="https://www.youtube.com/watch?v=Gkbt7RC949I">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: estimating an offset</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For a nearly circular wafer with a small center displacement relative to its radius, an idealized edge signal is r(θ) ≈ R + x cos θ + y sin θ. R is nominal radius; x and y are center-offset components in the chosen coordinate convention. All distances below are millimeters. Exclude notch samples and edge defects from the circle estimate.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For a fictional 300 mm wafer, four valid edge readings at 0°, 90°, 180° and 270° are 150.12, 150.05, 149.88 and 149.95 mm. Then x ≈ (150.12 − 149.88)/2 = 0.12 mm and y ≈ (150.05 − 149.95)/2 = 0.05 mm. The offset magnitude is √(0.12² + 0.05²) = 0.13 mm, or 130 μm. These are synthetic values, not a universal tolerance.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>If the detected notch is at 92° and the requested orientation is 90°, the shortest signed correction is −2° in this example’s convention. Actual direction, acceptable limits and whether to correct or reject depend on the tool’s coordinate system and approved specifications.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Pre-alignment is not lithographic overlay</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.epfl.ch/research/facilities/cmi/equipment/photolithography/asml-pas-5500-350c/">EPFL lithography equipment reference</a> distinguishes optical edge pre-alignment from later mark sensing. Fine alignment registers the wafer pattern to the exposure system. A centered wafer can still have pattern alignment error. See the <a href="https://bitcoinversus.tech/2026/10/13/osstc-009-photolithography-equipment-basics/">photolithography equipment lesson</a> for context.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=v9Pg92cdJa4","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=v9Pg92cdJa4
+</div><figcaption class="wp-element-caption">ASML’s High-NA EUV wafer-stage explanation describes the separate task of fine alignment and leveling. Compare this downstream operation with the preceding edge-sensing demonstration. <a href="https://www.youtube.com/watch?v=v9Pg92cdJa4">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/ElectricalEngineering/comments/wa98wb","type":"rich","providerNameSlug":"reddit","responsive":true,"className":""} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/ElectricalEngineering/comments/wa98wb
+</div><figcaption class="wp-element-caption">Community discussion of coarse notch alignment versus fine pattern alignment. Use the institutional reference above to evaluate claims; comments are not approved equipment procedures. <a href="https://www.reddit.com/r/ElectricalEngineering/comments/wa98wb">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Diagnostic workflow and safety</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In an authorized read-only log review, record the wafer type, tool ID, commanded orientation, observed edge profile, fault code and relevant calibration history. Repeated irregular readings may reflect edge damage, optical contamination, an unsuitable sensor configuration or handling problems. Compare with approved reference data. Follow facility ESD, contamination, safeguarding and isolation procedures; never defeat interlocks, touch a moving wafer or improvise calibration. Review <a href="https://bitcoinversus.tech/2026/10/27/osstc-013-particle-contamination-process-chambers/">particle contamination</a> before interpreting an optical fault.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice and answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Opposite readings differ by 0.20 mm: estimate that axis offset. 2. Offsets are 0.03 and 0.04 mm: calculate magnitude. 3. Why exclude the notch from the circular fit? 4. Why does a centered wafer not guarantee overlay accuracy?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. 0.10 mm. 2. 0.05 mm or 50 μm. 3. The notch is an intentional noncircular feature and can bias the estimate. 4. Fine pattern registration is a distinct measurement with its own sources of error.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Further reference: <a href="https://patents.google.com/patent/US6932558B2/en">wafer aligner patent US6932558B2</a> describes centering and rotational orientation. The numerical exercise is a simplified instructional model, not a maintenance procedure.</p>
+<!-- /wp:paragraph -->
