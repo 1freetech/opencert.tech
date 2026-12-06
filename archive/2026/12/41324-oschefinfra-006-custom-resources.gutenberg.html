@@ -1,0 +1,111 @@
+<!-- wp:paragraph -->
+<p><strong>Open-Source Chef Infrastructure • OSChefInfra.006 • 35–45 minutes</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A cookbook becomes difficult to maintain when every recipe repeats the same collection of low-level resources: a custom resource turns that repeated configuration into a reusable interface with declared properties and actions. Unified mode makes the execution of its action block easier to reason about by processing its resources and Ruby logic in a single pass.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Declare typed properties, call a custom resource, explain unified mode, and separate syntax validation from actual convergence. Review <a href="https://bitcoinversus.tech/2026/11/08/oschefinfra-002-chef-infra-recipes-resources-convergence-notifications/">resource convergence</a>, <a href="https://bitcoinversus.tech/2026/11/19/oschefinfra-003-cookbooks-node-attributes-erb-templates/">cookbook structure</a>, and <a href="https://bitcoinversus.tech/2026/11/30/oschefinfra-005-policyfiles-dependency-locking-revisions-staged-deployment/">Policyfiles</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Expose intent instead of copying implementation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://docs.chef.io/client/19/resources/custom/">Chef Infra custom resource guide</a> describes a resource as a reusable collection of actions and properties. A property specifies an input's type and can require it or derive it from the declared resource name. The action uses native Chef resources for changes that need convergence behavior. In Chef Infra Client 18 and later, unified mode defaults to enabled; an explicit declaration also makes the intended behavior clear. See <a href="https://docs.chef.io/client/18/resources/custom/unified_mode/">unified mode documentation</a> for notification and ordering considerations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=CIdNyRjBoSs","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=CIdNyRjBoSs
+</div><figcaption class="wp-element-caption">Progress Chef, ChefConf 2016: a conference talk on composable cookbooks and custom resources. Historical design principles; use current Chef documentation for syntax and unified mode defaults. <a href="https://www.youtube.com/watch?v=CIdNyRjBoSs">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:image {"id":41294,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/oschefinfra006-servers-in-rack-abigor.jpg" alt="Rack servers viewed from the rear with network cabling" class="wp-image-41294" /><figcaption class="wp-element-caption">Abigor, February 2, 2011. <a href="https://commons.wikimedia.org/wiki/File:Servers_in_a_Rack.jpg">Original photograph</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Illustrative managed hardware; no Chef deployment is shown.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Laboratory: define a message resource</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Create a disposable cookbook named training_lab and place the first file at resources/message.rb. The name property maps the resource instance name to path. The required message is a separate typed input. The built-in file resource manages the contents and permissions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>unified_mode true
+property :path, String, name_property: true
+property :message, String, required: true
+default_action :create
+action :create do
+  file new_resource.path do
+    content "#{new_resource.message}\n"
+    mode '0644'
+    action :create
+  end
+end</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Place the following invocation in recipes/default.rb. Use a disposable authorized Linux instance and ensure the example target path is reserved for the lab; do not overwrite unrelated files.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>training_lab_message '/tmp/chef-resource-lab.txt' do
+  message 'hello from Chef'
+end</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Ruby 3.3.8 syntax checks returned Syntax OK for both files. Chef Infra Client was not installed in the test environment, so resource registration, the required-property check and actual convergence were not executed. The illustration is schematic; the two complete code blocks above are the lab source.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Verify the behavior in a real Chef test node</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Run the recipe twice using a supported Chef installation and the locally prepared cookbook under an authorized test policy. The first converge should produce the declared text and mode. With no drift, the second should avoid updating the file. Change the declared message and verify the expected update. Check the file and mode independently with the methods in <a href="https://bitcoinversus.tech/2026/11/29/oschefinfra-004-test-kitchen-inspec-cookbook-integration-testing/">Test Kitchen and InSpec</a>. These are expected outcomes, not observed Chef execution results.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/devops/comments/h8o0my","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/devops/comments/h8o0my
+</div><figcaption class="wp-element-caption">June 2020 practitioner discussion of separate cookbook/custom resource repositories and Policyfile versioning. Compare deployment organization with the interface defined here; the comments are historical experience, not current Chef documentation. <a href="https://www.reddit.com/r/devops/comments/h8o0my">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Maintainability and safety</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Keep a resource interface narrow; validate inputs and avoid adding secrets to log output. Using unified mode does not guarantee idempotency when arbitrary Ruby code causes side effects. Use resource actions and tests rather than unconditionally rewriting files. The historical <a href="https://discourse.chef.io/t/chef-infra-client-18-0-169-released/21570/2">Chef 18 release discussion</a> documents the default change. Do not deploy a new resource to production without a reviewed policy, test results and rollback plan.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Knowledge check</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. What does name_property do? 2. Why call the built-in file resource? 3. Does ruby -c demonstrate idempotency? 4. What does unified mode simplify?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. It maps the resource name to the declared property. 2. It expresses desired file state using Chef's convergence logic. 3. No; it validates Ruby syntax. 4. Ordering within a custom resource action, not every dependency or notification in a cookbook.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em><strong>Editor’s Note:</strong> We volunteer daily to ensure the credibility of the information on this platform is Verifiably True.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.Tech publishes technology and financial journalism for informational purposes and does not provide financial, investment, or legal advice.</em></p>
+<!-- /wp:paragraph -->
