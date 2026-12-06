@@ -53,7 +53,7 @@ https://www.youtube.com/watch?v=ZLj7xn47qOg
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p><strong>THEREFORE</strong>, measuring the progression of Bitcoin’s computational power and energy efficiency may provide a quantitative proxy for humanity’s biological disposition to project power through this particular technology.</p>
+<p><strong>THEREFORE</strong>, measuring the progression of Bitcoin’s computational power and energy efficiency may provide a new quantitative lens through which to observe humanity’s biological disposition to project power.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
