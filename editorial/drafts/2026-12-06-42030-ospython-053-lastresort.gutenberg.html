@@ -24,7 +24,39 @@ https://www.youtube.com/watch?v=rcfmITJ2E7c
 
 <!-- wp:paragraph --><p>Save the following as fallback.py. Run it directly with python fallback.py rather than in a notebook or another application's logging process. The program uses an isolated named logger, disables propagation, and captures standard error in memory. No network access or external files are required.</p><!-- /wp:paragraph -->
 
-<!-- wp:paragraph --><p>import&nbsp;contextlib<br>import&nbsp;io<br>import&nbsp;logging<br><br>log&nbsp;=&nbsp;logging.getLogger('lesson.fallback')<br>log.setLevel(logging.DEBUG)<br>log.propagate&nbsp;=&nbsp;False<br><br>#&nbsp;Run&nbsp;as&nbsp;a&nbsp;standalone&nbsp;script&nbsp;in&nbsp;a&nbsp;fresh&nbsp;interpreter.<br>def&nbsp;capture(level):<br>&nbsp;&nbsp;&nbsp;&nbsp;out&nbsp;=&nbsp;io.StringIO()<br>&nbsp;&nbsp;&nbsp;&nbsp;with&nbsp;contextlib.redirect_stderr(out):<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;log.log(level,&nbsp;'event')<br>&nbsp;&nbsp;&nbsp;&nbsp;return&nbsp;out.getvalue()<br><br>assert&nbsp;capture(logging.INFO)&nbsp;==&nbsp;''<br>assert&nbsp;capture(logging.WARNING)&nbsp;==&nbsp;'event\n'<br>assert&nbsp;capture(logging.ERROR)&nbsp;==&nbsp;'event\n'<br>handler&nbsp;=&nbsp;logging.StreamHandler(io.StringIO())<br>handler.setLevel(logging.CRITICAL)<br>log.addHandler(handler)<br>assert&nbsp;capture(logging.WARNING)&nbsp;==&nbsp;''<br>log.removeHandler(handler)<br>handler.close()<br>null&nbsp;=&nbsp;logging.NullHandler()<br>log.addHandler(null)<br>assert&nbsp;capture(logging.ERROR)&nbsp;==&nbsp;''<br>log.removeHandler(null)<br>null.close()<br>assert&nbsp;capture(logging.ERROR)&nbsp;==&nbsp;'event\n'<br>print('6/6&nbsp;fallback&nbsp;checks&nbsp;passed')<br></p><!-- /wp:paragraph -->
+<!-- wp:code -->
+<pre class="wp-block-code"><code>import contextlib
+import io
+import logging
+
+log = logging.getLogger('lesson.fallback')
+log.setLevel(logging.DEBUG)
+log.propagate = False
+
+# Run as a standalone script in a fresh interpreter.
+def capture(level):
+    out = io.StringIO()
+    with contextlib.redirect_stderr(out):
+        log.log(level, 'event')
+    return out.getvalue()
+
+assert capture(logging.INFO) == ''
+assert capture(logging.WARNING) == 'event\n'
+assert capture(logging.ERROR) == 'event\n'
+handler = logging.StreamHandler(io.StringIO())
+handler.setLevel(logging.CRITICAL)
+log.addHandler(handler)
+assert capture(logging.WARNING) == ''
+log.removeHandler(handler)
+handler.close()
+null = logging.NullHandler()
+log.addHandler(null)
+assert capture(logging.ERROR) == ''
+log.removeHandler(null)
+null.close()
+assert capture(logging.ERROR) == 'event\n'
+print('6/6 fallback checks passed')</code></pre>
+<!-- /wp:code -->
 
 <!-- wp:paragraph --><p>Expected output: 6/6 fallback checks passed. All six assertions passed using CPython 3.13.5. The tests cover INFO suppression, WARNING and ERROR output, an existing handler that rejects the warning, NullHandler suppression, and restored fallback behavior after removal. They are not evidence of behavior in every modified logging implementation.</p><!-- /wp:paragraph -->
 
