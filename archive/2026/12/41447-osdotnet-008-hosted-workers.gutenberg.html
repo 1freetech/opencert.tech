@@ -1,0 +1,95 @@
+<!-- wp:paragraph -->
+<p><strong>Open-Source .NET Programming • OSDotNet.008 • 35–45 minutes</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A service that runs continuously must also know how to stop. The .NET Generic Host manages application lifetime, configuration, logging and registered hosted services. BackgroundService provides a structured way to run long-lived work and cooperate with shutdown instead of abruptly abandoning a task.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Review <a href="https://bitcoinversus.tech/2026/11/30/osdotnet-007-dependency-injection-constructors-service-lifetimes-scope-validation/">dependency injection</a>, <a href="https://bitcoinversus.tech/2026/11/29/osdotnet-006-configuration-json-providers-environment-overrides-validation/">configuration providers</a> and <a href="https://bitcoinversus.tech/2026/11/08/osdotnet-004-sdk-style-projects-target-frameworks-restore-msbuild/">SDK-style projects</a>. Learners will register a hosted worker, pass a cancellation token into an asynchronous delay, and distinguish a graceful shutdown from an abrupt process termination.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=5BnYVGI0160","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=5BnYVGI0160
+</div><figcaption class="wp-element-caption">C# Background Tasks: tutorial on IHostedService, BackgroundService and worker services. Use the current Microsoft documentation for exact API behavior. <a href="https://www.youtube.com/watch?v=5BnYVGI0160">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Host lifetime and worker lifetime</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Microsoft's <a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/workers">Worker Services guide</a> describes StartAsync and StopAsync as hosted-service lifecycle methods. BackgroundService implements the interface and exposes ExecuteAsync, whose task represents the running worker. Register the class with AddHostedService and let the <a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/generic-host">Generic Host</a> coordinate startup and shutdown. The stopping token is a cooperative signal: the worker and its awaited operations must honor it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41435,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osdotnet008-workstation-frederick-noronha.jpg" alt="Desktop workstation with books and monitor" class="wp-image-41435" /><figcaption class="wp-element-caption">Frederick Noronha, November 22, 2023. <a href="https://commons.wikimedia.org/wiki/File:Computer_workstation_while_out_of_use.jpg">Original photograph</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Computing context only, not the laboratory output.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Laboratory: a cancellable worker</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>On a machine with a supported .NET SDK and C# 12 or newer, run dotnet new worker -n WorkerLab, change into WorkerLab, and replace Program.cs with the code below. The unused template Worker.cs may remain or be removed. Run dotnet run, observe heartbeat messages, then press Ctrl+C to request graceful shutdown. This sample does not access the network, modify service configuration or process production data. Use the following Program.cs:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>using Microsoft.Extensions.DependencyInjection;<br>using Microsoft.Extensions.Hosting;<br>using Microsoft.Extensions.Logging;<br><br>var builder = Host.CreateApplicationBuilder(args);<br>builder.Services.AddHostedService&lt;ProbeWorker&gt;();<br>using var host = builder.Build();<br>await host.RunAsync();<br><br>sealed class ProbeWorker(ILogger&lt;ProbeWorker&gt; log) : BackgroundService<br>{<br>&nbsp;&nbsp;&nbsp;&nbsp;protected override async Task ExecuteAsync(CancellationToken stoppingToken)<br>&nbsp;&nbsp;&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;log.LogInformation("Worker started");<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;try<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;while (!stoppingToken.IsCancellationRequested)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;log.LogInformation("Heartbeat");<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken);<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;// Expected cooperative shutdown.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;finally<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;log.LogInformation("Worker cleanup");<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>}</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Expected behavior: the worker logs its start and heartbeat messages, then its cleanup message after cooperative cancellation. These are expected .NET results, not observed native compiler output. The token is passed into Task.Delay so shutdown need not wait for an uncancellable delay.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Testing the lifecycle concept</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>To demonstrate the expected cooperative lifecycle independently of the .NET runtime, execute the following Python reference model:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>import asyncio<br><br>async def model(stop, ready, events):<br>&nbsp;&nbsp;&nbsp;&nbsp;events.append('started')<br>&nbsp;&nbsp;&nbsp;&nbsp;ready.set()<br>&nbsp;&nbsp;&nbsp;&nbsp;try:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;await stop.wait()<br>&nbsp;&nbsp;&nbsp;&nbsp;finally:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;events.append('cleanup')<br><br>async def main():<br>&nbsp;&nbsp;&nbsp;&nbsp;stop, ready = asyncio.Event(), asyncio.Event()<br>&nbsp;&nbsp;&nbsp;&nbsp;events = []<br>&nbsp;&nbsp;&nbsp;&nbsp;task = asyncio.create_task(model(stop, ready, events))<br>&nbsp;&nbsp;&nbsp;&nbsp;await ready.wait()<br>&nbsp;&nbsp;&nbsp;&nbsp;assert events == ['started']<br>&nbsp;&nbsp;&nbsp;&nbsp;assert not task.done()<br>&nbsp;&nbsp;&nbsp;&nbsp;stop.set()<br>&nbsp;&nbsp;&nbsp;&nbsp;await asyncio.wait_for(task, 1)<br>&nbsp;&nbsp;&nbsp;&nbsp;assert events == ['started', 'cleanup'] and task.done()<br>&nbsp;&nbsp;&nbsp;&nbsp;print('3/3 reference-model assertions passed')<br><br>asyncio.run(main())</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Python 3.13.5 reran and passed all three assertions: the model started, stayed active before the stop signal and performed cleanup when signaled. This is a teaching analogue, not a test of .NET cancellation semantics or compilation. The .NET SDK was unavailable in the environment. A native run must still be completed before using this code in production.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Scoped dependencies and shutdown limits</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Hosted services registered with AddHostedService are singletons. If each job uses a scoped dependency, create a scope for the work and dispose it rather than capturing a scoped service in the singleton. See Microsoft's <a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/scoped-service">scoped BackgroundService example</a>. Shutdown has a finite budget; a forced process termination may prevent cleanup. For durable jobs, use appropriate retry, persistence and idempotency mechanisms. A BackgroundService alone is not a durable scheduler.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/dotnet/comments/1nxaoo2/do_people_use_backgroundservice_classlibrary_from/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/dotnet/comments/1nxaoo2/do_people_use_backgroundservice_classlibrary_from/
+</div><figcaption class="wp-element-caption">October 2025 .NET practitioner discussion comparing BackgroundService with schedulers and persistent job systems. The comments provide experience, not API guarantees. <a href="https://www.reddit.com/r/dotnet/comments/1nxaoo2/do_people_use_backgroundservice_classlibrary_from/">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Knowledge check</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. What triggers normal host shutdown? A host lifetime signal or an explicit StopApplication request. 2. Why pass the stopping token to awaited operations? To let supported operations end promptly. 3. Is cleanup guaranteed after forced termination? No. 4. Does the worker guarantee durable job execution? No. Review <a href="https://bitcoinversus.tech/2026/10/08/osdotnet-002-what-common-language-runtime-does/">the CLR lesson</a> for runtime context.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em><strong>Editor’s Note:</strong> We volunteer daily to ensure the credibility of the information on this platform is Verifiably True.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.Tech publishes technology and financial journalism for informational purposes and does not provide financial, investment, or legal advice.</em></p>
+<!-- /wp:paragraph -->
