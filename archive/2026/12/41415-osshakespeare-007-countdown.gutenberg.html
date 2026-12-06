@@ -1,0 +1,113 @@
+<!-- wp:paragraph -->
+<p><strong>Open-Source Shakespeare Programming • OSShakespeare.007 • 30–40 minutes</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A scene jump can do more than choose between two outcomes. When a program jumps backward, it can repeat instructions until a stored integer reaches a termination condition. Shakespeare Programming Language (SPL) expresses this control flow as dialogue and stage directions rather than conventional loop keywords. The following exercise uses a fixed countdown to illustrate initialization, a condition, a state update and termination.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Review <a href="https://bitcoinversus.tech/2026/11/08/osshakespeare-003-arithmetic-expressions-sums-products-numeric-output/">arithmetic</a>, <a href="https://bitcoinversus.tech/2026/11/19/osshakespeare-004-questions-conditions-scene-jumps/">questions and jumps</a> and <a href="https://bitcoinversus.tech/2026/11/30/osshakespeare-006-numeric-character-input-output/">numeric output</a>. Learners will identify a loop invariant, trace a countdown, distinguish the speaker from the addressee, and recognize why a condition must be checked before printing when the initial count can be zero.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=0p0g0bgRDgQ","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=0p0g0bgRDgQ
+</div><figcaption class="wp-element-caption">Esoteric Programming Languages: Challenging the Norm. A broader introduction to unconventional languages, including Shakespeare; use the language specification for the exact countdown syntax. <a href="https://www.youtube.com/watch?v=0p0g0bgRDgQ">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How a countdown works</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://krayon.github.io/shakespearelang/docs/shakespeare.html">original SPL specification</a> describes positive and negative nouns, adjectives that double integer magnitude, comparisons, conditional statements and scene jumps. Romeo is initialized to zero and Juliet to four: the positive noun flower has value one, and two adjectives double it twice. With both characters on stage, Romeo can compare his zero value with Juliet's current counter. If equal, the program jumps to the ending scene. Otherwise Romeo instructs Juliet to print her number, subtract one and repeat.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41395,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osshakespeare007-globe-john-darch.jpg" alt="Interior of Shakespeare's Globe theatre with stage and galleries" class="wp-image-41395" /><figcaption class="wp-element-caption">John H Darch, May 19, 2016. <a href="https://commons.wikimedia.org/wiki/File:Inside_the_Globe_Theatre_-_geograph.org.uk_-_4967055.jpg">Inside the Globe Theatre</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>. Historical theatrical context, not an SPL runtime.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Original SPL exercise</h2>
+<!-- /wp:heading -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>The Last Four Bells.
+
+Romeo, a keeper of silence.
+Juliet, a keeper of numbers.
+
+Act I: The Countdown.
+Scene I: The Preparation.
+[Enter Romeo and Juliet]
+
+Juliet:
+ You are nothing!
+
+Romeo:
+ You are a big big flower!
+
+Scene II: The Counting.
+Romeo:
+ Am I as good as you?
+ If so, let us proceed to scene III.
+ Open your heart!
+ You are as good as the difference between yourself and a flower.
+ Let us proceed to scene II.
+
+Scene III: The End.
+[Exeunt]</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Expected numeric output: 4321 with no separators. Scene I initializes values once; Scene II repeats while Juliet's positive counter is nonzero. Scene III exits the characters. Do not jump back to Scene I: that would reset the counter on every iteration.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Executable reference model and verification boundary</h2>
+<!-- /wp:heading -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>def countdown(n):
+    out = []
+    while n &gt; 0:
+        out.append(n)
+        n -= 1
+    return out
+
+assert countdown(4) == [4,3,2,1]
+assert countdown(0) == []
+assert countdown(1) == [1]
+print('3 countdown model cases passed')</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>All three Python 3.13.5 reference-model cases passed: initial values four, zero and one. The model validates the intended countdown semantics, not the SPL parser. A native SPL interpreter was unavailable; the SPL example was reviewed against the specification but not executed. Use a compatible implementation such as <a href="https://shakespearelang.com/1.0/">shakespearelang 1.0</a> to verify the exact output. The example assumes a nonnegative integer; a negative input would require a different guard.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/adventofcode/comments/18av09j","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/adventofcode/comments/18av09j
+</div><figcaption class="wp-element-caption">December 2023 Advent of Code community discussion includes a programmer describing writing an SPL solution directly. This illustrates practical experimentation with esoteric languages, not a language specification. <a href="https://www.reddit.com/r/adventofcode/comments/18av09j">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Debugging and exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If the program repeats indefinitely, inspect the initialization, the comparison and the decrement. Stage addressing must be valid; a scene jump does not itself move characters on or off stage. 1. What happens if Juliet starts at zero? The ending scene is reached before printing. 2. Why not jump back to Scene I? It resets the counter. 3. What is the intended output for a start of two? 21. 4. Why is the native test still necessary? Parser and runtime behavior may differ from the reference model. Review <a href="https://bitcoinversus.tech/2026/11/29/osshakespeare-005-stacks-remember-recall-lifo/">stacks and recall</a> to distinguish loop state from temporary stack storage.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em><strong>Editor’s Note:</strong> We volunteer daily to ensure the credibility of the information on this platform is Verifiably True.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.Tech publishes technology and financial journalism for informational purposes and does not provide financial, investment, or legal advice.</em></p>
+<!-- /wp:paragraph -->
