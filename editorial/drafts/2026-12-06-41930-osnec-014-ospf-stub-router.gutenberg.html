@@ -1,0 +1,39 @@
+<!-- wp:paragraph --><p>Open-Source Network Engineering • OSNEC.014 • 35–45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A router undergoing planned maintenance can remain reachable while other routers prefer an alternate transit path. OSPF stub router advertisement changes the costs a router advertises rather than immediately removing its adjacencies. This lesson explains the resulting path selection and why traffic must be verified before equipment is removed.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/10/02/osnec-001-ospf-fundamentals/">OSPF fundamentals</a>, <a href="https://bitcoinversus.tech/2026/11/06/osnec-005-ospf-link-state-advertisements-lsdb-spf-path-calculation/">link-state advertisements and SPF</a>, <a href="https://bitcoinversus.tech/2026/11/26/osnec-012-remote-loop-free-alternates-ospf-repair-tunnels/">remote repair tunnels</a> and <a href="https://bitcoinversus.tech/2026/12/05/osnec-013-ospf-bfd-strict-mode-adjacency-init/">BFD strict mode</a>. By the end, calculate alternate path costs, distinguish a stub router from a stub area and explain the limits of a maintenance drain.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=X-6sW1sVFys","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=X-6sW1sVFys
+</div><figcaption class="wp-element-caption">Sikandar Shaik, April 22, 2026: OSPF Graceful Shutdown — Max-Metric Router LSA. This demonstration references the earlier RFC 3137; use RFC 6987 and RFC 10041 for the updated standards. <a href="https://www.youtube.com/watch?v=X-6sW1sVFys">Original source</a>.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Why raising a metric changes transit selection</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><a href="https://www.rfc-editor.org/rfc/rfc6987.html">RFC 6987</a> defines advertising the maximum metric on non-stub links while retaining ordinary stub-link costs. Other routers can prefer lower-cost paths through different devices. The metric is dimensionless, not a bandwidth measurement. A stub router is a router discouraged from carrying transit traffic; a stub area is an area type with distinct advertisement rules. They are not interchangeable.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><a href="https://www.rfc-editor.org/info/rfc10041/">RFC 10041</a> distinguishes the unreachable-link capability from reachable links advertised as a last resort. On supporting routers, the reachable maximum is 65534 (0xfffe), instead of the legacy RFC 6987 value 65535 (0xffff). RFC 10041 treats 0xffff as unreachable when all routers in the area have advertised the required capability. Mixed implementation behavior and the absence of alternative paths are reasons to verify actual forwarding instead of assuming that a high metric guarantees isolation. The 0xfffe value is intentionally reachable as a last resort.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Desk laboratory: compare two paths</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Consider a fictional source S and destination D with two alternatives. S→A→D has directed costs 10 and 10. S→B→D has directed costs 15 and 15. Initially the first path costs 20 and the second costs 30. If A advertises its outgoing transit link with cost 65535, the first candidate costs 65545 in this simplified arithmetic example, so the second path is preferred. For a reachable-maximum example using 65534, the first candidate costs 65544. These sums illustrate a comparison, not a complete implementation of OSPF metric limits or link-state processing.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Exercise: change the alternate path costs to 40 and 45. Which path is preferred before maintenance? Which after A raises its advertised cost? Answer: A before maintenance (20 versus 85), B afterward (65545 versus 85), assuming the advertised links are considered reachable. If B fails, the example cannot establish whether actual traffic will still use A: capability and implementation behavior matter.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Operational verification</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use an authorized isolated lab to compare the router-LSA, SPF result, installed routes and forwarding counters before and after an approved change. The <a href="https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-routing/b-ip-routing/m_iro-stub-router-0.html">Cisco IOS XE guide</a> describes platform options. Verify alternate capacity, reachability, external and summary routes as applicable, and rollback readiness. A maximum metric does not itself guarantee zero loss, nor does an established adjacency prove that every traffic class has drained. Never perform this experiment against an unauthorized production network.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/networking/comments/zmb0g0","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/networking/comments/zmb0g0
+</div><figcaption class="wp-element-caption">December 2022 discussion among network practitioners about OSPF costs and maintenance drains. Community suggestions illustrate operational questions, not protocol specifications. <a href="https://www.reddit.com/r/networking/comments/zmb0g0">Original source</a>.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Knowledge check</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. Does the router necessarily disappear from OSPF? 2. Is a maximum metric the same as an administratively disabled interface? 3. Can a maximum metric guarantee that all traffic has drained? 4. What evidence is needed before shutdown?</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Answers: 1. No. 2. No. 3. No; alternate paths, capabilities and traffic types matter. 4. Verify routing and actual forwarding evidence, capacity, approval and recovery readiness.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
