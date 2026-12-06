@@ -1,0 +1,67 @@
+<!-- wp:paragraph -->
+<p>OpenZFS has extended its Linux kernel compatibility boundary from 7.2 to 7.3: the project released version 2.4.5 on December 3. The <a href="https://github.com/openzfs/zfs/releases/tag/zfs-2.4.5">signed upstream release</a> identifies Linux kernels 4.18 through 7.3 as compatible and retains support for FreeBSD releases beginning with 13.3 and 14.0. For storage administrators, the update resolves a particularly awkward problem: a new operating-system kernel can arrive before the filesystem module needed to access existing data is ready.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why a kernel upgrade can interrupt storage</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Unlike filesystems shipped directly in the Linux kernel, OpenZFS is commonly installed as an additional kernel module. Its code must match the kernel interfaces it uses. Changes to those interfaces can make a previously working module fail to compile, even when the underlying disks and stored files remain unchanged. Kernel-module compatibility is a separate layer from the storage-pool features discussed in our coverage of <a href="https://bitcoinversus.tech/2026/11/28/proxmox-ve-9-3-san-multipath-lvm-snapshots-november-2026/">Proxmox VE 9.3 storage management</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Debian documented the problem in <a href="https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1151447">bug 1151447</a>, initially reported in October against zfs-dkms 2.4.4-1. Its build configuration failed to recognize the kernel’s expected file creation interface. On December 4 the distribution closed the report after accepting zfs-linux 2.4.5-1 into unstable. The <a href="https://tracker.debian.org/news/1832545/accepted-zfs-linux-245-1-source-into-unstable/">Debian package tracker</a> independently records the acceptance. <a href="https://www.phoronix.com/news/OpenZFS-2.4.5-Released">Phoronix reported the upstream release on December 3</a>. The fix does not guarantee that every stable distribution has delivered the update.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":42182,"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/openzfs-compatibility.webp"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/openzfs-compatibility.webp" alt="OpenZFS 2.4.4 supports Linux 7.2; the Debian build failed against 7.3; upstream 2.4.5 supports Linux 7.3." class="wp-image-42182" width="1000" height="540"/></a><figcaption class="wp-element-caption">Kernel compatibility comparison. The failure refers specifically to Debian bug 1151447. Sources: upstream release and Debian bug tracker.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=DH20yeM1AO0","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=DH20yeM1AO0
+</div><figcaption class="wp-element-caption">ZFS co-creator Matt Ahrens discusses the filesystem’s architecture in an earlier interview. Background context, not a demonstration of version 2.4.5. <a href="https://www.youtube.com/watch?v=DH20yeM1AO0">Watch on YouTube</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Changes beyond kernel support</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The release also changes synchronization behavior when a pool is suspended, test coverage for device replacement and recovery, and the handling of writes involving cloned or snapshotted blocks. Some entries in the release notes concern continuous integration or testing rather than features visible to an administrator. The improvements should therefore be evaluated individually instead of treating the entire changelog as a measured performance increase.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Storage systems combine multiple failure domains: drives, controllers, the filesystem, kernel modules and the operating system. The operating-system boundary is also relevant to <a href="https://bitcoinversus.tech/2026/11/30/freebsd-15-2-rc1-ec2-iommu-cross-build-pkgbase-november-2026/">FreeBSD release engineering</a> and the history of <a href="https://bitcoinversus.tech/2026/11/26/openindiana-2026-10-opensolaris-illumos-uefi-framebuffer/">OpenIndiana and illumos</a>, where ZFS has a different integration history.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For example, the release corrects excessive CPU use by a synchronization thread while a pool is suspended, a double-free condition involving cloned blocks awaiting release, and deduplication-table handling during RAIDZ expansion. It also introduces SAS physical-link statistics in pool status reporting. The fixes address specific failure modes rather than a measured improvement in general storage throughput.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/debian/comments/1y1wv2f/psa_kernel_73_in_backports_incompatible_with_zfs/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/debian/comments/1y1wv2f/psa_kernel_73_in_backports_incompatible_with_zfs/
+</div><figcaption class="wp-element-caption">A November 21 Debian community discussion describes the earlier module build problem, before the December release. <a href="https://www.reddit.com/r/debian/comments/1y1wv2f/psa_kernel_73_in_backports_incompatible_with_zfs/">Original discussion</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What operators should verify</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Before moving a production host to a newer kernel, check the installed OpenZFS package, the target kernel and the distribution’s supported upgrade path. Confirm that the module builds and loads, that the expected pools import and that backups and recovery procedures have been tested. A staging host or maintenance window is especially important for a system that boots from a ZFS pool. Retaining a known-working boot entry may provide a recovery option when the distribution supports that arrangement.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Kernel compatibility is not the same as a guarantee of bug-free operation. The project’s <a href="https://github.com/openzfs/zfs/issues/20155">December 4 snapshot automount issue</a> is an example of why new release testing remains valuable. As with <a href="https://bitcoinversus.tech/2026/11/30/linux-mint-27-adrien-public-beta-wayland-upgrade-testing-november-2026/">Linux Mint’s public beta testing</a>, the distinction between upstream support and a verified deployment matters. OpenZFS 2.4.5 removes a documented obstacle to Linux 7.3 adoption, while leaving the normal operational validation work in place.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/smartos/comments/1ydjnul/weve_been_working_on_openzfs_for_smartos_for_some/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/smartos/comments/1ydjnul/weve_been_working_on_openzfs_for_smartos_for_some/
+</div><figcaption class="wp-element-caption">December 5 community discussion about a separate SmartOS port, not the Linux 2.4.5 release. <a href="https://www.reddit.com/r/smartos/comments/1ydjnul/weve_been_working_on_openzfs_for_smartos_for_some/">Original discussion</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:block {"ref":33935} /-->
