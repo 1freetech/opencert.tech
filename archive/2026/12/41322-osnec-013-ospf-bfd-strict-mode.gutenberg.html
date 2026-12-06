@@ -1,0 +1,91 @@
+<!-- wp:paragraph -->
+<p><strong>Open-Source Network Engineering • OSNEC.013 • 35–45 minutes</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A router can exchange OSPF Hello packets over a degraded path while a more sensitive Bidirectional Forwarding Detection session cannot establish: OSPF BFD strict-mode changes the admission decision so two consenting peers wait for BFD before proceeding beyond Init. This lesson examines that control-plane gate rather than repeating the basic failure detector.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Distinguish failure detection from adjacency admission; explain the link-local B-bit; interpret a mixed-capability neighbor; and use a small decision model to test the gate. Review <a href="https://bitcoinversus.tech/2026/10/02/osnec-001-ospf-fundamentals/">OSPF fundamentals</a>, <a href="https://bitcoinversus.tech/2026/11/09/osnec-006-ospf-neighbor-adjacency-hello-timers-states-mtu-troubleshooting/">neighbor states</a> and <a href="https://bitcoinversus.tech/2026/11/26/osnec-012-remote-loop-free-alternates-ospf-repair-tunnels/">remote repair tunnels</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why gate adjacency establishment?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://www.rfc-editor.org/rfc/rfc9355.html">RFC 9355</a> defines strict-mode signaling using OSPF link-local signaling (LLS). The B-bit in the extended options and flags signals the interface's strict-mode requirement in Hello and Database Description packets. The strict wait applies when both sides signal support and the local operator enables it. Ordinary BFD instead supplies a failure notification to a routing consumer; see <a href="https://www.rfc-editor.org/rfc/rfc5880.html">RFC 5880</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=aNAgRL3NskI","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=aNAgRL3NskI
+</div><figcaption class="wp-element-caption">Cisco-oriented BFD/OSPF training demonstration. The video provides ordinary BFD context; consult RFC 9355 separately for the strict-mode extension. <a href="https://www.youtube.com/watch?v=aNAgRL3NskI">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:image {"id":41293,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osnec013-network-core-patrick-finnegan.jpg" alt="Network core equipment with optical cabling" class="wp-image-41293" /><figcaption class="wp-element-caption">Patrick Finnegan, February 22, 2002. <a href="https://commons.wikimedia.org/wiki/File:Network_core_routers_(14072890862).jpg">Original photograph</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Historical network equipment, not evidence of strict-mode support.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A decision model, not a router implementation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Assume a received Hello otherwise permits the Init-to-2-Way transition. If local strict mode and the peer B-bit are both true, a session not yet Up blocks progression. If either signal is absent, this specific strict wait is not applied. The simplified model below intentionally excludes later OSPF states, BFD timers and protocol races.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>def may_leave_init(local_strict, peer_b_bit, bfd_up, two_way_hello):
+    return two_way_hello and (not (local_strict and peer_b_bit) or bfd_up)
+
+assert not may_leave_init(True, True, False, True)
+assert may_leave_init(True, True, True, True)
+assert may_leave_init(True, False, False, True)
+assert may_leave_init(False, True, False, True)
+assert not may_leave_init(True, True, True, False)
+print('5/5 simplified admission checks passed')</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Executed in Python on Linux: five assertions passed. They cover both strict peers with BFD Down or Up, each mixed-capability case, and a Hello that does not satisfy the ordinary bidirectional condition. The output does not measure a real router or prove RFC compliance.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Operational boundaries and troubleshooting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Once the neighbor has progressed past Init, a later B-bit change alone is not a trigger to reset the adjacency. RFC 9355 also addresses established sessions, graceful restart, and OSPFv3 IPv4 address-family signaling. On an approved test network, compare the B-bit seen in Hello packets, the neighbor state, BFD session status and both peers' supported features. Do not assume that 2-Way means Full: broadcast topology may intentionally stop there. Review <a href="https://bitcoinversus.tech/2026/11/14/osnec-007-ospf-designated-router-backup-election-broadcast-network/">DR/BDR elections</a>. Capture diagnostic evidence before altering timers or sessions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/networking/comments/1cv4q2h","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/networking/comments/1cv4q2h
+</div><figcaption class="wp-element-caption">May 18, 2024: a network operator describes BFD going Down while physical media remains Up. This discussion motivates the distinction between physical carrier, forwarding health and route admission; comments are not standards or verified incident findings. <a href="https://www.reddit.com/r/networking/comments/1cv4q2h">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Knowledge check</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Local strict mode is enabled but the peer does not advertise its B-bit. Does the strict gate block ordinary progression? 2. Both sides signal strict mode and BFD is Down. Where does OSPF wait? 3. Does BFD Up guarantee a Full adjacency? 4. Does a later B-bit change alone reset an established neighbor?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Answers: 1. No. 2. Init, assuming the normal transition would otherwise be permitted. 3. No; other OSPF conditions still apply. 4. No. Use this desk-based model or an authorized isolated lab; do not interrupt production traffic.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em><strong>Editor’s Note:</strong> We volunteer daily to ensure the credibility of the information on this platform is Verifiably True.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.Tech publishes technology and financial journalism for informational purposes and does not provide financial, investment, or legal advice.</em></p>
+<!-- /wp:paragraph -->
