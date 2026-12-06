@@ -1,0 +1,87 @@
+<!-- wp:paragraph -->
+<p><strong>Open-Source Network Technician • OSNTC.054 • 30–40 minutes</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A BGP peer may advertise far more routes than expected after a policy error. A maximum-prefix limit puts an explicit ceiling on the number of routes a router is prepared to accept or receive, depending on the platform. It can protect routing resources, but terminating a peering session can also remove legitimate reachability. The feature belongs in a reviewed routing policy rather than an arbitrary emergency threshold.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Review <a href="https://bitcoinversus.tech/2026/11/22/osntc-052-bgp-roles-otc-route-leak-prevention-rfc-9234/">BGP route leaks</a>, <a href="https://bitcoinversus.tech/2026/11/21/osntc-051-rpki-bgp-route-origin-validation-roa-vrp-troubleshooting/">route origin validation</a> and <a href="https://bitcoinversus.tech/2026/11/26/osntc-053-bgp-graceful-restart-stale-routes-end-of-rib/">graceful restart</a>. Learn to distinguish route counts from route validity, calculate a warning threshold, recognize a maximum-prefix notification and document a safe escalation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=ukjeYJ9Q_p4","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=ukjeYJ9Q_p4
+</div><figcaption class="wp-element-caption">DE-CIX Academy: Wolfgang Tremmel explains the BGP maximum-prefix session parameter and its operational purpose. <a href="https://www.youtube.com/watch?v=ukjeYJ9Q_p4">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A warning threshold is not the hard limit</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Cisco's <a href="https://www.cisco.com/c/en/us/support/docs/ip/border-gateway-protocol-bgp/25160-bgp-maximum-prefix.html">maximum-prefix guide</a> describes a configurable limit, warning threshold and warning-only behavior. A warning-only configuration logs a problem instead of terminating the session for that limit. Automatic restart is a separate recovery option; if the cause persists, repeated restart attempts can cause instability. <a href="https://www.juniper.net/documentation/us/en/software/junos/cli-reference/topics/ref/statement/prefix-limit-edit-protocols-bgp.html">Junos prefix-limit documentation</a> distinguishes received prefixes from accepted-prefix-limit, which operates after import policy. Always verify the installed release, address family and counter semantics.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41394,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osntc054-cisco-router-maraguache.jpg" alt="Cisco 1900 series router in a rack" class="wp-image-41394" /><figcaption class="wp-element-caption">Maraguache, August 20, 2016. <a href="https://commons.wikimedia.org/wiki/File:Router_Cisco_1900_series.jpg">Original photograph</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Illustrative equipment, not a claim about supported features or the laboratory.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: 1,000 prefixes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Assume a synthetic policy limit of 1,000 prefixes and an early warning threshold of 80%. The example warning point is 800. Under the teaching model, 799 is normal, 800 and 1,000 are warnings, and 1,001 exceeds the hard limit. This model deliberately uses an inclusive warning boundary; actual platform log timing and handling can differ. In warning-only mode, the last case returns a warning rather than a termination decision.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<pre style="background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap"><code>def status(n, cap=1000, threshold=80, warning_only=False):
+    if n &gt; cap:
+        return 'warn' if warning_only else 'limit-exceeded'
+    return 'warn' if n*100 &gt;= cap*threshold else 'normal'
+
+assert [status(n) for n in [799,800,1000,1001]] == [
+    'normal','warn','warn','limit-exceeded']
+assert status(1001,warning_only=True) == 'warn'
+print('5 BGP model cases passed')</code></pre>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>Five cases passed in Python 3.13.5. This is an executable arithmetic and decision exercise, not a BGP implementation or a live router test.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Interpret the notification and preserve evidence</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>RFC 4486 assigns <a href="https://www.rfc-editor.org/rfc/rfc4486.html">Cease notification subcode 1</a> to the maximum-number-of-prefixes condition. Before escalating, record the peer, address family, timestamps, configured limit, received and accepted counts if available, relevant policy changes and notification direction. A notification sent by the remote peer may indicate its limit rather than your own. Compare route counts to the approved baseline and determine whether the increase was planned. A count limit alone cannot reject an invalid route below the threshold; origin and import-policy controls remain necessary.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/networking/comments/1d1ialp","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/networking/comments/1d1ialp
+</div><figcaption class="wp-element-caption">May 2024 network operator discussion about a flapping BGP session and prefix-count limits. The comments are anecdotal; consult RFC 4486 and platform documentation for authoritative notification definitions. <a href="https://www.reddit.com/r/networking/comments/1d1ialp">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Knowledge check and operational boundaries</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. At 80% of 1,000, what is the illustrative warning point? 800. 2. Does warning-only protect resources by automatically terminating a session? No. 3. Is a received-prefix count necessarily the same as accepted-prefix count? No. 4. Does a prefix limit replace route filtering? No. Review <a href="https://bitcoinversus.tech/2026/11/21/osntc-050-bfd-fast-network-failure-detection-timers-troubleshooting/">BFD failure detection</a> for a separate reason a routing session may change state. Use read-only diagnostics and approved change control; do not inject routes, reset a peer or change thresholds on a production system for this exercise.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em><strong>Editor’s Note:</strong> We volunteer daily to ensure the credibility of the information on this platform is Verifiably True.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>BitcoinVersus.Tech publishes technology and financial journalism for informational purposes and does not provide financial, investment, or legal advice.</em></p>
+<!-- /wp:paragraph -->
