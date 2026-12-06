@@ -1,0 +1,67 @@
+<!-- wp:paragraph -->
+<p>Industrial automation teams now face two different patch schedules for a critical weakness in CODESYS Control, the runtime that executes control programs on numerous industrial devices. A <a href="https://certvde.com/en/advisories/VDE-2026-169/">November 30 CERT@VDE advisory</a> lists 26 affected products and five vulnerabilities. The most severe, CVE-2026-127148, has a CVSS 3.1 base score of 9.8 out of 10. New reporting on December 3 and December 5 has drawn attention to the risk for industrial networks. On December 6, <a href="https://ncsa.gov.qa/en/media/cybersecurity-advisories/584113">Qatar’s National Cyber Security Agency</a> issued its own critical-risk advisory.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why runtime security matters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>CODESYS separates the engineering environment used to develop control logic from the runtime responsible for executing it. A programmable logic controller may repeatedly read sensors, evaluate logic and command actuators. The runtime therefore matters even when the engineering workstation is not actively connected. Our earlier coverage of <a href="https://bitcoinversus.tech/2026/10/11/codesys-4-plc-logic-browser-git-ci-cd/">CODESYS 4 engineering workflows</a> explains the development side of this ecosystem.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The critical flaw involves a memory write outside the intended bounds and can permit unauthorized code execution on a vulnerable runtime. CERT@VDE also identifies separate weaknesses affecting availability, authorization and limited information disclosure. The severity score expresses technical risk under standardized assumptions; it does not establish how many factories have been compromised or predict the physical consequences at a particular site.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://upload.wikimedia.org/wikipedia/commons/5/5a/Programmable_logic_controller.jpg" alt="Three examples of programmable logic controller hardware: micro, mini and rack systems." width="1646" height="830"/><figcaption class="wp-element-caption">Historical examples of PLC form factors; not identified as products affected by this advisory. Photograph compilation: Bisgaard, 2005, <a href="https://commons.wikimedia.org/wiki/File:Programmable_logic_controller.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Original source-hosted image.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Two patch schedules</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The advisory divides the affected products into two equal groups. Thirteen products have a specified update to 3.5.22.50, including Control Win, Control RTE and several engineering or visualization components. The other thirteen have a planned update to 4.24.0.0 during December 2026, including several Linux and embedded controller products. The advisory identifies the simulation runtime as the affected portion of Development System 3.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>That distinction is particularly important when CODESYS technology is embedded in a third-party controller. The equipment manufacturer's supported firmware and compatibility information may govern the practical upgrade path. A plant should not assume that installing an engineering workstation update also repairs every controller connected to it. For a primer on the devices involved, see our comparison of <a href="https://bitcoinversus.tech/2026/10/11/plc-vs-pac/">PLCs and programmable automation controllers</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":42116,"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/codesys-remediation-26-products.webp"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/codesys-remediation-26-products.webp" alt="Two equal bars: 13 CODESYS products with a specified update and 13 awaiting the planned December release." class="wp-image-42116" width="900" height="360"/></a><figcaption class="wp-element-caption">SmartChart — Two remediation groups, each containing 13 listed products. The counts refer to product names, not installed devices. <a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/codesys-remediation-26-products.webp">Open full-size chart</a>. Source: <a href="https://certvde.com/en/advisories/VDE-2026-169/">CERT@VDE VDE-2026-169</a>.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Protecting industrial operations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Until compatible fixes are available and deployed, CERT@VDE recommends limiting access to trusted networks and systems, eliminating direct internet exposure and securing necessary remote access. Those measures complement the <a href="https://bitcoinversus.tech/2026/12/01/cisa-agentic-ai-cyber-intrusions-defensive-engineering-segmentation-november-2026/">network segmentation practices</a> used to contain broader infrastructure incidents.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Operators should inventory runtime versions, consult the equipment supplier, establish recovery procedures and coordinate maintenance with process owners. An industrial patch may require an approved outage or verification of control-system behavior before equipment resumes production. Remediation must account for process availability as well as conventional information security.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-codesys-plc2shell-cve-2026-127148-20261205/">Cloud Security Alliance's December 5 research note</a> reiterates the two update tracks. As of the advisory reviewed here, the December release is a plan, not proof that every affected Linux runtime has already received a fix. Internet exposure is also not synonymous with exploitation, as discussed in our coverage of <a href="https://bitcoinversus.tech/2026/12/01/zscaler-threatlabz-7-4-million-iot-malware-transactions-router-camera-attacks-november-2026/">IoT security and observed malware traffic</a>. The immediate priority is identifying the exact deployed products and following vendor-approved defensive guidance.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=SkHUnP8zig8","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=SkHUnP8zig8
+</div><figcaption class="wp-element-caption">CODESYS Group demonstrates virtual PLC architecture and setup in a May 2026 webinar. Contextual material; not a demonstration of the vulnerability. <a href="https://www.youtube.com/watch?v=SkHUnP8zig8">Watch on YouTube</a> or visit the <a href="https://www.codesys.com/ecosystem/services/academy-training/webinar-series-2026/livestream-virtual-plc-part1-slot1/">official webinar page</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:html -->
+<blockquote class="reddit-embed-bq" data-embed-height="316"><a href="https://www.reddit.com/r/pwnhub/comments/1yd37b0/critical_codesys_flaw_allows_unauthenticated/">Critical CODESYS Flaw Allows Unauthenticated Control of Industrial PLCs</a><br>Discussion in <a href="https://www.reddit.com/r/pwnhub/">r/pwnhub</a></blockquote><script async src="https://embed.reddit.com/widgets.js" charset="UTF-8"></script>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p><a href="https://www.reddit.com/r/pwnhub/comments/1yd37b0/critical_codesys_flaw_allows_unauthenticated/">Open the original community discussion on Reddit</a> if the embedded post does not load.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
