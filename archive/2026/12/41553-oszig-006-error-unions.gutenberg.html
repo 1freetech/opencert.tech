@@ -1,0 +1,49 @@
+<!-- wp:paragraph --><p><strong>Open-Source Zig Programming • OSZig.006 • 40–50 minutes</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A configuration parser may encounter an invalid port number even when its own code is correct. Zig represents expected failure in a function's return type. This lesson distinguishes error propagation, deliberate fallback and cleanup after failure. The example simulates local state and does not open a network socket.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=kPcx3T8puPw","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=kPcx3T8puPw
+</div><figcaption class="wp-element-caption">Zig error-handling overview, including the catch operator. Refer to the current language reference for exact syntax.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/11/05/oszig-002-variables-types-const-var-mutability/">types and mutability</a>, <a href="https://bitcoinversus.tech/2026/11/08/oszig-003-zig-control-flow-if-switch-optional-values/">control flow</a>, <a href="https://bitcoinversus.tech/2026/11/19/oszig-004-while-for-loops-ranges-break-continue/">loops</a> and <a href="https://bitcoinversus.tech/2026/11/30/oszig-005-zig-arrays-slices-mutable-views-bounds-safety/">arrays and slices</a>. Use Zig 0.17.1, a text editor and a terminal. Identify an error set, unwrap an error union and distinguish error-only cleanup from normal scope-exit cleanup.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Error unions and explicit recovery</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The <a href="https://ziglang.org/documentation/0.17.1/#Errors">Zig language reference</a> defines error sets and error unions. PortError!u16 contains either a member of PortError or a successful unsigned 16-bit integer. An optional instead describes a value that can be absent. The try operator returns an error to the caller or unwraps the successful result. The catch operator allows local recovery or transformation of a failure. A fallback is a policy decision rather than a reason to hide every error.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41544,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/oszig006-context-keyboard.jpg" alt="Close-up photograph of laptop keyboard" class="wp-image-41544" /><figcaption class="wp-element-caption">KV MEHSHAN, April 2, 2022, <a href="https://commons.wikimedia.org/wiki/File:Keyboard_laptop.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Contextual photograph.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Laboratory: validate and reserve a port</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The reservation uses a Boolean to represent acquired state. The error-only deferred assignment releases that state if validation fails. Save the following as ports.zig:</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>const std = @import("std");<br>const PortError = error{InvalidPort};<br><br>fn port(n: u32) PortError!u16 {<br>&nbsp;&nbsp;&nbsp;&nbsp;if (n == 0 or n &gt; 65535) return error.InvalidPort;<br>&nbsp;&nbsp;&nbsp;&nbsp;return @intCast(n);<br>}<br>fn checkedPort(n: u32) PortError!u16 {<br>&nbsp;&nbsp;&nbsp;&nbsp;return try port(n);<br>}<br>fn defaultPort(n: u32) u16 {<br>&nbsp;&nbsp;&nbsp;&nbsp;return port(n) catch 443;<br>}<br>fn reserve(n: u32, active: *bool) PortError!u16 {<br>&nbsp;&nbsp;&nbsp;&nbsp;active.* = true;<br>&nbsp;&nbsp;&nbsp;&nbsp;errdefer active.* = false;<br>&nbsp;&nbsp;&nbsp;&nbsp;return try port(n);<br>}<br>test "valid port" {<br>&nbsp;&nbsp;&nbsp;&nbsp;try std.testing.expectEqual(@as(u16, 8080), try checkedPort(8080));<br>}<br>test "invalid port propagates" {<br>&nbsp;&nbsp;&nbsp;&nbsp;try std.testing.expectError(error.InvalidPort, checkedPort(0));<br>&nbsp;&nbsp;&nbsp;&nbsp;try std.testing.expectError(error.InvalidPort, checkedPort(65536));<br>}<br>test "fallback" {<br>&nbsp;&nbsp;&nbsp;&nbsp;try std.testing.expectEqual(@as(u16, 443), defaultPort(0));<br>}<br>test "errdefer rolls back on failure only" {<br>&nbsp;&nbsp;&nbsp;&nbsp;var active = false;<br>&nbsp;&nbsp;&nbsp;&nbsp;try std.testing.expectError(error.InvalidPort, reserve(0, &amp;active));<br>&nbsp;&nbsp;&nbsp;&nbsp;try std.testing.expect(!active);<br>&nbsp;&nbsp;&nbsp;&nbsp;_ = try reserve(8080, &amp;active);<br>&nbsp;&nbsp;&nbsp;&nbsp;try std.testing.expect(active);<br>}</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Execute the four native test blocks with this command:</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>zig test ports.zig</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Expected behavior: accept 8080, reject zero and 65536, fall back to 443, and undo the reservation only on failure. Zero is disallowed by this application's policy; some real socket APIs use zero to request an automatically assigned port. A production application must choose its own validation policy.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Zig/comments/1lrefmk","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Zig/comments/1lrefmk
+</div><figcaption class="wp-element-caption">Community discussion of Zig error unions and compiler abstractions; historical context, not an API specification.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Reference-model verification</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Six independent behavioral checks passed in a Python 3.13.5 model: acceptance of 8080, rejection of zero, rejection of 65536, fallback to 443, failed-reservation cleanup and successful-reservation preservation. Python exceptions simulate the expected behavior but are not Zig error unions. Native Zig compilation was unavailable; the four native test blocks remain unexecuted.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Knowledge check</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>What happens after a failed try? The caller receives the error. When does errdefer run? On the error exit path of its scope. How does defer differ? It also runs on normal scope exit. Why not always use catch with a default? A substituted value may hide a configuration failure that the caller needs to address. Before deployment, execute the native tests and add boundaries appropriate to the application.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
