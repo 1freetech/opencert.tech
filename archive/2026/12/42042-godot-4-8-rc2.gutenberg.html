@@ -1,0 +1,53 @@
+<!-- wp:paragraph -->
+<p>Godot shipped its second 4.8 release candidate on December 4 with 28 fixes from 19 contributors. The <a href="https://godotengine.org/article/release-candidate-godot-4-8-rc-2/">release notes</a> list fixes for drawing with Apple’s Metal graphics API and for trails that stutter when added during a running game. The free engine also backed out a change to how packed scenes save metadata. That last change matters if a project was saved using an earlier 4.8 preview.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why switching materials could stop a draw</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A draw call tells the graphics API to send geometry through a configured rendering pipeline. Shaders need access to resources such as buffers; Godot’s Metal backend can bind buffers directly or group resource references in an argument buffer. The engine caches binding state to avoid repeating work. When a pipeline switches between those two approaches, however, the old cached state can no longer describe the new bindings.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://github.com/godotengine/godot/pull/125864">merged patch</a> clears the cache when the binding approach changes. It addresses a reported case in which Godot’s shader baker on iOS produced Metal validation errors and draw calls failed when materials were created at runtime. The contributor reported reproducing the problem and verifying that the patch fixed it. That is evidence for the particular failure, not a claim that every Godot project renders faster.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What to retest before upgrading</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A <a href="https://github.com/godotengine/godot/pull/125206">separate patch</a> targets stutter when an active game adds a scene with a 3D trail effect. An effect that already exists when a level loads and one created after the player begins moving take different paths through the engine. For a game with projectile or vehicle trails, a useful comparison is to spawn the same effect repeatedly in RC 1 and RC 2, on the same hardware and with the same settings. Watch the frame-time spikes at spawn rather than only the session’s average frame rate. Godot did not publish a universal frame-time improvement.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<style>.godot-rc2-trail3d-video iframe.youtube-player{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/9;margin-inline:auto}</style>
+<!-- /wp:html -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=obAcK2Xv980","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio godot-rc2-trail3d-video"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio godot-rc2-trail3d-video"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=obAcK2Xv980
+</div><figcaption class="wp-element-caption">A Godot 4.8 feature walkthrough demonstrates Trail3D at 2:38. The preview shows what the effect does, not the RC 2 fix. <a href="https://www.youtube.com/watch?v=obAcK2Xv980&amp;t=158s">Watch the Trail3D segment on YouTube</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Teams moving forward from a 4.8 preview should check scene files before committing converted assets. The <a href="https://github.com/godotengine/godot/pull/126014">PackedScene revert</a> removes recently added text-scene metadata support. Godot says scenes that used the reverted feature need that data removed before they can be upgraded to RC 2. That warning is about the withdrawn preview feature, not ordinary metadata on individual nodes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The release follows <a href="https://bitcoinversus.tech/2026/11/22/godot-4-8-beta-4-123-fixes-gdscript-trails-november-2026/">Godot 4.8 Beta 4</a> and is separate from <a href="https://bitcoinversus.tech/2026/12/04/godot-w4-games-console-porting-tools-ps5-xbox-2027/">Godot’s console-porting plans</a>. For comparison, <a href="https://bitcoinversus.tech/2026/11/25/phasmophobia-resonance-unity-6-lighting-engine-performance-november-2026/">Phasmophobia’s Unity upgrade</a> changed a shipped game’s rendering, while <a href="https://bitcoinversus.tech/2026/11/28/open-3d-engine-o3de-2610-qt6-ros2-robotics-simulation-2026/">O3DE’s Qt migration</a> changed the editor stack. Godot 4.8 RC 2 is a pre-release for testing engine regressions, not a stable upgrade or a benchmark of finished games. Keep an unmodified copy of any project before opening it in the candidate.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":42044,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/godot-calicut-workshop-2025-1024x768.webp" alt="Participants work at computer stations during a Godot game development workshop at NIT Calicut." class="wp-image-42044"/><figcaption class="wp-element-caption">Participants at a 2025 Godot workshop at NIT Calicut. Photo: <a href="https://commons.wikimedia.org/wiki/File:Participants_at_the_Godot_Workshop_2025_in_NSL.jpg">Aman03062006 / Wikimedia Commons</a> (CC0).</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/godot/comments/1ycwc1w/release_candidate_godot_48_rc_2/","type":"rich","providerNameSlug":"reddit"} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/godot/comments/1ycwc1w/release_candidate_godot_48_rc_2/
+</div><figcaption class="wp-element-caption">The official Godot release thread collects developer discussion of the second release candidate. <a href="https://www.reddit.com/r/godot/comments/1ycwc1w/release_candidate_godot_48_rc_2/">Open the discussion on Reddit</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:block {"ref":33935} /-->
