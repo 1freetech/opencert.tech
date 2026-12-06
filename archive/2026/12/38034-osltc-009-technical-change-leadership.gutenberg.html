@@ -1,0 +1,81 @@
+<!-- wp:paragraph --><p><strong>Open-Source Leadership Training • Intermediate • Estimated study time: 45 minutes</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=ArDuQDjW-DQ","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=ArDuQDjW-DQ
+</div><figcaption class="wp-element-caption">Google Cloud, Safe serverless deployments with Cloud Run. The discussion includes canary releases and safe delivery practices. <a href="https://www.youtube.com/watch?v=ArDuQDjW-DQ">Watch at source</a>.</figcaption></figure><!-- /wp:embed -->
+
+
+
+<!-- wp:paragraph --><p>A technically correct change can still fail when introduced into an operational system. A deployment might overload a dependency, break an older client or expose a latent configuration error. Technical leaders reduce the consequences by designing explicit decisions before implementation, assigning accountable roles and preparing a recoverable path. Continue from <a href="https://bitcoinversus.tech/2026/11/21/osltc-008-slo-error-budgets-burn-rate-reliability-leadership/">OSLTC.008 on reliability goals and error budgets</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use a notebook, a fictional service inventory and the sample scenario below. Review <a href="https://bitcoinversus.tech/2026/11/06/osltc-005-delegation-accountability-technical-teams/">OSLTC.005 on delegation and accountability</a>. No production credentials, equipment changes or network access are required.</p><!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} --><ol class="wp-block-list"><!-- wp:list-item --><li>Identify change scope, dependencies and potential failure consequences.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Assign decision ownership, implementation responsibility and independent verification.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Construct a staged deployment with measurable advancement and stop criteria.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Distinguish rollback, pause and forward recovery.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Document a decision and communicate the final operational state.</li><!-- /wp:list-item --></ol><!-- /wp:list -->
+
+
+
+<!-- wp:image {"id":41434,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osltc009-network-operations-gsmith1of2.jpg" alt="Network operations engineer monitoring a control room" class="wp-image-41434" /><figcaption class="wp-element-caption">Gsmith1of2, original upload October 15, 2006. <a href="https://commons.wikimedia.org/wiki/File:NetworkOperations.jpg">Original photograph</a>, released into the public domain. Historical operations context, not a photograph of the fictional exercise.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Define the change and its failure boundaries</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Before approval, describe the current state, proposed state, systems affected, customer impact and dependencies. Identify which components share a control plane or data store: redundant devices may still fail together when they depend on the same underlying system. Scope is not equivalent to the size of a code diff. A small configuration change can affect every service using a shared route or credential.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The change owner prepares the risk assessment and coordinates review. The implementer executes the authorized steps. The independent verifier evaluates evidence against acceptance criteria. The decision authority approves progression or recovery. Roles can be combined in a small team when governance permits, but the individual authorized to halt work must be clear. Review <a href="https://bitcoinversus.tech/2026/11/08/osltc-006-leading-technical-incidents-roles-escalation-communication-recovery/">OSLTC.006 on incident leadership</a> for escalation responsibilities.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Stage the deployment and establish gates</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A canary exposes a limited portion of a service to a candidate change while the unchanged population provides a comparison. Google's <a href="https://sre.google/workbook/canarying-releases/">Site Reliability Engineering Workbook chapter on canarying releases</a> explains the use of controlled exposure and evaluation before expanding deployment. The selected population must represent relevant workloads and dependencies. Set the observation interval and minimum evidence before the rollout begins; an arbitrary short interval may miss a slowly developing failure.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A useful gate defines what to measure, the acceptable range, the observation duration, the minimum sample size, and who may advance the change. Compare candidate and control populations separately, using comparable workloads. Monitoring loss is itself a reason to pause because the team cannot establish the operational state. The Google Cloud presentation above provides implementation context.</p><!-- /wp:paragraph -->
+
+
+
+<!-- wp:paragraph --><p>Google's worked example in <a href="https://sre.google/workbook/canarying-releases/#:~:text=Figure%2016-4">Figure 16-4</a> illustrates why aggregate service metrics may hide candidate-specific failures. The publisher's original chart is available at <a href="https://sre.google/img/dynamic/sre-workbook/aa048da9e213ce8192db45d653eb228f.webp">the credited source image</a>. Its vertical axis uses a logarithmic scale and its scenario is illustrative, not a measured result from the learner's environment.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Stop criteria and recovery decisions</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A pause prevents wider exposure while evidence is collected. A rollback returns an affected component to a previously acceptable configuration when reversal is safe. Forward recovery applies a corrective change when returning to the old state is unsafe or impossible. For example, a destructive database migration may make a previous binary incompatible with the current schema. Restoring a software version is not equivalent to restoring data integrity.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The <a href="https://docs.cloud.google.com/deploy/docs/deployment-strategies/canary">Google Cloud canary deployment guide</a> demonstrates incremental rollout and rollback decisions; rehearse reversal and validate the resulting state. Before authorizing a change, confirm the rollback artifact, compatibility, decision owner, recovery steps and post-recovery checks. Emergency work still requires an authorized procedure; urgency does not eliminate operational risk. The community discussion below illustrates how teams approach that decision.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/sre/comments/1u8e9g2/whats_your_postdeploy_rca_checklist_when_error/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/sre/comments/1u8e9g2/whats_your_postdeploy_rca_checklist_when_error/
+</div><figcaption class="wp-element-caption">June 17, 2026: SRE practitioners discuss investigation when error rates rise after a rollout, including when to stop investigating and roll back. This is a community discussion, not universal recovery policy. <a href="https://www.reddit.com/r/sre/comments/1u8e9g2/whats_your_postdeploy_rca_checklist_when_error/">Original source.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Tabletop exercise: a configuration rollout</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A fictional team plans to introduce a configuration change into a service. The change owner chooses a small candidate population and an unchanged control group. The team agrees to stop on an unexplained increase in request failures, loss of monitoring or evidence of inconsistent stored data. The rollback artifact is available, but reversal is permitted only when compatibility and data integrity have been checked.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>During the first stage, candidate requests begin failing while the control remains healthy. The verifier reports the discrepancy; the implementer halts expansion. The decision owner authorizes reversal after verifying compatibility. Once reversal completes, the verifier confirms service health, data integrity and monitoring recovery. The team records the failed gate and postpones further deployment.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Decision exercise: evaluate the deployment gate</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The following fictional model returns review recommendations, not automated deployment authorization. Missing observation or an inadequate sample pauses expansion. A failed integrity check or regression requires a recovery review; the choice depends on whether reversal is safe. Actual incident procedures may require immediate protective action even if some metrics are unavailable. Run the following reference model:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>def gate(observable, enough_samples, integrity_ok, regression, rollback_safe):<br>&nbsp;&nbsp;&nbsp;&nbsp;if not observable or not enough_samples:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 'pause'<br>&nbsp;&nbsp;&nbsp;&nbsp;if not integrity_ok or regression:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return 'rollback-review' if rollback_safe else 'forward-recovery-review'<br>&nbsp;&nbsp;&nbsp;&nbsp;return 'advance-review'<br><br>assert gate(True, True, True, False, True) == 'advance-review'<br>assert gate(False, True, True, False, True) == 'pause'<br>assert gate(True, False, True, False, True) == 'pause'<br>assert gate(True, True, True, True, True) == 'rollback-review'<br>assert gate(True, True, False, True, False) == 'forward-recovery-review'<br>print('5/5 illustrative decision cases passed')</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The Python reference model was rerun and all five assertions passed. The exercise tests the proposed decision logic, not a real service or a production change policy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Assessment and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} --><ol class="wp-block-list"><!-- wp:list-item --><li>Who owns the decision to proceed?</li><!-- /wp:list-item --><!-- wp:list-item --><li>Why compare candidate and control separately?</li><!-- /wp:list-item --><!-- wp:list-item --><li>What should happen if monitoring becomes unavailable?</li><!-- /wp:list-item --><!-- wp:list-item --><li>When might rollback be inappropriate?</li><!-- /wp:list-item --><!-- wp:list-item --><li>What evidence belongs in the final record?</li><!-- /wp:list-item --></ol><!-- /wp:list -->
+
+<!-- wp:list {"ordered":true} --><ol class="wp-block-list"><!-- wp:list-item --><li>The designated decision authority, based on documented evidence and applicable approval rules.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Aggregate metrics can conceal failures in a small candidate population.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Pause expansion and restore trustworthy observation before deciding.</li><!-- /wp:list-item --><!-- wp:list-item --><li>When state or data changes make the previous version incompatible, or when reversal increases harm.</li><!-- /wp:list-item --><!-- wp:list-item --><li>Approved scope, actual deployment state, verification evidence, timestamps, recovery actions, unresolved risks, owners and follow-up decisions.</li><!-- /wp:list-item --></ol><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>After the exercise, compare the record with <a href="https://bitcoinversus.tech/2026/11/19/osltc-007-blameless-postmortems-corrective-actions/">OSLTC.007 on blameless postmortems</a>. Effective leadership makes evidence, stop authority and recovery responsibilities explicit before operational pressure arises.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>We volunteer daily to ensure the credibility of the information on the platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"full","linkDestination":"none"} --><figure class="wp-block-image size-full"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Original BitcoinVersus.Tech optional donation QR" class="wp-image-24043" /></figure><!-- /wp:image -->
