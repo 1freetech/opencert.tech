@@ -117,3 +117,10 @@ https://twitter.com/BitcoinVersus_/status/2129201935656100293
 <!-- wp:paragraph -->
 <p><strong>If technology is an extension of biology, then measuring the progression of technological power may offer a means of indirectly quantifying the power-projecting disposition of biology itself.</strong></p>
 <!-- /wp:paragraph -->
+
+
+## Recovery audit — December 6, 2026
+
+- WordPress post status and exact article markup rechecked against archive; all six references present in saved content. Public browser fetch and audiovisual playback unavailable; remote chart bytes could not be fetched for SHA-256 comparison. Distinct 1200×630 approved watermarked cover remains outstanding; media 41744 is the temporary featured chart.
+- Reviewed all 100 named formats in SmartChart `atlas/data-rendered/manifest.json`. Selected #01 Line to preserve the canonical historical trajectories and distinguish physical, modeled relative and actual prices. Area/stacked charts imply accumulation or composition, OHLC/candlestick requires unavailable data, and the remaining statistical, spatial, engineering and diagnostic formats do not serve this longitudinal comparison. This is a retrospective catalog review, not prepublication QA.
+- Recomputed difficulty-implied hashrate 1038.59467496 EH/s, multiplier 9.48573735, relative price $149874.65. CoinWarz corroborated 145.09T but its accessible snapshot was December 5, not the recorded December 6 spot price. The 8.9 J/TH benchmark was corroborated by independent equipment listings; original manufacturer product page was not text-retrievable. No change to article or any independent rotation cursor.
