@@ -1,0 +1,51 @@
+<!-- wp:paragraph --><p><strong>Open-Source Emojicode Programming • OSEmojicode.006 • 35–45 minutes</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A technician labeling a series of network interfaces does not need to rewrite the same printing logic for every port. Emojicode supports callable values that carry reusable behavior. A closure is one way to construct such a value and retain access to the context in which it was created.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=jutpPycBQX0","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=jutpPycBQX0
+</div><figcaption class="wp-element-caption">General Emojicode introduction; the official reference below governs the callable syntax. <a href="https://www.youtube.com/watch?v=jutpPycBQX0">Original source</a>.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/11/05/osemojicode-002-variables-types-constants-mutation-scope/">variables and scope</a>, <a href="https://bitcoinversus.tech/2026/11/08/osemojicode-003-conditionals-if-else-comparisons-boolean-logic/">conditionals</a>, <a href="https://bitcoinversus.tech/2026/11/19/osemojicode-004-loops-for-in-ranges-repeat-while/">loops</a> and <a href="https://bitcoinversus.tech/2026/11/30/osemojicode-005-lists-dictionaries-indexing-optional-lookups-value-semantics/">collections</a>. Use a UTF-8 editor and the Emojicode 1.0 beta 2 toolchain. Learners will identify parameter and return types, call a closure, and explain what capturing a variable means.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Callables and their types</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The <a href="https://www.emojicode.org/docs/reference/callables">official callables reference</a> defines a callable type by surrounding the argument types and optional return type with grape and watermelon delimiters. The type 🍇🔡🍉 accepts a string and has no return value. The type 🍇🔢➡️🔡🍉 accepts an integer and returns a string. A callable is invoked with ⁉️ followed by the callable expression, arguments and mood marker. A call can therefore receive values independently of the context captured when the callable was created.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41481,"sizeSlug":"large","linkDestination":"none"} --><figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/osemojicode006-keyboard-noronha.jpg" alt="Black-and-white computer keyboard" class="wp-image-41481" /><figcaption class="wp-element-caption">Frederick Noronha, November 22, 2023; <a href="https://commons.wikimedia.org/wiki/File:Computer_keyboard_in_black_and_white.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Contextual photograph, not the lab.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Laboratory: capturing a label prefix</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The closure below receives an interface name and uses a prefix defined in its surrounding block. It prints the combined string rather than returning it. The example is original, uses fictional port labels and is designed to run without network access. Save it as labels.emojic:</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>🏁 🍇<br>&nbsp;&nbsp;🔤Port🔤 ➡️ prefix<br>&nbsp;&nbsp;🍇 name 🔡<br>&nbsp;&nbsp;&nbsp;&nbsp;😀 🔤🧲prefix🧲 🧲name🧲🔤❗️<br>&nbsp;&nbsp;🍉 ➡️ label<br>&nbsp;&nbsp;⁉️ label 🔤eth0🔤❗️<br>&nbsp;&nbsp;⁉️ label 🔤eth1🔤❗️<br>🍉</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Compile and run with the installed compiler:</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>emojicodec labels.emojic<br>./labels</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Expected output, subject to native compilation:</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Port eth0<br>Port eth1</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>By default, Emojicode closures are non-escaping. The reference requires the explicit 🎍🥡 marker when a closure must escape its defining context. Captured variables in an escaping closure are constant. The laboratory does not attempt to return its closure or pass it to a new thread.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/learnmachinelearning/comments/ci8h0i","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/learnmachinelearning/comments/ci8h0i
+</div><figcaption class="wp-element-caption">Historical community discussion of neural-network experiments in Emojicode and its function syntax; not an API authority. <a href="https://www.reddit.com/r/learnmachinelearning/comments/ci8h0i">Original source</a>.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Reference-model test</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>To test the intended label behavior independently of native Emojicode compilation, run the following Python model. Python's returned closure does not demonstrate Emojicode's escape rules:</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>def make_label(prefix):<br>&nbsp;&nbsp;&nbsp;&nbsp;return lambda name: f'{prefix} {name}'<br><br>greet = make_label('Port')<br>assert greet('eth0') == 'Port eth0'<br>assert greet('eth1') == 'Port eth1'<br>assert make_label('Rack')('A') == 'Rack A'<br>assert greet('eth0') == 'Port eth0'<br>print('4/4 reference model assertions passed')</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Four Python reference-model assertions passed in the local environment. They verify two input labels, an independent prefix and preservation of the original prefix. The Emojicode compiler is unavailable here; the Emojicode example was checked against the language reference but not compiled or executed.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Knowledge check</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>What does a callable's parameter type describe? The input expected at the call site. Does a closure run when it is declared? Not merely because it is declared. What happens if an escaping closure is required? Follow the explicit escaping syntax and capture restrictions in the reference. Why run the native example? Only native compilation can establish acceptance of the exact syntax and runtime behavior.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
