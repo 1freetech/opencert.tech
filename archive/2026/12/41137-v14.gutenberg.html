@@ -1,0 +1,47 @@
+<!-- wp:paragraph --><p>Open-Source CSS Programming • Intermediate • 30 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=zT9Ftmw0-uc","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=zT9Ftmw0-uc
+</div><figcaption class="wp-element-caption">Kevin Powell: CSS reduced-motion guidance.</figcaption></figure><!-- /wp:embed -->
+
+
+
+<!-- wp:paragraph --><p>OSCSS.008 examines how to make interface movement optional without removing useful feedback. A status control may lift when a pointer enters it, but that animation is unnecessary to operate the control. The browser can expose the user's motion preference to CSS, allowing the developer to make movement opt-in. The earlier <a href="https://bitcoinversus.tech/2026/11/30/oscss-006-css-container-queries-named-containers-responsive-components/">container-query lesson</a> examined available space; this lesson examines a different environmental input: a user accessibility preference.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use a modern browser, text editor and developer tools. Review <a href="https://bitcoinversus.tech/2026/11/08/oscss-002-css-cascade-specificity-layers-importance-inheritance/">cascade rules</a>, <a href="https://bitcoinversus.tech/2026/11/19/oscss-003-css-units-responsive-sizing-em-rem-percentages-clamp/">responsive units</a> and <a href="https://bitcoinversus.tech/2026/11/05/oscss-001-css-selectors-types-classes-ids-attributes-relationships/">selectors</a>. By the end, explain the two preference values, separate visual movement from interaction, and verify both motion settings and keyboard focus.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Motion is an enhancement, not a requirement</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion">MDN media-feature reference</a> explains that reduce indicates a user preference for less motion. The no-preference value indicates no expressed preference. It does not guarantee that every animation is comfortable. A conservative pattern starts with the stationary design and adds optional movement inside a no-preference query. <a href="https://www.w3.org/WAI/WCAG22/Techniques/css/C39">W3C technique C39</a> documents the media query as a way to address interaction-triggered animation. This example alone does not establish full WCAG compliance.</p><!-- /wp:paragraph -->
+
+
+
+<!-- wp:heading --><h2 class="wp-block-heading">Laboratory: a motion-aware status button</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save this complete sample as motion.html. The button is a visual exercise rather than a production status command. There are no external scripts, network requests or destructive operations. Use the following HTML and CSS:</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>&lt;!doctype html&gt;&lt;html lang="en"&gt;<br>&lt;meta charset="utf-8"&gt;<br>&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;<br>&lt;title&gt;Motion lab&lt;/title&gt;<br>&lt;style&gt;<br>button { padding: 1rem; transition: none; }<br>button:focus-visible { outline: 3px solid #175abc; outline-offset: 3px; }<br>button:hover { background: #dceaff; }<br>@media (prefers-reduced-motion: no-preference) {<br>&nbsp;&nbsp;button { transition: transform 200ms ease; }<br>&nbsp;&nbsp;button:hover { transform: translateY(-3px); }<br>}<br>&lt;/style&gt;<br>&lt;button&gt;Inspect status&lt;/button&gt;<br>&lt;/html&gt;</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The base rule keeps the button stationary. Its hover background provides feedback in either preference mode. The optional query moves the control upward by three CSS pixels in 200 milliseconds. The focus-visible rule remains outside the query so keyboard users retain a visible focus indicator. The control's label and accessible role do not depend on the animation.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41125,"sizeSlug":"large","linkDestination":"none"} --><figure class="wp-block-image size-large"><img src="https://bitcoinversus.wordpress.com/wp-content/uploads/2026/12/oscss007-context-code-laptop.jpg" alt="CSS code displayed on a laptop" class="wp-image-41125" /><figcaption class="wp-element-caption">Contextual photograph: <a href="https://commons.wikimedia.org/wiki/File:Laptop_Programmcode.jpg">Negative Space / Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Not a screenshot of this lab.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Test results and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Open the page and use browser rendering tools to emulate reduce and no-preference. In Chromium 144.0.7559.96, eight automated assertions passed: both transition durations, both final hover transforms, both keyboard focus-visible states, and both focus outline widths. With reduce, the duration was zero and transform was none. With no-preference, the duration was 0.2 seconds and the hover transform translated the button upward by three pixels. Both modes retained the three-pixel keyboard outline. These results apply to this local test, not every device.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/css/comments/th2voi/what_may_be_the_case_when_css_animations_work_on/","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/css/comments/th2voi/what_may_be_the_case_when_css_animations_work_on/
+</div><figcaption class="wp-element-caption">Community troubleshooting discussion: system motion preferences can explain different animation behavior on different computers. Not a standards source.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. Move the query outside the hover selector: predict which rule controls movement. 2. Emulate reduce and inspect computed transform. 3. Change 200ms to 400ms and compare modes. 4. Tab to the button in both modes. 5. Explain why a global rule disabling every animation may be inappropriate.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Answers: 1. Keep motion declarations inside the no-preference query. 2. The reduced-motion button remains stationary. 3. Only the optional transition changes duration. 4. Both modes should retain visible focus. 5. Some animation conveys essential information; provide an equivalent nonmoving alternative rather than indiscriminately removing feedback.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Further reading: <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using_for_accessibility">MDN accessibility media queries</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
