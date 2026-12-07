@@ -1,0 +1,53 @@
+<!-- wp:paragraph -->
+<p>On December 3, the Allen Institute for AI (Ai2) introduced Molmo 3, a family of vision-language models designed to estimate scene geometry as well as interpret images and video. The <a href="https://allenai.org/blog/molmo3">research announcement</a> describes two model sizes, 4 billion and 8 billion parameters, and an open release of training resources and model weights. The distinction from ordinary image captioning is that the models can answer questions about where objects are in physical space, not simply what the objects appear to be.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">From image recognition to geometry</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A camera compresses a three-dimensional scene into a two-dimensional image. A system trying to estimate the location of an object must therefore reason about perspective, distance and potentially hidden surfaces. Molmo 3 adds depth estimation, surface orientation, cross-view correspondence and three-dimensional object localization to its repertoire. These functions could help a robot interpret its surroundings before a separate control system chooses a movement.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Consider an object observed by two cameras. Identifying the same point in both views can help establish its position relative to other objects. However, visibility changes with viewpoint; the model must recognize when a point cannot be seen. These are different requirements from the simulated manipulation tasks described in our coverage of <a href="https://bitcoinversus.tech/2026/11/07/ai2-toyblocks-85336-simulated-robot-training-demonstrations-2026/">Ai2’s ToyBlocks</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://twitter.com/allen_ai/status/2128523607835807865","type":"rich","providerNameSlug":"twitter","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-twitter wp-block-embed-twitter"><div class="wp-block-embed__wrapper">
+https://twitter.com/allen_ai/status/2128523607835807865
+</div><figcaption class="wp-element-caption">Ai2’s December 3 launch announcement. <a href="https://x.com/allen_ai/status/2128523607835807865">Original post on X</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What the benchmark shows</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In Ai2’s Normal-Eval test on answerable points, the 8B model achieved 74.7% of estimates within 11.25 degrees of the reference surface orientation. The comparison included specialist Metric3D v2 at 72.4%, GPT-6 Astra at 56.7%, Gemini 4 Argon at 56.6% and Qwen3.8-27B at 23.4%. These are results from the research team’s evaluation, not independent field measurements. The gap over Metric3D is 2.3 percentage points. The comparison does not imply that the new model is better at every visual task.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":42223,"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/molmo-normal-eval.webp"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/molmo-normal-eval.webp" alt="Normal-Eval compares five models, led by Molmo 3 8B at 74.7%." class="wp-image-42223" width="1200" height="690"/></a><figcaption class="wp-element-caption">Ai2’s Normal-Eval results for answerable points; higher is better. Source: <a href="https://allenai.org/blog/molmo3">Ai2, December 3</a>.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Ai2 also reports a 28.7% success rate on the hard RoboTwin 2.0 manipulation benchmark when its 4B model serves as the policy backbone, compared with 16.3% for Qwen3.5-4B. Even the higher result leaves substantial room for improvement. The difference between interpreting a scene and safely executing a movement is important, as illustrated by <a href="https://bitcoinversus.tech/2026/11/08/nvidia-vflash-robot-planning-latency-80-percent-jetson-thor-2026/">robot planning latency research</a> and <a href="https://bitcoinversus.tech/2026/10/05/robotics-roboharm-gpt-6-astra-unsafe-robot-tasks-97-percent/">robot safety evaluations</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=rzkBE8J7mXQ","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-provider-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=rzkBE8J7mXQ
+</div><figcaption class="wp-element-caption">Ai2’s earlier MolmoWeb demonstration illustrates visual model development; it predates Molmo 3 and is not a spatial benchmark demonstration. <a href="https://www.youtube.com/watch?v=rzkBE8J7mXQ">Original media</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Research access and limitations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The release announcement points readers to weights, code and training resources through the <a href="https://allenai.org/molmo">Molmo project page</a>. The stated availability of resources should be checked individually before attempting replication. The independent <a href="https://ultrathink.ai/news/ai2-releases-molmo-3">December 5 report</a> also describes the two model sizes. As with <a href="https://bitcoinversus.tech/2026/12/02/ai2-dr-tulu-2-4b-simulated-search-training-benchmarks-december-2026/">Ai2’s research-agent experiments</a>, the value of open research includes the ability to inspect evaluation methods and test results under different conditions. For spatial AI, validation on actual sensors and task environments remains essential.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
