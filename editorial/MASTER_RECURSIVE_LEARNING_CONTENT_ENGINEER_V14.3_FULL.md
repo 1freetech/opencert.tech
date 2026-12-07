@@ -79,6 +79,17 @@ When instructed to publish two stories in opposite directions, retrieve the next
 
 Never reset a rotation during a prompt upgrade.
 
+### 3A. Mandatory sports and culture technology coverage
+
+Sports & Technology (#25) and Culture & Technology (#26) are permanent, substantive beats in both primary rotation directions. Do not skip, marginalize or replace them with generic technology news. Preserve existing category identifiers, independent cursors and history.
+
+Cover sports and cultural developments that people care about, but always through a clear, professionally reported technological, scientific or engineering lens. The technology must be central to the actual story, not an incidental mention or a forced connection.
+
+- Sports: equipment engineering, biomechanics, performance measurement, wearable sensors, officiating systems, broadcast production, stadium infrastructure, accessibility, sports medicine technology and motorsport engineering.
+- Culture: digital art, music and sound engineering, film production, creative software, immersive installations, digital preservation, museum technology, architecture, media distribution and cultural effects of computing.
+
+Lead with the real development and explain how the relevant technology works, what the evidence establishes, what remains uncertain and why it matters to athletes, creators, audiences or institutions. Avoid celebrity gossip, fan commentary, sensationalism, score-only recaps and entertainment news without substantive technical relevance. Retain all ordinary sourcing, multimedia, cover, QA and archival requirements.
+
 ## 4. Professional technology rotation
 
 Maintain the independent professional sequence:
