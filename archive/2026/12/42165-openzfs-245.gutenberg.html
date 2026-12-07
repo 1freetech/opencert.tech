@@ -1,0 +1,55 @@
+<!-- wp:paragraph -->
+<p>Storage administrators who depend on OpenZFS can now evaluate Linux kernel 7.3 with the latest maintenance release in the 2.4 series. The project published <a href="https://github.com/openzfs/zfs/releases/tag/zfs-2.4.5">OpenZFS 2.4.5 on December 3, 2026</a>, listing compatibility with Linux 4.18 through 7.3. The release also addresses problems in storage operations and testing. Its compatibility declaration is not a guarantee that every distribution, hardware configuration or workload is free from regressions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why kernel compatibility matters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>OpenZFS combines filesystem and volume-management functions. Physical drives are organized into virtual devices and storage pools, from which administrators provision datasets and volumes. Checksums, copy-on-write updates and snapshots help protect integrity and provide recovery options. On Linux, OpenZFS operates through a separately maintained kernel module, making compatibility with changing kernel interfaces important. This differs from the storage architecture of <a href="https://bitcoinversus.tech/2026/11/26/openindiana-2026-10-opensolaris-illumos-uefi-framebuffer/">illumos-based OpenIndiana</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"full","linkDestination":"none"} --><figure class="wp-block-image size-full"><img src="https://upload.wikimedia.org/wikipedia/commons/e/ed/The_main_Flickr_photo_storage_server.jpg" alt="Historical rack-mounted Flickr storage server with drive bays" width="500" height="375"/><figcaption class="wp-element-caption">Historical Flickr storage hardware, February 8, 2004; not an OpenZFS 2.4.5 deployment. Stewart Butterfield / <a href="https://commons.wikimedia.org/wiki/File:The_main_Flickr_photo_storage_server.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/1.0/">CC BY 1.0</a>.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Storage fixes beyond the kernel update</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The release notes describe a correction that prevents a transaction-group synchronization thread from continuously consuming CPU while a pool is suspended. A suspended pool can occur when the storage subsystem cannot safely continue normal operations. Avoiding an unnecessary busy loop does not repair the underlying device failure, but reduces wasteful processing while the system waits for recovery.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Other changes address a double-free condition involving cloned blocks and pending frees, snapshot filesystem identifiers and deduplication-table handling during RAIDZ expansion. The release also adds a way to inspect SAS physical-link statistics through pool status reporting. These are targeted engineering changes rather than evidence of an across-the-board throughput improvement. They complement the storage administration concerns discussed in our <a href="https://bitcoinversus.tech/2026/11/28/proxmox-ve-9-3-san-multipath-lvm-snapshots-november-2026/">Proxmox VE 9.3 coverage</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=3oG-1U5AI9A","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=3oG-1U5AI9A
+</div><figcaption class="wp-element-caption">ZFS for Newbies: Dan Langille’s 2019 EuroBSDcon talk covers snapshots and filesystem administration, not a test of this release. <a href="https://www.youtube.com/watch?v=3oG-1U5AI9A">Watch on YouTube</a> or use the <a href="https://commons.wikimedia.org/wiki/File:ZFS_for_Newbies-3oG-1U5AI9A.webm">CC BY 3.0 archived recording</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Distribution packaging and an early regression report</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://tracker.debian.org/news/1832545/accepted-zfs-linux-245-1-source-into-unstable/">Debian package tracker</a> recorded acceptance of the 2.4.5-1 source package into unstable on December 4. That is a packaging milestone, not confirmation that the update is available in every stable distribution. OpenZFS also lists FreeBSD compatibility starting with 13.3 and 14.0; our <a href="https://bitcoinversus.tech/2026/11/30/freebsd-15-2-rc1-ec2-iommu-cross-build-pkgbase-november-2026/">FreeBSD release-candidate coverage</a> illustrates why operating-system and storage release schedules must be tracked separately.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A <a href="https://github.com/openzfs/zfs/issues/20155">December 4 user report</a> describes hangs during snapshot rollback on a mounted dataset when another process uses memory-mapped files. It is a reported defect, not an independently reproduced result or an indication that all installations are affected. Teams should exercise the relevant workload in a disposable test environment before adopting the update.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/smartos/comments/1ydjnul/weve_been_working_on_openzfs_for_smartos_for_some/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/smartos/comments/1ydjnul/weve_been_working_on_openzfs_for_smartos_for_some/
+</div><figcaption class="wp-element-caption">December 5 community discussion about OpenZFS work for SmartOS, a separate platform effort. <a href="https://www.reddit.com/r/smartos/comments/1ydjnul/weve_been_working_on_openzfs_for_smartos_for_some/">Original source</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The practical decision is whether the new kernel support and fixes justify an update for a particular deployment. Verify the distribution package, module build, pool health and tested backups; exercise replication and recovery workflows before changing production hosts. As our <a href="https://bitcoinversus.tech/2026/12/06/zig-build-rejects-conflicting-dependency-versions-december-2026/">Zig dependency-management coverage</a> shows in another software context, a declared compatibility relationship is only the beginning of operational validation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
