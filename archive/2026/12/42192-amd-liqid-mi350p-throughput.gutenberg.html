@@ -1,0 +1,53 @@
+<!-- wp:paragraph -->
+<p>AMD’s December 1 technical article describes a research inference system developed with Liqid that connects external accelerator chassis to one host. The design supports independent model instances across AMD Instinct MI350P GPUs instead of requiring a separate CPU server for each small group of accelerators. In the <a href="https://www.amd.com/en/blogs/2026/scaling-private-research-ai-with-amd-and-liqid.html">AMD article</a>, Liqid reports approximately 89,000 aggregate output tokens per second using 20 GPUs for a 7-billion-parameter-class workload. A 30-GPU estimate remains a projection.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Scaling GPU capacity independently</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The proposed architecture uses PCIe Gen 5 links between host adapters and external GPU expansion systems. Each MI350P contains 144 GB of HBM3E memory. The system can therefore install multiple instances of different models without partitioning a single model across all accelerators. The capacity figures are sums of individual GPU memories, not one automatically shared memory space: 20 cards provide 2.88 TB in aggregate, and 30 provide 4.32 TB. This is a different architecture from the integrated multi-GPU design discussed in our coverage of <a href="https://bitcoinversus.tech/2026/12/04/asus-xa-p8n-e2x-vera-rtx-pro-eight-blackwell-gpu-december-2026/">ASUS’s eight-GPU Vera RTX PRO server</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Measured throughput versus projections</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Liqid’s <a href="https://www.liqid.com/blog/liqid-amd-sc26">November 12 technical disclosure</a>, referenced again in AMD’s December article, supplies five aggregate throughput figures: 4,653 tokens per second on one GPU, 18,526 on four, 44,383 on ten, approximately 89,000 on twenty, and a projected 133,000 on thirty. At twenty GPUs, the throughput is about 19.13 times the single-card result, or 95.6% of ideal linear scaling. That calculation compares aggregate output under the reported test, not the latency of an individual request.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The benchmark used FP4 precision, concurrency of 128 and independent instances; it was not latency-gated. AMD’s architecture narrative names dual EPYC 9005 processors, but its test footnote lists a dual Xeon 6760P system. The benchmark should therefore not be attributed to the EPYC configuration without clarification. The vendor also explicitly distinguishes measurements through twenty GPUs from the larger projection. Like the company-reported arithmetic metrics in our <a href="https://bitcoinversus.tech/2026/12/05/euclyd-first-silicon-8nm-4-1-picojoule-fpmac-december-2026/">EUCLYD accelerator coverage</a>, these figures require workload-specific interpretation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":42197,"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/amd-liqid-throughput.webp"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/amd-liqid-throughput.webp" alt="Measured aggregate tokens per second: 4653 on 1 GPU, 18526 on 4, 44383 on 10, about 89000 on 20; projected 133000 on 30 GPUs." class="wp-image-42197" width="1200" height="690"/></a><figcaption class="wp-element-caption">Liqid-reported 7B-class model output throughput, FP4 and concurrency 128, one instance per GPU, not latency-gated. The 30-GPU result is a projection, not a measurement. Sources: Liqid, November 12, and AMD, December 1. <a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/amd-liqid-throughput.webp">Open full-size graphic</a>.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=qhvhxi_Hdhk","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=qhvhxi_Hdhk
+</div><figcaption class="wp-element-caption">Liqid’s earlier animation explains its software-defined memory and accelerator pooling architecture; it does not reproduce the December benchmark. <a href="https://www.youtube.com/watch?v=qhvhxi_Hdhk">Watch on YouTube</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The operational trade-off</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>One host can simplify administration for multiple independent inference services, but concentrating workloads also creates a shared failure domain. Host memory, PCIe bandwidth, electrical power and thermal capacity must all be validated. Air-cooled systems can avoid the need for a liquid loop but still require adequate airflow and heat rejection. The constraints are familiar from <a href="https://bitcoinversus.tech/2026/11/22/dell-poweredge-m8825-512-core-air-cooled-amd-epyc-ai-server-sc26-2026/">Dell’s air-cooled server roadmap</a> and the <a href="https://bitcoinversus.tech/2026/12/06/mauritius-telecom-h200-b300-rose-belle-ai-infrastructure-december-2026/">GPU installation in Mauritius</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For research teams, the relevant question is whether separate models, their working memory and the required concurrency fit the proposed hardware. The reported scaling is encouraging for parallel independent inference, but it does not demonstrate equivalent performance for distributed training or long-context interactive requests.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/AMD_Stock/comments/1yazqgu/scaling_private_research_ai_with_amd_and_liqid/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/AMD_Stock/comments/1yazqgu/scaling_private_research_ai_with_amd_and_liqid/
+</div><figcaption class="wp-element-caption">December 2 community discussion of AMD’s article. <a href="https://www.reddit.com/r/AMD_Stock/comments/1yazqgu/scaling_private_research_ai_with_amd_and_liqid/">Original discussion</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:block {"ref":33935} /-->
