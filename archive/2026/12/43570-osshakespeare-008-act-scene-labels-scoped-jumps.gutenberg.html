@@ -1,0 +1,88 @@
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p>Open-Source Shakespeare Programming • OSShakespeare.008 • 35–45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Shakespeare Programming Language (SPL) uses dramatic acts and scenes as named execution destinations. After the previous countdown exercise, the next skill is organizing distinct branches and bringing them together at a common destination without accidentally executing both.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured cover: AI-generated editorial illustration of theatrical branching. The pictured labels are conceptual, not executable SPL code.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/05/osshakespeare-007-counter-controlled-loops-countdown/">counter-controlled loops</a>, <a href="https://bitcoinversus.tech/2026/11/19/osshakespeare-004-questions-conditions-scene-jumps/">conditional questions</a>, <a href="https://bitcoinversus.tech/2026/11/08/osshakespeare-003-arithmetic-expressions-sums-products-numeric-output/">arithmetic</a> and <a href="https://bitcoinversus.tech/2026/11/30/osshakespeare-006-numeric-character-input-output/">numeric output</a>. Learn to distinguish local scene destinations from act destinations, trace fall-through and join branches at a shared output routine.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://upload.wikimedia.org/wikipedia/commons/8/80/Delacorte_Theater_stage_The_Tempest_August_31_2023.jpg" alt="Empty Delacorte Theater stage before The Tempest"/><figcaption class="wp-element-caption">SnowFire, August 31, 2023, <a href="https://commons.wikimedia.org/wiki/File:Delacorte_Theater_stage_The_Tempest_August_31_2023.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Contextual theater photograph, not a programming demonstration.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Scope and execution order</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The <a href="https://krayon.github.io/shakespearelang/docs/shakespeare.html">original language reference</a> specifies that a scene destination refers to the current act. An act jump transfers execution to the act itself rather than selecting a scene in another act. Labels do not create a fresh variable scope or reset the characters' values. Without a jump, the next instructions run in source order.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A conditional sentence uses the answer to the last question. If the condition is false, the jump is skipped and execution falls through. An unconditional jump at the end of a branch prevents its successor branch from executing. A branch join provides a single place for output or further processing.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=nO6rvqxj5kY","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=nO6rvqxj5kY
+</div><figcaption class="wp-element-caption">Busy Developer's Guide to Esoteric Languages, Voxxed Days Crete 2025; Shakespeare segment around 23:36. Background on the language.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Laboratory: two roads and one result</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save the following as roads.spl. Install a trusted interpreter in an isolated local environment following the <a href="https://shakespearelang.com/1.0/">shakespearelang documentation</a>. The example initializes Romeo and Juliet to zero; Romeo compares his value with Juliet's, then assigns a branch result to Juliet.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>The Two Roads.
+
+Romeo, the keeper of the choice.
+Juliet, the keeper of the answer.
+
+Act I: The Choice.
+Scene I: The Preparation.
+[Enter Romeo and Juliet]
+Juliet:
+ You are nothing!
+Romeo:
+ You are nothing!
+
+Scene II: The Question.
+Romeo:
+ Am I as good as you?
+ If so, let us proceed to scene IV.
+
+Scene III: The Other Road.
+Romeo:
+ You are a big flower!
+ Let us proceed to act II.
+
+Scene IV: The Equal Road.
+Romeo:
+ You are a flower!
+ Let us proceed to act II.
+
+Act II: The Answer.
+Scene I: The Result.
+Romeo:
+ Open your heart!
+[Exeunt]</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected numeric output: 1. To exercise the alternative path, replace the first dialogue sentence under Juliet with “You are a flower!” so Romeo starts at one. Romeo and Juliet then differ, the conditional jump is skipped, and Scene III sets Juliet to two. The explicit act jump avoids Scene IV. Expected numeric output: 2. Interpreter-specific output formatting may vary.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Trace the intended behavior</h2><!-- /wp:heading -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>def trace(n):
+    if n == 0:
+        return (["I:II", "I:IV", "II:I"], 1)
+    return (["I:II", "I:III", "II:I"], 2)
+
+assert trace(0)[1] == 1
+assert trace(2)[1] == 2
+print("2 reference cases passed")</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>The Python model passed both assertions. It models the intended branch behavior, not SPL parsing or native execution. Run the original source with the selected interpreter to confirm syntax and actual output before relying on it.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and exercises</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>If a branch prints the wrong value, identify the current act, scene, speaker and listener. Check whether a later question overwrote the comparison result. A scene number can be repeated in a different act, but each jump must resolve in its own context. Exercise: remove the unconditional jump from Scene III. Which value is expected on the alternative path? Answer: 1, because execution falls into Scene IV and overwrites Juliet's value. Exercise: can a scene jump name a scene in a different act? Answer: no; use an act destination according to the original reference.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/ProgrammingLanguages/comments/1sceer6/i_came_across_shakespeare_programming_language/","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/ProgrammingLanguages/comments/1sceer6/i_came_across_shakespeare_programming_language/
+</div><figcaption class="wp-element-caption">A developer discusses implementing SPL parsing, stage directions and goto semantics. Community implementation claims are separate from the original language specification.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
