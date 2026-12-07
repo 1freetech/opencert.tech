@@ -1,0 +1,51 @@
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on X"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on LinkedIn"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on Facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus/","service":"instagram","label":"BitcoinVersus.tech on Instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on YouTube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Cover: AI-generated editorial illustration, not a documentary photograph or actual test system.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Microsoft released the TypeScript 7.1 release candidate on December 4: the native Go-based compiler gains a modular programmatic interface, experimental WebAssembly support and further performance improvements. The <a href="https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/">official announcement</a> describes a feature-complete prerelease, not the final stable version. Its most immediate significance for large software projects is lower resource consumption during type checking.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=OytpXXeNmTQ","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=OytpXXeNmTQ
+</div></figure><!-- /wp:embed -->
+
+<!-- wp:paragraph --><p>Background video: TypeScript 7's native compiler architecture, recorded before the 7.1 release candidate.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five codebases, two measures of compiler cost</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Microsoft measured five projects with four type-checker threads and output generation disabled. Across those workloads, the new candidate reduced elapsed checking time and reported memory usage. The two dumbbell charts display paired observations for the same projects on separate linear scales. They do not combine seconds and memory into a single performance score.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":43110,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/41449-time-chart.webp" alt="Five codebases: elapsed type-checking times in seconds before and after the release candidate" class="wp-image-43110"/><figcaption class="wp-element-caption">SmartChart format 14 — paired comparison. Microsoft, December 4, 2026; four checker threads and no emission. Reductions calculated using displayed rounded values.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:image {"id":43111,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/41449-memory-chart.webp" alt="Five codebases: reported memory use in MiB before and after the release candidate" class="wp-image-43111"/><figcaption class="wp-element-caption">SmartChart format 14 — paired memory comparison. Microsoft, December 4, 2026; four checker threads and no emission. Reductions calculated using displayed rounded values.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph --><p>The largest observed change occurred in mui-docs: time fell from 19.1 to 8.77 seconds, while memory dropped from 7,043 to 3,580 MiB. For the VS Code codebase, the corresponding time decreased from 19.4 to 14.9 seconds. <a href="https://visualstudiomagazine.com/articles/2026/12/04/typescript-7-1-rc-brings-its-native-compiler-to-browsers.aspx">Visual Studio Magazine</a> independently reported the announcement; these measurements nevertheless originate from Microsoft, not an independently replicated test. Rounded input values can yield slightly different percentages from the publisher's calculations.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Why the new API matters</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Compiler APIs let other programs inspect source structure, resolve types and report diagnostics without relying solely on command-line output. The candidate separates synchronous and asynchronous compiler clients from filesystem and syntax-tree interfaces. This enables tools to access the native compiler through a more explicit integration boundary. It also means maintainers should not assume compatibility with the older JavaScript compiler API.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41442,"sizeSlug":"large","linkDestination":"none"} --><figure class="wp-block-image size-large"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/typescript-71-rc-context-laptop-code.jpg" alt="Laptop displaying source code" class="wp-image-41442" /><figcaption class="wp-element-caption">Historical software development photograph: Negative Space, <a href="https://commons.wikimedia.org/wiki/File:Laptop_Programmcode.jpg">Wikimedia Commons</a>, CC0. Not a TypeScript benchmark system.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:paragraph --><p>Content mappers offer a route for framework-specific files to participate in the compiler's analysis. Running these external programs from the command line requires explicit permission. This trust boundary matters because tooling can execute code, not merely read text. The experimental WebAssembly build also allows the compiler to operate in compatible browser environments and WASI runtimes.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/javascript/comments/1ycw3n1/announcing_typescript_71_rc/","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/javascript/comments/1ycw3n1/announcing_typescript_71_rc/
+</div></figure><!-- /wp:embed -->
+
+<!-- wp:paragraph --><p>Community discussion of the release; the official announcement is the source for feature and benchmark claims.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">What developers should test before upgrading</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The new ES2026 library declarations do not automatically install missing features in a user's JavaScript runtime. Teams should separately validate their deployment environments and type declarations. Changes to conditional generic type checking can also surface previously accepted code, so passing a previous compiler's checks does not guarantee identical diagnostics.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The evolution follows our reporting on <a href="https://bitcoinversus.tech/2026/10/08/ts-rust-typescript-7-compiler-rust-181711-tests-ai-agents/">alternative TypeScript compiler implementations</a>, <a href="https://bitcoinversus.tech/2026/12/03/tinygo-045-reflection-esp32-p4-go-126-december-2026/">TinyGo's compiler improvements</a>, <a href="https://bitcoinversus.tech/2026/12/05/pypy-8-1-1-python-312-native-extension-jit-december-2026/">PyPy runtime compatibility</a> and <a href="https://bitcoinversus.tech/2026/12/05/intel-helion-mlir-cpu-amx-nanokernels-157x-pytorch-december-2026/">Intel's MLIR compiler work</a>. Each illustrates a different boundary between language semantics and execution infrastructure.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The practical conclusion is to evaluate the candidate against representative code, framework integrations and continuous-integration workloads. Shorter compiler runs can improve feedback cycles and reduce worker occupancy, but the reported benchmark improvements do not directly establish energy savings or application runtime performance.</p><!-- /wp:paragraph -->
+
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on X"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on LinkedIn"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on Facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus/","service":"instagram","label":"BitcoinVersus.tech on Instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on YouTube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:block {"ref":33935} /-->
