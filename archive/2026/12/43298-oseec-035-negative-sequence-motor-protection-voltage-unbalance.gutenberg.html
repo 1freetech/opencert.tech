@@ -1,0 +1,78 @@
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"Bitcoin Versus on X"} /-->
+<!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"Bitcoin Versus on LinkedIn"} /-->
+<!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on Facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"Bitcoin Versus on Instagram"} /-->
+<!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"Bitcoin Versus on YouTube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p><strong>Open-Source Electrical Engineering • OSEEC.035 • 45–60 minutes</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>An induction motor can overheat even when average supply voltage appears normal. The negative-sequence component of an unbalanced supply creates a magnetic field rotating opposite the normal field. The lesson connects symmetrical components to practical protection engineering without requiring energized measurements.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured image: AI-generated conceptual illustration; not a photograph of a tested motor or relay installation.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and learning objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/05/oseec-034-regenerative-vfds-active-front-ends-braking-energy-harmonics/">regenerative drives</a>, <a href="https://bitcoinversus.tech/2026/10/02/oseec-008-three-phase-power-fundamentals/">three-phase power</a>, and <a href="https://bitcoinversus.tech/2026/10/05/oseec-012-short-circuit-fault-analysis-thevenin-equivalents-symmetrical-components-fault-current/">symmetrical components</a>. By the end, calculate voltage unbalance using two methods, explain rotor heating, and identify information needed to coordinate a protective relay.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://upload.wikimedia.org/wikipedia/commons/1/15/ThreePhaseMotor.JPG" alt="Three-phase motor removed from a washing machine"/><figcaption class="wp-element-caption">LorenzoMignanelli, 2006, <a href="https://commons.wikimedia.org/wiki/File:ThreePhaseMotor.JPG">Wikimedia Commons</a>, public domain. Contextual motor photograph.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Two definitions, two different quantities</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The magnitude-only method uses the largest deviation of the three line-to-line RMS readings from their mean, divided by the mean, multiplied by 100. The <a href="https://www.fluke.com/en-us/learn/blog/motors-drives-pumps-compressors/voltage-unbalance">Fluke engineering guide</a> explains the calculation and the potential for substantially larger current unbalance. For 480, 474 and 486 V, the mean is 480 V; the maximum deviation is 6 V; unbalance is 1.25%. No phase-angle information enters the calculation.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The sequence-based voltage unbalance factor (VUF) instead uses 100 × |V₂| / |V₁|, where V₁ and V₂ are fundamental positive- and negative-sequence phasors. It includes phase-angle information. Do not substitute the magnitude-only percentage for VUF in a relay specification.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Fortescue transformation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use the ABC sequence convention and a = exp(j120°). For phase-to-neutral phasors VA, VB and VC, V₀ = (VA + VB + VC)/3; V₁ = (VA + aVB + a²VC)/3; V₂ = (VA + a²VB + aVC)/3. Zero sequence contains three in-phase components; positive sequence follows ABC, and negative sequence follows ACB. Use consistent phasor conventions and calibrated synchronized measurements.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=lTmUqiX-Nyc","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=lTmUqiX-Nyc
+</div><figcaption class="wp-element-caption">Electrical lectures, September 21, 2026: symmetrical components, positive, negative and zero sequence. Consult the protection manufacturer for application-specific settings.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Why the rotor heats</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>For normal slip s, positive-sequence rotor frequency is s times the supply frequency. The reverse rotating field has relative slip 2 − s. For a 60 Hz supply and s = 0.03, the respective rotor frequencies are 1.8 Hz and 118.2 Hz. Negative-sequence current can produce additional rotor losses, torque pulsation and reduced thermal margin. The precise effect depends on the motor design and loading.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>An ANSI 46 negative-sequence or current-unbalance protection function may use inverse-time or thermal integration. Do not adopt a generic pickup or trip curve: coordinate the motor thermal capability, CT ratio and accuracy, relay model, starting envelope, and upstream/downstream protection. Review <a href="https://bitcoinversus.tech/2026/10/12/oseec-019-motor-protection-engineering-overloads-short-circuits-relays-breakers-coordination/">motor protection engineering</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safe offline laboratory</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use a computer and synthetic phasors only. Do not open energized panels, change motor wiring, or alter live relay settings. For actual plant work, authorized qualified personnel must follow approved electrical safety procedures, isolation and verification of absence of voltage. Record baseline settings before any approved change.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>import cmath
+a = cmath.exp(2j * cmath.pi / 3)
+
+def sequence(va, vb, vc):
+    return ((va + vb + vc) / 3,
+            (va + a*vb + a*a*vc) / 3,
+            (va + a*a*vb + a*vc) / 3)
+
+v0, v1, v2 = sequence(100, 90*a*a, 100*a)
+print(f"V0={abs(v0):.2f} V, V1={abs(v1):.2f} V, V2={abs(v2):.2f} V")
+print(f"VUF={100*abs(v2)/abs(v1):.2f}%")</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p><strong>Expected output (reference calculation verified):</strong> V0=3.33 V, V1=96.67 V, V2=3.33 V; VUF=3.45%. A balanced 100 V ABC set produces approximately zero negative sequence. Reversing B and C gives a pure negative-sequence set, for which the ratio is undefined because V1 is zero.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and assessment</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. Compare source and load-side historical data to distinguish supply imbalance from local equipment effects. 2. Check whether the instrument reports RMS-deviation percentage or sequence VUF. 3. Compare motor thermal capacity and relay records before proposing a correction. Questions: A motor has V1=230 V and V2=4.6 V; what is its VUF? At 60 Hz and s=0.02, what negative-sequence rotor frequency is expected? Why must an engineer not use a universal trip threshold?</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer key:</strong> 2%; 118.8 Hz; allowable duration and pickup depend on motor thermal characteristics, load and protection coordination. A single percentage does not establish the location of a fault.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/ElectricalEngineering/comments/o8tg73","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/ElectricalEngineering/comments/o8tg73
+</div><figcaption class="wp-element-caption">Historical community discussion about the physical meaning of negative sequence. Use engineering documentation rather than comments as protection-setting authority.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Continue learning</h2><!-- /wp:heading -->
+
+<!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://bitcoinversus.tech/2026/12/05/oseec-034-regenerative-vfds-active-front-ends-braking-energy-harmonics/">Previous OSEEC lesson</a></div><!-- /wp:button -->
+<!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://www.fluke.com/en-us/learn/blog/motors-drives-pumps-compressors/voltage-unbalance">Voltage unbalance reference</a></div><!-- /wp:button -->
+<!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://www.energy.gov/cmei/ito/motor-systems">DOE motor resources</a></div><!-- /wp:button -->
+<!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://bitcoinversus.tech/2026/10/12/oseec-019-motor-protection-engineering-overloads-short-circuits-relays-breakers-coordination/">Motor protection lesson</a></div><!-- /wp:button --></div><!-- /wp:buttons -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"Bitcoin Versus on X"} /-->
+<!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"Bitcoin Versus on LinkedIn"} /-->
+<!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on Facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"Bitcoin Versus on Instagram"} /-->
+<!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"Bitcoin Versus on YouTube"} /--></ul><!-- /wp:social-links -->
