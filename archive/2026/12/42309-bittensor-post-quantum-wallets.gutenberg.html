@@ -1,0 +1,71 @@
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} -->
+<ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/BitcoinVersus_","service":"x","label":"BitcoinVersus.tech on X"} /-->
+<!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on LinkedIn"} /-->
+<!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus/","service":"instagram","label":"BitcoinVersus.tech on Instagram"} /-->
+<!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on YouTube"} /--></ul>
+<!-- /wp:social-links -->
+
+<!-- wp:paragraph -->
+<p>Bittensor has confirmed that three quantum-resistant digital signature options are available for its wallets. The OpenTensor Foundation’s December 5 update follows functionality introduced in November, according to <a href="https://thedefiant.io/news/blockchains/bittensor-s-post-quantum-wallets-are-live-ahead-of-chain-upgrade">December 6 reporting by The Defiant</a>. The change gives users a choice of cryptographic signing schemes without making a network-wide transition mandatory.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://preview.bittensor.com/docs/guides/wallet-crypto-types">wallet documentation</a> identifies ML-DSA-65, Falcon-512 and Falcon-1024 as the new options. These algorithms rely on lattice-based cryptographic problems rather than the discrete logarithm assumptions underlying conventional elliptic-curve signatures. ML-DSA is standardized under NIST FIPS 204; the documented Falcon encodings should not be assumed to match a future final FN-DSA implementation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://twitter.com/opentensor/status/2129320891284627885","type":"rich","providerNameSlug":"twitter","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-twitter wp-block-embed-twitter"><div class="wp-block-embed__wrapper">
+https://twitter.com/opentensor/status/2129320891284627885
+</div><figcaption class="wp-element-caption">OpenTensor’s December 5 update. <a href="https://twitter.com/opentensor/status/2129320891284627885">Original post.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What changes in wallet signatures</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A digital signature proves authorization for a transaction without revealing the private key. The newer schemes increase the amount of data that must be carried and verified. Bittensor’s documentation lists a 1,952-byte public key and 3,309-byte signature for ML-DSA-65, versus 897 and 666 bytes for Falcon-512. Falcon-1024 uses 1,793 and 1,280 bytes, respectively. These are different target security categories, so their sizes are not an equal-security performance comparison.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":42311,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bittensor-pq-sizes.webp" alt="ML-DSA-65 5261 bytes; Falcon-512 1563 bytes; Falcon-1024 3073 bytes, key plus signature" class="wp-image-42311"/><figcaption class="wp-element-caption">SmartChart: documented public key and signature lengths. Security categories differ; totals are not full transaction sizes. Source: Bittensor wallet documentation.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The resulting key-plus-signature totals are 5,261, 1,563 and 3,073 bytes. They exclude transaction encoding, addresses and other fields. The trade-off matters for blockchain storage and bandwidth; <a href="https://bitcoinversus.tech/2026/12/06/galaxy-bitcoin-post-quantum-migration-block-space-16-days-december-2026/">Bitcoin migration research</a> likewise examines how larger cryptographic proofs affect block space, although the two networks have different architectures.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Opt-in migration, not a network-wide switch</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bittensor documents both fixed-key and rotating-key account modes. Existing classical accounts continue to operate; switching cryptographic type or account mode requires a new account rather than an in-place replacement. In rotating mode, a qualifying included transaction that reaches dispatch can advance the key even when the requested operation fails. Classical hashed key rotation alone does not make a signature scheme quantum resistant. Ethereum-compatible accounts also retain their separate ECDSA signing model.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image -->
+<figure class="wp-block-image"><img src="https://upload.wikimedia.org/wikipedia/commons/8/83/Ledger_Nano_S_-_Hard_Wallet_-_Cold_Storage_for_Cryptocurrency_02.jpg" alt="Ledger Nano S hardware wallet on a wooden surface"/><figcaption class="wp-element-caption">Contextual photograph of a cryptocurrency hardware wallet; not evidence of Bittensor compatibility. Photo: <a href="https://commons.wikimedia.org/wiki/File:Ledger_Nano_S_-_Hard_Wallet_-_Cold_Storage_for_Cryptocurrency_02.jpg">Motokoka</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://github.com/RaoFoundation/subtensor/releases/tag/v488">subtensor runtime v488 release</a> lists quantum-resistant wallet work in its November changelog. The December confirmation does not establish a date for mandatory migration or a complete chain-wide cryptographic upgrade. The distinction between an available wallet capability and a consensus-level change also matters in <a href="https://bitcoinversus.tech/2026/12/06/naest-post-quantum-bitcoin-watch-only-stealth-addresses-december-2026/">other post-quantum wallet research</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=7BkN_XM9RRQ","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=7BkN_XM9RRQ
+</div><figcaption class="wp-element-caption">OpenTensor’s December 4 discussion of post-quantum wallets. <a href="https://www.youtube.com/watch?v=7BkN_XM9RRQ">Original post.</a></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The wider engineering challenge remains implementation security, interoperability and migration planning. <a href="https://bitcoinversus.tech/2026/12/05/nsa-post-quantum-migration-hardware-roots-of-trust-december-2026/">Hardware roots of trust</a> are another part of that transition, while <a href="https://bitcoinversus.tech/2026/12/06/quantum-resistant-bitcoin-qsb-pqb-pqsb-technical-comparison-december-2026/">alternative blockchain signature proposals</a> illustrate the competing approaches to preserving authorization. Bittensor’s current milestone is meaningful because users can choose newer signing primitives today, not because every cryptographic dependency has already been replaced.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} -->
+<ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/BitcoinVersus_","service":"x","label":"BitcoinVersus.tech on X"} /-->
+<!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on LinkedIn"} /-->
+<!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus/","service":"instagram","label":"BitcoinVersus.tech on Instagram"} /-->
+<!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on YouTube"} /--></ul>
+<!-- /wp:social-links -->
+
+<!-- wp:block {"ref":33935} /-->
