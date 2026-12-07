@@ -1,0 +1,87 @@
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"Bitcoin Versus on X"} /-->
+<!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"Bitcoin Versus on LinkedIn"} /-->
+<!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on Facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"Bitcoin Versus on Instagram"} /-->
+<!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"Bitcoin Versus on YouTube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p><strong>Open-Source .NET Programming • OSDotNet.009 • 40–55 minutes</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Configuration may be syntactically valid yet unsafe for a service to use. Typed options group related settings into a class and allow the application to reject invalid values before accepting work. The lesson focuses on synchronous validation and the lifetime semantics of the three standard options interfaces.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured image: AI-generated conceptual illustration, not a screenshot of an executed .NET laboratory.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/05/osdotnet-008-hosted-background-workers-cancellation-graceful-shutdown/">hosted workers</a>, <a href="https://bitcoinversus.tech/2026/11/30/osdotnet-007-dependency-injection-constructors-service-lifetimes-scope-validation/">dependency injection</a>, and <a href="https://bitcoinversus.tech/2026/11/29/osdotnet-006-configuration-json-providers-environment-overrides-validation/">configuration providers</a>. Use a .NET 10 SDK and a local ASP.NET Core empty project. After the lesson, bind a section, enforce a numeric invariant, distinguish options lifetimes and handle invalid reloads.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://upload.wikimedia.org/wikipedia/commons/1/17/Laptop_Programmcode.jpg" alt="Laptop displaying source code"/><figcaption class="wp-element-caption">Negative Space, <a href="https://commons.wikimedia.org/wiki/File:Laptop_Programmcode.jpg">Wikimedia Commons</a>, CC0. Contextual programming photo, not a .NET execution screenshot.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:paragraph --><p>For repeatable SDK and package restores, review <a href="https://bitcoinversus.tech/2026/11/19/osdotnet-005-nuget-packages-lock-files-dependency-security/">NuGet packages, lock files and dependency security</a> before distributing the laboratory.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">The three interfaces</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Microsoft’s <a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/options">options documentation</a> defines the lifetime semantics. IOptions&lt;T&gt; is a singleton wrapper with cached default options and does not provide automatic reload behavior. IOptionsSnapshot&lt;T&gt; is scoped; values are computed and cached within a scope, typically a web request. IOptionsMonitor&lt;T&gt; is a singleton and exposes current values and notifications when a compatible configuration provider signals changes. Avoid injecting a scoped snapshot into a singleton worker.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=jblRYDMTtvg","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=jblRYDMTtvg
+</div><figcaption class="wp-element-caption">Nick Chapsas, February 16, 2023: The Best Way to Validate Your Settings in .NET. Use the official Microsoft reference for the target runtime.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Lab: bind and validate a polling interval</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Create a local project with dotnet new web -n OptionsLab -f net10.0, then enter its folder. Replace Program.cs with the following code. Add the JSON section below to appsettings.json. No production credentials or public network exposure are needed.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddOptions&lt;PollOptions&gt;()
+    .Bind(builder.Configuration.GetSection("Polling"))
+    .Validate(o =&gt; o.IntervalSeconds is &gt;= 1 and &lt;= 300,
+        "Polling interval must be 1–300 seconds.")
+    .ValidateOnStart();
+
+var app = builder.Build();
+app.MapGet("/interval", (IOptionsMonitor&lt;PollOptions&gt; options) =&gt;
+    new { intervalSeconds = options.CurrentValue.IntervalSeconds });
+app.Run();
+
+public sealed class PollOptions
+{
+    public int IntervalSeconds { get; set; } = 15;
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>{"Polling":{"IntervalSeconds":15}}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Run dotnet run --urls http://127.0.0.1:5089, then open http://127.0.0.1:5089/interval locally. Expected result: {"intervalSeconds":15}. Stop the process, change the value to 0 and start again. Synchronous ValidateOnStart should cause startup to fail with an options validation error rather than accepting requests. Exact log formatting differs by environment.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Reload is not a rollback mechanism</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>With a provider that supports reload notifications, a valid edit may be observed by IOptionsMonitor on subsequent access. An invalid change may cause OptionsValidationException when the new value is created or accessed; the options pattern does not promise automatic preservation of the last valid value. Production code should define a deliberate failure or last-known-good policy and test it. Avoid logging credentials, raw configuration dumps or sensitive connection strings.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>If values never change, confirm the active provider supports reload and that the file edited is the effective configuration source. An environment override may supersede JSON. If startup fails, inspect the validation message, check the section path and type conversion, and restore known-good settings. A default property value can hide a missing section; require section existence separately when mandatory. See the <a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/configuration/options?view=aspnetcore-10.0">ASP.NET Core options reference</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. Which interface belongs in a singleton worker that must read current settings? 2. What happens when the interval is 301 at startup? 3. Why is checking the interval range not proof that a remote service is reachable?</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answers:</strong> 1. IOptionsMonitor. 2. Synchronous startup validation rejects it. 3. The invariant only validates the local value; a separate health check or integration test is required. Practice with synthetic values 1, 300, 0 and 301; expected outcomes are accept, accept, reject and reject.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/dotnet/comments/1174sag","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/dotnet/comments/1174sag
+</div><figcaption class="wp-element-caption">Historical community discussion about options lifetime and startup validation. Refer to the official API documentation for precise runtime behavior.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Continue learning</h2><!-- /wp:heading -->
+
+<!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://bitcoinversus.tech/2026/12/05/osdotnet-008-hosted-background-workers-cancellation-graceful-shutdown/">Previous .NET lesson</a></div><!-- /wp:button -->
+<!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://learn.microsoft.com/en-us/dotnet/core/extensions/options">Microsoft options guide</a></div><!-- /wp:button -->
+<!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.dependencyinjection.optionsbuilderextensions.validateonstart">ValidateOnStart API</a></div><!-- /wp:button -->
+<!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/configuration/options?view=aspnetcore-10.0">ASP.NET Core options</a></div><!-- /wp:button --></div><!-- /wp:buttons -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"Bitcoin Versus on X"} /-->
+<!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"Bitcoin Versus on LinkedIn"} /-->
+<!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on Facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"Bitcoin Versus on Instagram"} /-->
+<!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"Bitcoin Versus on YouTube"} /--></ul><!-- /wp:social-links -->
