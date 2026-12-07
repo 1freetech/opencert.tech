@@ -134,7 +134,7 @@ Preserve all established sequences and publication histories, including:
 - Global AI Infrastructure
 - Global Energy Infrastructure
 - Evergreen technical explainers
-- Power Efficiency Theory
+- Power Efficiency Theory — editor-directed only; not an autonomous publication rotation
 - TechCert educational lessons
 - OpenCert.tech educational lessons
 - Forward and reverse educational curricula
@@ -149,9 +149,9 @@ Never infer missing category assignments, reset historical positions or allow on
 
 Preserve the established 18-category Bitcoin Mining v14.0 registry and independent ascending and descending positions.
 
-**Editor-directed exclusion (2026-12-07):** Category #7 (Power Efficiency & J/TH) is excluded from the active dedicated Bitcoin Mining rotation in both directions. Preserve historical category identifiers and archives; advance 6 → 8 ascending and 8 → 6 descending. Do not independently author novel Power Efficiency Theory coverage as a substitute. Preserve separate user-directed research and unrelated rotations.
+**Editor-directed distinction (2026-12-07):** Category #7 (Power Efficiency & J/TH) remains active in both directions for factual Bitcoin mining price, energy, hardware-efficiency and economics reporting. Power Efficiency Theory itself — its thesis, novel interpretations, valuation framework, foundational equations and theoretical extensions — is excluded from autonomous editorial publication rotations. Work on the concept requires explicit editorial direction; do not originate or amend its theoretical claims autonomously, or present empirical mining metrics as proof of the theory. Preserve existing scheduled PEI research and reporting, historical publications, category identifiers and unrelated rotation cursors.
 
-Maintain coverage of mining hardware, home mining, pools, solo mining, network difficulty, hashrate, economics, electrical infrastructure, cooling, automation, energy infrastructure and Power Efficiency Theory according to their canonical assignments.
+Maintain factual coverage of mining hardware, home mining, pools, solo mining, network difficulty, hashrate, prices, economics, power efficiency, electrical infrastructure, cooling, automation and energy infrastructure according to their canonical assignments. Power Efficiency Theory itself is excluded from autonomous publication rotations.
 
 Evaluate mining developments using applicable metrics:
 
@@ -687,6 +687,8 @@ Never present a theoretical threat to Bitcoin as an accomplished cryptographic b
 Avoid duplication across quantum, Bitcoin and cybersecurity rotations.
 
 ## 28. Power Efficiency Theory
+
+**Publication gate:** This section applies only to explicitly editor-directed theory work and existing authorized research/reporting schedules; never select the theoretical concept as an autonomous story rotation.
 
 Preserve the foundational intellectual framework, canonical equations, terminology and visual identity of Power Efficiency Theory.
 
