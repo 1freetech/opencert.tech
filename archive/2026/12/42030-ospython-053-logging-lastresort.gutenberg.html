@@ -1,0 +1,84 @@
+<!-- wp:paragraph --><p><strong>Open-Source Python Programming • OSPython.053 • 35–45 minutes</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A Python command-line application can emit a warning to standard error even before its logging destinations have been configured. The logging module has a fallback handler named lastResort. Understanding when it is selected helps developers diagnose unexpected terminal output without suppressing legitimate operational warnings.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and learning objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/11/14/ospython-047-logger-propagation-nullhandler-duplicate-messages/">logger propagation and NullHandler</a>, <a href="https://bitcoinversus.tech/2026/11/20/ospython-049-test-python-logs-assertlogs-assertnologs-pytest-caplog/">logging tests</a>, <a href="https://bitcoinversus.tech/2026/11/21/ospython-050-faster-python-logging-lazy-formatting-isenabledfor/">logger-level filtering</a> and <a href="https://bitcoinversus.tech/2026/12/05/ospython-052-watchedfilehandler-external-log-rotation-inodes/">external file rotation</a>. Use a local Python interpreter. Learners will identify the fallback destination and threshold, distinguish a missing handler from one that rejects a record, and test the effect of NullHandler.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=rcfmITJ2E7c","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=rcfmITJ2E7c
+</div><figcaption class="wp-element-caption">Asha Tutorials, August 3, 2020: Python Logging — Logger, Handler, Filter, Formatter &amp; LoggerAdapter. See 35:40 for propagation and 1:10:01 for NullHandler; the tutorial provides related handler context, while the official documentation specifies lastResort behavior. <a href="https://www.youtube.com/watch?v=rcfmITJ2E7c">Original source</a>.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">When Python selects the fallback</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The <a href="https://docs.python.org/3/library/logging.html#logging.lastResort">Python logging reference</a> specifies a default fallback stream handler that writes to standard error and has a WARNING threshold. The <a href="https://docs.python.org/3/howto/logging.html#what-happens-if-no-configuration-is-provided">Logging HOWTO</a> explains its role when logging configuration is absent. The logger must first accept the event according to its effective level and filters. The handler search then traverses the logger and eligible ancestors, stopping when propagation is disabled. If no handler is encountered, the fallback can emit records meeting its own threshold.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>An existing handler that rejects a record because of its level does not trigger lastResort. The search has already found a handler. A NullHandler also counts as a handler, although it intentionally emits nothing. The default fallback emits the message without the usual severity and logger-name prefix. Explicit formatters and configuration can change output behavior.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41151,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/oscss007-coding-workstation-farzad-nazifi.jpg" alt="Two-display software development workstation with code visible on a monitor" class="wp-image-41151" /><figcaption class="wp-element-caption">Contextual software-development photograph, not output from the laboratory. Farzad Nazifi, March 6, 2016, <a href="https://commons.wikimedia.org/wiki/File:Coding_workstation_(Unsplash).jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Laboratory: test the fallback in a fresh interpreter</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save the following as fallback.py. Run it directly with python fallback.py rather than in a notebook or another application's logging process. The program uses an isolated named logger, disables propagation, and captures standard error in memory. No network access or external files are required.</p><!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>import contextlib
+import io
+import logging
+
+log = logging.getLogger('lesson.fallback')
+log.setLevel(logging.DEBUG)
+log.propagate = False
+
+# Run as a standalone script in a fresh interpreter.
+def capture(level):
+    out = io.StringIO()
+    with contextlib.redirect_stderr(out):
+        log.log(level, 'event')
+    return out.getvalue()
+
+assert capture(logging.INFO) == ''
+assert capture(logging.WARNING) == 'event\n'
+assert capture(logging.ERROR) == 'event\n'
+handler = logging.StreamHandler(io.StringIO())
+handler.setLevel(logging.CRITICAL)
+log.addHandler(handler)
+assert capture(logging.WARNING) == ''
+log.removeHandler(handler)
+handler.close()
+null = logging.NullHandler()
+log.addHandler(null)
+assert capture(logging.ERROR) == ''
+log.removeHandler(null)
+null.close()
+assert capture(logging.ERROR) == 'event\n'
+print('6/6 fallback checks passed')</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output: 6/6 fallback checks passed. All six assertions passed using CPython 3.13.5. The tests cover INFO suppression, WARNING and ERROR output, an existing handler that rejects the warning, NullHandler suppression, and restored fallback behavior after removal. They are not evidence of behavior in every modified logging implementation.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Python/comments/n6crl6","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Python/comments/n6crl6
+</div><figcaption class="wp-element-caption">May 2021 Python community discussion of lastResort and unexpected standard-error output in command-line applications. Comments illustrate practitioner concerns, not normative documentation. <a href="https://www.reddit.com/r/Python/comments/n6crl6">Original source</a>.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Operational troubleshooting and library design</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Do not confuse log.warning on a named logger with logging.warning at module scope. The convenience functions can call basicConfig automatically when the root has no handlers; the named-logger exercise deliberately avoids that route. For reusable libraries, attach NullHandler to the library's top-level logger when appropriate and let the application configure destinations. Propagation can still deliver records to application handlers. Avoid changing the process-wide fallback or root configuration from a library. An application should deliberately configure its logging policy and avoid recording secrets.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Knowledge check</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. Why does an INFO event disappear in the laboratory? 2. Does a CRITICAL-only handler cause a rejected WARNING to be sent to the fallback? 3. Why does NullHandler suppress fallback output? 4. Why avoid the module-level convenience function in the experiment?</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Answers: 1. The fallback threshold is WARNING. 2. No; a handler was encountered. 3. A handler exists even though it emits nothing. 4. Automatic root configuration can change the routing behavior. In a production investigation, check effective logger levels, propagation, attached handlers, and destination configuration before changing thresholds.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Continue learning</h2><!-- /wp:heading -->
+
+<!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://docs.python.org/3/library/logging.html#logging.lastResort">Python logging reference</a></div><!-- /wp:button -->
+<!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://docs.python.org/3/howto/logging.html#what-happens-if-no-configuration-is-provided">Logging HOWTO</a></div><!-- /wp:button -->
+<!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://bitcoinversus.tech/2026/12/05/ospython-052-watchedfilehandler-external-log-rotation-inodes/">Previous Python lesson</a></div><!-- /wp:button -->
+<!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://bitcoinversus.tech/2026/11/20/ospython-049-test-python-logs-assertlogs-assertnologs-pytest-caplog/">Logging test techniques</a></div><!-- /wp:button --></div><!-- /wp:buttons -->
+
+<!-- wp:paragraph --><p><em>BitcoinVersus.Tech publishes technology and financial journalism for informational purposes and does not provide financial, investment, or legal advice.</em></p><!-- /wp:paragraph -->
