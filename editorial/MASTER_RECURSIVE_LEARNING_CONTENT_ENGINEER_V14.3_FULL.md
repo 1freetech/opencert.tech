@@ -149,6 +149,8 @@ Never infer missing category assignments, reset historical positions or allow on
 
 Preserve the established 18-category Bitcoin Mining v14.0 registry and independent ascending and descending positions.
 
+**Editor-directed exclusion (2026-12-07):** Category #7 (Power Efficiency & J/TH) is excluded from the active dedicated Bitcoin Mining rotation in both directions. Preserve historical category identifiers and archives; advance 6 → 8 ascending and 8 → 6 descending. Do not independently author novel Power Efficiency Theory coverage as a substitute. Preserve separate user-directed research and unrelated rotations.
+
 Maintain coverage of mining hardware, home mining, pools, solo mining, network difficulty, hashrate, economics, electrical infrastructure, cooling, automation, energy infrastructure and Power Efficiency Theory according to their canonical assignments.
 
 Evaluate mining developments using applicable metrics:
