@@ -1,0 +1,60 @@
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p>Open-Source Electrical Technician • OSETC.047 • 35–45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A motor starter may refuse to energize even when its control circuit has power. A phase-monitoring relay can withhold permission because the supply is missing a phase or has the wrong phase order. The relay is a supervisory device; it is not a substitute for a motor overload relay, a circuit breaker or safe isolation.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured cover: AI-generated editorial illustration. The depicted cabinet is not a verified wiring layout or safety reference.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/05/osetc-046-motor-anti-condensation-heaters-dew-point-standby/">standby heaters</a>, <a href="https://bitcoinversus.tech/2026/11/26/osetc-045-motor-winding-ptc-thermistor-protection-safe-troubleshooting/">winding temperature protection</a>, <a href="https://bitcoinversus.tech/2026/11/13/motor-overload-relay-trip-classes-settings-current-safe-reset/">overload relays</a> and <a href="https://bitcoinversus.tech/2026/10/08/electrical-safety-what-is-lockout-tagout-loto-hazardous-energy/">lockout/tagout</a>. By the end, distinguish phase presence from phase order, explain a permissive, and trace synthetic fault records without operating electrical equipment.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://upload.wikimedia.org/wikipedia/commons/0/00/Din_rail.jpg" alt="DIN rail with mounted electrical devices"/><figcaption class="wp-element-caption">Ulfbastel, 2008, public domain, <a href="https://commons.wikimedia.org/wiki/File:Din_rail.jpg">Wikimedia Commons</a>. General DIN-rail equipment, not a specific phase-monitor model.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">What the relay supervises</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A three-phase sequence determines the order in which voltages reach equivalent points in their cycles. ABC, BCA and CAB represent the same cyclic order; ACB, CBA and BAC represent the reverse. A magnitude reading alone does not establish phase sequence. <a href="https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17723_MAIN%20%28bookmap%29_0000064354.xml/%24/_17723033_Heading2_3">Schneider Electric's product guide</a> distinguishes phase-loss/sequence models from multifunction models that also supervise voltage and asymmetry.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A permissive is a condition that must be satisfied before a control system allows a requested action. In a suitably designed starter, a healthy monitoring relay may be one condition in the start permissive chain. A loss of permission must be handled by the approved circuit design. Contact state, delay, reset behavior and failure modes are model-specific. Never assume every relay uses the same terminals or restart behavior.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=fITkqug51to","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=fITkqug51to
+</div><figcaption class="wp-element-caption">Phase sequence and phase failure relay explanation. Consult the exact manufacturer instructions; the classroom exercise below is offline only.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safe offline laboratory</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use Python and synthetic Boolean inputs only. No panel access, energized measurements, jumpers or wiring changes are required. For plant work, qualified authorized personnel must follow the approved isolation procedure, identify all energy sources and verify absence of voltage before applicable work. Do not bypass an interlock to diagnose a fault.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>def permit(present, order, control, request):
+    return (all(present)
+            and order in ("ABC", "BCA", "CAB")
+            and control and request)
+
+cases = [
+    ([1,1,1], "ABC", True, True),
+    ([1,1,0], "ABC", True, True),
+    ([1,1,1], "ACB", True, True),
+    ([1,1,1], "ABC", False, True),
+    ([1,1,1], "ABC", True, False),
+]
+for case in cases:
+    print(bool(permit(*case)))</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output: True, False, False, False, False, one result per line. The five reference cases passed. The model omits real relay timing, electrical thresholds, contact ratings and safety architecture. It is not a deployable controller.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting from records</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Compare the recorded supply condition, phase-order alarm, relay indication, control-supply status and start request. A healthy supply with no start permission may indicate an unrelated stop or overload condition. A phase-loss indication does not identify the failed component by itself; the documented inspection process must establish the cause. A voltage-sensing relay also cannot guarantee that all downstream motor conductors remain intact.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/electricians/comments/qerws4","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/electricians/comments/qerws4
+</div><figcaption class="wp-element-caption">A community account illustrates why commissioning records matter. Anecdotes are not wiring or safety instructions.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. Does BCA reverse ABC? 2. Does a healthy phase monitor prove the motor is safe to touch? 3. Why might a correct supply still fail to start? Answers: 1. No, it preserves cyclic order. 2. No; approved isolation and verification are separate. 3. Control power, request state, another interlock or protection may prevent starting. Read the <a href="https://www.se.com/us/en/download/document/PKR6406600/">manufacturer instruction-sheet listing</a> for model-specific information.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
