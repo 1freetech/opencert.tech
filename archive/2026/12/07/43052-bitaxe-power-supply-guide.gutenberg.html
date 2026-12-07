@@ -1,0 +1,57 @@
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/BitcoinVersus_","service":"x","label":"BitcoinVersus.tech on X"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on LinkedIn"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on Facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on Instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on YouTube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph -->
+<p>Bitaxe.de updated its <a href="https://bitaxe.de/en/bitaxe-power-supply">power supply guide on December 1, 2026</a>, documenting voltage, connector and capacity requirements for its range of open-hardware Bitcoin miners. The update is a technical reference rather than a new miner launch. It highlights an important distinction for operators: a connector that physically fits an ASIC mining board is not evidence that the electrical supply is compatible. The original <a href="https://github.com/bitaxeorg/bitaxeGamma/blob/main/readme.md">Bitaxe Gamma design documentation</a> independently warns operators to check the required input voltage.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":43062,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/canaan-avalonminer-a10-context-power-1024x576.jpg" alt="Two views of Canaan AvalonMiner A10 ASIC mining machines and their power supplies" class="wp-image-43062"/><figcaption class="wp-element-caption">Canaan, <a href="https://commons.wikimedia.org/wiki/File:Canaan_AvalonMiner_A10_Bitcoin_Mining_Machines.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Industrial mining equipment for context, not a Bitaxe or recommended adapter. Resized for display.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Input voltage is a design constraint</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The retailer lists 5 V, 6 A supplies for several Gamma-based devices and 12 V supplies for a number of larger or newer models. Its <a href="https://bitaxe.de/en/nerdqaxe-setup-guide">NerdOS setup guide</a> specifies a 12 V, 6 A adapter for the Nerdaxe Gaia and 12 V, 10 A for the listed NerdQaxe++ family. These are adapter ratings for the referenced configurations, not the measured power consumed by every board. Revisions, polarity and connectors must be verified using the actual manufacturer's instructions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Electrical power is voltage multiplied by current. A 5 V supply rated at 6 A can nominally provide 30 W, whereas a 12 V supply rated at the same current can provide 72 W. The second rating does not make it a suitable substitute for the first. Supplying a board with excessive voltage may damage its voltage regulator or other circuitry. A correctly rated current capacity is only useful once voltage, polarity and connector specifications match.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=hdeLD3GTb5A","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=hdeLD3GTb5A
+</div><figcaption class="wp-element-caption">An earlier community video discusses compatibility problems encountered with Bitaxe power supplies; not an independent certification of any adapter. <a href="https://www.youtube.com/watch?v=hdeLD3GTb5A">View original</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why the machine can boot but fail under load</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>ASICs may demand more current during hashing than while idle. Cable and connector resistance causes a voltage drop that grows with current. A regulator may then receive less voltage than expected even when the adapter appears to be operating normally. Reboots, instability and reduced effective hashrate can have several causes, including inadequate cooling or power delivery, so firmware telemetry should not be treated as a diagnosis by itself.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Operators should use the approved supply, avoid improvised mains wiring and compare accepted pool work with power readings from appropriately rated equipment. The wall outlet includes the adapter's conversion losses, whereas board telemetry can report a narrower electrical measurement. Consequently, efficiency calculations should identify their measurement boundary before comparing different machines.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/BitAxe/comments/1p38xmw/gave_my_nerdaxe_gamma_a_proper_psu_upgrade_today/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/BitAxe/comments/1p38xmw/gave_my_nerdaxe_gamma_a_proper_psu_upgrade_today/
+</div><figcaption class="wp-element-caption">Earlier community discussion about a Nerdaxe power supply replacement; anecdotal experience, not a safety endorsement. <a href="https://www.reddit.com/r/BitAxe/comments/1p38xmw/gave_my_nerdaxe_gamma_a_proper_psu_upgrade_today/">View original</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A practical distinction for fleet sizing</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Related coverage includes <a href="https://bitcoinversus.tech/2026/12/05/nerdaxe-gaia-osm-os-auto-tuning-guard-december-4-2026/">current and temperature safeguards</a>, <a href="https://bitcoinversus.tech/2026/12/06/bitaxe-osm-os-21542-rebuild-gamma-presets-december-2026/">Gamma firmware presets</a>, <a href="https://bitcoinversus.tech/2026/12/07/bitronics-nerdaxe-gaia-stark-limited-edition-asic-december-2026/">the limited-edition Gaia</a> and <a href="https://bitcoinversus.tech/2026/12/07/bitcoin-mining-s21-xp-hyd-dry-cooler-sizing-december-2026/">industrial cooling capacity</a>. In each case, nominal specifications are not substitutes for measured system behavior. For home ASIC miners, the practical lesson is to select the compatible power supply first, verify sustained operation under normal load and compare efficiency at the same electrical boundary. More available wattage alone does not establish a higher hashrate or better energy efficiency.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/BitcoinVersus_","service":"x","label":"BitcoinVersus.tech on X"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on LinkedIn"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on Facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on Instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on YouTube"} /--></ul><!-- /wp:social-links -->
