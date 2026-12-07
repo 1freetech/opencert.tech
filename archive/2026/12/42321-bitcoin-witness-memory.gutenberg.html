@@ -1,0 +1,73 @@
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} -->
+<ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on X"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on LinkedIn"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus/","service":"instagram","label":"BitcoinVersus.tech on Instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on YouTube"} /--></ul>
+<!-- /wp:social-links -->
+
+<!-- wp:paragraph -->
+<p>Bitcoin Optech’s <a href="https://bitcoinops.org/en/newsletters/2026/12/04/">December 4 newsletter</a> highlighted a Bitcoin Core change designed to reduce the amount of memory required to hold transaction witnesses. The underlying <a href="https://github.com/bitcoin/bitcoin/pull/36895">pull request #36895</a> merged on November 26. In the developer’s reported worst case, allocated transaction memory fell from approximately 28 bytes per weight unit to 1.6 bytes per weight unit, a reduction of about 94.3%. This is a change to the development branch, not a newly activated consensus rule or a universal reduction in full-node memory use.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why the witness representation matters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bitcoin transaction witnesses carry data needed to satisfy spending conditions, such as signatures and scripts. A witness stack may contain multiple elements of different lengths. A node must deserialize incoming transactions and inspect their contents before determining whether they can be accepted.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The earlier C++ representation stored an array of individually managed byte arrays. Each element carried bookkeeping costs that were separate from its serialized length. Transactions containing many short elements could therefore consume substantially more memory than their encoded size might suggest. The new design packs witness data into a contiguous serialized allocation and reads individual elements when required.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The author reports that the witness object shrank from 24 to 8 bytes and the transaction-input object from 112 to 96 bytes. Those numbers describe the implementation and build environment; they do not establish a proportional saving for an entire running node.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":42330,"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/bitcoin-witness-memory-smartchart.png"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bitcoin-witness-memory-smartchart.png" alt="Reported worst-case transaction allocation falls from 28 to 1.6 bytes per weight unit" class="wp-image-42330"/></a><figcaption class="wp-element-caption">SmartChart: reported worst-case allocation, not whole-node RAM. Source: <a href="https://github.com/bitcoin/bitcoin/pull/36895">Bitcoin Core PR #36895</a>.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:image {"id":42351,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/42321-ddr2-context-optimized.webp" alt="A DDR2 RAM module, contextual photograph of physical computer memory" class="wp-image-42351" /><figcaption class="wp-element-caption">DDR2 RAM module, illustrating physical memory rather than the benchmark hardware. Photo: <a href="https://commons.wikimedia.org/wiki/File:DDR2_DIMM_Memory.jpg">SaltyCruton / Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>; resized and converted to WebP.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A trade-off between memory and processing</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The memory saving has a cost. Accessing a particular witness element may now require walking the serialized stack. The initial patch also increased processing time by roughly 50–70 milliseconds per block in the author's worst-case tests. Ordinary signed transactions can behave differently because their witness stacks tend to be smaller.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A separate, still-open <a href="https://github.com/bitcoin/bitcoin/pull/36918">optimization proposal</a> reports timing improvements for specially constructed test blocks on a Zen 5 system, while a conventional signed-transaction test showed little difference. Those measurements should not be attributed to the already merged change. They are evidence about a proposed follow-up under its particular benchmark conditions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What full-node operators should take away</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Reducing avoidable allocations can help a node manage peak memory pressure while validating data received from the network. The engineering objective is resource efficiency, rather than modifying block capacity or changing the validity of transactions. Similar resource and policy concerns arise in our coverage of <a href="https://bitcoinversus.tech/2026/11/15/bitcoin-core-32-1-fee-estimator-private-broadcast-tor-ip-fix-2026/">Bitcoin Core 32.1</a>, <a href="https://bitcoinversus.tech/2026/12/06/bitcoin-mempool-policy-mining-pools-lightning-adoption-124395-blocks-december-2026/">mempool policy adoption</a>, <a href="https://bitcoinversus.tech/2026/12/01/stratum-local-binary-mining-protocol-bitcoin-core-bitaxe-december-2026/">local mining protocol proposals</a> and <a href="https://bitcoinversus.tech/2026/12/05/eclair-0148-lightning-security-bitcoin-core-32-december-2026/">Eclair’s security maintenance</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The next important evidence will be regression testing, the eventual release containing the code, and measurements across realistic transaction mixes and hardware configurations. Until then, the reported worst-case reduction is best understood as a targeted implementation improvement rather than a promise of lower memory consumption for every workload.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=dtOjjB4mD8k","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=dtOjjB4mD8k
+</div><figcaption class="wp-element-caption">Andreas Antonopoulos explains segregated witness in an earlier educational video; it does not demonstrate the new memory benchmark. <a href="https://www.youtube.com/watch?v=dtOjjB4mD8k">Original media</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Bitcoin/comments/1ycnsh0/quantum_starks_changing_consensus_bitcoin_optech/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Bitcoin/comments/1ycnsh0/quantum_starks_changing_consensus_bitcoin_optech/
+</div><figcaption class="wp-element-caption">Community discussion of the December 4 Bitcoin Optech newsletter; not an independent benchmark. <a href="https://www.reddit.com/r/Bitcoin/comments/1ycnsh0/quantum_starks_changing_consensus_bitcoin_optech/">Original media</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} -->
+<ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on X"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on LinkedIn"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus/","service":"instagram","label":"BitcoinVersus.tech on Instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on YouTube"} /--></ul>
+<!-- /wp:social-links -->
