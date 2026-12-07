@@ -1,0 +1,61 @@
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on X"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on LinkedIn"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus/","service":"instagram","label":"BitcoinVersus.tech on Instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on YouTube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph -->
+<p>Bitcoin Core merged a networking correction on December 6, 2026, addressing how the software interprets a response from a local network gateway. <a href="https://github.com/bitcoin/bitcoin/pull/36800">Pull request 36800</a> changes the parsing of a Network Address Translation Port Mapping Protocol (NAT-PMP) result code from a one-byte comparison to a complete 16-bit comparison. The patch includes a regression test. The change is present in the development branch; a merge alone does not establish availability in a distributed release.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41394,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osntc054-cisco-router-maraguache.jpg" alt="Cisco networking router" class="wp-image-41394"/><figcaption class="wp-element-caption">Maraguache, August 20, 2016, CC BY-SA 4.0. Archival router photograph, not the gateway used in the regression test.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why nodes communicate with gateways</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A Bitcoin node can initiate connections to peers behind a residential router even when incoming connections are unavailable. Receiving inbound connections is a separate matter: a router ordinarily needs a mapping between an external port and the internal address and port of the node. Port Control Protocol (PCP) and NAT-PMP provide ways for applications to request such mappings from a compatible gateway. Our <a href="https://bitcoinversus.tech/2026/11/07/bitcoin-tcp-hole-punching-home-nodes-nat-peer-reachability-2026/">earlier coverage of home-node reachability</a> examined a separate connection proposal.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The two protocols use different message layouts. Their specifications, <a href="https://www.rfc-editor.org/rfc/rfc6887">RFC 6887</a> and <a href="https://www.rfc-editor.org/rfc/rfc6886">RFC 6886</a>, define how software identifies valid replies. Bitcoin Core's compatibility logic can recognize a gateway that does not support PCP and attempt NAT-PMP instead. Accurate classification matters because a response indicating an unsupported protocol version is not interchangeable with an arbitrary error.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=hq4JjJo-2ec","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=hq4JjJo-2ec
+</div><figcaption class="wp-element-caption">A separate Bitcoin node setup walkthrough with a section on inbound port configuration.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The distinction between eight and sixteen bits</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An eight-bit integer represents 256 possible values. A sixteen-bit unsigned integer represents 65,536. Reading only the low byte collapses distinct values into a single apparent result. The merged code reads the complete big-endian result field at the NAT-PMP-specific offset and uses the NAT-PMP version-field constant. Big-endian encoding stores the most significant byte first.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The accompanying unit test supplies a response containing a nonzero high byte alongside a low byte that resembles the unsupported-version code. It expects the software to reject the response rather than classify it as a valid fallback signal. The test exercises parsing behavior under simulated network conditions; it is not a measurement of failures across consumer routers.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Operational implications</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The change concerns network interoperability rather than proof-of-work, transaction signatures or monetary policy. As with the recent <a href="https://bitcoinversus.tech/2026/12/06/bitcoin-core-witness-memory-28-to-1-6-bytes-per-weight-unit-december-2026/">witness-memory correction</a>, a targeted change to software behavior should not be mistaken for a modification to consensus. Likewise, <a href="https://bitcoinversus.tech/2026/12/01/stratum-local-binary-mining-protocol-bitcoin-core-bitaxe-december-2026/">Stratum Local</a> addresses a different interface between miners and nodes, while the <a href="https://bitcoinversus.tech/2026/12/06/naest-post-quantum-bitcoin-watch-only-stealth-addresses-december-2026/">NAEST proposal</a> addresses future signature and wallet architecture.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Operators should distinguish the merged source code from packaged software and consult the release notes for the version they actually run. Port mapping also depends on router support, network policy and address configuration. The new regression case improves confidence in a narrow protocol decision without guaranteeing that every node will become publicly reachable or that every gateway behaves correctly.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Bitcoin/comments/1ntzb4n/node_not_reachable_on_bitnodesio/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Bitcoin/comments/1ntzb4n/node_not_reachable_on_bitnodesio/
+</div><figcaption class="wp-element-caption">A September 2025 discussion illustrates operator confusion around PCP and NAT-PMP; it predates the December code change.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on X"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on LinkedIn"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus/","service":"instagram","label":"BitcoinVersus.tech on Instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on YouTube"} /--></ul><!-- /wp:social-links -->
