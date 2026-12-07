@@ -1,0 +1,57 @@
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/BitcoinVersus_","service":"x","label":"BitcoinVersus.tech on X"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on LinkedIn"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on Facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on Instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on YouTube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph -->
+<p>Precision Time Protocol (PTP), standardized in IEEE 1588, synchronizes clocks across packet networks. Two important switch functions are the boundary clock and transparent clock. They address forwarding delays in different ways: one maintains a synchronized clock and distributes time to downstream devices, while the other modifies timing messages to account for delay introduced during transit. Choosing between them involves topology, timing accuracy, hardware capabilities and the profile deployed across the network. <a href="https://www.cisco.com/c/en/us/td/docs/iosxr/cisco8000/timing/b-timing-sync-config-guide-cisco8000/m-precision-time-protocl.html">Cisco's timing documentation</a> describes both approaches.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://upload.wikimedia.org/wikipedia/commons/4/43/EthernetSwitch.jpg" alt="Ethernet switch with connected patch cables"/><figcaption class="wp-element-caption">Photo: Raysonho @ Open Grid Scheduler / Grid Engine, <a href="https://commons.wikimedia.org/wiki/File:EthernetSwitch.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Historical Ethernet equipment; PTP support not implied.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Boundary clocks create timing segments</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A boundary clock synchronizes an upstream port to a selected time source, then serves downstream timing clients through other ports. The switch maintains its own clock and typically uses a control loop to adjust its frequency and phase. This separates parts of the network into timing segments and can limit the number of clients directly exchanging timing messages with the grandmaster. A boundary clock also introduces its own synchronization uncertainty, so its oscillator, timestamp hardware and holdover performance are relevant.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A transparent clock instead forwards PTP messages while accounting for their residence time. The correction field tells a receiving device how much delay was introduced by intermediate timing-aware equipment. End-to-end and peer-to-peer transparent clock modes differ in how propagation delay is handled. The receiving clock still uses the timing exchange to estimate its relationship to the source.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=dOt-zRIG5co","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=dOt-zRIG5co
+</div><figcaption class="wp-element-caption">A 39C3 technical presentation explains PTP and the different roles of network clocks. <a href="https://www.youtube.com/watch?v=dOt-zRIG5co">View original</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why timestamp placement matters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Ordinary packet forwarding can introduce variable queuing delays. Hardware timestamping near the network interface reduces uncertainty from operating-system scheduling and software processing. For illustration, if a message spends 800 nanoseconds inside a transparent clock, that residence time can be added to the applicable correction information. The correction does not remove the physical delay or make the network instantaneous; it lets the receiving clock account for it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Neither clock type automatically corrects every path asymmetry. If one direction has a different propagation delay from the other, a symmetrical-delay estimate can bias the inferred offset. Cable lengths, optical equipment, routing changes and timestamp implementation can all matter. <a href="https://engineering.fb.com/2022/11/21/production-engineering/precision-time-protocol-at-meta/">Meta's engineering account of PTP deployment</a> explains the operational significance of clock stability and residence-time correction.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.linkedin.com/posts/kmox_ptp-advanced-test-option-activity-7502891639204614144-YbH0","type":"rich","providerNameSlug":"linkedin","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-linkedin wp-block-embed-linkedin"><div class="wp-block-embed__wrapper">
+https://www.linkedin.com/posts/kmox_ptp-advanced-test-option-activity-7502891639204614144-YbH0
+</div><figcaption class="wp-element-caption">A test-equipment supplier discusses simultaneous upstream and downstream PTP validation; this is vendor context, not an endorsement. <a href="https://www.linkedin.com/posts/kmox_ptp-advanced-test-option-activity-7502891639204614144-YbH0">View original</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical validation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Operators should check the selected time source, port states, measured offset, path delay and alarms across normal operation and failover. This builds on our <a href="https://bitcoinversus.tech/2026/11/08/osntc-039-precision-time-protocol-ieee-1588-grandmasters-hardware-timestamps-troubleshooting/">PTP fundamentals lesson</a>, <a href="https://bitcoinversus.tech/2026/11/01/optical-transceivers-complete-guide-sfp-qsfp-fiber-links-800g/">optical transceiver guide</a>, <a href="https://bitcoinversus.tech/2026/10/13/osfoec-010-optical-performance-monitoring-telemetry/">optical telemetry lesson</a> and <a href="https://bitcoinversus.tech/2026/12/07/zayo-flexible-managed-optical-fiber-network-ai-cloud-december-2026/">managed optical transport analysis</a>. A functioning Ethernet connection does not establish precise time synchronization. Accuracy is a property of the complete timing path, including the source, the switches and the receiving devices.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size"><!-- wp:social-link {"url":"https://x.com/BitcoinVersus_","service":"x","label":"BitcoinVersus.tech on X"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on LinkedIn"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on Facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on Instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on YouTube"} /--></ul><!-- /wp:social-links -->
