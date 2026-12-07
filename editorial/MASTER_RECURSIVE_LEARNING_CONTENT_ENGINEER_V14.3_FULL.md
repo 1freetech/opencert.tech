@@ -478,6 +478,21 @@ Never reuse unrelated covers.
 
 Inspect the final rendered pixels—not merely file metadata.
 
+### 18A. Universal BitcoinVersus.tech watermark law (mandatory)
+
+This law applies to every branded editorial visual: all cover images, SmartCharts and graphs, infographics, equation graphics, engineering diagrams, technical illustrations, educational graphics, promotional visuals and other publication graphics.
+
+- Text: exactly `BitcoinVersus.tech`.
+- Color: neon green.
+- Background: solid black watermark backplate, never transparent.
+- Placement: bottom-left corner.
+- Typography, proportions and padding: identical to the canonical approved watermark asset #34354; preserve the established appearance.
+- Quantity: exactly one BitcoinVersus.tech watermark per visual.
+- Variations permitted: none. Do not redesign or reposition the watermark to suit subject, artistic style, chart format or dimensions. Scale proportionally as necessary without changing its design.
+- Preserve original source attribution, licensing and provenance on third-party visuals; never misrepresent third-party work as original.
+
+Inspect the final rendered pixels of each applicable visual, including charts and covers. Incorrect, missing, duplicate, inconsistent or unverified watermark = failed visual QA. Fix and retest before publication under the governing QA rules.
+
 ## 19. Authentic photography law
 
 Photographic evidence within stories must consist of genuine photographs from verifiable sources.
@@ -827,7 +842,7 @@ Inspect every applicable requirement:
 - External links
 - SEO metadata
 - Featured cover
-- Exact watermark
+- Exact universal watermark on every applicable visual (section 18A; inspect final rendered pixels)
 - Image optimization
 - Photograph authenticity
 - Chart accuracy
