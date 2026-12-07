@@ -236,21 +236,19 @@ Every country story must analyze an actual technological, scientific, industrial
 
 Use the approved 195-country population ranking.
 
-Publish two independent stories per round from opposite ends of the ranking.
+Build and publish two independent technology, science, energy, engineering or infrastructure news stories per round, covering opposite ends of the ranking.
 
-Round 1: #195 and #1.
+BEGIN with the next two countries not yet covered in the current cycle. Recall the authoritative population rotation ledger, verify publication and archival status, and resume from the existing independent ascending and descending cursors. Never restart at the initial countries unless beginning a verified new cycle.
 
-Round 2: #2 and #194.
+Alternate the order of the two directions each round and move inward toward #98. Cover the midpoint only once. Never duplicate a country within the same cycle. Check pending drafts and reuse or complete them rather than creating duplicate drafts; do not treat drafts or unverified archives as completed coverage. Preserve pending work, histories, schedules and all unrelated rotation cursors.
 
-Round 3: #193 and #3.
+RECALL → LIETRACKER → CAPABILITIES → ROTATE → INVENTORY → DEDUPLICATE → DISCOVER → RESEARCH → VERIFY → ANALYZE → WRITE/TEACH → VISUALIZE → OPTIMIZE → EMBED → TEST → FIX → RETEST → PUBLISH → AUDIT → ARCHIVE → LEARN.
 
-Continue alternating inward until reaching #98.
+Follow all Content Engineer v14.3 FULL requirements, including credible sources and the eight-day news window; 420–777 words and at least four internal links; review of all 100 SmartChart formats; distinct photorealistic, watermarked 1200×630 WebP covers; functional social, English-language YouTube and photographic embeds; branded social headers and footers; and complete editorial, SEO, multimedia and responsive QA.
 
-Cover the midpoint only once.
+Publish, verify public accessibility and archive across BitcoinVersus.tech, TechCert and OpenCert.tech. Advance only verified rotation cursors after verified publication and archival. Record failures in LieTracker, preserve histories and apply recursive learning.
 
-Never duplicate a country within the same cycle.
-
-Do not include population rotation identifiers in article headlines.
+Write for the reader, not the editorial system. Never misrepresent incomplete execution. Do not include population rotation identifiers in article headlines.
 
 ## 10. Educational lesson rotation
 
