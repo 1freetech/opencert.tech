@@ -1,0 +1,59 @@
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p>Open-Source Robotics Engineering • OSREC.021 • 35–45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Wheel encoders measure rotation rather than the distance a robot actually travels across the floor. A differential-drive odometry model converts wheel rotation into displacement using an effective wheel radius and separation. Small systematic errors in those parameters accumulate into position and heading drift, even when encoders report consistent counts.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured cover: adapted conceptual illustration of a mobile rover; not the two-wheel model or a physical calibration test.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/03/osrec-020-lidar-timestamps-robot-poses-ros-2/">lidar timestamp alignment</a>, <a href="https://bitcoinversus.tech/2026/10/04/osrec-001-robot-kinematics-coordinate-frames-forward-inverse-kinematics/">robot kinematics</a>, <a href="https://bitcoinversus.tech/2026/10/31/osrec-013-robot-state-estimation-kalman-filters-sensor-fusion-uncertainty/">state estimation</a> and <a href="https://bitcoinversus.tech/2026/11/28/osrec-019-pure-pursuit-path-tracking-mobile-robots/">path tracking</a>. Calculate two effective calibration parameters, distinguish repeatable bias from slip, and validate the model on independent records.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osrec021-turtlebot3-kuscu0.jpg" alt="TurtleBot3 Burger educational differential-drive robot"/><figcaption class="wp-element-caption">Kuscu0, June 24, 2020, <a href="https://commons.wikimedia.org/wiki/File:TurtleBot3_Burger.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Photograph of an educational robot; the numerical example is synthetic.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Distance and heading models</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>For signed wheel rotations ΔφL and ΔφR in radians, wheel travel is ΔsL = rL × ΔφL and ΔsR = rR × ΔφR. The ideal planar center displacement is Δs = (ΔsR + ΔsL)/2, and heading change is Δθ = (ΔsR − ΔsL)/b, where b is effective wheel separation in metres. These relations assume ideal rolling without lateral slip. Heading uses radians. The ROS 2 <a href="https://control.ros.org/jazzy/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html">differential-drive controller documentation</a> exposes wheel-radius and separation parameters, including individual radius multipliers.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=RZlZcDxQ8P4","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=RZlZcDxQ8P4
+</div><figcaption class="wp-element-caption">Kinematics of Differential Drive Robots and Odometry — forward kinematics, constraints and odometry examples.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Offline calibration exercise</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Assume a nominal radius of 0.050 m and nominal separation of 0.300 m. A synthetic straight-line record reports 1.96 m of odometry against 2.00 m of reference displacement. If both radii share one scale error and traction is ideal, multiply the radius by 2.00/1.96. After that radius correction, a separate synthetic turn reports 1.60 rad against π/2 rad of reference rotation. Multiply the separation by 1.60/(π/2). A larger separation reduces the predicted heading change for the same wheel travel.</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;padding:0;margin:1em 0"><code>import math
+
+r = 0.050
+b = 0.300
+scale = 2.00 / 1.96
+r_new = r * scale
+actual_turn = math.pi / 2
+estimated_turn = 1.60
+b_new = b * estimated_turn / actual_turn
+
+assert math.isclose(1.96 * scale, 2.0)
+assert math.isclose(estimated_turn*b/b_new, actual_turn)
+assert math.isclose(r_new, .05102040816326531)
+assert math.isclose(b_new, .30557749073643903)
+print(f"{r_new:.6f} m, {b_new:.6f} m")</code></pre><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>Expected output: 0.051020 m, 0.305577 m. The calculation passed four Python assertions. A fit against the same two records does not establish generalization. Verify on independent records with both turn directions and multiple distances; asymmetric radii require additional measurements.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe use</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Traction, floor conditions, wheel wear, load and measurement synchronization can affect the estimate. A correction that varies substantially across repeats may indicate an invalid model rather than a stable geometric bias. Use recorded datasets in class; do not command a live robot or change safety-related configuration. Physical validation requires authorized personnel and a suitable safeguarded test environment.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/ROS/comments/16fld5h","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/ROS/comments/16fld5h
+</div><figcaption class="wp-element-caption">Community discussion of differential-drive odometry and wheel geometry. Use official controller documentation for parameter semantics.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. If reference distance exceeds odometry, which direction does the common radius correction move? 2. What happens to predicted rotation when separation increases? 3. Can two calibration records prove accuracy on all floors? Answers: 1. Upward. 2. It decreases for fixed wheel travel. 3. No; slip and model error require independent validation.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
