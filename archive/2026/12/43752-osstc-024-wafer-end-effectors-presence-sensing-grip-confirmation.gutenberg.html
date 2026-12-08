@@ -1,0 +1,57 @@
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p>Open-Source Semiconductor Technician • OSSTC.024 • 35–45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A wafer transfer robot must know more than its commanded position. An end-effector supports or grips a delicate substrate, and the equipment may use separate sensing to determine whether that substrate is present and whether the selected holding mechanism is behaving as expected. A technician needs to distinguish those signals before interpreting a transfer fault.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured cover: AI-generated editorial illustration of wafer handling, not a photograph of a verified production robot or an equipment recovery procedure.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and learning objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/04/osstc-023-wafer-prealignment-edge-sensing-center-offset-notch-detection/">wafer pre-alignment</a>, <a href="https://bitcoinversus.tech/2026/10/04/osstc-002-wafer-handling-foups-automated-material-flow-basics/">wafer handling and FOUPs</a>, <a href="https://bitcoinversus.tech/2026/10/12/osstc-008-semiconductor-metrology-inspection-basics/">metrology and inspection</a> and <a href="https://bitcoinversus.tech/2026/10/27/osstc-013-particle-contamination-process-chambers/">particle contamination</a>. Identify holding mechanisms, distinguish presence from grip evidence, and interpret offline records without moving machinery.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osstc024-wafer-cleanroom-niftyfiftycat.jpg" alt="Wafer handling inside a semiconductor cleanroom"/><figcaption class="wp-element-caption">Niftyfiftycat, November 21, 2022, <a href="https://commons.wikimedia.org/wiki/File:Inside_the_Cleanroom_II.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Contextual photograph, not a photograph of the exercise.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Holding and sensing are different functions</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>An atmospheric robot may use suction, edge-gripping or another compatible holding technique. Vacuum suction relies on a pressure difference and cannot be assumed to work in every chamber environment. Edge-grip mechanisms constrain the perimeter instead. <a href="https://www.wafer-handling.com/endeffector.html">Quartet Mechanics' end-effector catalog</a> describes edge-grip, force feedback and optical presence-sensor configurations. The specific wafer thickness, shape, backside condition and environment determine which mechanism is suitable.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A presence sensor may detect whether a substrate occupies a sensing location. A pressure reading may instead indicate behavior of a pneumatic path. The <a href="https://patents.google.com/patent/US20250391689A1/en">wafer detection patent application US20250391689A1</a> describes one example using pressure measurement to infer presence and positioning. This is an example architecture, not proof that a particular production robot uses it. Neither signal alone establishes safe positioning throughout a transfer.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=zKGvJhY6DfU","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=zKGvJhY6DfU
+</div><figcaption class="wp-element-caption">Edge Grip End Effector Semiconductor Wafer Handling Demo — contextual equipment demonstration.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Offline record classification</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The following Python exercise uses synthetic observations from a hypothetical completed diagnostic record. It is not a robot controller or safety interlock. Unknown values are treated conservatively. A review-ready record still requires authorized personnel to follow the approved process before any equipment movement.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>def review(presence, grip, clear):
+    if presence and grip and clear:
+        return "review-ready"
+    return "hold-and-escalate"
+
+assert review(True, True, True) == "review-ready"
+assert review(False, True, True) == "hold-and-escalate"
+assert review(True, False, True) == "hold-and-escalate"
+assert review(True, True, False) == "hold-and-escalate"
+assert review(None, True, True) == "hold-and-escalate"
+print("5 record checks passed")</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output: 5 record checks passed. All five reference assertions passed in Python. The Boolean model omits time-dependent signal behavior, redundant sensors, fault latching and equipment-specific logic. Never substitute its output for a manufacturer's recovery procedure.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting boundaries</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use approved logs to compare timestamps, commanded versus reported state, alarm history and the wafer location recorded by the equipment. Contradictory indications require escalation; do not assume a sensor is defective merely because its result is unexpected. Do not reach into equipment, defeat interlocks, force I/O, or attempt manual wafer recovery without the required qualification and site procedure.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/robotics/comments/1oa8uea","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/robotics/comments/1oa8uea
+</div><figcaption class="wp-element-caption">Community discussion of automated material handling in semiconductor factories. Overhead carrier transport differs from individual-wafer end-effector handling.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. Does pressure confirmation alone prove that a wafer is centered? 2. Should an unknown presence value be treated as true? 3. Why distinguish overhead carrier handling from individual-wafer handling? Answers: 1. No. 2. No; hold and escalate in the exercise. 3. The payloads, mechanisms and sensing requirements differ. Consult the approved tool documentation for real fault interpretation.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
