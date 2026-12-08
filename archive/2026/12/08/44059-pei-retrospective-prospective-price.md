@@ -62,6 +62,10 @@ Metadata:
 
 Moved existing equation poster #44064 immediately after the first substantive paragraph, before the second paragraph; byline and social header remain intact. Timeline #44063 retained in the interval section; no duplicated poster. Section readback confirmed indexes 2 (intro), 3 (poster), 4 (second paragraph) and signed-out HTTP 200; rendered view order independently confirmed. Featured cover remains #44062. Existing published status retained; no republishing or rotation change. SmartChart current data-rendered manifest blob dd4c93701870b98b8cc0ff1008747a15382d178a reviewed all 100 names; conceptual timeline selected because no observed numeric series is plotted; individual 100 SVG examples not visually reviewed. Jetpack Social live connection test confirmed LinkedIn brand page and Threads status ok; X, Facebook, Instagram, YouTube profile checks inaccessible via public web tool. Wikimedia Commons source confirms 2021 Stealth2021 mining rack photograph and CC BY-SA 4.0; no WebP version found in media search. Hosted image URL requests reached non-HTML resources but did not expose pixel data. Video and X direct checks inaccessible; actual playback, desktop/mobile browser visual verification, remaining profile checks, photograph conversion and full SmartChart visual audit remain open under prior explicit authorization. LieTracker reviewed in preceding QA. No claim of full QA.
 
+## X embed correction
+
+Editor-reported error recorded in LieTracker. Native Twitter compatibility URL, source capitalization, and direct X fallback caption saved; signed-out HTTP 200 and rendered actual post blockquote and widget script confirmed. Actual browser interaction not tested. Poster remains after introductory paragraph.
+
 ## Exact saved published Gutenberg article
 
 <!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"Bitcoin Versus on X"} /-->
@@ -152,10 +156,10 @@ https://www.youtube.com/watch?v=bufWaAUlApA
 <p>If the same rates were instead projected for the next four years, applying the reference lag factor of 0.67195 produces a prospective relative price of approximately $21,237. Both figures are illustrative calculations using the same hypothetical baseline, not forecasts of Bitcoin's actual price. The prospective calculation does not compound the retrospective result a second time.</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:embed {"url":"https://x.com/1freetech/status/2128486919206252899","type":"rich","providerNameSlug":"twitter","responsive":true} -->
+<!-- wp:embed {"url":"https://twitter.com/1Freetech/status/2128486919206252899","type":"rich","providerNameSlug":"twitter","responsive":true} -->
 <figure class="wp-block-embed is-type-rich is-provider-twitter wp-block-embed-twitter"><div class="wp-block-embed__wrapper">
-https://x.com/1freetech/status/2128486919206252899
-</div><figcaption class="wp-element-caption">Related Power Efficiency Theory discussion from the author’s account. <a href="https://x.com/1freetech/status/2128486919206252899">View original.</a></figcaption></figure>
+https://twitter.com/1Freetech/status/2128486919206252899
+</div><figcaption class="wp-element-caption">Matthan Burton’s December 3, 2026 post on the relationship between physical power projection and Bitcoin valuation. <a href="https://x.com/1Freetech/status/2128486919206252899">View the original post on X, including its media.</a></figcaption></figure>
 <!-- /wp:embed -->
 
 <!-- wp:heading -->
