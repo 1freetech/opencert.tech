@@ -58,6 +58,10 @@ Metadata:
 }
 ```
 
+## December 8 layout revision and QA retest
+
+Moved existing equation poster #44064 immediately after the first substantive paragraph, before the second paragraph; byline and social header remain intact. Timeline #44063 retained in the interval section; no duplicated poster. Section readback confirmed indexes 2 (intro), 3 (poster), 4 (second paragraph) and signed-out HTTP 200; rendered view order independently confirmed. Featured cover remains #44062. Existing published status retained; no republishing or rotation change. SmartChart current data-rendered manifest blob dd4c93701870b98b8cc0ff1008747a15382d178a reviewed all 100 names; conceptual timeline selected because no observed numeric series is plotted; individual 100 SVG examples not visually reviewed. Jetpack Social live connection test confirmed LinkedIn brand page and Threads status ok; X, Facebook, Instagram, YouTube profile checks inaccessible via public web tool. Wikimedia Commons source confirms 2021 Stealth2021 mining rack photograph and CC BY-SA 4.0; no WebP version found in media search. Hosted image URL requests reached non-HTML resources but did not expose pixel data. Video and X direct checks inaccessible; actual playback, desktop/mobile browser visual verification, remaining profile checks, photograph conversion and full SmartChart visual audit remain open under prior explicit authorization. LieTracker reviewed in preceding QA. No claim of full QA.
+
 ## Exact saved published Gutenberg article
 
 <!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"Bitcoin Versus on X"} /-->
@@ -73,6 +77,10 @@ Metadata:
 <!-- wp:paragraph -->
 <p>Power Efficiency Theory proposes that Bitcoin's valuation should account for the progression of its computational power and energy efficiency. The framework distinguishes two theoretical prices according to the direction of measurement: retrospective relative price, which evaluates technological progression that has already occurred, and prospective relative price, which projects anticipated progression. Both apply the same foundational mathematical relationship, but their inputs and interpretations differ.</p>
 <!-- /wp:paragraph -->
+
+<!-- wp:image {"id":44064,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/44059-pei-equations.webp" alt="Canonical Power Efficiency Theory retrospective and prospective relative-price equations and variable definitions" class="wp-image-44064"/><figcaption class="wp-element-caption">The foundational relative-price framework uses the same four-year duration in both temporal directions.</figcaption></figure>
+<!-- /wp:image -->
 
 <!-- wp:paragraph -->
 <p>The distinction builds on Jason P. Lowery’s <a href="https://dspace.mit.edu/entities/publication/8ac6037b-efd6-4ecd-a57f-2b75c965c889"><em>Softwar</em></a> thesis and follows from <a href="https://bitcoinversus.tech/2026/12/04/power-efficiency-theory-measure-bitcoin-on-its-own-terms/">measuring Bitcoin on its own terms</a>. If Bitcoin is an emerging form of non-kinetic power projection, and if the progression of its computational power and energy efficiency is quantifiable, then valuation should account for that progression. The hypothesis motivates the framework; it does not establish a proven relationship between technological improvement and market price.</p>
@@ -131,10 +139,6 @@ https://www.youtube.com/watch?v=bufWaAUlApA
 <!-- wp:paragraph -->
 <p>As discussed in <a href="https://bitcoinversus.tech/2026/12/01/power-efficiency-theory-the-correlation-between-lag-decay-and-valuation-awareness/">The Correlation Between Lag Decay and Valuation Awareness</a>, the reference assumptions are a 50% initial lag and 10% annual decay of the remaining lag. After four years, the remaining modeled lag equals 32.805%, leaving a lag-adjustment factor of 67.195% before comparison with actual market prices. These parameters are assumptions, not measured market recognition.</p>
 <!-- /wp:paragraph -->
-
-<!-- wp:image {"id":44064,"sizeSlug":"full","linkDestination":"none"} -->
-<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/44059-pei-equations.webp" alt="Canonical Power Efficiency Theory retrospective and prospective relative-price equations and variable definitions" class="wp-image-44064"/><figcaption class="wp-element-caption">The foundational relative-price framework uses the same four-year duration in both temporal directions.</figcaption></figure>
-<!-- /wp:image -->
 
 <!-- wp:heading -->
 <h2 class="wp-block-heading">A numerical example</h2>
