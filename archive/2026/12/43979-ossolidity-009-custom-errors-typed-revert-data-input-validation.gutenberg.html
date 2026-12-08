@@ -1,0 +1,59 @@
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p>Open-Source Solidity Programming • OSSolidity.009 • 35–45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A smart contract should reject invalid input with a meaningful failure reason. Custom errors allow developers to define named failures with typed arguments instead of relying solely on descriptive strings. A client can decode those arguments using the appropriate contract interface.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured cover: adapted conceptual artwork of a development workstation; not a Solidity laboratory screenshot.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/05/ossolidity-008-events-indexed-topics-transaction-logs-rollback/">events and rollback</a>, <a href="https://bitcoinversus.tech/2026/12/01/ossolidity-007-structs-storage-references-memory-copies/">storage references</a>, <a href="https://bitcoinversus.tech/2026/11/29/ossolidity-006-mappings-key-value-storage-default-values-presence-checks/">mappings</a> and <a href="https://bitcoinversus.tech/2026/11/19/ossolidity-005-function-visibility-public-external-internal-private-view-pure/">function visibility</a>. Declare errors, reject out-of-range values, and explain what survives a failed call.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/ossolidity009-computer-programmer.jpg" alt="Programmer typing code on a laptop"/><figcaption class="wp-element-caption">Free-Photos / Pixabay, March 23, 2015, <a href="https://commons.wikimedia.org/wiki/File:ComputerProgrammer.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Contextual photograph; not a Solidity execution screenshot.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Error declarations and revert semantics</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The Solidity team's <a href="https://www.soliditylang.org/blog/2021/04/21/custom-errors/">custom errors introduction</a> documents their availability from compiler version 0.8.4. The <a href="https://docs.soliditylang.org/en/latest/contracts.html#errors-and-the-revert-statement">language reference</a> explains that error data uses an ABI selector followed by encoded arguments. The selector is the first four bytes of the Keccak-256 hash of the canonical error signature, such as OutOfRange(uint256,uint256). It does not include parameter names. A custom error can carry useful context while avoiding the overhead of storing a long revert string in deployed bytecode; actual gas savings depend on compiler and call conditions.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=DAJLXWBZeYQ","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=DAJLXWBZeYQ
+</div><figcaption class="wp-element-caption">How to Handle Errors in Solidity — custom errors, require, revert and assert.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Local laboratory: bounded configuration value</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Compile the following toy contract in a disposable Remix virtual machine using Solidity 0.8.24 or a compatible 0.8.x compiler. Use no public chain, wallet funds, real assets or production addresses. The example uses explicit if/revert syntax for clarity and compatibility. It is not a production authorization system.</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;padding:0;margin:1em 0"><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract LabLimit {
+    error OutOfRange(uint256 requested, uint256 maximum);
+    uint256 public value;
+    uint256 public constant MAXIMUM = 100;
+
+    function setValue(uint256 requested) external {
+        if (requested &gt; MAXIMUM) {
+            revert OutOfRange(requested, MAXIMUM);
+        }
+        value = requested;
+    }
+}</code></pre><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>Expected sequence: deploy the toy contract, call setValue(40), then read value as 40. A call with 101 should fail with OutOfRange(101, 100); value should remain 40. A call with 100 should succeed and store 100. The behavior follows the documented language semantics. Native compiler and EVM execution were not available in the preparation environment, so learners should verify all three cases in the local VM.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Interpreting errors responsibly</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A revert rolls back state changes in the failed call and its subcalls. A caller can catch certain external-call failures and continue its own execution, so failure does not necessarily revert every enclosing call. Error data is not proof of the identity of the contract that produced it: another contract can return matching bytes. Do not use a decoded error as an authentication or authorization signal. An assert generally represents an internal invariant violation rather than ordinary invalid input.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/solidity/comments/1fo9vfe","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/solidity/comments/1fo9vfe
+</div><figcaption class="wp-element-caption">Community discussion about decoding custom errors in a frontend; consult the ABI documentation for exact semantics.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. What data should an invalid request of 150 return? 2. Does a reverted call preserve its tentative state writes? 3. Does matching an error selector authenticate its origin? Answers: 1. OutOfRange(150, 100). 2. No. 3. No. Test the boundary values 0 and 100 in the local VM before experimenting with a value above the maximum.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
