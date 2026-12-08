@@ -1,0 +1,56 @@
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p>Open-Source Robotics Technician • OSRTC.021 • 35–45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>An industrial robot carrying a gripper and workpiece must support their combined load. Two tools with identical mass can impose different mechanical demands when their centers of gravity lie at different distances from the mounting flange. Accurate load records help technicians interpret motion and overload reports without confusing nominal payload capacity with approval for every possible load geometry.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured cover: adapted conceptual editorial illustration of robotic packaging, not a photograph of the worked load calculation or an approved robot load test.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/04/osrtc-020-robot-encoder-feedback-resolution-turn-counts-position-validity/">encoder feedback</a>, <a href="https://bitcoinversus.tech/2026/11/28/osrtc-019-robot-positioning-accuracy-repeatability/">positioning accuracy</a>, <a href="https://bitcoinversus.tech/2026/10/06/osrtc-004-end-effectors-tool-center-point-setup-grippers-tcp-calibration-payload-io-safe-verification/">end-effectors and tool center points</a> and <a href="https://bitcoinversus.tech/2026/11/15/osrtc-018-robot-safety-laser-scanner-protective-fields-ossd-reset/">protective fields</a>. Distinguish mass, center of gravity and inertia, calculate a simplified static moment, and recognize when engineering review is necessary.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osrtc021-kuka-target-cern.jpg" alt="KUKA robot arm handling a target at CERN MEDICIS"/><figcaption class="wp-element-caption">Maximilien Brice / CERN, 2017, <a href="https://commons.wikimedia.org/wiki/File:KUKA_Robot_and_Target.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Historical contextual photograph, not the synthetic load example.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Mass, offset and inertia</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><a href="https://www.universal-robots.com/developer/integrating-end-of-arm-tools/">Universal Robots' end-of-arm tool guide</a> explains why both the mass of a tool and its distribution matter. The load may include the gripper, adapters, workpiece and other attached components. The center of gravity locates the resultant gravitational force. Moment of inertia describes resistance to angular acceleration and cannot be derived from total mass alone. The manufacturer's <a href="https://www.universal-robots.com/manuals/EN/HTML/SW5_19/Content/prod-usr-man/complianceUR10e/H_g5_sections/mechanical_interface_g5/maximum_payload_en_10e.htm">UR10e payload guidance</a> illustrates how allowable mass depends on offset. Never apply one model's rating to another robot.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=YnC-ccytJlw","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=YnC-ccytJlw
+</div><figcaption class="wp-element-caption">Universal Robots Academy: tool configuration, TCP, orientation, payload and center of gravity. Use only the documentation applicable to your robot.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Offline worked example</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Assume a 2 kg gripper with its center 0.10 m from the flange and a 3 kg workpiece centered 0.30 m away, along the same horizontal axis. Combined mass is 5 kg. The mass-weighted center is (2 × 0.10 + 3 × 0.30)/5 = 0.22 m. In Earth's gravity, the simplified static moment about the flange is 5 × 9.81 × 0.22 = 10.791 N·m. It is not the torque at every joint, a dynamic load calculation, or permission to operate the robot.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>import math
+
+def load(parts):
+    m = sum(m for m, x in parts)
+    return m, sum(m*x for m, x in parts)/m
+
+m, x = load([(2, .1), (3, .3)])
+assert math.isclose(m, 5)
+assert math.isclose(x, .22)
+assert math.isclose(m*9.81*x, 10.791)
+assert math.isclose(load([(2,.1)])[1], .1)
+print(m, x, m*9.81*x)</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected results, allowing floating-point rounding: 5 kg, 0.22 m and 10.791 N·m. The model assumes positive masses and collinear offsets. Actual robot load data use the required coordinate frame, three-dimensional geometry, inertia and manufacturer-specific limits.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safe troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review approved records of tool identity, workpiece variant and configured payload. Inconsistent records warrant escalation; do not change a payload setting merely to clear an alarm. Only trained authorized personnel may perform load identification or physical verification using the applicable risk assessment and approved procedure. Do not enter a safeguarded workcell or move equipment for the classroom example.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/robotics/comments/1xonbo4/automatic_payload_compensation_for_soarm101102/","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/robotics/comments/1xonbo4/automatic_payload_compensation_for_soarm101102/
+</div><figcaption class="wp-element-caption">Community experiment with gravity compensation on a small research arm. Its observations do not establish industrial robot ratings.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. What is the combined mass? 2. Does equal mass imply equal inertia? 3. Can the static moment establish a safe operating envelope? Answers: 1. 5 kg. 2. No; distribution matters. 3. No; use the manufacturer's load diagrams, dynamic constraints and approved engineering review.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
