@@ -1,0 +1,64 @@
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p>Open-Source CSS Programming • OSCSS.009 • 30–40 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A website can look polished while leaving keyboard users unable to tell which control will respond to the next keystroke. CSS focus indicators reveal the active interactive element without requiring a mouse. The aim is not to remove outlines but to provide reliable visual feedback.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured cover: AI-generated conceptual illustration of a visible keyboard focus ring, not a screenshot of the browser laboratory.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/05/oscss-007-css-reduced-motion-accessible-transitions-user-preferences/">reduced-motion preferences</a>, <a href="https://bitcoinversus.tech/2026/11/30/oscss-006-css-container-queries-named-containers-responsive-components/">responsive components</a>, <a href="https://bitcoinversus.tech/2026/11/08/oscss-002-css-cascade-specificity-layers-importance-inheritance/">cascade and specificity</a> and <a href="https://bitcoinversus.tech/2026/11/05/oscss-001-css-selectors-types-classes-ids-attributes-relationships/">selectors</a>. Distinguish three focus selectors, preserve native control semantics and test keyboard navigation.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/oscss009-keyboard-polyticks22-rotated.jpeg" alt="Close-up photograph of computer keyboard keys including Tab"/><figcaption class="wp-element-caption">PolyTicks22, <a href="https://commons.wikimedia.org/wiki/File:Keyboard.jpeg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Contextual keyboard photograph.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Three focus selectors</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The :focus pseudo-class matches the focused element. :focus-visible matches when the browser determines that a visible focus indication is appropriate; it is not exclusively a keyboard selector. :focus-within matches an element when it or a descendant has focus. <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/%3Afocus-visible">MDN's selector guide</a> and <a href="https://www.w3.org/WAI/WCAG22/Techniques/css/C45.html">W3C technique C45</a> explain focus-visible behavior and keyboard accessibility.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=apdD69J4bEc","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=apdD69J4bEc
+</div><figcaption class="wp-element-caption">Kevin Powell: Quick guide to CSS focus states.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Laboratory: three keyboard targets</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save the example as focus.html and open it in a modern browser. Press Tab to move from Save to Help to Search. Shift+Tab reverses navigation. The Save button has no submission behavior; the example is an isolated styling exercise.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;Focus lab&lt;/title&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;style&gt;
+body { font: 1rem system-ui; padding: 1rem; color: #171717; background: white; }
+.controls { display: flex; flex-wrap: wrap; gap: 1rem; }
+.controls :focus-visible { outline: 3px solid #174ea6; outline-offset: 3px; }
+.controls:focus-within { border-color: #174ea6; }
+.controls { border: 2px solid #888; padding: 1rem; }
+@media (forced-colors: active) {
+  .controls :focus-visible { outline-color: Highlight; }
+}
+&lt;/style&gt;
+&lt;div class="controls"&gt;
+  &lt;button type="button"&gt;Save&lt;/button&gt;
+  &lt;a href="#help"&gt;Help&lt;/a&gt;
+  &lt;label&gt;Search &lt;input type="search"&gt;&lt;/label&gt;
+&lt;/div&gt;
+&lt;p id="help"&gt;Keyboard practice.&lt;/p&gt;
+&lt;/html&gt;</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>The example passed Chromium tests at 390 and 1200 CSS pixels. Each of the three controls received keyboard focus in source order and showed a 3-pixel outline. The page had no horizontal overflow at either tested width; forced-colors emulation retained a solid outline. These checks cover the demonstration, not every browser, assistive technology or production page.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and accessibility</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Avoid global outline removal. If a focus ring is clipped, inspect overflow and spacing on parent containers. Keep logical DOM order rather than rearranging tab order with positive tabindex values. Test controls against their actual backgrounds; a visible ring needs sufficient contrast. In forced-colors mode, allow system colors to support the user's selected palette. Do not assume passing one automated test proves WCAG compliance.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/css/comments/kugqih","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/css/comments/kugqih
+</div><figcaption class="wp-element-caption">CSS community discussion of styling keyboard focus and recovering an outline hidden by a theme.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. Which selector highlights a group when a child receives focus? 2. Does :focus-visible always exclude mouse interaction? 3. Why avoid removing outlines globally? Answers: 1. :focus-within. 2. No, browser heuristics determine when focus indication is appropriate. 3. Keyboard users can lose track of the active control. Try testing backward navigation and different zoom settings, then inspect whether the focus indicator remains unobscured.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
