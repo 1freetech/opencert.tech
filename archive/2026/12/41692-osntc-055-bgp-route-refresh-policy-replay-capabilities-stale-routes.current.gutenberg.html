@@ -1,0 +1,47 @@
+<!-- wp:paragraph --><p>Open-Source Network Technician Certification • Intermediate • 45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A network technician may discover that an established BGP session is receiving routes that a revised import policy should accept or reject. Restarting the session is not always necessary: the route refresh capability provides a way to request a fresh advertisement from the peer, without intentionally tearing down the TCP connection.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=YV63JKicZdY","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=YV63JKicZdY
+</div><figcaption class="wp-element-caption">BGP soft reconfiguration and route refresh: contextual technical walkthrough. <a href="https://www.youtube.com/watch?v=YV63JKicZdY">Original source</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and learning objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/11/22/osntc-052-bgp-roles-otc-route-leak-prevention-rfc-9234/">route leaks</a>, <a href="https://bitcoinversus.tech/2026/11/21/osntc-051-rpki-bgp-route-origin-validation-roa-vrp-troubleshooting/">route origin validation</a>, <a href="https://bitcoinversus.tech/2026/11/26/osntc-053-bgp-graceful-restart-stale-routes-end-of-rib/">graceful restart</a> and <a href="https://bitcoinversus.tech/2026/12/05/osntc-054-bgp-maximum-prefix-limits-thresholds-cease/">maximum-prefix safeguards</a>. Use a local Python interpreter and fictional prefixes. Distinguish a refresh request from a session reset, explain the address-family constraint, and identify how enhanced refresh handles stale entries.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Requesting a replay</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><a href="https://www.rfc-editor.org/info/rfc2918/">RFC 2918</a> assigns capability code 2 and BGP message type 5 to Route Refresh. A speaker can request a refresh only from a peer that advertised support. The request specifies an address family and subsequent address family (AFI/SAFI). The responding peer advertises its routes for that family according to its export policy. This is not a request for all routes known to the peer, and it does not bypass either router's policy.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":41683,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osntc055-patch-panel.jpg" alt="Network patch panels and structured cabling" class="wp-image-41683" /><figcaption class="wp-element-caption">Robert.Harker, October 2008, <a href="https://commons.wikimedia.org/wiki/File:Network_Patch_Panel_Clean_Front.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Contextual photograph, not the simulated network.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Enhanced refresh and stale entries</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><a href="https://www.rfc-editor.org/rfc/rfc7313.html">RFC 7313</a> introduces capability code 70 and beginning/end markers for an enhanced refresh. Upon receipt of the beginning marker, routes from the relevant peer and family become stale. Replayed entries replace stale versions; the end marker triggers removal of entries that remain stale. These markers are distinct from graceful restart's End-of-RIB indication. A locally configured stale retention limit may also apply.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A refresh can consume control-plane resources and lead to route withdrawals or best-path changes. Avoid promising zero traffic disruption. A technician should inspect negotiated capabilities, scope the address family, review policy and expected prefix counts, and obtain change authorization before executing any vendor-specific command. <a href="https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-routing/b-ip-routing/m_irg-soft-config.html">Cisco's soft configuration documentation</a> distinguishes refresh from retaining an additional local copy of received updates.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/networking/comments/ksciq3","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/networking/comments/ksciq3
+</div><figcaption class="wp-element-caption">Historical practitioner discussion of BGP configuration and route refresh; not a protocol specification. <a href="https://www.reddit.com/r/networking/comments/ksciq3">Original source</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Laboratory: compare the stale set before and after completion</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save this local reference model as refresh.py. It models one peer and one family; it assumes all replayed routes pass policy and does not send packets:</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>def refresh_allowed(capability, requested_family, peer_families):<br>&nbsp;&nbsp;&nbsp;&nbsp;return capability and requested_family in peer_families<br><br>def reconcile(previous, replayed, end_seen):<br>&nbsp;&nbsp;&nbsp;&nbsp;# Single peer and family; all replayed routes accepted by policy.<br>&nbsp;&nbsp;&nbsp;&nbsp;return set(replayed) if end_seen else set(previous) | set(replayed)<br><br>family = (1, 1)<br>assert refresh_allowed(True, family, {family})<br>assert not refresh_allowed(False, family, {family})<br>assert not refresh_allowed(True, (2, 1), {family})<br>old = {'192.0.2.0/24', '198.51.100.0/24'}<br>new = {'192.0.2.0/24', '203.0.113.0/24'}<br>assert reconcile(old, new, False) == old | new<br>assert reconcile(old, new, True) == new<br>assert reconcile(old, set(), True) == set()<br>print('6/6 model checks passed')</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Run python refresh.py. Six assertions passed in the local Python environment. The model checks capability presence, family support, stale retention during a replay and stale removal when completion occurs. It does not simulate BGP wire encoding, timers, concurrent updates or router behavior. A live lab with authorized equipment is required to validate those details.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Knowledge check</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Why can a refresh not recover routes excluded by the peer's export policy? The peer sends only its relevant outbound advertisements. What happens to the stale routes not refreshed at completion? They are removed for that peer and family. Does a successful refresh guarantee no packet loss? No; route selection and forwarding may still change. Always verify session state, accepted prefixes and downstream reachability after an authorized change.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
