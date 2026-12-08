@@ -1,0 +1,72 @@
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p>Open-Source C# Programming • OSC#.010 • 35–45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A program that compares integer event counts and decimal sensor readings should not need two nearly identical methods. Generics let a developer express one algorithm using a type parameter while retaining compile-time type checks. Constraints describe the operations that the algorithm needs from that type.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured cover: adapted AI-generated conceptual .NET workstation artwork, not a screenshot of this generics laboratory.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/05/oscsharp-009-csharp-interfaces-behavior-contracts-multiple-implementations-testability/">interfaces</a>, <a href="https://bitcoinversus.tech/2026/11/30/oscsharp-008-csharp-inheritance-virtual-methods-runtime-polymorphism/">polymorphism</a>, <a href="https://bitcoinversus.tech/2026/11/29/oscsharp-007-csharp-classes-objects-constructors-properties-encapsulation/">classes and encapsulation</a> and <a href="https://bitcoinversus.tech/2026/11/19/oscsharp-006-csharp-methods-parameters-return-values-overloading/">methods</a>. Use generic collections, declare a constrained method and handle an empty input explicitly.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/oscsharp010-programming-bloxgros.jpg" alt="Source code displayed on a computer monitor"/><figcaption class="wp-element-caption">Bloxgros, <a href="https://commons.wikimedia.org/wiki/File:Programming_code.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Contextual programming photograph, not a C# execution screenshot.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Type parameters and contracts</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A List&lt;int&gt; holds integers; a List&lt;decimal&gt; holds decimal values. The generic list API preserves element types without requiring callers to cast from object. The <a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/generics">Microsoft generics guide</a> explains how type parameters enable reusable definitions. Its <a href="https://learn.microsoft.com/dotnet/csharp/programming-guide/generics/constraints-on-type-parameters">constraints reference</a> describes how a where clause makes specified operations available to generic code.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The constraint where T : IComparable&lt;T&gt; requires a compatible comparison contract. CompareTo returns a negative, zero or positive integer to indicate relative ordering; its magnitude is not necessarily one. A method should test the sign rather than assume a particular return value.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Ld5D6B2Ntjg","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Ld5D6B2Ntjg
+</div><figcaption class="wp-element-caption">How To Create Generics in C#, Including New Features — contextual tutorial.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Laboratory: a generic maximum</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Create a disposable local console project with dotnet new console -n GenericsLab. Replace Program.cs with the following example and run dotnet run from the project directory. It uses standard library collections and performs no network or hardware operations.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static T Largest&lt;T&gt;(IEnumerable&lt;T&gt; values)
+        where T : IComparable&lt;T&gt;
+    {
+        using var it = values.GetEnumerator();
+        if (!it.MoveNext())
+            throw new ArgumentException("Empty sequence");
+        T best = it.Current;
+        while (it.MoveNext())
+            if (it.Current.CompareTo(best) &gt; 0)
+                best = it.Current;
+        return best;
+    }
+
+    static void Main()
+    {
+        var counts = new List&lt;int&gt; { 12, 7, 19 };
+        var readings = new List&lt;decimal&gt; { 1.2m, 2.5m, 0.8m };
+        Console.WriteLine(Largest(counts));
+        Console.WriteLine(Largest(readings));
+    }
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected numeric results: 19 and 2.5 (decimal punctuation depends on the current culture). An empty sequence throws ArgumentException. The method walks the sequence once and retains one current best value, giving linear iteration cost and constant additional storage, excluding enumerator implementation costs. This source was reviewed against Microsoft documentation; native C# compiler and runtime testing were unavailable in this environment.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Choosing constraints and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Do not add constraints simply because a type happens to support an operation. Require only what the method actually needs. If a custom type does not implement IComparable&lt;T&gt;, this method cannot accept it; an alternative design may take an IComparer&lt;T&gt; explicitly. The compiler can commonly infer T from method arguments, but not solely from the expected return type. Null elements and custom comparison semantics require a separate policy in production code.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/csharp/comments/idab7i","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/csharp/comments/idab7i
+</div><figcaption class="wp-element-caption">Community discussion about generic class, struct and interface constraints. Microsoft documentation remains the authority for language behavior.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. What is the result for 4, 4, 2? 2. Why test CompareTo greater than zero rather than equal to one? 3. What does the interface constraint provide? Answers: 1. 4. 2. Any positive return value indicates greater ordering. 3. A comparison contract the compiler can enforce. Try an empty list and verify the expected exception using your own .NET SDK.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
