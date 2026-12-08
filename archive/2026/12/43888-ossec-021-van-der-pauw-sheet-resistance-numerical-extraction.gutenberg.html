@@ -1,0 +1,76 @@
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p>Open-Source Semiconductor Engineering • OSSEC.021 • 35–45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A semiconductor film can conduct differently from what its bulk material name suggests. Doping, thickness and fabrication history influence its electrical resistance. The van der Pauw method estimates sheet resistance from four peripheral electrical contacts, without requiring the sample to be a long rectangular strip.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured cover: AI-generated contextual artwork of semiconductor probing, not a four-terminal van der Pauw wiring diagram or measured sample.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/04/ossec-020-semiconductor-contact-resistance-transfer-length-method-tlm/">transfer length method</a>, <a href="https://bitcoinversus.tech/2026/10/08/ossec-006-long-channel-mosfet-operation-channel-formation-linear-pinch-off-saturation-square-law/">MOSFET channel operation</a>, <a href="https://bitcoinversus.tech/2026/10/29/ossec-013-statistical-process-control-control-charts-cp-cpk-semiconductor-drift/">statistical process control</a> and <a href="https://bitcoinversus.tech/2026/10/25/ossec-011-backside-power-delivery-ir-drop/">resistance and IR drop</a>. Distinguish characteristic resistance from sheet resistance, solve the governing equation, and identify measurement assumptions.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/ossec021-probe-station-rgarrigan.jpg" alt="Semiautomatic wafer probe station and instrumentation"/><figcaption class="wp-element-caption">Rgarrigan, 2018, <a href="https://commons.wikimedia.org/wiki/File:Micromanipulator_Semiautomatic_Probe_Station.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Contextual equipment photograph, not the source of the synthetic data.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Measurement geometry and equation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The <a href="https://www.nist.gov/pml/nanoscale-device-characterization-division/popular-links/hall-effect/resistivity-and-hall">NIST measurement guide</a> describes the use of different current and voltage terminal combinations to derive two characteristic resistances, R<sub>A</sub> and R<sub>B</sub>. The classical method assumes a uniform, isotropic conducting sheet of uniform thickness, a simply connected region and small ohmic contacts on its perimeter. Contact size, nonuniformity and thermal offsets can introduce errors. The two resistance values are not themselves sheet resistance.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The governing relationship is exp(−πR<sub>A</sub>/R<sub>S</sub>) + exp(−πR<sub>B</sub>/R<sub>S</sub>) = 1. When both characteristic resistances equal R, the solution becomes R<sub>S</sub> = πR/ln(2). For unequal inputs, solve the original relation rather than assuming their arithmetic mean is exact.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=sAHg7Hemle4","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=sAHg7Hemle4
+</div><figcaption class="wp-element-caption">Electrical Characterization Lab: Introduction to Van der Pauw and Hall Effect Measurements.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Offline numerical laboratory</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use synthetic characteristic resistances of 100 and 120 Ω and an illustrative film thickness of 200 nm. The exponential sum increases monotonically with positive sheet resistance. A bracketed bisection search therefore converges toward the unique positive solution. No physical probing or electrical equipment operation is required.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>import math
+
+def sheet(a, b):
+    if not all(math.isfinite(x) and x &gt; 0 for x in (a, b)):
+        raise ValueError("positive finite resistance required")
+    lo, hi = min(a, b), 10 * max(a, b)
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        f = math.exp(-math.pi*a/mid) + math.exp(-math.pi*b/mid)
+        if f &gt; 1:
+            hi = mid
+        else:
+            lo = mid
+    return (lo + hi) / 2
+
+rs = sheet(100, 120)
+assert math.isclose(sheet(100, 100),
+                    math.pi*100/math.log(2), rel_tol=1e-12)
+assert math.isclose(rs, sheet(120, 100), rel_tol=1e-12)
+assert abs(math.exp(-math.pi*100/rs)
+           + math.exp(-math.pi*120/rs)-1) &lt; 1e-12
+assert math.isclose(sheet(200, 240), 2*rs, rel_tol=1e-12)
+try:
+    sheet(0, 120)
+except ValueError:
+    pass
+else:
+    raise AssertionError("invalid input accepted")
+print(f"{rs:.3f} ohm/square")
+print(f"{rs*2e-7:.5e} ohm metre")</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>The tested output is 497.128 Ω/square and 9.94257 × 10⁻⁵ Ω·m. Resistivity is sheet resistance multiplied by conducting thickness in metres. Five numerical and input-validation assertions passed. The example is not an uncertainty budget or instrument-control script. The thickness must represent the actual conducting layer for that conversion to be meaningful.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Interpreting process variation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Retain the individual terminal measurements before averaging. Unexpected disagreement can reflect geometry as well as contact defects or nonuniform conductivity. Use polarity reversal, repeat measurements and approved reciprocal checks to investigate offsets and repeatability, following the laboratory procedure. A numerically small residual confirms equation solving, not physical validity. Compare repeated measurements with instrument specifications and reference samples before interpreting fabrication drift.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/chipdesign/comments/1ojwn51","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/chipdesign/comments/1ojwn51
+</div><figcaption class="wp-element-caption">Community discussion of measurement switching, leakage and noise in automated van der Pauw testing; not a qualified instrument design.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. What sheet resistance results when both characteristic resistances equal 100 Ω? 2. What happens if both inputs double? 3. Does a small numerical residual prove that contacts are ohmic? Answers: 1. About 453.236 Ω/square. 2. Sheet resistance doubles. 3. No; validate the physical measurement independently.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
