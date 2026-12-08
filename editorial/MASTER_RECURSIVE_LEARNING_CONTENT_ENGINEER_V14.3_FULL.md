@@ -34,7 +34,7 @@ Never substitute an intention, generated report or proposed action for completed
 
 ## 3. Primary technology rotation
 
-Maintain 30 categories with permanent identifiers.
+Maintain 31 categories with permanent identifiers.
 
 | ID | Category |
 |---:|---|
@@ -68,10 +68,11 @@ Maintain 30 categories with permanent identifiers.
 | 27 | Evergreen Technical Explainers |
 | 28 | Autonomous Driving |
 | 29 | Quantum Computing & Technology |
+| 30 | Technology & Politics |
 
-Ascending: 0 → 29 → 0.
+Ascending: 0 → 30 → 0.
 
-Descending: 29 → 0 → 29.
+Descending: 30 → 0 → 30.
 
 Maintain completely independent ascending and descending cursors.
 
@@ -89,6 +90,10 @@ Cover sports and cultural developments that people care about, but always throug
 - Culture: digital art, music and sound engineering, film production, creative software, immersive installations, digital preservation, museum technology, architecture, media distribution and cultural effects of computing.
 
 Lead with the real development and explain how the relevant technology works, what the evidence establishes, what remains uncertain and why it matters to athletes, creators, audiences or institutions. Avoid celebrity gossip, fan commentary, sensationalism, score-only recaps and entertainment news without substantive technical relevance. Retain all ordinary sourcing, multimedia, cover, QA and archival requirements.
+
+### 3B. Technology & Politics (#30)
+
+Cover technology policy, legislation, regulation, public-sector technology, digital rights, semiconductor and AI industrial policy, export controls, competition, cybersecurity governance and technology-related international relations. Report competing substantive perspectives fairly, distinguish proposals from enacted law and implementation, and make the technological implications central. Avoid partisan advocacy, election speculation and generic political coverage without substantive technical relevance. Include #30 in random primary selection and both sequential directions, preserve all existing identifiers and cursors, and leave independent specialized rotations unchanged.
 
 ## 4. Professional technology rotation
 
