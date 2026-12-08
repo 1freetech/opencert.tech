@@ -1,0 +1,67 @@
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p>Open-Source Hashboard Repair Engineering • OSHRE.014 • 35–45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A mining hashboard that passes one recorded test and fails another presents a different problem from a board that fails every time. Intermittent observations can arise from board defects, connectors, thermal conditions, firmware or the test system. A credible diagnosis begins by preserving evidence and separating repeatability from root cause.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured cover: adapted conceptual artwork of a hashboard repair workshop, not a photograph of an actual diagnostic procedure or evidence of a fault.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/04/oshre-013-hashboard-tester-validation-reference-board/">tester validation</a>, <a href="https://bitcoinversus.tech/2026/11/22/oshre-011-hashboard-bench-test-vs-full-miner-load-acceptance/">bench versus system acceptance</a>, <a href="https://bitcoinversus.tech/2026/11/01/oshre-005-hashboard-cable-connectors-contact-faults/">connector faults</a> and <a href="https://bitcoinversus.tech/2026/11/26/oshre-012-asic-hashboard-crc-hardware-error-counters/">CRC and hardware errors</a>. Learn to classify repeated observations, recognize confounding variables and document an escalation without treating a single test result as a component diagnosis.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/oshre014-usb-block-erupter-targaryen.jpg" alt="Historical ASICMINER USB Bitcoin mining board with a heatsink"/><figcaption class="wp-element-caption">Targaryen, 2013, <a href="https://commons.wikimedia.org/wiki/File:ASICMINER_USB_Block_Erupter.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Genuine early USB mining PCB, not a modern multi-ASIC hashboard or a documented intermittent fault.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Evidence before intervention</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Record the board family and revision, the approved fixture identifier, firmware version, test profile, elapsed time, environmental observations and result. A comparison requires compatible equipment and stable test conditions. Changes in multiple variables make attribution difficult. Preserve both passes and failures; excluding successful runs biases the record. A known-good reference that begins failing undermines confidence in the test system rather than proving a new board fault.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For real equipment, only qualified personnel may perform authorized tests under the applicable procedures. Do not flex a powered board, bypass interlocks, manipulate live connectors or improvise heating. <a href="https://www.fluke.com/en-ca/learn/blog/electrical/what-is-continuity">Fluke's continuity guidance</a> explains why resistance and continuity measurements require an unpowered circuit. Follow the site's isolation, stored-energy verification and ESD procedures before approved inspections.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=16fwqO2C700","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=16fwqO2C700
+</div><figcaption class="wp-element-caption">Historical Antminer S9 mineral-oil-immersed hashboard repair discussion. Observe the documented condition; do not copy rework procedures without qualification.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Offline lab: classify synthetic records</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Each list represents completed, fictional observations. No mining equipment, electrical measurements or rework are required. The result labels describe patterns rather than a diagnosis.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>def classify(reference, suspect):
+    if not reference or not suspect or any(
+        x not in ("pass", "fail") for x in reference + suspect
+    ):
+        return "insufficient-records"
+    if "fail" in reference:
+        return "test-system-suspect"
+    if "fail" in suspect and "pass" in suspect:
+        return "intermittent-observation"
+    if "fail" in suspect:
+        return "repeatable-failure-observation"
+    return "not-reproduced"
+
+assert classify(["pass","pass"], ["pass","fail"]) == "intermittent-observation"
+assert classify(["pass"], ["fail","fail"]) == "repeatable-failure-observation"
+assert classify(["fail"], ["fail"]) == "test-system-suspect"
+assert classify(["pass"], ["pass"]) == "not-reproduced"
+assert classify(["pass"], []) == "insufficient-records"
+print("5 record checks passed")</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output: 5 record checks passed. A mixed pass/fail sequence is intermittent evidence under the recorded conditions. A repeated failure does not prove which component failed. A short passing sequence cannot establish long-term reliability. The exercise deliberately does not prescribe a universal acceptance threshold.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/oshre014-antminer-u2-bottom-halfacree.jpg" alt="AntMiner U2 USB mining circuit board underside"/><figcaption class="wp-element-caption">Gareth Halfacree, March 2014, <a href="https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Bitcoin_Mining_-_AntMiner_U2_Bottom_(14489187507).jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>. A separate historical USB mining PCB view; not an S19 or S21 hashboard.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Escalation and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Separate observed facts from hypotheses in the repair ticket. Attach original logs and photographs with timestamps, record the specific board identity and note what remains unknown. A suspected thermal or connector-dependent problem needs the approved diagnostic process, not improvised stress. The objective is a reproducible observation that another technician can evaluate.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/BitcoinMining/comments/10i2b10","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/BitcoinMining/comments/10i2b10
+</div><figcaption class="wp-element-caption">Community discussion of mining hardware repair; use the manufacturer procedure for actual work.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. A reference fails during testing: what should be questioned first? 2. Does a pass after a failure prove the board was repaired? 3. Why preserve the firmware version? Answers: 1. Test-system validity. 2. No, the failure may not have reproduced. 3. A version change can affect the comparison.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
