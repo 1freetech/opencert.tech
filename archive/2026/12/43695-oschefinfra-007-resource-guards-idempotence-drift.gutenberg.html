@@ -1,0 +1,56 @@
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p>Open-Source Chef Infrastructure • OSChefInfra.007 • 35–45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A configuration-management run should not repeat a disruptive command when the target already satisfies its intended state. Chef Infra provides guards that inspect the node at execution time and determine whether a resource should run. Guards are useful when an imperative command cannot itself detect whether work is necessary.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured cover: AI-generated editorial illustration of an infrastructure automation workstation. Screen content is conceptual, not Chef Infra code or evidence of a Chef convergence.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/05/oschefinfra-006-chef-custom-resources-properties-unified-mode/">custom resources</a>, <a href="https://bitcoinversus.tech/2026/11/08/oschefinfra-002-chef-infra-recipes-resources-convergence-notifications/">resource convergence</a>, <a href="https://bitcoinversus.tech/2026/11/19/oschefinfra-003-cookbooks-node-attributes-erb-templates/">cookbook structure</a> and <a href="https://bitcoinversus.tech/2026/11/29/oschefinfra-004-test-kitchen-inspec-cookbook-integration-testing/">Test Kitchen and InSpec</a>. Distinguish a skip condition from a run condition, detect content drift, and design a two-convergence test.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/oschefinfra007-server-racks-csiro.jpg" alt="Rows of computer servers installed in racks"/><figcaption class="wp-element-caption">CSIRO, <a href="https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_2042_A_row_of_computer_servers_in_a_server_rack.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Contextual infrastructure photograph, not a Chef deployment.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Guard semantics</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The <a href="https://docs.chef.io/client/19/resources/common_functionality/#guards">Chef Infra common resource documentation</a> defines not_if as a condition that skips execution when true and only_if as a condition that permits execution when true. A Ruby block should return a Boolean or an appropriate truth value. For ordinary shell command guards, an exit status of zero indicates success. A false guard is not a resource error by itself. Guard commands should inspect state without modifying it. Consider working directory, environment and permissions when interpreting failures.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=_pUdL4w9E7k","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=_pUdL4w9E7k
+</div><figcaption class="wp-element-caption">How Chef Infra Works: introductory overview. Use the current Chef Infra reference for guard syntax.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Lab: detect actual content rather than existence</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use only a disposable Linux virtual machine with Chef Infra Client installed. Run under a dedicated practice account with appropriate permissions. Save the recipe in a local cookbook. The directory is a dedicated lab path; do not use it on a production host. The command writes a harmless marker only when its expected content is absent.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>dir = '/var/tmp/chef-guard-lab'
+directory dir do
+  mode '0700'
+end
+execute 'write-lab-marker' do
+  command "printf '%s\\n' ready &gt; /var/tmp/chef-guard-lab/marker"
+  not_if { File.file?("#{dir}/marker") &amp;&amp; File.read("#{dir}/marker") == "ready\n" }
+end</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>On a clean node, the directory and marker should be created. On a second run the marker command should be skipped. In the disposable lab only, change the marker to stale and converge again; the command should repair it. Expected behavior is not a claim that Chef ran successfully here. Ruby syntax was checked, and the predicate was tested against missing, correct and stale content in a temporary directory.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prefer declarative resources</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A built-in file resource with desired content would be preferable for the marker itself. The guarded execute example is intentionally educational. For a real opaque command, query its actual desired state rather than relying on a completion marker that may remain after configuration drift. A state check cannot guarantee atomicity if another process changes the system between check and execution.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and verification</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Inspect the resource name, guard result, effective user and working directory. An inaccessible marker may fail a file-read check; treat permission problems as a diagnostic issue rather than silently suppressing them. Verify that the desired content is present after convergence. Then run a second convergence and deliberately introduce harmless drift in the test environment. Avoid putting secrets into command strings or logs.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/devops/comments/iu9di3","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/devops/comments/iu9di3
+</div><figcaption class="wp-element-caption">Community discussion about Chef's role in infrastructure management and repeatable deployment. The documentation remains the authoritative reference.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. What happens when not_if returns true? 2. Why is a file-exists check weaker than checking exact content? 3. What does ruby -c prove? Answers: 1. The resource is skipped. 2. An existing file can hold incorrect state. 3. Ruby syntax is valid; it does not prove Chef resource behavior. The final integration exercise requires Chef Infra Client and a disposable node.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
