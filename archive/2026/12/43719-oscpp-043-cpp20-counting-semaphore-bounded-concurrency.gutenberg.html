@@ -1,0 +1,75 @@
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p>Open-Source C++ Programming • OSC++.043 • 35–45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A program may have dozens of worker threads but only two available connections to a service. A counting semaphore lets the program restrict how many workers enter a limited-capacity region simultaneously, without serializing all work.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured cover: AI-generated conceptual illustration of a three-permit semaphore, not a screenshot of the two-permit laboratory.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/05/oscpp-042-false-sharing-cache-line-contention/">false sharing</a>, <a href="https://bitcoinversus.tech/2026/11/26/oscpp-041-cpp20-latch-barrier-thread-coordination/">latches and barriers</a>, <a href="https://bitcoinversus.tech/2026/11/20/oscpp-039-cpp20-jthread-stop-token-cooperative-cancellation/">jthread lifetime</a> and <a href="https://bitcoinversus.tech/2026/11/22/oscpp-040-cpp20-atomic-wait-notify-release-acquire-thread-synchronization/">atomic signaling</a>. Model permits, distinguish semaphores from mutexes, and test an occupancy invariant.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/oscpp043-processor-adleraugest.jpg" alt="Photograph of a processor package"/><figcaption class="wp-element-caption">Adleraugest, <a href="https://commons.wikimedia.org/wiki/File:Processor.JPG">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Contextual hardware photograph, not a benchmark platform.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Permits rather than ownership</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The <a href="https://en.cppreference.com/cpp/thread/counting_semaphore">C++ semaphore reference</a> describes acquire as a blocking operation that consumes a permit when one is available, and release as an operation that returns permits. A semaphore does not require the releasing thread to be the acquiring thread. A mutex, by contrast, has ownership requirements. The template argument is a guaranteed minimum maximum counter value, not necessarily the implementation's exact maximum. The initial count controls the capacity in the exercise, provided each acquisition has exactly one corresponding release.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=1EdUd1ds5UM","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=1EdUd1ds5UM
+</div><figcaption class="wp-element-caption">C++20 tutorial on counting and binary semaphores, including acquire and release.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Laboratory: eight workers, two permits</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save the program as permits.cpp and compile with g++ -std=c++20 -Wall -Wextra -pedantic -pthread permits.cpp -o permits. Run ./permits on a local development system. No network, privileged operations or external services are needed.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>#include &lt;atomic&gt;
+#include &lt;cassert&gt;
+#include &lt;chrono&gt;
+#include &lt;iostream&gt;
+#include &lt;semaphore&gt;
+#include &lt;thread&gt;
+#include &lt;vector&gt;
+int main() {
+    std::counting_semaphore&lt;2&gt; slots{2};
+    std::atomic&lt;int&gt; active{0}, peak{0}, done{0};
+    {
+        std::vector&lt;std::jthread&gt; workers;
+        for (int i = 0; i &lt; 8; ++i) {
+            workers.emplace_back([&amp;] {
+                slots.acquire();
+                int n = ++active;
+                int old = peak.load();
+                while (old &lt; n &amp;&amp;
+                       !peak.compare_exchange_weak(old, n)) {}
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+                --active;
+                slots.release();
+                ++done;
+            });
+        }
+    }
+    assert(done == 8);
+    assert(active == 0);
+    assert(peak &gt;= 1 &amp;&amp; peak &lt;= 2);
+    std::cout &lt;&lt; "finished=" &lt;&lt; done &lt;&lt; ", peak=" &lt;&lt; peak &lt;&lt; '\n';
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Five compiled runs produced finished=8, peak=2. Scheduling can vary: the guaranteed invariant is peak between one and two, not that both permits must always be occupied. The jthread vector joins workers when it leaves scope. The atomic counters prevent concurrent unsynchronized updates. A semaphore does not automatically protect other shared mutable data.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Production considerations</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use an exception-safe permit guard when work may throw, and do not release permits that were never acquired. Avoid holding a permit while waiting for another task that needs the same exhausted pool. A semaphore does not guarantee FIFO fairness, and try_acquire may fail spuriously. Timeouts and cancellation need a deliberate design; acquire itself has no stop-token parameter.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/cpp/comments/1vkjt53/understanding_stdcounting_semaphore_and_stdbinary/","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/cpp/comments/1vkjt53/understanding_stdcounting_semaphore_and_stdbinary/
+</div><figcaption class="wp-element-caption">Community discussion of C++20 semaphores. Use the standard-library reference for API semantics.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. What changes when the initial count is one? 2. Why must peak be atomic? 3. Can a semaphore alone safely update a shared vector? Answers: 1. At most one worker enters at a time with balanced permit accounting. 2. Multiple workers may update the maximum concurrently. 3. Not when several permit holders can modify it simultaneously; use appropriate synchronization. Repeat the lab with three permits, adjusting the template value and assertion.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only"} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
