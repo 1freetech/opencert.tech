@@ -1,0 +1,70 @@
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p>Open-Source PowerShell Programming • OSPowerShell.011 • 35–45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A CSV file is suitable for flat records, but infrastructure reports often include nested properties and arrays. JSON can represent this structure in a portable text format. PowerShell converts between JSON and objects, allowing engineers to inspect the data rather than manipulate its punctuation by hand.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured cover: adapted AI-generated PowerShell workstation artwork, not a screenshot of the JSON laboratory.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/05/ospowershell-010-csv-import-export-object-properties-type-conversion-validation/">CSV import and export</a>, <a href="https://bitcoinversus.tech/2026/11/30/ospowershell-009-error-handling-try-catch-finally-erroraction/">error handling</a>, <a href="https://bitcoinversus.tech/2026/11/29/ospowershell-008-functions-named-parameters-validation-object-output/">functions and objects</a> and <a href="https://bitcoinversus.tech/2026/10/19/ospowershell-003-the-pipeline-object-flow-filtering-sorting-parameter-binding/">object pipelines</a>. Serialize a nested record, inspect the resulting types and validate its contents after deserialization.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/ospowershell011-learning-to-code-preply.jpg" alt="Learner working at a laptop"/><figcaption class="wp-element-caption">Preply.com Images, 2021, <a href="https://commons.wikimedia.org/wiki/File:Learning_to_Code.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Contextual photograph, not a PowerShell terminal screenshot.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objects, strings and serialization depth</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Microsoft's <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertto-json?view=powershell-7.6">ConvertTo-Json reference</a> explains that the command converts an object to JSON text. Its Depth parameter defaults to two; deeply nested properties may not retain their intended representation unless sufficient depth is chosen. PowerShell 7.1 and later warn when the input exceeds the specified depth. The <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertfrom-json?view=powershell-7.6">ConvertFrom-Json reference</a> describes restoring a custom object or, with AsHashtable, a dictionary-like representation.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>JSON preserves a data representation, not every PowerShell or .NET object's behavior. Methods, specialized types and exact runtime identity are not guaranteed to survive. Distinguish an array from a single object; PowerShell pipeline enumeration can change the shape of results, particularly for single-element arrays. When preserving an array as one serialization input, pass it explicitly using InputObject.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=q1-HzcJYRxQ","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=q1-HzcJYRxQ
+</div><figcaption class="wp-element-caption">How to Work with JSON in PowerShell — contextual conversion and depth tutorial.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Offline lab: validate an infrastructure record</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use PowerShell 7.1 or newer. Run this example in a disposable local session. Its node name and power reading are fictional. It neither accesses a remote host nor changes configuration. The nested metrics object includes a number and a Boolean, while tags is an array.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code># PowerShell 7.1 or later
+$ErrorActionPreference = 'Stop'
+$source = [ordered]@{
+    node = 'lab-01'
+    metrics = [ordered]@{
+        watts = 125
+        healthy = $true
+    }
+    tags = @('test', 'offline')
+}
+$json = ConvertTo-Json -InputObject $source -Depth 5
+$copy = ConvertFrom-Json -InputObject $json
+
+if ($copy.node -cne 'lab-01' -or
+    $copy.metrics.watts -ne 125 -or
+    $copy.metrics.healthy -isnot [bool] -or
+    -not $copy.metrics.healthy -or
+    $copy.tags.Count -ne 2 -or
+    $copy.tags[0] -cne 'test' -or
+    $copy.tags[1] -cne 'offline') {
+    throw 'Round-trip validation failed'
+}
+$json
+'Round-trip checks passed'</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected behavior: formatted JSON followed by Round-trip checks passed. Four equivalent JSON data-model checks passed in Python; native PowerShell execution is unavailable here. Run the example with your own PowerShell installation to verify the actual cmdlet behavior. To test failure handling, change the expected wattage in the conditional and confirm that validation stops.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Files and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>To read a JSON file as a single string, use Get-Content -Raw with its path and pass that string to ConvertFrom-Json. Write serialized text to a dedicated practice path rather than overwriting production configuration. Validate required fields, allowed values and shape before acting on data. Parsing valid JSON does not establish that the record is trustworthy. Do not place credentials or secret tokens into exported reports.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/PowerShell/comments/1iofij6/nested_array_flattened_because_of_converttojson/","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/PowerShell/comments/1iofij6/nested_array_flattened_because_of_converttojson/
+</div><figcaption class="wp-element-caption">Community troubleshooting of array shape during serialization. Behavior may vary by PowerShell version; use the official documentation.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. What does ConvertTo-Json return? 2. Why specify depth explicitly for nested reports? 3. Does a round trip preserve every object method? Answers: 1. JSON text. 2. To retain the necessary nested data structure. 3. No; inspect the restored data rather than assuming original runtime types and methods survive.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
