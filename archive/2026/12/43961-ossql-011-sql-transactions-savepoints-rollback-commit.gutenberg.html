@@ -1,0 +1,62 @@
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
+
+<!-- wp:paragraph --><p>Open-Source SQL Programming • OSSQL.011 • 35–45 minutes</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Inventory and infrastructure databases frequently need several related changes to succeed together. A transaction groups changes into a unit of work. Savepoints add named recovery positions inside that unit, allowing an application to discard later changes without automatically discarding every earlier change.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} --><p class="has-small-font-size"><em>Featured cover: adapted conceptual SQL workstation artwork. The displayed query is not the transaction laboratory.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Prerequisites and objectives</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Review <a href="https://bitcoinversus.tech/2026/12/05/ossql-010-window-functions-partitions-running-totals-lag/">window functions</a>, <a href="https://bitcoinversus.tech/2026/12/01/ossql-009-common-table-expressions-with-named-queries-chained-results/">common table expressions</a>, <a href="https://bitcoinversus.tech/2026/11/19/ossql-007-aggregate-functions-group-by-having-count-sum-avg/">aggregation</a> and <a href="https://bitcoinversus.tech/2026/10/10/ossql-003-where-filtering-rows-conditions-and-or-not/">row filtering</a>. Explain BEGIN, COMMIT, ROLLBACK and SAVEPOINT; verify the final row state; distinguish recovery points from durable commits.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"linkDestination":"none"} --><figure class="wp-block-image"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/ossql011-nersc-technician-coetzee.jpg" alt="Technician using a laptop beside server racks at NERSC"/><figcaption class="wp-element-caption">Derrick Coetzee, 2011, <a href="https://commons.wikimedia.org/wiki/File:Technician_with_laptop_working_on_server_rack_at_NERSC.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Historical contextual photograph; the lab uses an isolated database.</figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Transaction boundaries</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The <a href="https://www.sqlite.org/lang_transaction.html">SQLite transaction reference</a> describes explicit transactions opened using BEGIN and completed using COMMIT or ROLLBACK. Other connections generally do not see uncommitted changes under normal isolation settings. SQLite allows multiple concurrent readers but only one simultaneous writer. The <a href="https://www.sqlite.org/lang_savepoint.html">savepoint reference</a> explains that ROLLBACK TO rewinds changes to the named point while keeping that savepoint active. RELEASE removes it; releasing an inner savepoint does not itself commit the outer transaction.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=PhUgUTutiGk","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=PhUgUTutiGk
+</div><figcaption class="wp-element-caption">Transactions in SQL — introductory COMMIT, ROLLBACK and SAVEPOINT concepts. Check dialect-specific syntax against SQLite documentation.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Offline laboratory: inventory correction</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Run the SQL in a new disposable SQLite database, preferably an in-memory connection. Do not run training UPDATE statements against production data. Start with ten units of a fictional item. Reserve two units, then make a tentative additional change inside a savepoint.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>CREATE TABLE stock (
+  id TEXT PRIMARY KEY,
+  qty INTEGER CHECK (qty &gt;= 0)
+);
+INSERT INTO stock VALUES ('A', 10);
+BEGIN;
+UPDATE stock SET qty = qty - 2 WHERE id = 'A';
+SAVEPOINT correction;
+UPDATE stock SET qty = qty - 3 WHERE id = 'A';
+ROLLBACK TO correction;
+RELEASE correction;
+COMMIT;
+SELECT qty FROM stock WHERE id = 'A';
+
+BEGIN;
+UPDATE stock SET qty = 0 WHERE id = 'A';
+ROLLBACK;
+SELECT qty FROM stock WHERE id = 'A';</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Both SELECT statements return 8. The tentative deduction of three is undone while the initial deduction of two survives the first commit. The second transaction's rollback restores the previously committed quantity. The CHECK constraint rejects negative quantities, but cannot enforce every business rule.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and practical use</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Always inspect errors and transaction state before retrying. A busy database can prevent a transaction from committing; an application needs a bounded retry or rollback policy. Depending on the error, SQLite may undo only the failed statement or the whole transaction. Do not assume that releasing an inner savepoint makes its changes permanent. An outer rollback can still undo them. Use parameterized statements when accepting values from users, and keep write transactions short.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/SQL/comments/1iwgkfa","type":"rich","providerNameSlug":"reddit","responsive":true} --><figure class="wp-block-embed is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/SQL/comments/1iwgkfa
+</div><figcaption class="wp-element-caption">Community discussion illustrating why transaction boundaries matter when making database changes; use the official reference for semantics.</figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. What quantity remains after the first commit? 2. Does ROLLBACK TO end the entire transaction? 3. Can an outer rollback undo a released inner savepoint's changes? Answers: 1. Eight. 2. No. 3. Yes, provided the outer transaction has not committed.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
+
+<!-- wp:social-links {"size":"has-small-icon-size","className":"is-style-logos-only","layout":{"type":"flex","justifyContent":"center"}} --><ul class="wp-block-social-links has-small-icon-size is-style-logos-only"><!-- wp:social-link {"url":"https://x.com/1BitcoinVersus","service":"x","label":"BitcoinVersus.tech on x"} /--><!-- wp:social-link {"url":"https://www.linkedin.com/company/bitcoin-versus/","service":"linkedin","label":"BitcoinVersus.tech on linkedin"} /--><!-- wp:social-link {"url":"https://www.facebook.com/122175482126649990","service":"facebook","label":"BitcoinVersus.tech on facebook"} /--><!-- wp:social-link {"url":"https://www.instagram.com/bitcoinversus.tech/","service":"instagram","label":"BitcoinVersus.tech on instagram"} /--><!-- wp:social-link {"url":"https://www.youtube.com/channel/UCVeF1tTHYdtYarY3QHWwEyQ","service":"youtube","label":"BitcoinVersus.tech on youtube"} /--></ul><!-- /wp:social-links -->
