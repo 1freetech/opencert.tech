@@ -1,0 +1,61 @@
+<!-- wp:paragraph -->
+<p>OpenAI published a <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf">technical report</a> on December 9 estimating how much electricity and water its systems used to answer ChatGPT and Codex queries in July 2026. The company put the median at 0.33 watt-hours (Wh) of electricity per query, but the arithmetic mean was 2.9 Wh, almost nine times as high. The gap matters: the median describes the middle request, while the mean is the relevant figure for adding up consumption across a comparable mix of requests.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Featured cover: AI-generated conceptual illustration of data center cooling, not a facility in the study.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How the researchers assigned energy to requests</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>OpenAI sampled 0.1% of queries and traced the work to the servers that handled the requests. Researchers paired hourly graphics processing unit (GPU) telemetry with facility records from Google Cloud, Microsoft Azure and CoreWeave, covering more than 27% of OpenAI’s inference capacity. Inference means running a trained model to produce a response. The estimates allocate a share of idle equipment, electricity losses and cooling alongside the computing work. They do not come from an electricity meter attached to each request. OpenAI also adjusted the sample weights because Codex accounted for a smaller share of its sample than of overall traffic.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Query length and workload can change the result substantially. The 90th percentile was 2.7 Wh, meaning nine in ten sampled queries fell at or below roughly that level. An upper tail of expensive requests can pull the mean above that threshold without changing the median much. Techniques aimed at <a href="https://bitcoinversus.tech/2026/12/09/fujitsu-photon-four-b300-gpus-long-context-inference-december-2026/">long-context inference</a> and tools that <a href="https://bitcoinversus.tech/2026/11/25/kepler-0130-kubernetes-ai-workload-gpu-energy-monitoring-2026/">estimate workload electricity consumption</a> address different parts of that problem: how much work the hardware does, and how an operator attributes its energy use.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":47274,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/mesa-data-center-cooling-tower-cc0-bitcoinversus.webp" alt="Rows of fans on rooftop data center cooling equipment in Mesa, Arizona." class="wp-image-47274"/><figcaption class="wp-element-caption">Rooftop cooling equipment at a data center in Mesa, Arizona, not a site identified in the study. Photo: Rsparks3 via <a href="https://commons.wikimedia.org/wiki/File:Data_center_cooling_tower.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. Resized with a separate branded margin.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Onsite cooling and electricity generation draw from different places</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The report estimates median onsite water consumption at 0.002 milliliters (mL) per query and the mean at 0.97 mL. Onsite consumption covers water that does not return to the immediate water environment, such as water lost through evaporation. It is not the full volume a facility withdraws. A system can circulate coolant in a closed loop and still reject heat through equipment that uses water. The heat-rejection equipment, not simply the presence of liquid cooling at the rack, determines whether evaporation is part of normal operation. That distinction matters as facilities accept <a href="https://bitcoinversus.tech/2026/11/29/ecl-csc1-santa-clara-35mw-150kw-racks-flexgrid-data-center-november-2026/">higher-density server racks</a> and suppliers expand <a href="https://bitcoinversus.tech/2026/12/09/samsung-modexus-14-5-billion-data-center-cooling-acquisition-december-2026-2/">their cooling capacity</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For the U.S. sites, the authors separately estimated a median 0.91 mL consumed in generating the electricity. The estimate used regional grid data matched to the hour of inference. Changing the convention for allocating hydroelectric reservoir evaporation lowered that median estimate to 0.55 mL. Those figures are different accounting estimates, not two physical measurements for the same request. Nor should the two headline water medians be added to infer the median total: they come from different coverage, and individual requests can rank differently on each measure.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=BKObdr8F4vI","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=BKObdr8F4vI
+</div><figcaption class="wp-element-caption">Uncanny Machines explains how a data center removes heat. The video predates OpenAI’s report and provides engineering context. <a href="https://www.youtube.com/watch?v=BKObdr8F4vI">Open at the source</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What the report cannot tell a community</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The company’s study describes a sample and a particular month, not a forecast for a proposed facility. Grid water estimates cover only the U.S. sample, and the main inference figures exclude an all-in accounting of model training, hardware manufacturing and construction. Comparing a specific project still requires facility-level figures: monthly electricity demand, cooling design, water source and consumptive use during the hottest months. For computing operators, the most useful benchmark is a distribution with a stated workload mix, not a single fixed number per prompt.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/climatechange/comments/1yh77l1/openai_releases_official_numbers_on_ai_query/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/climatechange/comments/1yh77l1/openai_releases_official_numbers_on_ai_query/
+</div><figcaption class="wp-element-caption">A community discussion of OpenAI’s estimates on r/climatechange. <a href="https://www.reddit.com/r/climatechange/comments/1yh77l1/openai_releases_official_numbers_on_ai_query/">Open at the source</a>.</figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p><strong>Sources:</strong> <a href="https://openai.com/index/how-much-water-and-electricity-does-ai-use/">OpenAI’s December 9 announcement</a> and <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf">the technical report, especially Sections 3.4 and 4</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
