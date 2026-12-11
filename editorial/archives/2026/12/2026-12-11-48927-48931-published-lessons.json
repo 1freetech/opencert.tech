@@ -1,0 +1,309 @@
+{
+  "date": "2026-12-11",
+  "standard": "Content Engineer v14.8 FULL requested",
+  "status": "published; signed-out HTML verified; browser and playback QA not yet certified",
+  "watermark": {
+    "attachment": 34354,
+    "sha256": "2bcd079133f8132731679e12769a855759e117be268fb8e6153f7ee888827248",
+    "run": 48807721367,
+    "job": 150062509491,
+    "assets": [
+      {
+        "id": 48927,
+        "cover": 48945,
+        "photo": 48946
+      },
+      {
+        "id": 48928,
+        "cover": 48947,
+        "photo": 48948
+      },
+      {
+        "id": 48929,
+        "cover": 48949,
+        "photo": 48950
+      },
+      {
+        "id": 48930,
+        "cover": 48951,
+        "photo": 48952
+      },
+      {
+        "id": 48931,
+        "cover": 48953,
+        "photo": 48954
+      }
+    ]
+  },
+  "checks": {
+    "publicHttp200": 5,
+    "uniqueInternalDestinationsHttp200": 19,
+    "internalLinkOccurrences": 20,
+    "missingImageAlt": 0,
+    "oneEmptyRenderedLinkOn": 48928,
+    "photoAssets": 10,
+    "videoEmbeds": 5,
+    "socialEmbeds": 5,
+    "smartChartCatalogReviewed": 100,
+    "chartDecision": "No chart or table; examples and short arithmetic conveyed directly.",
+    "browserQACommit": "4aef974c6eae7aa5656decc82339f8cb78e178d4"
+  },
+  "rotation": {
+    "OSRust": {
+      "lastPublished": 15,
+      "next": 16
+    },
+    "OSPowerShell": {
+      "lastPublished": 13,
+      "next": 14
+    },
+    "OSSTC": {
+      "lastPublished": 26,
+      "next": 27
+    },
+    "OSEEC": {
+      "lastPublished": 37,
+      "next": 38
+    },
+    "OSC++": {
+      "lastPublished": 46,
+      "next": 47
+    }
+  },
+  "exceptions": [
+    "Browser and actual video playback/English audio not yet certified",
+    "All five social embeds Reddit; no LinkedIn",
+    "Reused previously credited source photographs; external license provenance not rechecked",
+    "One empty rendered link on PowerShell page; no empty href in saved article markup",
+    "Exact master v14.8 prompt and existing central cursor file not recovered",
+    "Rust/PowerShell lab runtime not verified; C++ verified during initial drafting"
+  ],
+  "posts": [
+    {
+      "id": 48927,
+      "slug": "osrust-015-exact-slice-chunks-fixed-width-remainder-validation",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/11/osrust-015-exact-slice-chunks-fixed-width-remainder-validation/",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "featured_media": 48945,
+      "meta": {
+        "advanced_seo_description": "Exact Slice Chunks — Fixed-Width Records and Remainder Validation. Technical concepts, practical exercise and five explained answers.",
+        "jetpack_seo_html_title": "OSRust.015: Exact Slice Chunks — Fixed-Width Records and Remainder Validation",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSRust.015: Exact Slice Chunks — Fixed-Width Records and Remainder Validation — Technical lesson. #Rust #MemorySafety #Programming #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSRust.015: Exact Slice Chunks — Fixed-Width Records and Remainder Validation",
+      "content": "<!-- wp:paragraph --><p>A binary telemetry stream frequently stores a sequence of records with identical widths. Rust offers a way to divide an existing slice into complete records without allocating a second buffer. Building on <a href=\"https://bitcoinversus.tech/2026/12/11/osrust-014-disjoint-mutable-slices-split-at-mut/\">disjoint mutable slices</a>, this lesson explains how exact chunk iteration separates complete records from incomplete trailing data. A record boundary is a property of the format, not a guarantee supplied by the network or storage device.</p><!-- /wp:paragraph -->\n<!-- wp:image {\"id\":48946,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/48927-photo.webp\" alt=\"Mac Studio workstation (contextual photograph)\" class=\"wp-image-48946\"/><figcaption class=\"wp-element-caption\"><em>Context photograph: Mac Studio workstation — AzureSaturn, CC0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/mac-studio-azuresaturn-cc0.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from the photograph license. Context only, not the lesson experiment.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Concepts and definitions</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>The chunks_exact method accepts a nonzero record width and returns an iterator over nonoverlapping borrowed slices of that width. When the number of elements is not divisible by the width, the incomplete tail is excluded from iteration and remains accessible through remainder. Ordinary chunks instead includes a shorter final slice. The distinction matters when a decoder expects a fixed number of fields. See <a href=\"https://bitcoinversus.tech/2026/12/10/osrust-012-iterators-lazy-adaptors-borrowed-inputs/\">lazy iterators</a> and <a href=\"https://bitcoinversus.tech/2026/12/05/osrust-011-rust-vectors-capacity-slices-safe-buffer-growth/\">vector storage and slices</a>. An invalid zero width panics, so validate externally supplied widths first.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=BpPEoZW5IiY\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=BpPEoZW5IiY\n</div><figcaption class=\"wp-element-caption\"><em>freeCodeCamp Rust course; the slices and iterators chapters support the record-processing example. <a href=\"https://www.youtube.com/watch?v=BpPEoZW5IiY\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical lab</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>Save the example as records.rs on a machine with the Rust toolchain installed. It prints two complete records, containing 10 and 20, then 30 and 40. The assertion independently confirms that the fifth byte is not consumed as a record. Change the array to six bytes and verify that the remainder is empty. Next, try a record width of three and predict the two-byte tail before running it.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><code>fn main() {<br/>    let bytes = [10u8, 20, 30, 40, 50];<br/>    let records = bytes.chunks_exact(2);<br/>    assert_eq!(records.remainder(), &amp;[50]);<br/>    for record in records {<br/>        println!(\"{:?}\", record);<br/>    }<br/>}</code></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><code>rustc records.rs</code></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><code>./records</code></p><!-- /wp:paragraph -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Engineering practice</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>An application that accepts a complete file should reject a nonempty remainder rather than silently discard it. A streaming application may retain the tail and prepend it to the next received segment; it must still enforce maximum buffer sizes. Exact chunks validate width, not field semantics, checksums or byte order. For a two-byte integer, select the endianness specified by the protocol before interpreting the bytes. Use <a href=\"https://bitcoinversus.tech/2026/12/10/osrust-013-fallible-iteration-try-fold-result-early-error/\">fallible iteration</a> to propagate malformed record errors. Borrowed slices remain tied to their source data. Keep ownership, buffer lifetime and validation decisions explicit when handing records to another component.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/learnrust/comments/1rptksn/does_this_code_have_ub/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/learnrust/comments/1rptksn/does_this_code_have_ub/\n</div><figcaption class=\"wp-element-caption\"><em>Community discussion of decoding fixed-width records using chunks_exact; check remainder handling separately. <a href=\"https://www.reddit.com/r/learnrust/comments/1rptksn/does_this_code_have_ub/\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Five exercises and explained answers</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p><strong>1. What is returned for five elements and width two?</strong> Two full records and a one-element remainder.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>2. Does chunks_exact allocate record storage?</strong> No; it returns borrowed subslices.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>3. What happens at width zero?</strong> The method panics.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>4. Does exact width validate a checksum?</strong> No; a separate check is necessary.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>5. When may a tail be retained?</strong> When a streaming protocol permits partial records across reads.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Technical reference: <a href=\"https://doc.rust-lang.org/std/slice/struct.ChunksExact.html\">Documentation and engineering guidance</a>.</em></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Cover photograph: Rust code on laptop — Slashme, CC0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/11/rustcodeonscreen.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from the photograph license. Context only, not the lesson experiment.</em></p><!-- /wp:paragraph -->",
+      "excerpt": "Exact Slice Chunks — Fixed-Width Records and Remainder Validation. Technical concepts, practical exercise and five explained answers."
+    },
+    {
+      "id": 48928,
+      "slug": "ospowershell-013-select-string-literal-log-search-context",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/11/ospowershell-013-select-string-literal-log-search-context/",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "featured_media": 48947,
+      "meta": {
+        "advanced_seo_description": "Select-String — Literal Log Searches and Context Windows. Technical concepts, practical exercise and five explained answers.",
+        "jetpack_seo_html_title": "OSPowerShell.013: Select-String — Literal Log Searches and Context Windows",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSPowerShell.013: Select-String — Literal Log Searches and Context Windows — Technical lesson. #PowerShell #LogAnalysis #Automation #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSPowerShell.013: Select-String — Literal Log Searches and Context Windows",
+      "content": "<!-- wp:paragraph --><p>Troubleshooting a server often begins with finding a specific event in a text log. PowerShell's Select-String searches text and returns structured match information. Following <a href=\"https://bitcoinversus.tech/2026/12/11/ospowershell-012-shouldprocess-whatif-confirm-state-changes/\">guarded state changes</a>, this lesson uses read-only searches to locate evidence before changing a machine. A matching line is a clue, not proof that an event caused an outage.</p><!-- /wp:paragraph -->\n<!-- wp:image {\"id\":48948,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/48928-photo.webp\" alt=\"Desktop workstation (contextual photograph)\" class=\"wp-image-48948\"/><figcaption class=\"wp-element-caption\"><em>Context photograph: Desktop workstation — Nenad Stojković, CC BY 2.0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/47552-desktop-source-photo.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by/2.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from the photograph license. Context only, not the lesson experiment.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Concepts and definitions</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>By default, Select-String interprets patterns as regular expressions. SimpleMatch treats the supplied pattern as text, so punctuation such as brackets and periods no longer acts as regex syntax. CaseSensitive requests case-sensitive matching. Context can include neighboring lines before and after a match, which helps explain the sequence of events without requiring an entire file to be displayed. A typical file match contains a path, line number and matched line. For comparison, <a href=\"https://bitcoinversus.tech/2026/12/07/ospowershell-011-json-serialization-depth-roundtrip/\">JSON serialization</a> and <a href=\"https://bitcoinversus.tech/2026/12/05/ospowershell-010-csv-import-export-object-properties-type-conversion-validation/\">CSV object handling</a> address structured formats that may be better parsed instead of searched as plain text.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=Xrl0Bf-EhYE\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=Xrl0Bf-EhYE\n</div><figcaption class=\"wp-element-caption\"><em>CodeLucky tutorial on Select-String, pattern matching and context. <a href=\"https://www.youtube.com/watch?v=Xrl0Bf-EhYE\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical lab</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>Use PowerShell 7 in an empty disposable directory. The first command creates a synthetic four-line file; the second locates the warning and requests one line on each side. The final search uses a regular expression anchored to the beginning of a line, returning line number two and its text. Inspect the results as objects rather than relying on the color of the terminal output. Repeat using a different case with CaseSensitive and observe the effect.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><code>@('startup', '[WARN] fan speed', 'recovered', 'shutdown') | Set-Content -LiteralPath ./lab-log.txt</code></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><code>Select-String -LiteralPath ./lab-log.txt -Pattern '[WARN]' -SimpleMatch -Context 1,1</code></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><code>Select-String -LiteralPath ./lab-log.txt -Pattern '^\\[WARN\\]' | Select-Object LineNumber, Line</code></p><!-- /wp:paragraph -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Engineering practice</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>Use LiteralPath when a known pathname contains characters that might be treated as wildcards. Avoid feeding untrusted text directly into a regular expression when literal matching is intended. A search can miss rotated or compressed log files, records written in an unexpected encoding, or events logged under a different label. A result can also contain sensitive identifiers; redact them before sharing troubleshooting evidence. For automation, preserve the match object's fields and explicitly handle missing files using <a href=\"https://bitcoinversus.tech/2026/11/30/ospowershell-009-error-handling-try-catch-finally-erroraction/\">PowerShell error handling</a>. Record the input filename, search expression and time window so the investigation is reproducible. Preserve a copy of the original log according to organizational retention policy before annotating any results.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/PowerShell/comments/15o993t/how_do_i_use_selectstring_and_context_to_capture/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/PowerShell/comments/15o993t/how_do_i_use_selectstring_and_context_to_capture/\n</div><figcaption class=\"wp-element-caption\"><em>Community example of extracting post-match context from MatchInfo. <a href=\"https://www.reddit.com/r/PowerShell/comments/15o993t/how_do_i_use_selectstring_and_context_to_capture/\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Five exercises and explained answers</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p><strong>1. What is the default pattern type?</strong> A regular expression.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>2. Which switch searches literal text?</strong> SimpleMatch.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>3. What does Context add?</strong> Neighboring lines around each match.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>4. What field locates a match?</strong> LineNumber, together with its path.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>5. Does no match prove no incident occurred?</strong> No; the evidence may be incomplete.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Technical reference: <a href=\"https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/select-string\">Documentation and engineering guidance</a>.</em></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Cover photograph: Laptop keyboard — Sa’Adat-E-Zubaire, CC0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/windows059-hp-probook-keyboard.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from the photograph license. Context only, not the lesson experiment.</em></p><!-- /wp:paragraph -->",
+      "excerpt": "Select-String — Literal Log Searches and Context Windows. Technical concepts, practical exercise and five explained answers."
+    },
+    {
+      "id": 48929,
+      "slug": "osstc-026-substrate-tracking-wafer-identity-event-reconciliation",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/11/osstc-026-substrate-tracking-wafer-identity-event-reconciliation/",
+      "categories": [
+        284207,
+        2509703,
+        6
+      ],
+      "featured_media": 48949,
+      "meta": {
+        "advanced_seo_description": "Substrate Tracking — Wafer Identity, Location and Event Reconciliation. Technical concepts, practical exercise and five explained answers.",
+        "jetpack_seo_html_title": "OSSTC.026: Substrate Tracking — Wafer Identity, Location and Event Reconciliation",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSSTC.026: Substrate Tracking — Wafer Identity, Location and Event Reconciliation — Technical lesson. #Semiconductors #WaferHandling #FactoryAutomation #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSSTC.026: Substrate Tracking — Wafer Identity, Location and Event Reconciliation",
+      "content": "<!-- wp:paragraph --><p>A semiconductor tool needs to know more than whether a wafer is physically present. It must associate an individual substrate with its expected location and processing history. Continuing from <a href=\"https://bitcoinversus.tech/2026/12/11/osstc-025-foup-slot-mapping-occupancy-cross-slot-interlocks/\">FOUP slot mapping</a>, this lesson examines the reconciliation of equipment events and substrate identity. A wafer that moves correctly but is assigned the wrong record can compromise manufacturing traceability even when the mechanical transfer itself succeeds.</p><!-- /wp:paragraph -->\n<!-- wp:image {\"id\":48950,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/48929-photo.webp\" alt=\"Wafer handling (contextual photograph)\" class=\"wp-image-48950\"/><figcaption class=\"wp-element-caption\"><em>Context photograph: Wafer handling — Niftyfiftycat, CC BY-SA 4.0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osstc024-wafer-cleanroom-niftyfiftycat.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from the photograph license. Context only, not the lesson experiment.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Concepts and definitions</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>The <a href=\"https://store-us.semi.org/products/e09000-semi-e90-specification-for-substrate-tracking\">SEMI E90 specification</a> addresses tracking substrate information inside manufacturing equipment. A location is a logical position, such as a load-port slot, robot end-effector or process chamber. An identity identifies a substrate; it is not interchangeable with the location that currently contains it. An equipment event describes an observed or reported change. A host system can use these reports to maintain a record, but the validity of that record depends on reliable observations and the equipment's implemented interface. <a href=\"https://bitcoinversus.tech/2026/12/07/osstc-024-wafer-end-effectors-presence-sensing-grip-confirmation/\">End-effector sensing</a> and <a href=\"https://bitcoinversus.tech/2026/12/04/osstc-023-wafer-prealignment-edge-sensing-center-offset-notch-detection/\">wafer pre-alignment</a> supply complementary physical context.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=pcmYDn8H_Yc\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=pcmYDn8H_Yc\n</div><figcaption class=\"wp-element-caption\"><em>ErgoTech demonstration of SECS/GEM equipment connectivity; broader context, not an E90 certification exercise. <a href=\"https://www.youtube.com/watch?v=pcmYDn8H_Yc\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical lab</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>Perform a tabletop simulation with three labeled cards and a paper equipment map. Assign wafer W01 to carrier slot 1, W02 to slot 2 and W03 to slot 3. Record a transfer request for W01 to the robot, followed by a confirmed arrival in chamber A. Record W02 as remaining in slot 2. Now introduce an inconsistent event reporting W01 in slot 3 while its recorded location is chamber A. Do not overwrite the earlier record automatically. Mark the event as an exception and compare independent observations with the expected transfer sequence. This is a fictional training scenario, not an actual equipment procedure or a demonstration of compliance with every E90 requirement.</p><!-- /wp:paragraph -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Engineering practice</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>Distinguish requested motion from confirmed completion. A missing event, duplicate message or interrupted process can leave a supervisory system with outdated information. Preserve timestamps, source identifiers and sequence information where available; the specific interface determines what the tool supplies. A process-complete flag does not establish recipe quality or measurement conformity. The site's <a href=\"https://bitcoinversus.tech/2026/11/22/osstc-021-plasma-etch-focus-rings-wafer-edge-uniformity-erosion/\">plasma etch focus ring lesson</a> describes one physical variable that can affect processing. Use the <a href=\"https://bitcoinversus.tech/2026/12/11/osstc-025-foup-slot-mapping-occupancy-cross-slot-interlocks/\">carrier occupancy model</a> as one independent comparison, not a replacement for the equipment's approved recovery procedure. When the physical and logical states disagree, hold affected material in accordance with site procedures and refer the discrepancy to qualified personnel. Never bypass interlocks, force inventory changes or manually move wafers solely to make a software record appear consistent.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/Semiconductors/comments/1dulx6u\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/Semiconductors/comments/1dulx6u\n</div><figcaption class=\"wp-element-caption\"><em>Discussion of factory automation, carrier transport and wafer handling. <a href=\"https://www.reddit.com/r/Semiconductors/comments/1dulx6u\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Five exercises and explained answers</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p><strong>1. Is substrate identity the same as location?</strong> No; one identifies the wafer and the other its position.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>2. What does a move request establish?</strong> Intent, not confirmed completion.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>3. What should happen to contradictory events?</strong> Preserve and investigate the discrepancy.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>4. Does process completion establish quality?</strong> No; process and quality records are distinct.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>5. What governs actual equipment recovery?</strong> Approved site and manufacturer procedures.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Technical reference: <a href=\"https://www.semi.org/en/standards-watch-2021Dec/gem300-tutorial-overview\">Documentation and engineering guidance</a>.</em></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Cover photograph: Silicon wafer — Inductiveload, public domain, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/silicon-wafer-inductiveload-public-domain.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/mark/1.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from the photograph license. Context only, not the lesson experiment.</em></p><!-- /wp:paragraph -->",
+      "excerpt": "Substrate Tracking — Wafer Identity, Location and Event Reconciliation. Technical concepts, practical exercise and five explained answers."
+    },
+    {
+      "id": 48930,
+      "slug": "oseec-037-current-transformer-saturation-burden-relay-protection",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/11/oseec-037-current-transformer-saturation-burden-relay-protection/",
+      "categories": [
+        233999,
+        2509703,
+        6
+      ],
+      "featured_media": 48951,
+      "meta": {
+        "advanced_seo_description": "Current Transformer Saturation — Burden, Waveform Distortion and Protection. Technical concepts, practical exercise and five explained answers.",
+        "jetpack_seo_html_title": "OSEEC.037: Current Transformer Saturation — Burden, Waveform Distortion and Protection",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSEEC.037: Current Transformer Saturation — Burden, Waveform Distortion and Protection — Technical lesson. #ElectricalEngineering #ProtectionRelays #PowerSystems #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSEEC.037: Current Transformer Saturation — Burden, Waveform Distortion and Protection",
+      "content": "<!-- wp:paragraph --><p>Protective relays depend on current measurements to recognize abnormal electrical conditions. A current transformer, or CT, reduces primary current to a secondary signal appropriate for its connected measuring circuit. Following <a href=\"https://bitcoinversus.tech/2026/12/11/oseec-036-transformer-inrush-differential-harmonic-restraint/\">transformer inrush and differential protection</a>, this lesson examines what happens when that signal no longer accurately represents primary current because the CT core saturates.</p><!-- /wp:paragraph -->\n<!-- wp:image {\"id\":48952,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/48930-photo.webp\" alt=\"Distribution transformer (contextual photograph)\" class=\"wp-image-48952\"/><figcaption class=\"wp-element-caption\"><em>Context photograph: Distribution transformer — Bidgee, CC BY 3.0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bidgee-australian-pole-mounted-transformer-2008.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by/3.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from the photograph license. Context only, not the lesson experiment.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Concepts and definitions</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>The burden is the impedance presented by the connected secondary circuit, including the relevant wiring and connected devices. The CT must develop sufficient secondary voltage to drive current through that burden. As magnetic flux approaches the nonlinear region of the core, excitation current increases and the secondary waveform can become distorted. Fault-current magnitude, DC offset, residual flux, CT design and burden influence the resulting behavior. Saturation can make a relay underestimate current or create an apparent differential current when CTs respond differently. <a href=\"https://bitcoinversus.tech/2026/12/07/oseec-035-negative-sequence-motor-protection-voltage-unbalance/\">Negative-sequence protection</a> is another example of how a relay's interpretation depends on measured electrical quantities.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=MlhgsLeX3So\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=MlhgsLeX3So\n</div><figcaption class=\"wp-element-caption\"><em>Educational overview of protection CT saturation. <a href=\"https://www.youtube.com/watch?v=MlhgsLeX3So\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical lab</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>Use a paper calculation only. Assume an ideal 400:5 CT, equivalent to an 80:1 ratio. At 800 A primary current the ideal secondary current is 10 A. If an illustrative resistive secondary burden is 0.5 ohm, the ideal terminal voltage required is 5 V; at 1.5 ohms it is 15 V. These calculations omit winding impedance and magnetic excitation, and they do not predict a real CT's saturation point. Compare the results and explain why increasing burden can increase the voltage demanded from the CT.</p><!-- /wp:paragraph -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Engineering practice</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>A distorted waveform must be interpreted with system context. Compare the electrical context with <a href=\"https://bitcoinversus.tech/2026/11/26/oseec-033-vfd-line-reactors-dc-link-chokes-harmonics/\">line reactor and DC choke behavior</a>, which is a different phenomenon. Review relay event records, nameplate data, burden calculations and the applicable protection study before drawing a conclusion. Transformer energization and CT saturation are separate effects that may coexist; harmonic content alone is not universal proof of one cause. See <a href=\"https://bitcoinversus.tech/2026/12/05/oseec-034-regenerative-vfds-active-front-ends-braking-energy-harmonics/\">harmonic behavior in power electronics</a> and <a href=\"https://bitcoinversus.tech/2026/12/11/oseec-036-transformer-inrush-differential-harmonic-restraint/\">differential protection concepts</a>. Never disconnect or open the secondary of an energized conventional current transformer: dangerously high voltage can develop. Actual testing, wiring and relay settings require qualified personnel, approved isolation procedures and equipment-specific guidance. The simplified arithmetic here does not establish a safe operating limit or authorize changes to live protection equipment.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/ElectricalEngineering/comments/kn5mwv/what_happens_when_the_actual_burden_of_a_current/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/ElectricalEngineering/comments/kn5mwv/what_happens_when_the_actual_burden_of_a_current/\n</div><figcaption class=\"wp-element-caption\"><em>Community discussion of excessive CT burden; never work on an energized CT secondary. <a href=\"https://www.reddit.com/r/ElectricalEngineering/comments/kn5mwv/what_happens_when_the_actual_burden_of_a_current/\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Five exercises and explained answers</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p><strong>1. What is a CT burden?</strong> The impedance of its connected secondary circuit.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>2. What is the ideal secondary current in the example?</strong> 10 A.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>3. Why can higher burden matter?</strong> It demands higher secondary voltage.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>4. Does the arithmetic establish a saturation threshold?</strong> No; core and circuit characteristics are missing.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>5. Can an energized CT secondary be opened?</strong> No; potentially hazardous voltage can develop.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Technical reference: <a href=\"https://www.opal-rt.com/blog/how-current-transformer-saturation-distorts-differential-protection-testing/\">Documentation and engineering guidance</a>.</em></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Cover photograph: Distribution switchgear — Rsparks3, CC0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/45888-context-photo-original-recovery.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from the photograph license. Context only, not the lesson experiment.</em></p><!-- /wp:paragraph -->",
+      "excerpt": "Current Transformer Saturation — Burden, Waveform Distortion and Protection. Technical concepts, practical exercise and five explained answers."
+    },
+    {
+      "id": 48931,
+      "slug": "oscpp-046-source-location-call-site-diagnostics",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/11/oscpp-046-source-location-call-site-diagnostics/",
+      "categories": [
+        44329,
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 48953,
+      "meta": {
+        "advanced_seo_description": "C++20 std::source_location — Call-Site Diagnostics Without Logging Macros. Technical concepts, practical exercise and five explained answers.",
+        "jetpack_seo_html_title": "OSC++.046: C++20 std::source_location — Call-Site Diagnostics Without Logging Macros",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSC++.046: C++20 std::source_location — Call-Site Diagnostics Without Logging Macros — Technical lesson. #Cpp #CPlusPlus #SoftwareEngineering #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSC++.046: C++20 std::source_location — Call-Site Diagnostics Without Logging Macros",
+      "content": "<!-- wp:paragraph --><p>A diagnostic message becomes easier to investigate when it identifies where the report originated. C++20 introduced std::source_location as a standard facility for capturing source-file, line and function information. Continuing from <a href=\"https://bitcoinversus.tech/2026/12/11/oscpp-045-span-contiguous-views-subranges-lifetime/\">contiguous views and storage lifetime</a>, this lesson explains how a default argument can report a caller's location without requiring a macro at each logging call.</p><!-- /wp:paragraph -->\n<!-- wp:image {\"id\":48954,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/48931-photo.webp\" alt=\"Linux workstation (contextual photograph)\" class=\"wp-image-48954\"/><figcaption class=\"wp-element-caption\"><em>Context photograph: Linux workstation — Kowalski7cc, CC0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ospython052-linux-laptop-kowalski7cc.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from the photograph license. Context only, not the lesson experiment.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Concepts and definitions</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>Include the source_location header and use std::source_location::current to obtain a location object. Its accessors expose file_name, line, column and function_name; the exact presentation of some fields depends on the implementation. If current is invoked in a default function argument, the reported location corresponds to the call site as specified by the standard's intended behavior. Calling it inside the logger body instead identifies that internal location. See <a href=\"https://bitcoinversus.tech/2026/12/08/oscpp-044-cpp20-atomic-ref-existing-storage-alignment/\">C++20 atomic_ref</a> for a separate example of a standard library facility that must be used with its documented guarantees.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=rYI4guK7D_8\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=rYI4guK7D_8\n</div><figcaption class=\"wp-element-caption\"><em>Andreas Fertig explains the C++20 source_location facility and current(). <a href=\"https://www.youtube.com/watch?v=rYI4guK7D_8\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical lab</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>Save the program as log.cpp and compile with a C++20-capable GCC toolchain. Expect two messages with distinct call-site line numbers. The exact path representation may differ by compiler options and environment. Move the calls to different lines and confirm that the output changes. Then remove the default parameter and capture the location within report instead; compare the two output records and explain why the diagnostic now identifies the same internal line.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><code>#include &lt;iostream&gt;<br/>#include &lt;source_location&gt;<br/>void report(const char* message,<br/>    std::source_location where =<br/>        std::source_location::current()) {<br/>    std::cout &lt;&lt; where.file_name() &lt;&lt; ':'<br/>              &lt;&lt; where.line() &lt;&lt; \": \"<br/>              &lt;&lt; message &lt;&lt; '\\n';<br/>}<br/>int main() {<br/>    report(\"ready\");<br/>    report(\"done\");<br/>}</code></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><code>g++ -std=c++20 log.cpp -o log</code></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><code>./log</code></p><!-- /wp:paragraph -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Engineering practice</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>A source location describes a source-code position, not a stack trace or execution history. It does not identify a thread, timestamp or request by itself; applications need separate fields for these. If a wrapper calls another logger, forward the original location explicitly to avoid replacing it with the wrapper's location. Avoid exposing sensitive build paths in externally visible diagnostics. The <a href=\"https://bitcoinversus.tech/2026/12/11/osrust-014-disjoint-mutable-slices-split-at-mut/\">Rust borrowing lesson</a> illustrates a related lifetime principle in another language. An owning log record should also copy or manage the lifetime of dynamically supplied message data. Review <a href=\"https://bitcoinversus.tech/2026/12/11/oscpp-045-span-contiguous-views-subranges-lifetime/\">view lifetime rules</a> and <a href=\"https://bitcoinversus.tech/2026/12/08/osc-013-qsort-comparator-integer-extremes/\">portable comparator behavior</a> for related engineering disciplines: preserve context, respect representation and verify assumptions against observable results.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/cpp/comments/1b1pjii\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/cpp/comments/1b1pjii\n</div><figcaption class=\"wp-element-caption\"><em>Discussion of historical compiler differences in default-argument call-site capture. <a href=\"https://www.reddit.com/r/cpp/comments/1b1pjii\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Five exercises and explained answers</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p><strong>1. Which header defines the facility?</strong> source_location.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>2. Which language version introduced it?</strong> C++20.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>3. Why use current in a default argument?</strong> To capture the call site.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>4. Is it a stack trace?</strong> No, it represents a source position.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>5. Why forward the location through wrappers?</strong> To preserve the original call-site context.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Technical reference: <a href=\"https://en.cppreference.com/cpp/utility/source_location\">Documentation and engineering guidance</a>.</em></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Cover photograph: Code photograph — Martin Vorel, CC BY-SA 4.0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osjavascript009-code-photo.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from the photograph license. Context only, not the lesson experiment.</em></p><!-- /wp:paragraph -->",
+      "excerpt": "C++20 std::source_location — Call-Site Diagnostics Without Logging Macros. Technical concepts, practical exercise and five explained answers."
+    }
+  ]
+}
