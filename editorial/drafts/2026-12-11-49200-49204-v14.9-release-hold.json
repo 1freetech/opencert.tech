@@ -1,7 +1,7 @@
 {
   "date": "2026-12-11",
   "standard": "Content Engineer v14.9 FULL requested; v14.7 master and v14.9 multimedia GODLAW retrieved",
-  "status": "unpublished drafts; release gate held pending functional verification",
+  "status": "unpublished; release gate blocked by unverified playback and responsive draft rendering",
   "selection": {
     "method": "Fisher-Yates",
     "eligible": [
@@ -143,7 +143,20 @@
     "linuxRuntime": "absent.txt; readlink -e exit 1",
     "sqliteRuntime": "older ignored; newer applied",
     "preflightRun": 48843899215,
-    "preflightJob": 150190923903
+    "preflightJob": 150190923903,
+    "preflight": {
+      "run": 48843899215,
+      "job": 150190923903,
+      "workflowConclusion": "success",
+      "hostedImageHTTP200": 15,
+      "hostedImageSHA256Matches": 15,
+      "videoOembedHTTP200": 10,
+      "videoPlaybackTimeAdvanced": 0,
+      "videoPlaybackTested": 10,
+      "socialSourceHTTP200": 1,
+      "socialSource403": 4,
+      "details": "All video elements remained at currentTime 0, readyState 0. Browser test could not certify playback or audio. Reddit 403 is access restriction, not proof posts are broken."
+    }
   },
   "rotation": {
     "OSSTC": {
@@ -168,7 +181,7 @@
     }
   },
   "exceptions": [
-    "Actual video playback and English audio not certified; preflight launched",
+    "Direct preflight ran: 0/10 video elements advanced; language/audio not certified; 4 Reddit source requests blocked by HTTP 403.",
     "WordPress desktop/mobile draft rendering not certified",
     "Original photo credits inherited from previous publications, not independently rechecked; some source photos reused across prior lessons",
     "Exact v14.9 master and central cursor file not located; v14.7 master and v14.9 placement GODLAW read",
