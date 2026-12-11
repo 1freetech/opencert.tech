@@ -1,0 +1,311 @@
+{
+  "date": "2026-12-11",
+  "standard": "Content Engineer v14.8 FULL requested",
+  "status": "published; signed-out public HTML verified; full functional Super QA not certified",
+  "selection": "Five distinct lesson tracks selected; three existing unpublished drafts completed instead of duplicating, two new lessons authored; no auditable randomized draw",
+  "watermark": {
+    "attachment": 34354,
+    "sha256": "2bcd079133f8132731679e12769a855759e117be268fb8e6153f7ee888827248",
+    "run": 48811984068,
+    "job": 150077490243,
+    "assets": [
+      {
+        "id": 47512,
+        "cover": 48968,
+        "photo": 48969
+      },
+      {
+        "id": 46837,
+        "cover": 48970,
+        "photo": 48971
+      },
+      {
+        "id": 46830,
+        "cover": 48972,
+        "photo": 48973
+      },
+      {
+        "id": 48966,
+        "cover": 48974,
+        "photo": 48975
+      },
+      {
+        "id": 48967,
+        "cover": 48976,
+        "photo": 48977
+      }
+    ]
+  },
+  "checks": {
+    "publicHttp200": 5,
+    "uniqueInternalDestinationsHttp200": 20,
+    "brokenInternalLinkCorrected": 1,
+    "missingImageAlt": 0,
+    "emptyRenderedLinks": 0,
+    "photoAssets": 10,
+    "videoEmbeds": 5,
+    "socialEmbeds": 5,
+    "chartDecision": "No tables; worked calculations and code examples used instead. No new full catalog review certified."
+  },
+  "rotation": {
+    "OSGo": {
+      "lastPublished": 12,
+      "next": 13
+    },
+    "OSPython": {
+      "lastPublished": 56,
+      "next": 57
+    },
+    "OSSQL": {
+      "lastPublished": 14,
+      "next": 15
+    },
+    "OSFOTC": {
+      "lastPublished": 24,
+      "next": 25
+    },
+    "OSPCB": {
+      "lastPublished": 20,
+      "next": 21
+    }
+  },
+  "exceptions": [
+    "Actual video playback and English audio not independently certified",
+    "Desktop/mobile functional browser QA not completed",
+    "All five social embeds Reddit; no LinkedIn",
+    "Original photograph provenance inherited from previously credited media; not rechecked independently",
+    "No fresh complete SmartChart catalog review",
+    "Exact v14.8 master and central cursor file not retrieved",
+    "Go/Python/SQLite sample runtime not tested during this run"
+  ],
+  "posts": [
+    {
+      "id": 47512,
+      "slug": "osgo-012-errors-join-multiple-failure-causes",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/11/osgo-012-errors-join-multiple-failure-causes/",
+      "categories": [
+        44329,
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 48968,
+      "meta": {
+        "advanced_seo_description": "Go errors.Join — Multiple Failure Causes and Error Tree Inspection. Technical concepts, practical exercise and explained answers.",
+        "jetpack_seo_html_title": "OSGo.012: Go errors.Join — Multiple Failure Causes and Error Tree Inspection",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": true,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSGo.012: Go errors.Join — Multiple Failure Causes and Error Tree Inspection — Technical lesson. #Go #ErrorHandling #Programming #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSGo.012: Go errors.Join — Multiple Failure Causes and Error Tree Inspection",
+      "content": "<!-- wp:paragraph --><p>A deployment tool fails to write a report and also fails to close a resource. Returning only the first failure can hide useful evidence. Go's errors.Join combines multiple errors while preserving their identity for inspection. Continue from <a href=\"https://bitcoinversus.tech/2026/12/08/osgo-011-error-wrapping-errors-is-as/\">error wrapping and errors.Is</a>.</p><!-- /wp:paragraph -->\n<!-- wp:image {\"id\":48969,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/47512-photo-dec11.webp\" alt=\"Networked servers (contextual photograph)\" class=\"wp-image-48969\"/><figcaption class=\"wp-element-caption\"><em>Context photograph: Networked servers — Derrick Coetzee, CC0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osgo009-nersc-rack.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Know functions, interfaces and wrapped errors. Use Go 1.20 or later. Learn to combine independent failures, inspect both causes and recognize the nil behavior.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Foundational principles</h2><!-- /wp:heading --><!-- wp:paragraph --><p>An error is a value implementing the Error() string method. A sentinel error is a shared error value used to represent a recognizable condition. Wrapping preserves an underlying error for inspection. errors.Join creates an error that wraps its non-nil arguments, returning nil when all arguments are nil. The resulting error exposes multiple children through Unwrap() []error. errors.Is traverses the tree to find a matching target; errors.As finds a matching type. The standalone errors.Unwrap function handles Unwrap() error, not the slice-returning form. Do not parse formatted text to decide which failure occurred. Joining reports failures; it does not retry operations or preserve a transaction automatically.</p><!-- /wp:paragraph --><!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=VujFXe4e2VY\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=VujFXe4e2VY\n</div><figcaption class=\"wp-element-caption\"><em>Supplementary Go error-handling tutorial; consult the official errors package for Join behavior. <a href=\"https://www.youtube.com/watch?v=VujFXe4e2VY\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Save the program as main.go. It models independent report-write and cleanup failures without accessing files.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;padding:0;box-shadow:none\">go run main.go</code></p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Run the saved program using the command above.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;padding:0;box-shadow:none\">package main<br/>import (\"errors\"; \"fmt\")<br/>func main() {<br/>    writeErr := errors.New(\"write failed\")<br/>    closeErr := errors.New(\"close failed\")<br/>    err := errors.Join(writeErr, nil, closeErr)<br/>    fmt.Println(errors.Is(err, writeErr))<br/>    fmt.Println(errors.Is(err, closeErr))<br/>    fmt.Println(errors.Join(nil, nil) == nil)<br/>    fmt.Println(errors.Unwrap(err) == nil)<br/>}</code></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p>Expected output:</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;padding:0;box-shadow:none\">true<br/>true<br/>true<br/>true</code></p><!-- /wp:paragraph -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Professional troubleshooting</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Both original error values are discoverable even though only one combined value is returned. In real code, retain the actual errors from independent operations. Use errors.As with a suitable pointer target for typed failures. Avoid exposing secret paths or credentials in logs, and avoid assuming the joined message is a stable machine-readable format.</p><!-- /wp:paragraph --><!-- wp:embed {\"url\":\"https://www.reddit.com/r/golang/comments/1ldyywj/use_errorsjoin/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/golang/comments/1ldyywj/use_errorsjoin/\n</div><figcaption class=\"wp-element-caption\"><em>Community discussion of errors.Join. <a href=\"https://www.reddit.com/r/golang/comments/1ldyywj/use_errorsjoin/\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and definition-based answer key</h2><!-- /wp:heading --><!-- wp:paragraph --><p>1. What does errors.Join return for only nil inputs?</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Answer: nil. A nil error indicates no reported failure.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>2. Why use errors.Is?</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Answer: It inspects wrapped error identity or matching behavior rather than comparing unstable message strings.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>3. Can both causes match?</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Answer: Yes. An error tree may contain multiple child errors.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>4. Why does errors.Unwrap return nil here?</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Answer: The helper expects a single-child Unwrap() error method, whereas Join supplies a multiple-child method.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>5. Does joining roll back a failed operation?</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Answer: No. Rollback is a separate action that reverses changes; joining only aggregates failure information.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Summary</h2><!-- /wp:heading --><!-- wp:paragraph --><p>A deployment tool fails to write a report and also fails to close a resource. Returning only the first failure can hide useful evidence. Go's errors.Join combines multiple errors while preserving their identity for inspection. Both original error values are discoverable even though only one combined value is returned.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">References and further learning</h2><!-- /wp:heading --><!-- wp:paragraph --><p><a href=\"https://pkg.go.dev/errors\">Go errors package</a></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><a href=\"https://bitcoinversus.tech/2026/12/08/osgo-011-error-wrapping-errors-is-as/\">Error wrapping</a></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><a href=\"https://bitcoinversus.tech/2026/12/08/osgo-010-context-cancellation-deadlines-goroutines/\">Context cancellation</a></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><a href=\"https://bitcoinversus.tech/2026/12/01/osgo-008-structs-methods-value-copies-pointers-receivers/\">Go structs, methods and pointer receivers</a></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><a href=\"https://bitcoinversus.tech/2026/11/07/osgo-005-functions-parameters-multiple-results-error-returns/\">Functions and error returns</a></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Cover photograph: Xeon workstation — Notdjey, CC BY 2.0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/notdjey-xeon-workstation-2019.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by/2.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from photograph license. Context only.</em></p><!-- /wp:paragraph -->\n",
+      "excerpt": "A deployment tool fails to write a report and also fails to close a resource. Returning only the first failure can hide useful evidence. Go's errors.Join combines multiple errors while preserving their identity for inspection."
+    },
+    {
+      "id": 46837,
+      "slug": "ospython-056-logging-filter-handler-local-record-replacement",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/11/ospython-056-logging-filter-handler-local-record-replacement/",
+      "categories": [
+        44329,
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 48970,
+      "meta": {
+        "advanced_seo_description": "Python Logging Filters — Handler-Local LogRecord Replacement. Technical concepts, practical exercise and explained answers.",
+        "jetpack_seo_html_title": "OSPython.056: Python Logging Filters — Handler-Local LogRecord Replacement",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSPython.056: Python Logging Filters — Handler-Local LogRecord Replacement — Technical lesson. #Python #Logging #SoftwareEngineering #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSPython.056: Python Logging Filters — Handler-Local LogRecord Replacement",
+      "content": "<!-- wp:paragraph --><p>One monitoring application may send full diagnostic messages to an internal console but sanitized messages to an external destination. Python 3.12 introduced a way for a logging filter to replace the record for a particular handler. Continue from <a href=\"https://bitcoinversus.tech/2026/12/08/ospython-055-loggeradapter-merge-extra-context-precedence/\">LoggerAdapter context precedence</a>.</p><!-- /wp:paragraph -->\n<!-- wp:image {\"id\":48971,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/46837-photo-dec11.webp\" alt=\"Technician with laptop (contextual photograph)\" class=\"wp-image-48971\"/><figcaption class=\"wp-element-caption\"><em>Context photograph: Technician with laptop — Derrick Coetzee, CC0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ossql011-nersc-technician-coetzee.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Know functions, logging handlers and LogRecord attributes. Use Python 3.12 or newer. Learn to distinguish record mutation from replacement and test two independent destinations.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Foundational principles and definitions</h2><!-- /wp:heading --><!-- wp:paragraph --><p>A logger produces logging events. A LogRecord is an object storing event data, including message arguments and severity. A handler routes an event to a destination; a formatter renders its text. A filter can reject or accept a record and, since Python 3.12, return a replacement LogRecord. A shallow copy creates a new object while retaining references to nested objects. Returning a copied record from a handler filter allows handler-local changes without changing the original record sent to other handlers. A shallow copy is not safe for arbitrary nested mutations.</p><!-- /wp:paragraph --><!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=A3FkYRN9qog\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=A3FkYRN9qog\n</div><figcaption class=\"wp-element-caption\"><em>Python logging overview with a handler-filter section; Python 3.12 documentation governs replacement behavior. <a href=\"https://www.youtube.com/watch?v=A3FkYRN9qog\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Run this Python 3.12+ example using synthetic messages and in-memory streams. Verify both outputs; never use real credentials in tests.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;padding:0;box-shadow:none\">import copy, io, logging<br/>a, b = io.StringIO(), io.StringIO()<br/>log = logging.getLogger(\"lab.handler.local\")<br/>log.handlers.clear()<br/>log.propagate = False<br/>log.setLevel(logging.INFO)<br/>public = logging.StreamHandler(a)<br/>private = logging.StreamHandler(b)<br/>def sanitize(record):<br/>    clone = copy.copy(record)<br/>    clone.msg = \"status: [redacted]\"<br/>    clone.args = ()<br/>    return clone<br/>public.addFilter(sanitize)<br/>log.addHandler(public)<br/>log.addHandler(private)<br/>log.info(\"status: %s\", \"synthetic-id\")<br/>assert a.getvalue() == \"status: [redacted]\\n\"<br/>assert b.getvalue() == \"status: synthetic-id\\n\"<br/>print(\"Both destinations verified\")</code></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p>Expected: Both destinations verified. Python 3.11 and earlier treat a returned record as truthy but do not use it as a replacement.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Troubleshooting and safety</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Do not rely on this example as a complete redaction system. Exception text, structured fields and nested mutable attributes require independent review. Verify that every externally routed handler applies the correct policy.</p><!-- /wp:paragraph --><!-- wp:embed {\"url\":\"https://www.reddit.com/r/learnpython/comments/lnjv0v\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/learnpython/comments/lnjv0v\n</div><figcaption class=\"wp-element-caption\"><em>Community discussion of Python logging; verify version-specific behavior against the official documentation. <a href=\"https://www.reddit.com/r/learnpython/comments/lnjv0v\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practice exercises</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>1. What is a LogRecord?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>2. Why copy the record?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>3. Why reset args?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>4. What changes in Python 3.12?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>5. Does shallow copying isolate nested dictionaries?</strong></p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Knowledge assessment</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Would a filter attached to the logger be the right place for a change intended for only one handler?</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Definition-based answer key</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>1.</strong> An event data object holding message, level and contextual attributes; a handler receives this object for processing.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>2.</strong> Object identity distinguishes two objects; a separate record prevents top-level assignment from altering the original used by another handler.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>3.</strong> Message formatting combines msg and args; clearing the old arguments avoids incompatible interpolation in the replacement message.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>4.</strong> A filter can return a replacement record; older versions interpret the returned object only as a truthy acceptance result.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>5.</strong> No. A shallow copy shares references to contained objects; copy nested data separately before mutating it.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Assessment answer:</strong> No. A logger-level filter acts before handler delivery, so the change can affect all destinations. A handler-level filter is scoped to that handler.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Summary</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Review functions, logging handlers and LogRecord attributes. Use Python 3.12 or newer. Learn to distinguish record mutation from replacement and test two independent destinations.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">References</h2><!-- /wp:heading --><!-- wp:paragraph --><p><a href=\"https://docs.python.org/3.12/library/logging.html\">Python logging 3.12</a> · <a href=\"https://docs.python.org/3.12/howto/logging-cookbook.html\">Logging cookbook</a></p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Continue learning</h2><!-- /wp:heading --><!-- wp:paragraph --><p><a href=\"https://bitcoinversus.tech/2026/12/08/ospython-055-loggeradapter-merge-extra-context-precedence/\">OSPython.055: Python LoggerAdapter merge_extra — Context Precedence and Per-Call Overrides</a> · <a href=\"https://bitcoinversus.tech/2026/12/08/ospython-054-logging-disable-global-threshold-effective-levels/\">OSPython.054: Python Logging disable — Global Thresholds, Effective Levels and Safe Restoration</a> · <a href=\"https://bitcoinversus.tech/2026/12/06/ospython-053-logging-lastresort-fallback-output-missing-handlers/\">OSPython.053: Python Logging lastResort — Fallback Output and Missing Handlers</a> · <a href=\"https://bitcoinversus.tech/2026/12/05/ospython-052-watchedfilehandler-external-log-rotation-inodes/\">OSPython.052: WatchedFileHandler — External Log Rotation and Inode Changes</a></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><a href=\"https://docs.python.org/3.12/howto/logging-cookbook.html\">Official logging cookbook: handler-local contextual information</a>.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Cover photograph: Linux development workstation — Kowalski7cc, CC0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ospython052-linux-laptop-kowalski7cc.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from photograph license. Context only.</em></p><!-- /wp:paragraph -->\n",
+      "excerpt": "One monitoring application may send full diagnostic messages to an internal console but sanitized messages to an external destination. Python 3.12 introduced a way for a logging filter to replace the record for a particular handler."
+    },
+    {
+      "id": 46830,
+      "slug": "ossql-014-sqlite-partial-indexes-predicate-selective-uniqueness",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/11/ossql-014-sqlite-partial-indexes-predicate-selective-uniqueness/",
+      "categories": [
+        44329,
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 48972,
+      "meta": {
+        "advanced_seo_description": "SQLite Partial Indexes — Predicate Matching and Selective Uniqueness. Technical concepts, practical exercise and explained answers.",
+        "jetpack_seo_html_title": "OSSQL.014: SQLite Partial Indexes — Predicate Matching and Selective Uniqueness",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSSQL.014: SQLite Partial Indexes — Predicate Matching and Selective Uniqueness — Technical lesson. #SQLite #Database #SQL #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSSQL.014: SQLite Partial Indexes — Predicate Matching and Selective Uniqueness",
+      "content": "<!-- wp:paragraph --><p>An operations database may store thousands of closed alerts but only a few active alerts. Indexing every record can be unnecessary when a recurring query targets only active incidents. Continue from <a href=\"https://bitcoinversus.tech/2026/12/08/ossql-012-sqlite-query-plans-composite-covering-indexes/\">SQLite query plans</a>.</p><!-- /wp:paragraph -->\n<!-- wp:image {\"id\":48973,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/46830-photo-dec11.webp\" alt=\"Mac Studio workstation (contextual photograph)\" class=\"wp-image-48973\"/><figcaption class=\"wp-element-caption\"><em>Context photograph: Mac Studio workstation — AzureSaturn, CC0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/mac-studio-azuresaturn-cc0.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Know SELECT, WHERE, CREATE INDEX and transactions. Learn to define a partial index, inspect a query plan and enforce uniqueness within a subset.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Foundational principles and definitions</h2><!-- /wp:heading --><!-- wp:paragraph --><p>A partial index is an auxiliary ordered lookup structure containing only rows for which its WHERE predicate is true. A predicate is a condition evaluated for each row. A full index covers every row; a partial index excludes false or NULL predicates. A unique partial index enforces uniqueness only among included rows. SQLite may use the index when the query predicate implies the index predicate and its planner recognizes that implication. It does not prove all logically equivalent expressions. An execution plan describes access operations, not measured latency.</p><!-- /wp:paragraph --><!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=giSn4bTVV0c\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=giSn4bTVV0c\n</div><figcaption class=\"wp-element-caption\"><em>Supplementary SQLite indexing and query-plan instruction. <a href=\"https://www.youtube.com/watch?v=giSn4bTVV0c\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Use an in-memory database with Python 3 and its sqlite3 module. Create a synthetic alert inventory, inspect the plan and test the unique constraint. No production database is needed.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;padding:0;box-shadow:none\">import sqlite3<br/>db = sqlite3.connect(\":memory:\")<br/>db.executescript(\"\"\"<br/>CREATE TABLE alerts(device TEXT, state TEXT);<br/>INSERT INTO alerts VALUES<br/> ('a','closed'),('a','closed'),('a','open');<br/>CREATE UNIQUE INDEX one_open<br/> ON alerts(device) WHERE state='open';<br/>\"\"\")<br/>q = \"SELECT device FROM alerts WHERE state='open' AND device='a'\"<br/>print(db.execute(q).fetchall())<br/>print(db.execute(\"EXPLAIN QUERY PLAN \"+q).fetchall())<br/>try:<br/>    db.execute(\"INSERT INTO alerts VALUES ('a','open')\")<br/>except sqlite3.IntegrityError:<br/>    print(\"Duplicate open alert rejected\")</code></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p>Expected: [('a',)] and Duplicate open alert rejected. The plan may show SEARCH using one_open; plan text and choices vary by data and version. The existing duplicate closed alerts are legal.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Troubleshooting and safety</h2><!-- /wp:heading --><!-- wp:paragraph --><p>If an index is not selected, compare the actual WHERE expression and inspect planner statistics. Do not equate an index selection with speed. A state change into the indexed subset can violate uniqueness; handle the transaction error explicitly.</p><!-- /wp:paragraph --><!-- wp:embed {\"url\":\"https://www.reddit.com/r/Database/comments/1xvuv86/database_indexes_explained_from_first_principles/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/Database/comments/1xvuv86/database_indexes_explained_from_first_principles/\n</div><figcaption class=\"wp-element-caption\"><em>Community discussion of database indexes; the SQLite documentation supplies the partial-index rules. <a href=\"https://www.reddit.com/r/Database/comments/1xvuv86/database_indexes_explained_from_first_principles/\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practice exercises</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>1. What is excluded from the partial index?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>2. Can duplicate closed alerts exist?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>3. Does state='closed' imply state='open'?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>4. Why inspect EXPLAIN QUERY PLAN?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>5. What happens when an update creates two open alerts for a device?</strong></p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Knowledge assessment</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Design a unique partial index that permits historical records but enforces one active session per user.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Definition-based answer key</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>1.</strong> Rows whose predicate is false or NULL. A predicate is a condition; only true rows become index entries.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>2.</strong> Yes. Selective uniqueness applies only to rows in the indexed subset, here open alerts.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>3.</strong> No. Implication means that whenever one condition is true, the other must be true; these conditions are mutually exclusive.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>4.</strong> A query plan describes the strategy chosen by the database, allowing verification of access paths without claiming a speedup.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>5.</strong> The unique constraint rejects the conflicting statement because both rows would occupy the same indexed key.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Assessment answer:</strong> Restrict uniqueness to the active subset.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;border:0;padding:0;box-shadow:none\">CREATE UNIQUE INDEX one_active ON sessions(user_id) WHERE state='active';</code></p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Uniqueness is restricted to the active subset. Use a NOT NULL user_id when every active session must have a user.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Summary</h2><!-- /wp:heading --><!-- wp:paragraph --><p>Review SELECT, WHERE, CREATE INDEX and transactions. Learn to define a partial index, inspect a query plan and enforce uniqueness within a subset.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">References</h2><!-- /wp:heading --><!-- wp:paragraph --><p><a href=\"https://www.sqlite.org/partialindex.html\">SQLite partial indexes</a> · <a href=\"https://www.sqlite.org/eqp.html\">Query plan</a></p><!-- /wp:paragraph --><!-- wp:heading --><h2 class=\"wp-block-heading\">Continue learning</h2><!-- /wp:heading --><!-- wp:paragraph --><p><a href=\"https://bitcoinversus.tech/2026/12/08/ossql-013-deferred-foreign-keys-referential-integrity-commit/\">OSSQL.013: SQLite Deferred Foreign Keys — Referential Integrity at Commit</a> · <a href=\"https://bitcoinversus.tech/2026/12/08/ossql-012-sqlite-query-plans-composite-covering-indexes/\">OSSQL.012: SQLite Query Plans — Composite Indexes, Covering Searches and Sort Elimination</a> · <a href=\"https://bitcoinversus.tech/2026/12/07/ossql-011-sql-transactions-savepoints-rollback-commit/\">OSSQL.011: SQL Transactions and Savepoints — Atomic Updates, Partial Rollback and Commit</a> · <a href=\"https://bitcoinversus.tech/2026/12/05/ossql-010-window-functions-partitions-running-totals-lag/\">OSSQL.010: SQL Window Functions — Partitions, Running Totals and LAG</a></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><a href=\"https://databaseschool.com/series/high-performance-sqlite/videos/42\">High Performance SQLite: index selectivity and related partial-index lessons</a>.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Cover photograph: Desktop workstation — Nenad Stojković, CC BY 2.0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/47552-desktop-source-photo.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by/2.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from photograph license. Context only.</em></p><!-- /wp:paragraph -->\n",
+      "excerpt": "An operations database may store thousands of closed alerts but only a few active alerts. Indexing every record can be unnecessary when a recurring query targets only active incidents."
+    },
+    {
+      "id": 48966,
+      "slug": "osfotc-024-optical-loss-acceptance-margins-measurement-uncertainty",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/11/osfotc-024-optical-loss-acceptance-margins-measurement-uncertainty/",
+      "categories": [
+        2509703,
+        6
+      ],
+      "featured_media": 48974,
+      "meta": {
+        "advanced_seo_description": "Optical Loss Acceptance Margins — Measurement Uncertainty and Guard Bands. Technical concepts, practical exercise and explained answers.",
+        "jetpack_seo_html_title": "OSFOTC.024: Optical Loss Acceptance Margins — Measurement Uncertainty and Guard Bands",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSFOTC.024: Optical Loss Acceptance Margins — Measurement Uncertainty and Guard Bands — Technical lesson. #FiberOptics #OpticalTesting #Metrology #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSFOTC.024: Optical Loss Acceptance Margins — Measurement Uncertainty and Guard Bands",
+      "content": "<!-- wp:paragraph --><p>An optical link can produce a loss reading close to its acceptance limit. The displayed value alone does not tell a technician how confidently the result meets the requirement. Following <a href=\"https://bitcoinversus.tech/2026/12/11/osfotc-023-reference-test-cord-verification-substitution-repeatability/\">reference test cord verification</a>, this lesson separates measured insertion loss, uncertainty and a decision rule. A guard band is a margin applied to an acceptance boundary; it must follow an agreed procedure rather than an improvised field adjustment.</p><!-- /wp:paragraph -->\n<!-- wp:image {\"id\":48975,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/48966-photo-dec11.webp\" alt=\"Optical distribution frame (contextual photograph)\" class=\"wp-image-48975\"/><figcaption class=\"wp-element-caption\"><em>Context photograph: Optical distribution frame — Adamantios, CC BY-SA 3.0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/optical-distribution-frame-adamantios-2007.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Concepts and definitions</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>Insertion loss describes the difference between reference and measured optical power, expressed in decibels. Measurement uncertainty characterizes the dispersion reasonably attributable to the measured quantity; it is not the same as a known correction or a guaranteed maximum error. Connector cleanliness, reference method, source stability, detector calibration and coupling repeatability can influence the result. Review <a href=\"https://bitcoinversus.tech/2026/12/10/osfotc-022-connector-endface-inspection-contamination-acceptance/\">end-face inspection</a> and <a href=\"https://bitcoinversus.tech/2026/12/02/osfotc-019-multimode-fiber-certification-encircled-flux-reference-cords-loss-testing/\">encircled flux testing</a>. A contractual limit remains separate from a test instrument's uncertainty specification.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=YK8l6ouXeNw\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=YK8l6ouXeNw\n</div><figcaption class=\"wp-element-caption\"><em>AFL demonstrates one-jumper optical loss testing and reference setup. <a href=\"https://www.youtube.com/watch?v=YK8l6ouXeNw\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical exercise</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>Assume a fictional maximum insertion loss of 2.00 dB and an illustrative expanded uncertainty of 0.20 dB. An agreed conservative decision rule accepts a result only if measured loss plus uncertainty does not exceed the limit. A reading of 1.70 dB yields 1.90 dB and satisfies this rule. A reading of 1.90 dB yields 2.10 dB and does not satisfy it. The latter is not automatically proof that the actual loss exceeds 2.00 dB; it requires handling according to the specified decision rule. These values are synthetic and are not a universal certification margin.</p><!-- /wp:paragraph -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Engineering practice</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>Record the measured loss, direction, wavelength, reference method, instrument identity and the applicable acceptance rule. Never subtract a convenient uncertainty figure to turn a failure into a pass. If a result is near the boundary, inspect and clean connectors using approved procedures, verify reference leads, and repeat only as permitted by the test plan. Do not repeatedly test until a favorable reading appears. <a href=\"https://bitcoinversus.tech/2026/12/10/osfotc-021-bidirectional-otdr-event-loss-apparent-gainers/\">Bidirectional OTDR event loss</a> addresses another measurement interpretation problem; OTDR event estimates do not replace the required insertion-loss certification procedure. Avoid viewing any potentially energized fiber end.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/FiberOptics/comments/1y3dhtz/how_we_set_up_a_fluke_certifiber_pro_before_fiber/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/FiberOptics/comments/1y3dhtz/how_we_set_up_a_fluke_certifiber_pro_before_fiber/\n</div><figcaption class=\"wp-element-caption\"><em>Field discussion of reference methods and test-limit selection; local standards differ. <a href=\"https://www.reddit.com/r/FiberOptics/comments/1y3dhtz/how_we_set_up_a_fluke_certifiber_pro_before_fiber/\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Five exercises and explained answers</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p><strong>1. What is the acceptance limit?</strong> The maximum allowed loss under the applicable specification.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>2. Is uncertainty a correction?</strong> No; it characterizes uncertainty in the result.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>3. Does 1.70 dB satisfy the example rule?</strong> Yes; 1.70 + 0.20 = 1.90 dB.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>4. Is 1.90 dB automatically a proven physical failure?</strong> No; it fails this conservative acceptance rule.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>5. Who sets the actual guard band?</strong> The applicable agreed test procedure.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Reference: <a href=\"https://www.foa.org/tech/ref/testing/test/power.html\">FOA optical power measurement and calibration</a>.</em></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Cover photograph: Optical patch panel — Fabienne Serriere, CC BY-SA 3.0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ams-ix-fiber-patch-panel-fabienne-serriere.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from photograph license. Context only.</em></p><!-- /wp:paragraph -->\n",
+      "excerpt": "Optical Loss Acceptance Margins — Measurement Uncertainty and Guard Bands. Technical concepts, practical exercise and five explained answers."
+    },
+    {
+      "id": 48967,
+      "slug": "ospcb-020-signal-via-transitions-reference-plane-return-current-stitching",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/11/ospcb-020-signal-via-transitions-reference-plane-return-current-stitching/",
+      "categories": [
+        233999,
+        792709720,
+        2509703,
+        6
+      ],
+      "featured_media": 48976,
+      "meta": {
+        "advanced_seo_description": "Signal Via Transitions — Reference-Plane Changes and Return-Current Stitching. Technical concepts, practical exercise and explained answers.",
+        "jetpack_seo_html_title": "OSPCB.020: Signal Via Transitions — Reference-Plane Changes and Return-Current Stitching",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSPCB.020: Signal Via Transitions — Reference-Plane Changes and Return-Current Stitching — Technical lesson. #PCBDesign #SignalIntegrity #Electronics #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSPCB.020: Signal Via Transitions — Reference-Plane Changes and Return-Current Stitching",
+      "content": "<!-- wp:paragraph --><p>A routed high-speed signal includes a forward conductor and its electromagnetic return path. A signal via can connect two signal layers while leaving the nearby return current without a convenient transition. Building on <a href=\"https://bitcoinversus.tech/2026/12/11/ospcb-019-differential-pair-skew-electrical-length-delay/\">differential pair skew</a>, this lesson focuses on reference-plane continuity at a layer change rather than matching trace lengths alone.</p><!-- /wp:paragraph -->\n<!-- wp:image {\"id\":48977,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/48967-photo-dec11.webp\" alt=\"Macro circuit board (contextual photograph)\" class=\"wp-image-48977\"/><figcaption class=\"wp-element-caption\"><em>Context photograph: Macro circuit board — Ingo Dierking, CC BY-SA 4.0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/Macro_circuit_board.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Concepts and definitions</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>A reference plane is a conductive layer that provides an adjacent return-current path and helps establish the transmission-line impedance. When a signal changes layers, the reference may change as well. If both reference planes are on the same ground net, a nearby ground stitching via can connect them and reduce the return-path detour. If the reference nets differ, a direct short is not acceptable; the designer must evaluate an appropriate AC return path and power-distribution constraints. <a href=\"https://bitcoinversus.tech/2026/12/10/ospcb-018-high-speed-via-stubs-backdrilling-resonance/\">via stub resonance</a> describes a separate discontinuity that can coexist with return-path problems.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=svTLq6L1JVQ\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=svTLq6L1JVQ\n</div><figcaption class=\"wp-element-caption\"><em>Cadence discusses return-current detours during signal via transitions. <a href=\"https://www.youtube.com/watch?v=svTLq6L1JVQ\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical design exercise</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>Sketch a fictional six-layer PCB. Route a top-layer signal referenced to ground on layer two, then transition to a bottom-layer trace referenced to ground on layer five. Compare a layout with a ground via near the signal via against a layout whose ground connection is at the far edge. The nearer connection can shorten the return path, but it is not a guarantee of acceptable impedance. Inspect the via spans, anti-pads, plane voids and reference-net connectivity. Draw a second variant using different reference nets and explain why a direct copper connection would be inappropriate. This is a paper exercise, not a fabricated board or measured channel.</p><!-- /wp:paragraph -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Engineering practice</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p>The appropriate stitching geometry depends on edge rates, stackup, via structure and the target channel specification. A generic spacing rule does not establish compliance. Consult device layout guidance and use a suitable field solver or measured test structure for demanding channels. Differential signals still interact with reference planes, especially in regions with asymmetry and common-mode conversion. See <a href=\"https://bitcoinversus.tech/2026/12/10/ospcb-017-kelvin-current-sensing-shunt-layout-error/\">Kelvin sensing</a> for another example where the geometry of current paths affects electrical behavior, and <a href=\"https://bitcoinversus.tech/2026/12/08/ospcb-016-thermal-reliefs-copper-spokes-solderability/\">copper connection geometry</a> for a distinct fabrication and current-path tradeoff. Keep the layout review tied to the approved stackup and board manufacturer's capabilities.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/PCB/comments/1uhwgqa/how_to_decide_on_the_value_of_a_stitching/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/PCB/comments/1uhwgqa/how_to_decide_on_the_value_of_a_stitching/\n</div><figcaption class=\"wp-element-caption\"><em>Engineering community discussion of return vias and stitching capacitors; validate against the actual stackup. <a href=\"https://www.reddit.com/r/PCB/comments/1uhwgqa/how_to_decide_on_the_value_of_a_stitching/\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Five exercises and explained answers</h2><!-- /wp:heading -->\n<!-- wp:paragraph --><p><strong>1. What does a signal via connect?</strong> Signal conductors on different layers.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>2. What does a ground stitching via connect?</strong> Ground copper on the layers it reaches.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>3. Why place return stitching near the transition?</strong> To reduce the return-current detour.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>4. Should two different reference nets be directly shorted?</strong> No; preserve their electrical requirements.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><strong>5. Does trace continuity prove signal integrity?</strong> No; verify the complete channel and return path.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Reference: <a href=\"https://resources.altium.com/p/how-design-high-speed-rf-transitions\">Altium high-speed via-transition design guidance</a>.</em></p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p><em>Cover photograph: Filled vias — Phiarc, CC BY-SA 4.0, Wikimedia Commons (previously credited source). <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ospcb014-filled-vias-phiarc.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">License</a>. Resized and WebP encoded; separate publisher trademark excluded from photograph license. Context only.</em></p><!-- /wp:paragraph -->\n",
+      "excerpt": "Signal Via Transitions — Reference-Plane Changes and Return-Current Stitching. Technical concepts, practical exercise and five explained answers."
+    }
+  ]
+}
