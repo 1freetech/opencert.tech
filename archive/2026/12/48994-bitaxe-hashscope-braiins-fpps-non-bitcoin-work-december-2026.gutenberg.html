@@ -1,0 +1,93 @@
+<!-- wp:paragraph -->
+<p>A December 4–5, 2026 experiment reported by open-source mining developer Skot found that two Bitaxe miners connected to Braiins Pool’s standard full-pay-per-share (FPPS) endpoint received work for chains other than Bitcoin. According to Skot’s reported investigation, approximately 18.2% of their combined estimated hashrate went to non-Bitcoin jobs over nearly 21 hours. The finding concerns two devices and one observation window; it does not establish the proportion of Braiins Pool’s entire hashrate routed elsewhere.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"fontSize":"small"} -->
+<p class="has-small-font-size"><em>Cover: original photorealistic editorial illustration of compact ASIC hardware and network monitoring, not a photograph of the actual test bench or an exact depiction of the tested models.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How a block-found alert led to a pool investigation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The experiment followed <a href="https://github.com/bitaxeorg/ESP-Miner/issues/1688">ESP-Miner issue #1688</a>, where a miner reported a block-found notification that the pool did not recognize as a Bitcoin block. Other contributors investigated the difficulty encoded in mining jobs. A miner may satisfy the network target of a different SHA-256 chain without satisfying Bitcoin’s much harder target.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":49000,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-48994-photo-canonical.webp" alt="Historical USB ASIC home mining rig with a cooling fan and USB hub" class="wp-image-49000"/><figcaption class="wp-element-caption"><em>Historical home-mining hardware, October 2014, not the devices in the December 2026 test. Targaryen, <a href="https://commons.wikimedia.org/wiki/File:Bitcoin_USB_rig.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and branded, adaptation under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Skot’s team connected a Naja Duo and Gamma through the open-source <a href="https://github.com/256foundation/HashScope">HashScope</a> Stratum traffic capture platform. The report says the upstream TLS certificate and hostname were verified. This is distinct from the unencrypted connection attacks described in our <a href="https://bitcoinversus.tech/2026/11/26/bitcoin-mining-hashrate-hijacking-braiins-stratum-v1-november-2026/">coverage of mining connection attacks</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=a6h5D0vLya0","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=a6h5D0vLya0
+</div><figcaption class="wp-element-caption"><em>Vortex Bitcoin’s AxeOS walkthrough explains pool settings, hashrate, accepted shares and best difficulty. This earlier tutorial does not document Skot’s test. <a href="https://osmu.wiki/axeos/about/">Read the AxeOS documentation.</a></em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The investigators decoded block heights from coinbase transaction data and matched parent hashes against chain records. They report identifying Qbit jobs, including one whose advertised difficulty was approximately 2 billion, compared with roughly 145 trillion for neighboring Bitcoin jobs.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Accepted shares are not the same as Bitcoin blocks</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Of 6,674 job notifications, 1,242 were classified as non-Bitcoin, or 18.6%. Bitcoin Cash accounted for 827 notifications; other reported chains included two distinct eCash networks, Qbit, DigiByte, BitcoinII, Bitcoin SV, Bitcoin Cash II and Peercoin. Four jobs remained unidentified.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":49002,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-48994-chart-chains-canonical.webp" alt="Ten horizontal bars showing counts of non-Bitcoin job notifications by chain, totaling 1242" class="wp-image-49002"/><figcaption class="wp-element-caption"><em>BitcoinVersus.tech SmartChart | Reported chain distribution of 1,242 non-Bitcoin notifications, December 4–5. Job frequency is not hashrate allocation.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Counting notifications alone does not measure computational work. By weighting accepted shares by assigned difficulty, the researchers estimated 4.54 TH/s directed to Bitcoin and 1.01 TH/s to other chains. The Naja Duo’s non-Bitcoin estimate was 21.8%, versus 2.8% for the Gamma. A separate time-weighted calculation yielded 18.1% combined.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=pjiAnM-ZZTY","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=pjiAnM-ZZTY
+</div><figcaption class="wp-element-caption"><em>Wandering Maverick’s earlier English-language Bitaxe Gamma and Braiins Pool setup tutorial provides context for ordinary pool credentials and operation, not evidence of this experiment. <a href="https://academy.braiins.com/braiins-hashpower/pool-compatibility">Read Braiins’ compatibility documentation.</a></em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The report says Braiins accepted 2,202 of 2,203 submissions associated with non-Bitcoin work. None of the 18,113 submitted hashes across the entire capture met the advertised block target. Neither device recorded a block find during this experiment. Our <a href="https://bitcoinversus.tech/2026/12/05/solo-bitcoin-mining-census-693-phs-week-48-november-2026/">solo mining census coverage</a> provides separate context: a solo block reward is not equivalent to an FPPS share payment.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":49001,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-48994-chart-allocation-canonical.webp" alt="Estimated Bitcoin and non-Bitcoin hashrate, three stacked bars for each device and combined" class="wp-image-49001"/><figcaption class="wp-element-caption"><em>BitcoinVersus.tech SmartChart | Difficulty-weighted accepted shares reported by Skot over 20 hours 58 minutes 30 seconds. The estimates refer only to these two devices; TH/s figures are rounded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The reported time-weighted cross-check was 18.1%. The measured share of notifications, 18.6%, describes a different unit and should not be interpreted as a network-wide routing percentage.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Could a hashrate marketplace explain the routing?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://braiins.com/blog/buy-bitcoin-hashrate-introducing-braiins-hashpower">Braiins Hashpower</a> advertises on-demand SHA-256 capacity that buyers may direct to compatible destinations, including some other SHA-256 coins where the destination meets the documented compatibility requirements. Its <a href="https://academy.braiins.com/braiins-hashpower/pool-compatibility">pool compatibility documentation</a> describes aggregated mining sessions and different extranonce requirements for destination pools. This is consistent with, but does not prove, the proposed marketplace-routing mechanism. Our earlier <a href="https://bitcoinversus.tech/2026/10/10/sazmining-uses-rented-hashrate-to-start-mining-before-asics-arrive/">coverage of rented hashrate</a> explains the commercial model.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://twitter.com/osmu_global/status/2131394988844126222","type":"rich","providerNameSlug":"twitter","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-twitter wp-block-embed-twitter"><div class="wp-block-embed__wrapper">
+https://twitter.com/osmu_global/status/2131394988844126222
+</div><figcaption class="wp-element-caption"><em>Open Source Miners United reports Skot's two-device FPPS investigation. <a href="https://x.com/osmu_global/status/2131394988844126222">View the original post.</a></em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Braiins’ <a href="https://braiins.com/pool/terms-and-conditions-braiins-mining-limited">pool terms</a> describe Bitcoin as the primary supported cryptocurrency and distinguish FPPS payment for submitted solutions from reward methods tied to blocks. That context does not resolve the routing or payout accounting for this specific capture.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The distinction matters for miners who want their machines to contribute specifically to Bitcoin security rather than merely earn BTC-denominated payouts. <a href="https://bitcoinversus.tech/2026/11/22/datum-gateway-051-foreman-own-block-templates-bitcoin-mining-2026/">Miner-controlled block templates</a> offer one alternative architecture, although their operational and payout requirements differ.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.256foundation.org/">256 Foundation</a> also listed a December 8 POD256 episode on the investigation. The reported capture does not identify an upstream buyer, establish how the shares were credited, prove a payment shortfall or directly explain the original block-found notification. A controlled marketplace order, independently reproducible capture and a routing explanation from Braiins would help resolve these questions. We have not independently reprocessed the raw capture or located a direct Braiins response to this particular test.</p>
+<!-- /wp:paragraph -->
