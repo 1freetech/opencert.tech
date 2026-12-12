@@ -1,0 +1,1301 @@
+{
+  "version": "v15.2 FULL",
+  "date": "2026-12-12",
+  "status": "Published and independently verified: all five",
+  "posts": [
+    {
+      "id": 51643,
+      "slug": "oscss-013-accent-color-native-controls-accessible-themes",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "featured_media": 51678,
+      "title": "OSCSS.013: CSS Accent Color — Native Form Controls and Accessible Brand Themes",
+      "content": "<!-- wp:paragraph --><p>A browser-native form control can preserve its familiar interaction while adopting a brand color. The accent-color property is an enhancement for supported controls, not a replacement for their semantics or keyboard behavior. A settings page is a useful laboratory because checkboxes and sliders provide different native controls to test. The goal is to retain recognizable selected and unselected states while making the interface consistent with a broader design system.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Original generated photorealistic conceptual artwork; not documentary photography or an actual laboratory screenshot.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Prerequisites and objectives</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Review these earlier lessons: <a href=\"https://bitcoinversus.tech/2026/12/12/oscss-012-color-scheme-native-controls-theme-tokens/\">Related lesson 1</a>; <a href=\"https://bitcoinversus.tech/2026/12/08/oscss-011-logical-properties-inline-start-writing-direction/\">Related lesson 2</a>; <a href=\"https://bitcoinversus.tech/2026/12/08/oscss-010-flex-overflow-min-width-zero-mobile-wrapping/\">Related lesson 3</a>; <a href=\"https://bitcoinversus.tech/2026/12/07/oscss-009-focus-visible-keyboard-navigation-forced-colors/\">Related lesson 4</a>. Explain the behavior, trace the example and test the expected result.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The property accepts a color or auto and inherits through a container. Checkboxes, radio buttons, range inputs and progress indicators can use it, depending on the browser and state. It does not guarantee that every pixel uses the declared color. Browsers may adapt native rendering to maintain contrast. An ordinary text input background is not necessarily affected. Keep the existing semantic elements and associated labels instead of replacing them with decorative div elements. A visible keyboard focus indicator is an independent requirement.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><figure class=\"wp-block-embed\"><video controls preload=\"metadata\" playsinline style=\"width:100%;height:auto;aspect-ratio:16/9\" title=\"Harvard CS50 Web — HTML and CSS\" src=\"https://cdn.cs50.net/web/2020/spring/lectures/0/lecture0-360p.mp4\"></video><figcaption><em>Harvard CS50 Web introduces HTML forms and CSS styling. It predates some newer accent-color support; use the MDN reference for this specific property. <a href=\"https://cs50.harvard.edu/web/weeks/0/\">Publisher lesson</a>.</em></figcaption></figure><!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">&lt;form class=&quot;settings&quot;&gt;\n  &lt;label&gt;&lt;input type=&quot;checkbox&quot; checked&gt; Alerts&lt;/label&gt;\n  &lt;label&gt;&lt;input type=&quot;checkbox&quot;&gt; Reports&lt;/label&gt;\n  &lt;label&gt;Volume &lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;60&quot;&gt;&lt;/label&gt;\n&lt;/form&gt;\n&lt;style&gt;\n.settings { accent-color: #176b42; }\n.settings input:focus-visible {\n  outline: 2px solid currentColor;\n  outline-offset: 3px;\n}\n&lt;/style&gt;</code></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Save this as a local HTML document. Use Tab to reach the first checkbox and Space to change its state. Navigate to the slider and use arrow keys. Inspect the computed accent-color on each input. Remove the declaration and repeat the test: native interaction should still work. Compare light, dark and forced-colors preferences when available. Test each state separately, including disabled controls and focused elements. Do not judge compatibility from one screenshot.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49331,\"sizeSlug\":\"full\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49317-photo-v149.webp\" alt=\"Code photograph\" class=\"wp-image-49331\" loading=\"lazy\"/><figcaption class=\"wp-element-caption\"><em>Code photograph — Martin Vorel, CC BY-SA 4.0; resized and branded. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osjavascript009-code-photo.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">License</a>. Contextual photograph, not the experiment; adaptation retains source license, publisher trademark excluded.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Engineering considerations</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Apply the rule at the smallest container owning the palette. Use meaningful labels, preserve keyboard behavior and test against the background rather than just looking at an isolated color swatch. When the property is unsupported, native appearance is a reasonable fallback. In production, check mobile touch interactions, zoom, focus and contrast independently. A color preference cannot substitute for the information communicated by a checked state. Retain user preferences instead of making every control look identical regardless of operating system.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. What property is inherited?</strong> accent-color.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. Does it recolor every input?</strong> No, applicability depends on the native element and state.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. What does auto request?</strong> The browser default.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Why keep labels?</strong> They identify the control independently of color.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. What should happen in an unsupported browser?</strong> Native appearance and interaction remain.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Reference</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Review the <a href=\"https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/accent-color\">language or API reference</a> and verify the behavior using the version of the toolchain or browser in your laboratory.</p><!-- /wp:paragraph -->",
+      "excerpt": "A browser-native form control can preserve its familiar interaction while adopting a brand color.",
+      "password_protected": false
+    },
+    {
+      "id": 51644,
+      "slug": "osshakespeare-010-stage-handoffs-character-state",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "featured_media": 51680,
+      "title": "OSShakespeare.010: Stage Handoffs — Preserving Character Values Across Entrances and Exits",
+      "content": "<!-- wp:paragraph --><p>The Shakespeare Programming Language represents integer variables as characters in a theatrical script. Stage directions determine which characters are active in dialogue. Stored values and stage membership are different concerns: a character may leave the stage without losing its value. This lesson transfers a value across three characters through a controlled change of cast. The example is intentionally small enough to trace manually, so the learner can distinguish the data being copied from the stage directions that make the copy possible.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Original generated photorealistic conceptual artwork; not documentary photography or an actual laboratory screenshot.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Prerequisites and objectives</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Review these earlier lessons: <a href=\"https://bitcoinversus.tech/2026/12/10/osshakespeare-009-comparison-state-compound-branches/\">Related lesson 1</a>; <a href=\"https://bitcoinversus.tech/2026/12/07/osshakespeare-008-act-scene-labels-scoped-jumps/\">Related lesson 2</a>; <a href=\"https://bitcoinversus.tech/2026/12/05/osshakespeare-007-counter-controlled-loops-countdown/\">Related lesson 3</a>; <a href=\"https://bitcoinversus.tech/2026/11/30/osshakespeare-006-numeric-character-input-output/\">Related lesson 4</a>. Explain the behavior, trace the example and test the expected result.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The language manual requires both the speaker and the addressed character to be present. When two characters share a stage, a second-person assignment changes the value of the listener. A stage exit is not an assignment, and entering again does not create a fresh variable. Entering someone already present or exiting someone absent is invalid. With three declared characters, exit one before introducing the next participant to keep the active pair clear. The transfer therefore involves a change in execution context and an explicit assignment, rather than an implicit reset.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><figure class=\"wp-block-embed\" style=\"margin:1em 0\"><video controls preload=\"metadata\" playsinline style=\"width:100%;height:auto;aspect-ratio:16/9\" title=\"Daniel Temkin — The Hacker Folk Art of Esoteric Code\" src=\"https://video.fosdem.org/2026/janson/KX9P7J-art-of-esoteric-code.mp4\"></video><figcaption><em>Daniel Temkin's FOSDEM 2026 talk explains the creative and experimental role of esoteric languages. It supplies broader context rather than demonstrating this Shakespeare program. <a href=\"https://archive.fosdem.org/2026/schedule/event/KX9P7J-art-of-esoteric-code/\">Publisher lesson</a>.</em></figcaption></figure><!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">A Relay of Numbers.\nRomeo, a messenger.\nJuliet, a witness.\nHamlet, a keeper.\nAct I: The relay.\nScene I: The first message.\n[Enter Romeo and Juliet]\nRomeo:\n  You are as good as a lovely rose.\n[Exit Romeo]\n[Enter Hamlet]\nJuliet:\n  You are as good as me.\n[Exit Juliet]\n[Enter Romeo]\nRomeo:\n  Open your heart.\n[Exeunt]</code></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The positive noun rose has value one, and the adjective lovely doubles it. Juliet receives two. Romeo exits, Hamlet enters, and Juliet copies her value to Hamlet. Juliet then exits and Romeo returns to request numeric output from Hamlet. The expected output is 2. Record the active pair and each character's value after every assignment. Run the source with an interpreter compatible with the original grammar. Treat any parser error separately from the expected arithmetic result; source compatibility must be tested with the selected implementation.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":51688,\"sizeSlug\":\"full\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/51644-context-photo-canonical.webp\" alt=\"Inside Shakespeare's Globe\" class=\"wp-image-51688\" loading=\"lazy\"/><figcaption class=\"wp-element-caption\"><em>Inside Shakespeare's Globe — John H Darch, CC BY-SA 2.0; resized and branded. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osshakespeare007-globe-john-darch.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/2.0/\">License</a>. Contextual photograph, not the experiment; adaptation retains source license, publisher trademark excluded.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Engineering considerations</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>This pattern is comparable to passing information between components in an ordinary program. Removing an entity from the active context does not necessarily destroy its data. In SPL, avoid assuming a named character receives a new value when a stage direction executes. Keep dialogue between a known speaker and listener. Test one handoff at a time, inspect the receiving variable with numeric output, and preserve a value explicitly if another instruction will overwrite it. A readable stage sequence is more valuable than a dramatic script whose addressing cannot be traced.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. Who receives the first assignment?</strong> Juliet.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. Does Romeo's exit reset him?</strong> No, the direction changes stage membership.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. Who receives Juliet's value?</strong> Hamlet.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Expected output?</strong> 2, assuming the interpreter accepts the source.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Why exit Juliet before Romeo returns?</strong> To maintain a clear pair.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Reference</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Review the <a href=\"https://krayon.github.io/shakespearelang/docs/shakespeare.html\">language or API reference</a> and verify the behavior using the version of the toolchain or browser in your laboratory.</p><!-- /wp:paragraph -->",
+      "excerpt": "The Shakespeare Programming Language represents integer variables as characters in a theatrical script.",
+      "password_protected": false
+    },
+    {
+      "id": 51645,
+      "slug": "osdotnet-011-periodictimer-async-ticks-cancellation",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "featured_media": 51682,
+      "title": "OSDotNet.011: PeriodicTimer — Async Tick Loops, Cancellation and Coalescing",
+      "content": "<!-- wp:paragraph --><p>Periodic maintenance tasks need a predictable way to wait without keeping a thread blocked for an entire interval. PeriodicTimer in .NET supports an asynchronous tick loop that can stop through cancellation or disposal. A sequential loop can finish its current operation before waiting for the next tick, rather than launching independent overlapping callbacks. This is useful for polling, housekeeping and telemetry sampling. The objective is to understand the tick contract, the cancellation path and why the loop should not be treated as a guaranteed count of elapsed intervals.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Original generated photorealistic conceptual artwork; not documentary photography or an actual laboratory screenshot.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Prerequisites and objectives</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Review these earlier lessons: <a href=\"https://bitcoinversus.tech/2026/12/11/osdotnet-010-linked-cancellation-tokens-caller-deadlines/\">Related lesson 1</a>; <a href=\"https://bitcoinversus.tech/2026/12/07/osdotnet-009-typed-options-startup-validation-snapshots-reloads/\">Related lesson 2</a>; <a href=\"https://bitcoinversus.tech/2026/12/05/osdotnet-008-hosted-background-workers-cancellation-graceful-shutdown/\">Related lesson 3</a>; <a href=\"https://bitcoinversus.tech/2026/11/30/osdotnet-007-dependency-injection-constructors-service-lifetimes-scope-validation/\">Related lesson 4</a>. Explain the behavior, trace the example and test the expected result.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>One consumer may wait on a PeriodicTimer at a time. Pending ticks can coalesce, so several periods that elapse between waits need not become a queue of individual notifications. The asynchronous wait returns true for a tick and false when the timer is stopped by disposal. Cancelling an active wait can throw OperationCanceledException, but cancelling that wait does not itself dispose the timer. The caller remains responsible for its lifetime. This is not a hard real-time scheduler, and application logic must not assume that every elapsed period has a separate work item.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><figure class=\"wp-block-embed\"><div style=\"width:100%;aspect-ratio:16/9\"><iframe src=\"https://learn.microsoft.com/_themes/docs.theme/master/en-us/_themes/global/video-embed-one-stream.html?show=on-dotnet&amp;ep=writing-async-await-from-scratch-in-csharp-with-stephen-toub\" title=\"Microsoft Learn — Writing async/await from scratch with Stephen Toub\" style=\"border:0;width:100%;height:100%\" allow=\"autoplay;fullscreen;encrypted-media\" allowfullscreen></iframe></div><figcaption><em>Stephen Toub discusses asynchronous programming in C#. This is supporting context for the timer's await loop, not a PeriodicTimer demonstration. <a href=\"https://learn.microsoft.com/en-us/shows/on-dotnet/writing-async-await-from-scratch-in-csharp-with-stephen-toub\">Publisher lesson</a>.</em></figcaption></figure><!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">using System;\nusing System.Threading;\nusing System.Threading.Tasks;\n\nusing var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(50));\nusing var stop = new CancellationTokenSource();\nint count = 0;\ntry\n{\n    while (await timer.WaitForNextTickAsync(stop.Token))\n    {\n        Console.WriteLine(++count);\n        if (count == 3) stop.Cancel();\n    }\n}\ncatch (OperationCanceledException) when (stop.IsCancellationRequested)\n{\n    Console.WriteLine(&quot;Stopped&quot;);\n}</code></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Create a console project targeting .NET 6 or later and replace Program.cs with the example. The intended output is 1, 2, 3 and Stopped on separate lines. Do not assert exact wall-clock timing. Modify the body to await a delay longer than the timer period; observe that the loop does not start overlapping copies of its body just because time passes. Test the disposal path separately from cancellation. In a supported target framework, a TimeProvider-based timer permits controlled tests with simulated time.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":48356,\"sizeSlug\":\"full\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/48255-photo.webp\" alt=\"Computer workstation\" class=\"wp-image-48356\" loading=\"lazy\"/><figcaption class=\"wp-element-caption\"><em>Computer workstation — Frederick Noronha, CC BY-SA 4.0; resized and branded. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osdotnet008-workstation-frederick-noronha.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">License</a>. Contextual photograph, not the experiment; adaptation retains source license, publisher trademark excluded.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Engineering considerations</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A queue-polling worker should not rely on tick count as the durable count of completed jobs. Use a persisted sequence or timestamp if every event must be accounted for. Bound the work performed in each iteration and pass the host's cancellation token to cancellable operations. Dispose the timer when the worker ends. Expected shutdown cancellation can be handled deliberately, while unrelated failures should be logged or propagated according to the service policy. Choose the interval according to workload and latency requirements, and verify that slow work cannot create an uncontrolled backlog.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. What does true mean?</strong> A tick was observed.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. Are all missed ticks queued?</strong> No, pending ticks can coalesce.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. May two consumers wait simultaneously?</strong> No.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Does cancellation dispose the timer?</strong> No.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Expected output?</strong> 1, 2, 3, Stopped.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Reference</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Review the <a href=\"https://learn.microsoft.com/en-us/dotnet/api/system.threading.periodictimer.waitfornexttickasync\">language or API reference</a> and verify the behavior using the version of the toolchain or browser in your laboratory.</p><!-- /wp:paragraph -->",
+      "excerpt": "Periodic maintenance tasks need a predictable way to wait without keeping a thread blocked for an entire interval.",
+      "password_protected": false
+    },
+    {
+      "id": 51647,
+      "slug": "osemojicode-008-classes-initializers-instance-state",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "featured_media": 51684,
+      "title": "OSEmojicode.008: Classes and Initializers — Instance State and Method Calls",
+      "content": "<!-- wp:paragraph --><p>An object groups data and behavior. Emojicode supports classes, instance variables, initializers and methods, although its source syntax looks unusual to programmers familiar with other languages. This lesson creates a device-label class. Each instance receives its own initial state and exposes a method that reads the label. The goal is to learn the object model rather than memorize a picture of an emoji keyboard. Two separate objects give a simple example of identity, initial state and a method result that can be inspected by the caller.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Original generated photorealistic conceptual artwork; not documentary photography or an actual laboratory screenshot.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Prerequisites and objectives</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Review these earlier lessons: <a href=\"https://bitcoinversus.tech/2026/12/07/osemojicode-007-typed-errors-success-recovery-propagation/\">Related lesson 1</a>; <a href=\"https://bitcoinversus.tech/2026/12/06/osemojicode-006-callables-closures-typed-parameters-captured-context/\">Related lesson 2</a>; <a href=\"https://bitcoinversus.tech/2026/11/30/osemojicode-005-lists-dictionaries-indexing-optional-lookups-value-semantics/\">Related lesson 3</a>; <a href=\"https://bitcoinversus.tech/2026/11/19/osemojicode-004-loops-for-in-ranges-repeat-while/\">Related lesson 4</a>. Explain the behavior, trace the example and test the expected result.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The rabbit symbol introduces a class definition. A typed instance variable belongs to each instance. Initializers must prepare required instance state before an object can be used; a parameter with the bottle shortcut can initialize a same-named field. Methods declare a mood, name, parameters and optional return type. An imperative invocation ends with its exclamation mood marker. A return statement supplies the declared return value. Class identity is distinct from the copying behavior of value types. Two instances with equal fields need not be the same object, even if a method produces the same output for both.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><figure class=\"wp-block-embed\" style=\"margin:1em 0\"><video controls preload=\"metadata\" playsinline style=\"width:100%;height:auto;aspect-ratio:16/9\" title=\"Harvard CS50P — Object-Oriented Programming\" src=\"https://cdn.cs50.net/python/2022/x/lectures/8/lecture8-360p.mp4\"></video><figcaption><em>Harvard's CS50P lecture explains classes, instances and initialization using Python. For Emojicode syntax, follow the language reference and the exercise in this lesson. <a href=\"https://cs50.harvard.edu/python/weeks/8/\">Publisher lesson</a>.</em></figcaption></figure><!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">🐇 📟 🍇\n  🖍🆕 label 🔡\n  🆕 🍼 label 🔡 🍇🍉\n  ❗️ 🔖 ➡️ 🔡 🍇\n    ↩️ label\n  🍉\n🍉\n🏁 🍇\n  🆕📟 🔤Rack A🔤❗️ ➡️ first\n  🆕📟 🔤Rack B🔤❗️ ➡️ second\n  😀 🔖 first❗️ ❗️\n  😀 🔖 second❗️ ❗️\n🍉</code></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Save the source as a UTF-8 file and use the documented Emojicode 1.0 beta 2 toolchain. The intended result is Rack A and Rack B on separate lines. The first and second objects are constructed independently. The reader method returns its stored string, while the surrounding output call prints that value. Compare the method declaration and invocation, paying attention to the two separate mood terminators in the nested call. Native compilation is needed to certify compatibility with the exact version; emoji variation selectors and editor encoding deserve particular attention.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":51689,\"sizeSlug\":\"full\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/51647-context-photo-canonical.webp\" alt=\"Programming laptop\" class=\"wp-image-51689\" loading=\"lazy\"/><figcaption class=\"wp-element-caption\"><em>Programming laptop — Negative Space, CC0; resized and branded. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osemojicode007-programming-laptop.jpg\">Source photograph (local copy from Wikimedia Commons)</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Contextual photograph, not the experiment; adaptation retains source license, publisher trademark excluded.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Engineering considerations</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The same principles apply to device inventory or configuration objects in other languages. Initialize required fields at construction time instead of relying on callers to remember a separate setup step. Keep reading state separate from changing it where practical. A class is not the right choice for every record; value types can be more natural when only the contained data matters. Keep examples small and traceable, and include the compiler version and text encoding in the reproducibility instructions. If compilation fails, isolate the declaration before modifying the method calls.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. What does the initializer do?</strong> Prepares instance state.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. What does the bottle parameter do?</strong> Initializes the same-named instance variable.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. Are first and second one object?</strong> No.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. What does the reader return?</strong> A string.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Why use UTF-8?</strong> The syntax contains Unicode symbols.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Reference</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Review the <a href=\"https://www.emojicode.org/docs/reference/classes-valuetypes\">language or API reference</a> and verify the behavior using the version of the toolchain or browser in your laboratory.</p><!-- /wp:paragraph -->",
+      "excerpt": "An object groups data and behavior.",
+      "password_protected": false
+    },
+    {
+      "id": 51648,
+      "slug": "oszig-008-comptime-types-generic-functions-specialization",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "featured_media": 51686,
+      "title": "OSZig.008: Comptime Types — Generic Functions and Compile-Time Specialization",
+      "content": "<!-- wp:paragraph --><p>A function that compares two numbers can have the same structure for multiple numeric types. Zig expresses this pattern by passing a type as a compile-time parameter. Instead of introducing a separate template language, Zig uses ordinary function syntax and compile-time evaluation. This lesson builds a generic comparison function and verifies two instantiations with the standard testing library. The learner should distinguish a type known during compilation from the values supplied when the function runs, and understand why a generic abstraction still requires valid operations for each chosen type.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Original generated photorealistic conceptual artwork; not documentary photography or an actual laboratory screenshot.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Prerequisites and objectives</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Review these earlier lessons: <a href=\"https://bitcoinversus.tech/2026/12/07/oszig-007-zig-unit-tests-boundary-cases-memory-leak-detection/\">Related lesson 1</a>; <a href=\"https://bitcoinversus.tech/2026/12/06/oszig-006-error-unions-try-catch-errdefer/\">Related lesson 2</a>; <a href=\"https://bitcoinversus.tech/2026/11/30/oszig-005-zig-arrays-slices-mutable-views-bounds-safety/\">Related lesson 3</a>; <a href=\"https://bitcoinversus.tech/2026/11/19/oszig-004-while-for-loops-ranges-break-continue/\">Related lesson 4</a>. Explain the behavior, trace the example and test the expected result.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>A parameter declared comptime T: type must be resolved during compilation. Subsequent parameters and the return type can use T. The compiler checks the function for the selected type. The compared values remain ordinary values unless the compiler can evaluate them earlier. Compile-time type information is not the same as requiring every argument to be a compile-time constant. A function is not automatically valid for every possible type; operators in its body need to be meaningful for the selected type. A comparison for integers is a useful starting point before considering more complicated data.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><figure class=\"wp-block-embed\" style=\"margin:1em 0\"><video controls preload=\"metadata\" playsinline style=\"width:100%;height:auto;aspect-ratio:16/9\" title=\"Isaac Freund — Zig: the perfect language for a wayland compositor?\" src=\"https://video.fosdem.org/2021/D.zig/zig_wayland.mp4\"></video><figcaption><em>Isaac Freund's FOSDEM presentation demonstrates practical use of Zig's compile-time execution and type safety. The talk uses an older Zig version; use the pinned reference for the exact test syntax. <a href=\"https://archive.fosdem.org/2021/schedule/event/zig_wayland/\">Publisher lesson</a>.</em></figcaption></figure><!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">const std = @import(&quot;std&quot;);\n\nfn larger(comptime T: type, a: T, b: T) T {\n    return if (a &gt; b) a else b;\n}\n\ntest &quot;larger works for two numeric types&quot; {\n    try std.testing.expectEqual(@as(i32, 7), larger(i32, 3, 7));\n    try std.testing.expectEqual(@as(u8, 12), larger(u8, 12, 4));\n}</code></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Save the source as larger.zig and run the Zig test command with a pinned compiler version. The first call expects seven from signed 32-bit inputs and the second expects twelve from unsigned eight-bit inputs. Both calls use the same source-level definition. Add a test with equal operands, then add one with negative signed inputs. The comparison should produce a result of the selected type. Try an unsupported type in an isolated test to inspect the compiler's diagnostic; do not assume an arbitrary structure supports greater-than comparison.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":51690,\"sizeSlug\":\"full\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/51648-context-photo-canonical.webp\" alt=\"Laptop keyboard\" class=\"wp-image-51690\" loading=\"lazy\"/><figcaption class=\"wp-element-caption\"><em>Laptop keyboard — KV MEHSHAN, Wikimedia Commons, CC BY-SA 4.0; resized and branded. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/oszig006-context-keyboard.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">License</a>. Contextual photograph, not the experiment; adaptation retains source license, publisher trademark excluded.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Engineering considerations</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Generic helpers make systems code more consistent when the abstraction has a clear purpose. Be explicit about supported numeric ranges and ties. For floating-point types, a simple comparison can yield surprising behavior with NaN, so define that policy separately rather than calling this a universal mathematical maximum. Maintain native tests for each supported type and boundary case. Pin the compiler version because syntax and library APIs can evolve. The goal is to reduce repeated source while maintaining understandable type checks and reproducible tests.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. What must be known at compilation?</strong> T, the type parameter.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. Are a and b necessarily compile-time constants?</strong> No.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. Signed test result?</strong> 7 as i32.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Unsigned test result?</strong> 12 as u8.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Does every struct support the comparison?</strong> No.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Reference</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Review the <a href=\"https://ziglang.org/documentation/0.15.2/#comptime\">language or API reference</a> and verify the behavior using the version of the toolchain or browser in your laboratory.</p><!-- /wp:paragraph -->",
+      "excerpt": "A function that compares two numbers can have the same structure for multiple numeric types.",
+      "password_protected": false
+    }
+  ],
+  "coverGeneration": {
+    "sourceIds": [
+      51667,
+      51668,
+      51669,
+      51670,
+      51672
+    ],
+    "featuredIds": [
+      51678,
+      51680,
+      51682,
+      51684,
+      51686
+    ],
+    "run": 49026793920,
+    "canonicalWatermarkSHA256": "2bcd079133f8132731679e12769a855759e117be268fb8e6153f7ee888827248",
+    "format": "1200x630 WebP",
+    "method": "Original generated photorealistic conceptual covers, exact recovered canonical watermark composited once; no duplicate in body."
+  },
+  "runtime": [
+    {
+      "id": 51643,
+      "job": 150801559586,
+      "result": "Native checkbox toggled; computed accent color rgb(23, 107, 66)"
+    },
+    {
+      "id": 51644,
+      "job": 150801951653,
+      "result": "SPL output 2"
+    },
+    {
+      "id": 51645,
+      "job": 150801559457,
+      "result": "1, 2, 3, Stopped"
+    },
+    {
+      "id": 51647,
+      "job": 150802288824,
+      "result": "Emojicode 1.0 beta 2 compiled; Rack A / Rack B"
+    },
+    {
+      "id": 51648,
+      "job": 150801559542,
+      "result": "Zig 0.15.2 test passed"
+    }
+  ],
+  "checks": {
+    "http": 5,
+    "playback": 10,
+    "articleLinks": 40,
+    "articleLinkFailures": [],
+    "shareFailures": [
+      {
+        "id": 51643,
+        "http": 403,
+        "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/?share=reddit"
+      },
+      {
+        "id": 51644,
+        "http": 403,
+        "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/?share=reddit"
+      },
+      {
+        "id": 51645,
+        "http": 403,
+        "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/?share=reddit"
+      },
+      {
+        "id": 51647,
+        "http": 403,
+        "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/?share=reddit"
+      },
+      {
+        "id": 51648,
+        "http": 403,
+        "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/?share=reddit"
+      }
+    ],
+    "marks": 10,
+    "codeSame": [
+      {
+        "id": 51643,
+        "unchanged": true,
+        "exercises": 5
+      },
+      {
+        "id": 51644,
+        "unchanged": true,
+        "exercises": 5
+      },
+      {
+        "id": 51645,
+        "unchanged": true,
+        "exercises": 5
+      },
+      {
+        "id": 51647,
+        "unchanged": true,
+        "exercises": 5
+      },
+      {
+        "id": 51648,
+        "unchanged": true,
+        "exercises": 5
+      }
+    ]
+  },
+  "watermark": [
+    {
+      "type": "MARKQA",
+      "id": 51643,
+      "kind": "cover",
+      "score": 0.9732391834259033,
+      "box": [
+        12,
+        558,
+        180,
+        60
+      ],
+      "second": 0.5966058969497681,
+      "secondBox": [
+        442,
+        4,
+        72,
+        24
+      ],
+      "blackFraction": 0.8457407407407408,
+      "bottomLeft": true,
+      "sha256": "a4b7517f636fe98d0762a4862979a1bd9ecd60d772ac0dfb95c33a82964c0361"
+    },
+    {
+      "type": "MARKQA",
+      "id": 51644,
+      "kind": "cover",
+      "score": 0.9728025794029236,
+      "box": [
+        12,
+        558,
+        180,
+        60
+      ],
+      "second": 0.338534951210022,
+      "secondBox": [
+        582,
+        10,
+        72,
+        24
+      ],
+      "blackFraction": 0.8451851851851852,
+      "bottomLeft": true,
+      "sha256": "d30caca6e94e68cde34451de94ce86f29e6cb05da18bd5987873f9fbe8a0593b"
+    },
+    {
+      "type": "MARKQA",
+      "id": 51644,
+      "kind": "photo",
+      "score": 0.9721793532371521,
+      "box": [
+        12,
+        728,
+        180,
+        60
+      ],
+      "second": 0.3932957053184509,
+      "secondBox": [
+        1000,
+        190,
+        72,
+        24
+      ],
+      "blackFraction": 0.8449074074074074,
+      "bottomLeft": true,
+      "sha256": "b151d279df6e12c6ab7acdcaf3a70f42b6149df913db6a68af6588f2a1226537"
+    },
+    {
+      "type": "MARKQA",
+      "id": 51643,
+      "kind": "photo",
+      "score": 0.9717730283737183,
+      "box": [
+        12,
+        728,
+        180,
+        60
+      ],
+      "second": 0.3738344609737396,
+      "secondBox": [
+        124,
+        394,
+        72,
+        24
+      ],
+      "blackFraction": 0.8450925925925926,
+      "bottomLeft": true,
+      "sha256": "036674c731d16e1d6fbb21ecf0a6c6cd184fad45cbeddaeb41cbcb110c51b6e4"
+    },
+    {
+      "type": "MARKQA",
+      "id": 51645,
+      "kind": "cover",
+      "score": 0.9730032086372375,
+      "box": [
+        12,
+        558,
+        180,
+        60
+      ],
+      "second": 0.4998912811279297,
+      "secondBox": [
+        1032,
+        525,
+        72,
+        24
+      ],
+      "blackFraction": 0.8449074074074074,
+      "bottomLeft": true,
+      "sha256": "dbab92c9467fd9ab5d03279136ed1a9734a4fda24fce19f33f609edfabae0a84"
+    },
+    {
+      "type": "MARKQA",
+      "id": 51647,
+      "kind": "cover",
+      "score": 0.9726420640945435,
+      "box": [
+        12,
+        558,
+        180,
+        60
+      ],
+      "second": 0.49278342723846436,
+      "secondBox": [
+        164,
+        69,
+        72,
+        24
+      ],
+      "blackFraction": 0.8451851851851852,
+      "bottomLeft": true,
+      "sha256": "a7329be120d4c24503aa5fb3692fb0de3c486a420d99c89d784e0b4443763230"
+    },
+    {
+      "type": "MARKQA",
+      "id": 51645,
+      "kind": "photo",
+      "score": 0.9723013043403625,
+      "box": [
+        12,
+        728,
+        180,
+        60
+      ],
+      "second": 0.5931597948074341,
+      "secondBox": [
+        400,
+        11,
+        72,
+        24
+      ],
+      "blackFraction": 0.8447222222222223,
+      "bottomLeft": true,
+      "sha256": "150c516dc5d6a86c0837c4d0fe17a13977e3aa9343f9893226eba7d96651b805"
+    },
+    {
+      "type": "MARKQA",
+      "id": 51647,
+      "kind": "photo",
+      "score": 0.9730702042579651,
+      "box": [
+        12,
+        728,
+        180,
+        60
+      ],
+      "second": 0.5157012939453125,
+      "secondBox": [
+        852,
+        202,
+        72,
+        24
+      ],
+      "blackFraction": 0.8452777777777778,
+      "bottomLeft": true,
+      "sha256": "6f1263ca55692ea7e36e1f677083037cf7f53a9740d60b485288be128cd42690"
+    },
+    {
+      "type": "MARKQA",
+      "id": 51648,
+      "kind": "cover",
+      "score": 0.9730239510536194,
+      "box": [
+        12,
+        558,
+        180,
+        60
+      ],
+      "second": 0.47511473298072815,
+      "secondBox": [
+        145,
+        29,
+        72,
+        24
+      ],
+      "blackFraction": 0.845,
+      "bottomLeft": true,
+      "sha256": "b40a98f33054fc2e38a912e71f5861ad4aefbd134bd198467817def8a762a256"
+    },
+    {
+      "type": "MARKQA",
+      "id": 51648,
+      "kind": "photo",
+      "score": 0.9721772074699402,
+      "box": [
+        12,
+        728,
+        180,
+        60
+      ],
+      "second": 0.6837857961654663,
+      "secondBox": [
+        417,
+        479,
+        84,
+        28
+      ],
+      "blackFraction": 0.8447222222222223,
+      "bottomLeft": true,
+      "sha256": "0186a695f8eedbada98b0c0103aef79bf939d3b8705f427a4115fc0def3f3286"
+    }
+  ],
+  "live": [
+    {
+      "type": "LIVEHTTP",
+      "id": 51643,
+      "http": 200,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/",
+      "title": "OSCSS.013: CSS Accent Color — Native Form Controls and Accessible Brand Themes – Bitcoin Versus",
+      "cover": true,
+      "video": 1,
+      "photos": 1,
+      "tables": 0,
+      "code": 1
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-012-color-scheme-native-controls-theme-tokens/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/08/oscss-011-logical-properties-inline-start-writing-direction/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/08/oscss-010-flex-overflow-min-width-zero-mobile-wrapping/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/07/oscss-009-focus-visible-keyboard-navigation-forced-colors/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://cs50.harvard.edu/web/weeks/0/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/osjavascript009-code-photo.jpg",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/accent-color",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/?share=twitter",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/?share=facebook",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/?share=linkedin",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/?share=reddit",
+      "http": 403
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/?share=telegram",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/#print?share=print",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/?share=tumblr",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/?share=pinterest",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/?share=threads",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/?share=jetpack-whatsapp",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/?share=mastodon",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/?share=nextdoor",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/?share=x",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51643,
+      "url": "https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/?share=bluesky",
+      "http": 200
+    },
+    {
+      "type": "LIVEQA",
+      "id": 51643,
+      "width": 390,
+      "playback": true,
+      "start": 0.471531,
+      "end": 4.477353,
+      "audioBytes": 58402,
+      "videoBytes": 924127,
+      "error": null,
+      "overflow": false,
+      "images": 1,
+      "tables": 0,
+      "code": 1
+    },
+    {
+      "type": "LIVEQA",
+      "id": 51643,
+      "width": 1200,
+      "playback": true,
+      "start": 0.469705,
+      "end": 4.475704,
+      "audioBytes": 58402,
+      "videoBytes": 924127,
+      "error": null,
+      "overflow": false,
+      "images": 1,
+      "tables": 0,
+      "code": 1
+    },
+    {
+      "type": "LIVEHTTP",
+      "id": 51644,
+      "http": 200,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/",
+      "title": "OSShakespeare.010: Stage Handoffs — Preserving Character Values Across Entrances and Exits – Bitcoin Versus",
+      "cover": true,
+      "video": 1,
+      "photos": 1,
+      "tables": 0,
+      "code": 1
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/10/osshakespeare-009-comparison-state-compound-branches/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/07/osshakespeare-008-act-scene-labels-scoped-jumps/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/05/osshakespeare-007-counter-controlled-loops-countdown/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/11/30/osshakespeare-006-numeric-character-input-output/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://archive.fosdem.org/2026/schedule/event/KX9P7J-art-of-esoteric-code/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/osshakespeare007-globe-john-darch.jpg",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://krayon.github.io/shakespearelang/docs/shakespeare.html",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/?share=twitter",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/?share=facebook",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/?share=linkedin",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/?share=reddit",
+      "http": 403
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/?share=telegram",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/#print?share=print",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/?share=tumblr",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/?share=pinterest",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/?share=threads",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/?share=jetpack-whatsapp",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/?share=mastodon",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/?share=nextdoor",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/?share=x",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51644,
+      "url": "https://bitcoinversus.tech/2026/12/12/osshakespeare-010-stage-handoffs-character-state/?share=bluesky",
+      "http": 200
+    },
+    {
+      "type": "LIVEQA",
+      "id": 51644,
+      "width": 390,
+      "playback": true,
+      "start": 62.638309,
+      "end": 66.647107,
+      "audioBytes": 67516,
+      "videoBytes": 3050035,
+      "error": null,
+      "overflow": false,
+      "images": 1,
+      "tables": 0,
+      "code": 1
+    },
+    {
+      "type": "LIVEQA",
+      "id": 51644,
+      "width": 1200,
+      "playback": true,
+      "start": 62.789688,
+      "end": 66.796573,
+      "audioBytes": 68888,
+      "videoBytes": 3067771,
+      "error": null,
+      "overflow": false,
+      "images": 1,
+      "tables": 0,
+      "code": 1
+    },
+    {
+      "type": "LIVEHTTP",
+      "id": 51645,
+      "http": 200,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/",
+      "title": "OSDotNet.011: PeriodicTimer — Async Tick Loops, Cancellation and Coalescing – Bitcoin Versus",
+      "cover": true,
+      "video": 1,
+      "photos": 1,
+      "tables": 0,
+      "code": 1
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/11/osdotnet-010-linked-cancellation-tokens-caller-deadlines/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/07/osdotnet-009-typed-options-startup-validation-snapshots-reloads/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/05/osdotnet-008-hosted-background-workers-cancellation-graceful-shutdown/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/11/30/osdotnet-007-dependency-injection-constructors-service-lifetimes-scope-validation/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://learn.microsoft.com/en-us/shows/on-dotnet/writing-async-await-from-scratch-in-csharp-with-stephen-toub",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/osdotnet008-workstation-frederick-noronha.jpg",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.threading.periodictimer.waitfornexttickasync",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/?share=twitter",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/?share=facebook",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/?share=linkedin",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/?share=reddit",
+      "http": 403
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/?share=telegram",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/#print?share=print",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/?share=tumblr",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/?share=pinterest",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/?share=threads",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/?share=jetpack-whatsapp",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/?share=mastodon",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/?share=nextdoor",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/?share=x",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51645,
+      "url": "https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/?share=bluesky",
+      "http": 200
+    },
+    {
+      "type": "LIVEQA",
+      "id": 51645,
+      "width": 390,
+      "playback": true,
+      "start": 0.019987,
+      "end": 4.022099,
+      "audioBytes": 70600,
+      "videoBytes": 2400034,
+      "error": null,
+      "overflow": false,
+      "images": 1,
+      "tables": 0,
+      "code": 1
+    },
+    {
+      "type": "LIVEQA",
+      "id": 51645,
+      "width": 1200,
+      "playback": true,
+      "start": 0.054768,
+      "end": 4.062552,
+      "audioBytes": 71266,
+      "videoBytes": 2415097,
+      "error": null,
+      "overflow": false,
+      "images": 1,
+      "tables": 0,
+      "code": 1
+    },
+    {
+      "type": "LIVEHTTP",
+      "id": 51647,
+      "http": 200,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/",
+      "title": "OSEmojicode.008: Classes and Initializers — Instance State and Method Calls – Bitcoin Versus",
+      "cover": true,
+      "video": 1,
+      "photos": 1,
+      "tables": 0,
+      "code": 1
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/07/osemojicode-007-typed-errors-success-recovery-propagation/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/06/osemojicode-006-callables-closures-typed-parameters-captured-context/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/11/30/osemojicode-005-lists-dictionaries-indexing-optional-lookups-value-semantics/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/11/19/osemojicode-004-loops-for-in-ranges-repeat-while/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://cs50.harvard.edu/python/weeks/8/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/osemojicode007-programming-laptop.jpg",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://www.emojicode.org/docs/reference/classes-valuetypes",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/?share=twitter",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/?share=facebook",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/?share=linkedin",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/?share=reddit",
+      "http": 403
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/?share=telegram",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/#print?share=print",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/?share=tumblr",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/?share=pinterest",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/?share=threads",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/?share=jetpack-whatsapp",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/?share=mastodon",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/?share=nextdoor",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/?share=x",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51647,
+      "url": "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/?share=bluesky",
+      "http": 200
+    },
+    {
+      "type": "LIVEQA",
+      "id": 51647,
+      "width": 390,
+      "playback": true,
+      "start": 0.472317,
+      "end": 4.478739,
+      "audioBytes": 191651,
+      "videoBytes": 731912,
+      "error": null,
+      "overflow": false,
+      "images": 1,
+      "tables": 0,
+      "code": 1
+    },
+    {
+      "type": "LIVEQA",
+      "id": 51647,
+      "width": 1200,
+      "playback": true,
+      "start": 0.471089,
+      "end": 4.47782,
+      "audioBytes": 191651,
+      "videoBytes": 734336,
+      "error": null,
+      "overflow": false,
+      "images": 1,
+      "tables": 0,
+      "code": 1
+    },
+    {
+      "type": "LIVEHTTP",
+      "id": 51648,
+      "http": 200,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/",
+      "title": "OSZig.008: Comptime Types — Generic Functions and Compile-Time Specialization – Bitcoin Versus",
+      "cover": true,
+      "video": 1,
+      "photos": 1,
+      "tables": 0,
+      "code": 1
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/07/oszig-007-zig-unit-tests-boundary-cases-memory-leak-detection/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/06/oszig-006-error-unions-try-catch-errdefer/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/11/30/oszig-005-zig-arrays-slices-mutable-views-bounds-safety/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/11/19/oszig-004-while-for-loops-ranges-break-continue/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://archive.fosdem.org/2021/schedule/event/zig_wayland/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/oszig006-context-keyboard.jpg",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://ziglang.org/documentation/0.15.2/#comptime",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/?share=twitter",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/?share=facebook",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/?share=linkedin",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/?share=reddit",
+      "http": 403
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/?share=telegram",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/#print?share=print",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/?share=tumblr",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/?share=pinterest",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/?share=threads",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/?share=jetpack-whatsapp",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/?share=mastodon",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/?share=nextdoor",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/?share=x",
+      "http": 200
+    },
+    {
+      "type": "LIVELINK",
+      "id": 51648,
+      "url": "https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/?share=bluesky",
+      "http": 200
+    },
+    {
+      "type": "LIVEQA",
+      "id": 51648,
+      "width": 390,
+      "playback": true,
+      "start": 62.786045,
+      "end": 66.794599,
+      "audioBytes": 70959,
+      "videoBytes": 308991,
+      "error": null,
+      "overflow": false,
+      "images": 1,
+      "tables": 0,
+      "code": 1
+    },
+    {
+      "type": "LIVEQA",
+      "id": 51648,
+      "width": 1200,
+      "playback": true,
+      "start": 62.772821,
+      "end": 66.7802,
+      "audioBytes": 70959,
+      "videoBytes": 308237,
+      "error": null,
+      "overflow": false,
+      "images": 1,
+      "tables": 0,
+      "code": 1
+    }
+  ],
+  "qaRuns": [
+    49026793920,
+    49026933375,
+    49026949491,
+    49027054288,
+    49027134301,
+    49027157014,
+    49027276830,
+    49027438941
+  ],
+  "limits": "Actual audio and video decoding verified at 390/1200px; independent listening and manual hosted pixel inspection not performed. Watermark similarity is lossy rather than exact pixel equivalence. Reddit share endpoints returned HTTP 403; article content links all passed. Some lectures provide broader context, disclosed in captions. No new generation on retry: retain the already generated original covers.",
+  "rotation": "CSS .012 was already published; next unused .013; Chef excluded at 010; Shakespeare .009 and .NET .010 already published; next .010 and .011. Next eligible forward track leadership OSLTC.011, pending registry reconciliation."
+}
