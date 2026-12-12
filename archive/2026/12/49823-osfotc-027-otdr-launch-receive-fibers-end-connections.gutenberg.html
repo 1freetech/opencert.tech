@@ -1,0 +1,56 @@
+<!-- wp:paragraph --><p>An optical time domain reflectometer (OTDR) can locate a fiber event but cannot reliably measure a connector's loss without suitable backscatter on both sides. Launch and receive fibers establish measurement boundaries for the first and last connections of a link.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Cover: Illustrative launch, installed-link and receive-fiber distance boundaries. Editorial illustration, not documentary photography.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Understand optical loss in decibels, connector reflectance, dead zones and safe fiber inspection. By the end, explain the function of each test lead, identify measurement boundaries and distinguish OTDR event analysis from end-to-end insertion-loss certification.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">How the test leads work</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The launch fiber is placed between the OTDR and the near end of the cable plant. Its length allows the receiver to recover from the instrument's initial reflective event and provides a backscatter region before the first connection under test. The receive fiber is placed beyond the far-end connection so the trace contains a measurable region after it. Without the receive fiber, a strong end reflection may locate the end without providing the information needed to measure the final connection's insertion loss.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Choose compatible fiber type and connector interfaces. The required lead length depends on instrument dead zones, pulse width, link characteristics and measurement procedure; no universal length applies. Inspect and clean disconnected connectors according to approved procedures and confirm optical safety before handling the link. Never look directly into a fiber or assume a disconnected port is dark.</p><!-- /wp:paragraph -->
+
+<!-- wp:video {"id":49994} --><figure class="wp-block-video"><video controls playsinline preload="metadata" src="https://videos.files.wordpress.com/0zOSzSVh/49823-native-english-lab.mp4"></video><figcaption class="wp-element-caption"><em>Original BitcoinVersus.tech lesson microlecture with synthesized English narration; the example is simulated.</em></figcaption></figure><!-- /wp:video -->
+
+<!-- wp:paragraph --><p><em>Further viewing: <a href="https://www.youtube.com/watch?v=hlgdOZ2Xh5Q">EXFO demonstrates OTDR setup, including launch-cable and receive-fiber calibration.</a></em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical laboratory</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>In a simulated distance exercise, a launch fiber is 150 m long, the installed link is 800 m and the receive fiber is 150 m. Assume the instrument distance axis is accurate and that the test leads are long enough for the selected settings. The following Python example computes the idealized boundaries, not actual measured events.</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><p style="white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace;background:transparent;border:0;padding:0">launch, link, receive = 150, 800, 150
+print('Near connection:', launch)
+print('Far connection:', launch + link)
+print('Trace end:', launch + link + receive)</p><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>Expected output in meters:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><p style="white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace;background:transparent;border:0;padding:0">Near connection: 150
+Far connection: 950
+Trace end: 1100</p><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>The installed link spans 150 to 950 m on the simulated trace. The test leads are not part of the installed link length. The actual locations must be checked against the event list, trace, distance calibration and recorded plant configuration.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":49941,"sizeSlug":"full","linkDestination":"none"} --><figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/49823-photo-canonical.webp" alt="Yokogawa AQ7270 OTDR on a calibration stand" class="wp-image-49941"/><figcaption class="wp-element-caption"><em>Yokogawa AQ7270 OTDR on a calibration stand, not the simulated link. <a href="https://commons.wikimedia.org/wiki/File:OTDR_-_Yokogawa_AQ7270_-_6.jpg">Electron</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; resized and branded.</em></figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Field verification</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Record wavelength, pulse width, averaging time, group index, test direction and reference-cord identifiers. Verify that backscatter sections used for event-loss estimation are free of overlapping events. Use bidirectional measurements when the acceptance procedure requires them, and use an optical loss test set for end-to-end insertion loss when specified. An OTDR trace does not automatically replace a contractual insertion-loss test.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Community discussion: <a href="https://www.reddit.com/r/FiberOptics/comments/1razisi/otdr_receivelanding_reel/">A field technician asks how to choose a receive fiber. Actual lead length depends on instrument and test conditions.</a></em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. Why use a launch fiber? Answer: to permit receiver recovery and provide pre-event backscatter.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>2. Why use a receive fiber? Answer: to provide post-event backscatter at the last connection.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>3. What is the installed length in the simulation? Answer: 800 m.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>4. Can a detected reflection alone establish insertion loss? Answer: no.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Further learning</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Read <a href="https://www.foa.org/tech/ref/testing/OTDR/OTDR.html">FOA's OTDR reference</a> and <a href="https://www.foa.org/tech/ref/quickstart/OTDR.html">OTDR QuickStart guide</a>. Continue with <a href="https://bitcoinversus.tech/2026/12/12/osfotc-026-otdr-dead-zones-event-detection-loss-measurement-and-pulse-width/">dead zones</a>, <a href="https://bitcoinversus.tech/2026/12/11/osfotc-025-optical-loss-reference-methods-measurement-boundaries/">reference methods</a>, <a href="https://bitcoinversus.tech/2026/12/11/osfotc-023-reference-test-cord-verification-substitution-repeatability/">reference cord verification</a> and <a href="https://bitcoinversus.tech/2026/12/10/osfotc-021-bidirectional-otdr-event-loss-apparent-gainers/">bidirectional event loss</a>.</p><!-- /wp:paragraph -->
