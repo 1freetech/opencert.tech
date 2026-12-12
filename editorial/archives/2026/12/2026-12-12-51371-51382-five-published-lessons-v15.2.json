@@ -1,0 +1,1008 @@
+{
+  "date": "2026-12-12",
+  "version": "Content Engineer v15.2 FULL",
+  "status": "PUBLISHED — public QA verified with disclosed limitations",
+  "posts": [
+    {
+      "id": 51371,
+      "slug": "osdctc-028-first-out-alarms-reconstructing-incident-sequences-from-event-logs",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/12/osdctc-028-first-out-alarms-reconstructing-incident-sequences-from-event-logs/",
+      "categories": [
+        5177360,
+        2509703,
+        6
+      ],
+      "featured_media": 50141,
+      "meta": {
+        "advanced_seo_description": "When several data center alarms arrive together, the first notification on a screen is not necessarily the first physical event. A first-out record preserves the earliest qualifying transition within a defined monitoring system. It gives technicians a starting point for an investigation, not automatic proof of the initiating fault.",
+        "jetpack_seo_html_title": "OSDCTC.028: First-Out Alarms — Reconstructing Incident Sequences From Event Logs",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSDCTC.028: First-Out Alarms — Reconstructing Incident Sequences From Event Logs #DataCenter #AlarmManagement #BMS",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSDCTC.028: First-Out Alarms — Reconstructing Incident Sequences From Event Logs",
+      "content": "<!-- wp:paragraph --><p>When several data center alarms arrive together, the first notification on a screen is not necessarily the first physical event. A first-out record preserves the earliest qualifying transition within a defined monitoring system. It gives technicians a starting point for an investigation, not automatic proof of the initiating fault.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Computer-room cooling cabinets. Robert.Harker / Wikimedia Commons, CC BY-SA 3.0; resized and branded.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Prerequisites: alarm persistence, timestamps and building management system (BMS) trends. After this lesson, distinguish source time from receipt time, reconstruct an event sequence, and identify when the available clock accuracy cannot support a causal conclusion.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Foundational principles</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A sequence-of-events record stores changes of state with timestamps. Source time is assigned by the originating controller; receipt time is assigned when a server receives the message. Network delay, buffering and clock synchronization can change the apparent ordering. A first-out feature may latch an initial alarm until a defined reset. The configured trigger, timestamp resolution and reset behavior must be documented. The <a href=\"https://www.exida.com/alarm-management/alarm-management-primer\">exida alarm management primer</a> provides context for managing actionable alarms. For first-out analysis, see the <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC10813903/\">published study on first-out alarm detection and chronological alarm sequences</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:html -->\n<figure class=\"wp-block-embed\" style=\"margin:1em 0\"><div style=\"width:100%;aspect-ratio:16/9\"><iframe src=\"https://fast.wistia.net/embed/iframe/xcpahmyuee\" title=\"Inductive Automation — Design Like a Pro: Alarm Management\" style=\"border:0;width:100%;height:100%\" loading=\"lazy\" allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\" allowfullscreen></iframe></div><figcaption><em>Inductive Automation's webinar explains nuisance alarms, prioritization and reducing alarm floods. <a href=\"https://inductiveautomation.com/resources/webinar/webinar-design-pro-alarm-management\">Watch on the publisher's website.</a> <a href=\"https://www.exida.com/webinars/recordings/master-the-basics-of-alarm-management-a-review-of-the-best-practices-in-isa\">Further alarm deadband and delay guidance from exida.</a></em></figcaption></figure>\n<!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Consider an illustrative pump controller reporting a loss-of-flow alarm at 10:00:02.100, a cooling controller reporting high supply temperature at 10:00:03.000, and a supervisory server receiving the temperature alarm first. The source timestamps suggest flow loss preceded the temperature warning by 0.900 seconds, even though the display order is reversed. Assume synchronized clocks and independently documented timing. If each clock can be wrong by 0.600 seconds, their combined worst-case relative error is 1.200 seconds. The observed gap no longer establishes which event physically occurred first.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Build a read-only timeline from a training event export. Preserve both timestamps, device names, point identifiers and alarm transitions. Compare those records with pump run feedback, pressure measurements and temperature trends. A stop command is not proof that a pump stopped; physical feedback may arrive later. An event logged earliest may be an upstream symptom rather than the cause. Identify missing samples and clock corrections before drawing conclusions.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49709,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osdctc-026-asperitas-context.webp\" alt=\"Asperitas AIC24 immersion cooling cabinet\" class=\"wp-image-49709\"/><figcaption class=\"wp-element-caption\"><em>Asperitas AIC24 immersion system, separate from the simulated setup. <a href=\"https://commons.wikimedia.org/wiki/File:Asperitas_AIC24_Immersion_system.jpg\">Rolf Brink</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>; resized and marked.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Professional validation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Do not reset a live first-out latch simply to obtain a cleaner event list. Follow the site incident response process, retain raw records and document uncertainty. Where two events overlap within timing uncertainty, report their order as unresolved. Escalate any protective trip using approved procedures instead of treating it as an ordinary informational message.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. What is source time?</strong> The timestamp assigned by the originating device, not the receiving server.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. Can receipt order establish physical order?</strong> No; buffering and network delay can reorder messages.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. What is the relative error bound for two clocks each accurate to 0.1 seconds?</strong> 0.2 seconds in the worst case, because their errors may have opposite signs.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Does the first-out alarm prove root cause?</strong> No; it identifies an early qualifying event, which can itself be a symptom.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Why preserve raw event data?</strong> It permits independent reconstruction and retains details lost in summaries.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Further learning</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><a href=\"https://bitcoinversus.tech/2026/12/12/osdctc-027-alarm-deadband-persistence-chatter/\">Previous lesson</a> · <a href=\"https://bitcoinversus.tech/2026/12/12/osdctc-026-telemetry-freshness-heartbeats-quality-flags/\">Related foundation</a> · <a href=\"https://bitcoinversus.tech/2026/12/08/osdctc-025-leak-detection-wet-alarms-sensor-faults/\">Supporting concept</a> · <a href=\"https://bitcoinversus.tech/2026/12/03/osdctc-024-differential-pressure-scaling-cdu-bms/\">Additional practice</a> · <a href=\"https://bitcoinversus.tech/2026/11/28/osdctc-023-cdu-pump-cavitation-trapped-air-diagnostics/\">Further diagnostics</a></p><!-- /wp:paragraph -->",
+      "excerpt": "When several data center alarms arrive together, the first notification on a screen is not necessarily the first physical event. A first-out record preserves the earliest qualifying transition within a defined monitoring system. It gives technicians a starting point for an investigation, not automatic proof of the initiating fault.",
+      "password_protected": false
+    },
+    {
+      "id": 51373,
+      "slug": "osdcec-027-hydronic-valve-authority-pressure-drop-and-cooling-control",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/12/osdcec-027-hydronic-valve-authority-pressure-drop-and-cooling-control/",
+      "categories": [
+        2509703,
+        6
+      ],
+      "featured_media": 46528,
+      "meta": {
+        "advanced_seo_description": "A chilled-water control valve can receive the correct command and still regulate flow poorly. Valve authority describes how much of the pressure drop across a controlled branch occurs at the valve when it is fully open at design flow. Understanding that relationship helps an engineer distinguish a control issue from a hydraulic design problem.",
+        "jetpack_seo_html_title": "OSDCEC.027: Hydronic Valve Authority — Pressure Drop and Cooling Control",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSDCEC.027: Hydronic Valve Authority — Pressure Drop and Cooling Control #DataCenter #HVAC #ChilledWater",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSDCEC.027: Hydronic Valve Authority — Pressure Drop and Cooling Control",
+      "content": "<!-- wp:paragraph --><p>A chilled-water control valve can receive the correct command and still regulate flow poorly. Valve authority describes how much of the pressure drop across a controlled branch occurs at the valve when it is fully open at design flow. Understanding that relationship helps an engineer distinguish a control issue from a hydraulic design problem.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Photorealistic editorial illustration of industrial cooling pumps and piping; AI-generated, not a photograph of a specific installation.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Prerequisites: differential pressure, flow and chilled-water circuits. Learn to calculate conventional valve authority, interpret a low-authority example, and identify the evidence required before recommending a valve or pump change.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Foundational principles</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>For a conventional two-way valve under the stated design condition, authority equals the fully open valve pressure drop divided by the sum of that pressure drop and the remaining controlled-circuit pressure drop. The ratio is dimensionless. Both pressure drops must refer to the same flow and boundary. A valve with little authority may have an installed flow response that differs substantially from its inherent characteristic. The <a href=\"https://handbook.ashrae.org/handbooks/S20/SI/s20_ch46/s20_ch46_si.aspx\">ASHRAE handbook chapter on valves</a> discusses valve selection and balancing. The <a href=\"https://handbook.ashrae.org/Handbooks/S16/IP/s16_ch13/s16_ch13_ip.aspx\">ASHRAE hydronic heating and cooling chapter</a> addresses valve authority. The branch pressure-drop ratio used here is the design-point simplification; at varying differential pressure, minimum authority must also be checked.</p><!-- /wp:paragraph -->\n\n<!-- wp:html -->\n<figure class=\"wp-block-embed\" style=\"margin:1em 0\"><div style=\"width:100%;aspect-ratio:16/9\"><iframe src=\"https://playout.3qsdn.com/embed/b01d8108-4088-493f-801b-5e7ec70ab00b\" title=\"Belimo — Low delta T syndrome: causes and problems with low spread\" style=\"border:0;width:100%;height:100%\" loading=\"lazy\" allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\" allowfullscreen></iframe></div><figcaption><em>Belimo's English training video explains low delta-T syndrome as related hydronic-control context; it is not a dedicated valve-sizing tutorial. <a href=\"https://www.belimo.com/ch/en_GB/support-eu/belimo-education/training\">Watch on the publisher's website.</a></em></figcaption></figure>\n<!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>In a simplified branch at design flow, the valve loses 20 kPa and the remainder of the branch loses 30 kPa. Total differential pressure is 50 kPa; authority is 20 divided by 50, or 0.40. A second modeled valve loses 5 kPa while the rest of its circuit loses 45 kPa. Its authority is 0.10. Although the total pressure drop is identical, the pressure distribution is different. Neither example establishes a universal acceptance threshold. Real selection depends on manufacturer sizing, the system design and operating range.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Compare a valve command of 50 percent with measured valve position, branch flow and pressure. Fifty percent stroke does not guarantee fifty percent flow. The valve characteristic and the available differential pressure both matter. A pressure-independent control valve uses a different regulating arrangement, and its specified operating differential pressure range must be respected. Do not assume its performance from the conventional authority calculation alone.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49938,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49822-photo-canonical.webp\" alt=\"Air handling equipment and ductwork\" class=\"wp-image-49938\"/><figcaption class=\"wp-element-caption\"><em>Air handling equipment and ductwork, NanoCOOL project / Wikimedia Commons, <a href=\"https://creativecommons.org/licenses/by/3.0/\">CC BY 3.0</a>; resized and branded. Contextual equipment photograph.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Professional validation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>In a training model, compare readings at design flow and part load. Confirm sensor locations and calibration, and use the correct fluid properties. In a live facility, collect authorized read-only trends and have the responsible engineer review design documents before changing pump setpoints, valve sizing or balancing settings. Pressure drop alone does not establish a failed valve.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. What units does authority have?</strong> None; it is a ratio of pressure drops in the same units.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. What is authority for 15 kPa out of 60 kPa?</strong> 0.25, because 15/60 equals one quarter.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. Does 50 percent stroke imply 50 percent flow?</strong> No; installed characteristic and pressure conditions determine flow.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Can different branches have equal pressure drop but different authority?</strong> Yes; the fraction across each valve may differ.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Why document design flow?</strong> Both pressure drops must correspond to a comparable operating condition.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Further learning</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><a href=\"https://bitcoinversus.tech/2026/12/12/osdcec-026-chilled-water-low-delta-t-flow-load/\">Previous lesson</a> · <a href=\"https://bitcoinversus.tech/2026/12/12/osdcec-025-cooling-coil-approach-temperature-sensor-validation/\">Related foundation</a> · <a href=\"https://bitcoinversus.tech/2026/12/10/osdcec-024-air-filter-pressure-drop-same-flow-baselines-fan-energy/\">Supporting concept</a> · <a href=\"https://bitcoinversus.tech/2026/12/10/osdcec-022-chilled-water-differential-pressure-reset-valve-demand/\">Additional practice</a> · <a href=\"https://bitcoinversus.tech/2026/11/28/osdcec-019-heat-exchanger-approach-lmtd-thermal-capacity/\">Further diagnostics</a></p><!-- /wp:paragraph -->",
+      "excerpt": "A chilled-water control valve can receive the correct command and still regulate flow poorly. Valve authority describes how much of the pressure drop across a controlled branch occurs at the valve when it is fully open at design flow. Understanding that relationship helps an engineer distinguish a control issue from a hydraulic design problem.",
+      "password_protected": false
+    },
+    {
+      "id": 51376,
+      "slug": "osfotc-029-otdr-group-index-distance-calibration-and-fault-location-accuracy",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/12/osfotc-029-otdr-group-index-distance-calibration-and-fault-location-accuracy/",
+      "categories": [
+        2509703,
+        6
+      ],
+      "featured_media": 50139,
+      "meta": {
+        "advanced_seo_description": "An optical time domain reflectometer (OTDR) measures the round-trip travel time of light, then converts that time into distance. The conversion relies on a group index setting. A technician who enters the wrong value can obtain a plausible-looking trace with systematically displaced event locations.",
+        "jetpack_seo_html_title": "OSFOTC.029: OTDR Group Index — Distance Calibration and Fault Location Accuracy",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSFOTC.029: OTDR Group Index — Distance Calibration and Fault Location Accuracy #FiberOptics #OTDR #OpticalTesting",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSFOTC.029: OTDR Group Index — Distance Calibration and Fault Location Accuracy",
+      "content": "<!-- wp:paragraph --><p>An optical time domain reflectometer (OTDR) measures the round-trip travel time of light, then converts that time into distance. The conversion relies on a group index setting. A technician who enters the wrong value can obtain a plausible-looking trace with systematically displaced event locations.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Optical fiber spools. Christophe.Finot / Wikimedia Commons, CC BY-SA 3.0; resized and branded.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Prerequisites: OTDR traces, launch cords and optical propagation. Learn why round-trip time is divided by two, calculate a distance scaling error, and distinguish fiber length from physical cable route length.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Foundational principles</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Group index describes the speed of an optical pulse envelope relative to light in vacuum. For a uniform fiber, distance equals vacuum light speed multiplied by round-trip time and divided by twice the group index. The factor of two accounts for travel out and back. Group index varies with fiber and wavelength; use manufacturer or instrument guidance for the actual link. The <a href=\"https://www.foa.org/tech/ref/testing/OTDR/OTDR.html\">Fiber Optic Association OTDR guide</a> explains how this setting calibrates distance.</p><!-- /wp:paragraph -->\n\n<!-- wp:html -->\n<figure class=\"wp-block-embed\" style=\"margin:1em 0\"><div style=\"width:100%;aspect-ratio:16/9\"><iframe src=\"https://players.brightcove.net/4303072874001/3uJTrytG4C_default/index.html?videoId=1712350293639637154\" title=\"VIAVI — ExpertOTDR reflectance, ORL and slope measurements\" style=\"border:0;width:100%;height:100%\" loading=\"lazy\" allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\" allowfullscreen></iframe></div><figcaption><em>VIAVI demonstrates reflectance, optical return loss and trace slope measurements; this is complementary instrument training, while the lesson's distance-calibration procedure is covered in the Fiber Optic Association reference. <a href=\"https://video.viavisolutions.com/en-us/detail/video/1712350293639637154/viavi-otdr-test-applications%3A-expertotdr-orl-reflectance-and-slope-measurement-how-to\">Watch on the publisher's website.</a></em></figcaption></figure>\n<!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Suppose a training fiber has a known optical length of 1,000 m and a group index of 1.468. If the OTDR instead uses 1.480, its displayed distance is 1,000 multiplied by 1.468 divided by 1.480, approximately 991.89 m. The apparent event moves about 8.11 m toward the instrument. An underestimated group index would move it farther away. This is an illustrative calculation, not a specification for every single-mode fiber.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>A second complication is the difference between the glass length and the cable jacket or mapped route. Fiber may follow a helical path within the cable, and cable slack may be stored in closures. Launch fiber also shifts the distance reference unless the instrument correctly compensates for it. Compare the trace with documented cable construction, route slack and instrument reference markers before selecting a physical repair location.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49941,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49823-photo-canonical.webp\" alt=\"Yokogawa AQ7270 OTDR on a calibration stand\" class=\"wp-image-49941\"/><figcaption class=\"wp-element-caption\"><em>Yokogawa AQ7270 OTDR on a calibration stand, not the simulated link. <a href=\"https://commons.wikimedia.org/wiki/File:OTDR_-_Yokogawa_AQ7270_-_6.jpg\">Electron</a>, <a href=\"https://creativecommons.org/licenses/by/3.0/\">CC BY 3.0</a>; resized and branded.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Professional validation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Use a training spool with documented length and an approved wavelength. Save the original trace and note range, pulse width, group index and reference plane. Change only the group index on a saved trace when the instrument supports reanalysis, then compare markers. Never look into optical connectors or interrupt an operational fiber without authorization. Do not use calculated distance alone to justify cutting or opening a cable.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. Why divide round-trip distance by two?</strong> The pulse travels to the event and the returned light travels back.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. What happens if the entered group index is too high?</strong> Displayed distance is underestimated.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. What is the displayed distance if true length is 500 m, actual index 1.47 and entered index 1.50?</strong> 490 m, from 500 × 1.47/1.50.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Is fiber length identical to route length?</strong> Not necessarily; cable construction and stored slack can differ.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. What should accompany a fault location?</strong> The reference plane, index setting, trace and route documentation so the location can be checked.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Further learning</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><a href=\"https://bitcoinversus.tech/2026/12/12/osfotc-028-otdr-ghost-events-multiple-reflections/\">Previous lesson</a> · <a href=\"https://bitcoinversus.tech/2026/12/12/osfotc-027-otdr-launch-receive-fibers-end-connections/\">Related foundation</a> · <a href=\"https://bitcoinversus.tech/2026/12/12/osfotc-026-otdr-dead-zones-event-detection-loss-measurement-and-pulse-width/\">Supporting concept</a> · <a href=\"https://bitcoinversus.tech/2026/12/11/osfotc-025-optical-loss-reference-methods-measurement-boundaries/\">Additional practice</a> · <a href=\"https://bitcoinversus.tech/2026/12/10/osfotc-021-bidirectional-otdr-event-loss-apparent-gainers/\">Further diagnostics</a></p><!-- /wp:paragraph -->",
+      "excerpt": "An optical time domain reflectometer (OTDR) measures the round-trip travel time of light, then converts that time into distance. The conversion relies on a group index setting. A technician who enters the wrong value can obtain a plausible-looking trace with systematically displaced event locations.",
+      "password_protected": false
+    },
+    {
+      "id": 51379,
+      "slug": "osfoec-024-polarization-axis-misalignment-estimating-crosstalk-from-launch-angle",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/12/osfoec-024-polarization-axis-misalignment-estimating-crosstalk-from-launch-angle/",
+      "categories": [
+        2509703,
+        6
+      ],
+      "featured_media": 50143,
+      "meta": {
+        "advanced_seo_description": "Polarization-maintaining fiber guides light along two principal polarization axes. Launching light at an angle to the intended axis divides optical power between both modes, even when the fiber itself is otherwise ideal. The resulting unwanted orthogonal component can limit the performance of a polarization-sensitive photonic system.",
+        "jetpack_seo_html_title": "OSFOEC.024: Polarization Axis Misalignment — Estimating Crosstalk From Launch Angle",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSFOEC.024: Polarization Axis Misalignment — Estimating Crosstalk From Launch Angle #Photonics #FiberOptics #Polarization",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSFOEC.024: Polarization Axis Misalignment — Estimating Crosstalk From Launch Angle",
+      "content": "<!-- wp:paragraph --><p>Polarization-maintaining fiber guides light along two principal polarization axes. Launching light at an angle to the intended axis divides optical power between both modes, even when the fiber itself is otherwise ideal. The resulting unwanted orthogonal component can limit the performance of a polarization-sensitive photonic system.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: PANDA polarization-maintaining fiber end face, contextual image of birefringent optical fiber, not a PDL measurement. Quantumavik / Wikimedia Commons, CC BY 4.0; resized and branded.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Prerequisites: optical polarization, power ratios and decibels. Learn to estimate the fraction of power coupled into the undesired axis, translate the ratio into decibels, and explain why this ideal model cannot replace measured extinction ratio.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Foundational principles</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>In an ideal projection model, linearly polarized input light at angle θ to the desired principal axis couples a fraction cos²θ into that axis and sin²θ into the orthogonal axis. The angle is measured relative to the desired axis. The ideal extinction ratio is ten times the base-ten logarithm of desired power divided by orthogonal power. This assumes no other coupling or component imperfections. A <a href=\"https://doi.org/10.1016/j.yofte.2022.103135\">study in Optical Fiber Technology</a> examines the influence of position deviations on polarization extinction ratio.</p><!-- /wp:paragraph -->\n\n<!-- wp:html -->\n<figure class=\"wp-block-embed\" style=\"margin:1em 0\"><div class=\"pbs-viral-player-wrapper\" style=\"position:relative;padding-top:calc(56.25% + 43px)\"><iframe src=\"https://player.pbs.org/viralplayer/3014935024/\" title=\"GPB Physics in Motion — Light Polarization\" allowfullscreen allow=\"encrypted-media\" loading=\"lazy\" style=\"position:absolute;top:0;width:100%;height:100%;border:0\"></iframe></div><figcaption><em>Georgia Public Broadcasting's Physics in Motion demonstrates polarization-dependent transmitted intensity and Malus's law, illustrating the projection of polarized light underlying the ideal launch-angle model, not a direct fiber-axis alignment measurement. <a href=\"https://www.pbs.org/video/unit-6-segment-g-light-polarization-08f6h3/\">Watch on PBS.</a> For related polarization-dependent-loss instrument context, <a href=\"https://www.keysight.com/au/en/assets/6125-1270/demos/Photonic-IC-Testing-Demonstration.html\">Keysight's photonic IC testing demonstration</a> discusses PDL measurement.</em></figcaption></figure>\n<!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>For one milliwatt of input power and an angle of five degrees, the orthogonal fraction is approximately 0.007596. The undesired power is about 0.0076 mW, and desired power is approximately 0.9924 mW. The ratio is about 130.6, corresponding to roughly 21.16 dB. At ten degrees, the undesired fraction increases to about 3.02 percent and the ideal ratio falls to approximately 15.07 dB. These are calculated values rather than measured fiber performance.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>At zero degrees the ideal model predicts no orthogonal power and an unbounded ratio. Real equipment has finite extinction, measurement noise and possible stress-induced coupling. Connector key tolerances, splice alignment, temperature and bending may also affect actual output. Distinguish the extinction ratio between two output polarization components from polarization-dependent loss, which describes how component transmission changes with input polarization state.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49220,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49203-photo-v149.webp\" alt=\"Optical patch panel\" class=\"wp-image-49220\"/><figcaption class=\"wp-element-caption\"><em>Optical patch panel, Fabienne Serriere, <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ams-ix-fiber-patch-panel-fabienne-serriere.jpg\">Source photograph</a>; resized and branded, contextual hardware.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Professional validation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Use a training spreadsheet or calculator in degree mode to compare zero, five and ten degrees. Record the assumed axis and distinguish the modeled launch loss from measured component insertion loss. In an authorized optical laboratory, use calibrated measurement equipment and documented polarization alignment procedures. Observe laser safety restrictions; do not view an energized connector.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. What fraction enters the undesired axis at 30 degrees?</strong> 25 percent, because sin²30° equals 0.25.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. What happens at 45 degrees in this model?</strong> Both axes receive half the power, so the ratio is 0 dB.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. Why use 10 log rather than 20 log?</strong> The ratio is a power ratio, not an amplitude ratio.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Does perfect model alignment guarantee infinite measured extinction?</strong> No; real components and instruments have finite performance.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Is this the same as PDL?</strong> No; extinction compares polarization components, while PDL compares transmission for different input states.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Further learning</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><a href=\"https://bitcoinversus.tech/2026/12/12/osfoec-023-polarization-dependent-loss-power-extremes/\">Previous lesson</a> · <a href=\"https://bitcoinversus.tech/2026/12/12/osfoec-022-statistical-pmd-mixed-span-rss-budget/\">Related foundation</a> · <a href=\"https://bitcoinversus.tech/2026/12/08/osfoec-021-residual-chromatic-dispersion-mixed-spans-compensation/\">Supporting concept</a> · <a href=\"https://bitcoinversus.tech/2026/11/28/osfoec-019-polarization-maintaining-fiber-birefringence-beat-length-per/\">Additional practice</a> · <a href=\"https://bitcoinversus.tech/2026/10/13/osfoec-010-optical-performance-monitoring-telemetry/\">Further diagnostics</a></p><!-- /wp:paragraph -->",
+      "excerpt": "Polarization-maintaining fiber guides light along two principal polarization axes. Launching light at an angle to the intended axis divides optical power between both modes, even when the fiber itself is otherwise ideal. The resulting unwanted orthogonal component can limit the performance of a polarization-sensitive photonic system.",
+      "password_protected": false
+    },
+    {
+      "id": 51382,
+      "slug": "osftc-028-i%c2%b2c-arbitration-loss-distinguishing-bus-contention-from-communication-faults",
+      "status": "publish",
+      "link": "https://bitcoinversus.tech/2026/12/12/osftc-028-i%c2%b2c-arbitration-loss-distinguishing-bus-contention-from-communication-faults/",
+      "categories": [
+        44329,
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 49943,
+      "meta": {
+        "advanced_seo_description": "A microcontroller may stop transmitting on an inter-integrated circuit (I²C) bus without the bus itself being defective. In a supported multi-controller configuration, arbitration allows controllers to resolve simultaneous transmission attempts without corrupting the winning transaction. An arbitration-lost flag therefore needs a different diagnosis from a missing acknowledgement or a bus timeout.",
+        "jetpack_seo_html_title": "OSFTC.028: I²C Arbitration Loss — Distinguishing Bus Contention From Communication Faults",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSFTC.028: I²C Arbitration Loss — Distinguishing Bus Contention From Communication Faults #I2C #EmbeddedSystems #Microcontrollers",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSFTC.028: I²C Arbitration Loss — Distinguishing Bus Contention From Communication Faults",
+      "content": "<!-- wp:paragraph --><p>A microcontroller may stop transmitting on an inter-integrated circuit (I²C) bus without the bus itself being defective. In a supported multi-controller configuration, arbitration allows controllers to resolve simultaneous transmission attempts without corrupting the winning transaction. An arbitration-lost flag therefore needs a different diagnosis from a missing acknowledgement or a bus timeout.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Microcontroller development boards. Mignon Pelletier / Wikimedia Commons, CC BY-SA 2.0; resized and branded.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Prerequisites: open-drain signaling, I²C clock and data lines, and clock stretching. Learn to identify a losing controller in a simulated bit sequence and distinguish legitimate arbitration from other electrical or protocol faults.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Foundational principles</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Open-drain outputs assert a low level and otherwise release the line, which rises through a pull-up resistor. When controllers transmit different data bits while the clock is high, a controller intending a high bit but observing a low bit loses arbitration. The winning controller may continue transmitting. The exact peripheral state and handling of clock synchronization depend on the hardware. <a href=\"https://www.ti.com/en-us/design-development/educational-resources/video/6243124608001\">Texas Instruments' advanced I²C tutorial</a> covers this mechanism.</p><!-- /wp:paragraph -->\n\n<!-- wp:html -->\n<figure class=\"wp-block-embed\" style=\"margin:1em 0\"><div style=\"width:100%;aspect-ratio:16/9\"><iframe src=\"https://players.brightcove.net/3816841626001/d0PyGHVSu_default/index.html?videoId=6243124608001\" title=\"Texas Instruments — Introduction to I2C: Advanced topics\" style=\"border:0;width:100%;height:100%\" loading=\"lazy\" allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\" allowfullscreen></iframe></div><figcaption><em>Texas Instruments explains I²C arbitration, clock synchronization and other advanced bus concepts. <a href=\"https://www.ti.com/en-us/design-development/educational-resources/video/6243124608001\">Watch on the publisher's website.</a></em></figcaption></figure>\n<!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Imagine two controllers beginning a supported simultaneous transaction. Their first two transmitted bits are identical. On the third bit controller A intends one and releases the data line; controller B intends zero and asserts it low. Both sample the shared line while the clock is high. Controller A observes zero despite attempting one, so it loses arbitration. Controller B observes the expected zero and can continue. No physical high-versus-low output conflict is required because neither compliant open-drain controller actively drives the data line high.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Compare this with a missing acknowledgement. A missing acknowledgement is observed during the acknowledgement phase and has different possible causes, including address mismatch or a target that cannot accept the transfer. A persistent low clock line may be caused by clock stretching or a fault and requires timing evidence. A single shared-line trace cannot identify which controller drove a bit without additional evidence such as firmware event logs or isolated test instrumentation.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49944,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49825-photo-canonical.webp\" alt=\"Digital oscilloscope and electronics test bench\" class=\"wp-image-49944\"/><figcaption class=\"wp-element-caption\"><em>A digital oscilloscope on an electronics test bench; the displayed waveform is not the I²C capture discussed here. Radarvector / Wikimedia Commons, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>; resized and branded.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Professional validation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Work only on an authorized development board with documented multi-controller support. Record the arbitration flag and transaction state before clearing status. Review the device manual for retry, bus-idle and recovery behavior; avoid immediate uncontrolled retries or indiscriminate resets. Never configure push-pull high output on a shared open-drain line.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. Which controller loses if it sends one and reads zero during arbitration?</strong> The controller sending one, because another device holds the line low.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. Does arbitration loss prove an electrical defect?</strong> No; it may be normal contention resolution.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. Is an arbitration-lost flag identical to NACK?</strong> No; NACK is an acknowledgement-phase condition.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Can the winner continue?</strong> Yes, provided the supported arbitration rules and bus conditions are satisfied.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Why consult the peripheral manual before retrying?</strong> Controller state, status clearing and bus-idle requirements vary.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Further learning</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><a href=\"https://bitcoinversus.tech/2026/12/12/osftc-027-i2c-clock-stretching-diagnostics-timeouts/\">Previous lesson</a> · <a href=\"https://bitcoinversus.tech/2026/12/12/osftc-026-mcu-reset-cause-flags-capture-clear-boot-evidence/\">Related foundation</a> · <a href=\"https://bitcoinversus.tech/2026/12/02/osftc-021-mcu-timer-input-capture-frequency-pulse-width-counter-rollover/\">Supporting concept</a> · <a href=\"https://bitcoinversus.tech/2026/11/07/osftc-016-mcu-clock-source-diagnostics-oscillators-pll-clock-failure/\">Additional practice</a> · <a href=\"https://bitcoinversus.tech/2026/11/01/osftc-015-brownout-reset-diagnostics-embedded-firmware/\">Further diagnostics</a></p><!-- /wp:paragraph -->",
+      "excerpt": "A microcontroller may stop transmitting on an inter-integrated circuit (I²C) bus without the bus itself being defective. In a supported multi-controller configuration, arbitration allows controllers to resolve simultaneous transmission attempts without corrupting the winning transaction. An arbitration-lost flag therefore needs a different diagnosis from a missing acknowledgement or a bus timeout.",
+      "password_protected": false
+    }
+  ],
+  "qa": {
+    "publicRun": 49019194232,
+    "publicChecks": [
+      {
+        "id": 51379,
+        "http": 200,
+        "heading": "OSFOEC.024: Polarization Axis Misalignment — Estimating Crosstalk From Launch Angle",
+        "expectedIframe": true,
+        "password": false,
+        "ogImage": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/47518-nongraph-cover.webp?fit=1200%2C630&ssl=1"
+      },
+      {
+        "id": 51376,
+        "http": 200,
+        "heading": "OSFOTC.029: OTDR Group Index — Distance Calibration and Fault Location Accuracy",
+        "expectedIframe": true,
+        "password": false,
+        "ogImage": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49823-nongraph-cover.webp?fit=1200%2C630&ssl=1"
+      },
+      {
+        "id": 51371,
+        "http": 200,
+        "heading": "OSDCTC.028: First-Out Alarms — Reconstructing Incident Sequences From Event Logs",
+        "expectedIframe": true,
+        "password": false,
+        "ogImage": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/47514-nongraph-cover.webp?fit=1200%2C630&ssl=1"
+      },
+      {
+        "id": 51382,
+        "http": 200,
+        "heading": "OSFTC.028: I²C Arbitration Loss — Distinguishing Bus Contention From Communication Faults",
+        "expectedIframe": true,
+        "password": false,
+        "ogImage": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49825-cover-canonical.webp?fit=1200%2C630&ssl=1"
+      },
+      {
+        "id": 51373,
+        "http": 200,
+        "heading": "OSDCEC.027: Hydronic Valve Authority — Pressure Drop and Cooling Control",
+        "expectedIframe": true,
+        "password": false,
+        "ogImage": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/42189-canonical-cover-sweep005.webp?fit=1200%2C630&ssl=1"
+      }
+    ],
+    "live": [
+      {
+        "id": 51379,
+        "width": 390,
+        "playback": true,
+        "http": 200,
+        "overflow": false,
+        "heading": "OSFOEC.024: Polarization Axis Misalignment — Estimating Crosstalk From Launch Angle",
+        "images": [
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49203-photo-v149.webp?resize=768%2C512&ssl=1",
+            "loaded": true
+          }
+        ],
+        "iframes": [
+          {
+            "src": "https://player.pbs.org/viralplayer/3014935024/",
+            "width": 358,
+            "height": 244.375
+          }
+        ],
+        "tables": 0,
+        "start": 0.00836,
+        "end": 2.975562,
+        "player": "https://player.pbs.org/viralplayer/3014935024/"
+      },
+      {
+        "id": 51379,
+        "width": 1200,
+        "playback": true,
+        "http": 200,
+        "overflow": false,
+        "heading": "OSFOEC.024: Polarization Axis Misalignment — Estimating Crosstalk From Launch Angle",
+        "images": [
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49203-photo-v149.webp?resize=1024%2C683&ssl=1",
+            "loaded": true
+          }
+        ],
+        "iframes": [
+          {
+            "src": "https://player.pbs.org/viralplayer/3014935024/",
+            "width": 546,
+            "height": 350.125
+          },
+          {
+            "src": "https://widgets.wp.com/likes/?ver=16.5#blog_id=217076149&post_id=51379&origin=bitcoinversus.tech&obj_id=217076149-51379-6b1da6fa4ad1e",
+            "width": 546,
+            "height": 55
+          }
+        ],
+        "tables": 0,
+        "start": 0.012944,
+        "end": 2.980629,
+        "player": "https://player.pbs.org/viralplayer/3014935024/"
+      },
+      {
+        "id": 51376,
+        "width": 390,
+        "playback": true,
+        "http": 200,
+        "overflow": false,
+        "heading": "OSFOTC.029: OTDR Group Index — Distance Calibration and Fault Location Accuracy",
+        "images": [
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49823-photo-canonical.webp?resize=768%2C621&ssl=1",
+            "loaded": true
+          }
+        ],
+        "iframes": [
+          {
+            "src": "https://players.brightcove.net/4303072874001/3uJTrytG4C_default/index.html?videoId=1712350293639637154",
+            "width": 358,
+            "height": 201.375
+          }
+        ],
+        "tables": 0,
+        "start": 0.018296,
+        "end": 3.028083,
+        "player": "https://players.brightcove.net/4303072874001/3uJTrytG4C_default/index.html?videoId=1712350293639637154"
+      },
+      {
+        "id": 51376,
+        "width": 1200,
+        "playback": true,
+        "http": 200,
+        "overflow": false,
+        "heading": "OSFOTC.029: OTDR Group Index — Distance Calibration and Fault Location Accuracy",
+        "images": [
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49823-photo-canonical.webp?resize=1024%2C828&ssl=1",
+            "loaded": true
+          }
+        ],
+        "iframes": [
+          {
+            "src": "https://players.brightcove.net/4303072874001/3uJTrytG4C_default/index.html?videoId=1712350293639637154",
+            "width": 546,
+            "height": 307.125
+          },
+          {
+            "src": "https://widgets.wp.com/likes/?ver=16.5#blog_id=217076149&post_id=51376&origin=bitcoinversus.tech&obj_id=217076149-51376-6b1da6f4bbe3a",
+            "width": 546,
+            "height": 55
+          }
+        ],
+        "tables": 0,
+        "start": 0.009119,
+        "end": 3.017626,
+        "player": "https://players.brightcove.net/4303072874001/3uJTrytG4C_default/index.html?videoId=1712350293639637154"
+      },
+      {
+        "id": 51371,
+        "width": 390,
+        "playback": true,
+        "http": 200,
+        "overflow": false,
+        "heading": "OSDCTC.028: First-Out Alarms — Reconstructing Incident Sequences From Event Logs",
+        "images": [
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/osdctc-026-asperitas-context.webp?resize=768%2C512&ssl=1",
+            "loaded": true
+          }
+        ],
+        "iframes": [
+          {
+            "src": "https://fast.wistia.net/embed/iframe/xcpahmyuee",
+            "width": 358,
+            "height": 201.375
+          }
+        ],
+        "tables": 0,
+        "start": 0.019346,
+        "end": 2.985097,
+        "player": "https://fast.wistia.net/embed/iframe/xcpahmyuee"
+      },
+      {
+        "id": 51371,
+        "width": 1200,
+        "playback": true,
+        "http": 200,
+        "overflow": false,
+        "heading": "OSDCTC.028: First-Out Alarms — Reconstructing Incident Sequences From Event Logs",
+        "images": [
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/osdctc-026-asperitas-context.webp?resize=1024%2C683&ssl=1",
+            "loaded": true
+          }
+        ],
+        "iframes": [
+          {
+            "src": "https://fast.wistia.net/embed/iframe/xcpahmyuee",
+            "width": 546,
+            "height": 307.125
+          },
+          {
+            "src": "https://widgets.wp.com/likes/?ver=16.5#blog_id=217076149&post_id=51371&origin=bitcoinversus.tech&obj_id=217076149-51371-6b1da6f47bc15",
+            "width": 546,
+            "height": 55
+          }
+        ],
+        "tables": 0,
+        "start": 0.017713,
+        "end": 2.983102,
+        "player": "https://fast.wistia.net/embed/iframe/xcpahmyuee"
+      },
+      {
+        "id": 51382,
+        "width": 390,
+        "playback": true,
+        "http": 200,
+        "overflow": false,
+        "heading": "OSFTC.028: I²C Arbitration Loss — Distinguishing Bus Contention From Communication Faults",
+        "images": [
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49825-photo-canonical.webp?resize=768%2C954&ssl=1",
+            "loaded": true
+          }
+        ],
+        "iframes": [
+          {
+            "src": "https://players.brightcove.net/3816841626001/d0PyGHVSu_default/index.html?videoId=6243124608001",
+            "width": 358,
+            "height": 201.375
+          }
+        ],
+        "tables": 0,
+        "start": 0.038908,
+        "end": 3.05445,
+        "player": "https://players.brightcove.net/3816841626001/d0PyGHVSu_default/index.html?videoId=6243124608001"
+      },
+      {
+        "id": 51382,
+        "width": 1200,
+        "playback": true,
+        "http": 200,
+        "overflow": false,
+        "heading": "OSFTC.028: I²C Arbitration Loss — Distinguishing Bus Contention From Communication Faults",
+        "images": [
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49825-photo-canonical.webp?w=781&ssl=1",
+            "loaded": true
+          }
+        ],
+        "iframes": [
+          {
+            "src": "https://players.brightcove.net/3816841626001/d0PyGHVSu_default/index.html?videoId=6243124608001",
+            "width": 546,
+            "height": 307.125
+          }
+        ],
+        "tables": 0,
+        "start": 0.041313,
+        "end": 3.051889,
+        "player": "https://players.brightcove.net/3816841626001/d0PyGHVSu_default/index.html?videoId=6243124608001"
+      },
+      {
+        "id": 51373,
+        "width": 390,
+        "playback": true,
+        "http": 200,
+        "overflow": false,
+        "heading": "OSDCEC.027: Hydronic Valve Authority — Pressure Drop and Cooling Control",
+        "images": [
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49822-photo-canonical.webp?w=600&ssl=1",
+            "loaded": true
+          }
+        ],
+        "iframes": [
+          {
+            "src": "https://playout.3qsdn.com/embed/b01d8108-4088-493f-801b-5e7ec70ab00b",
+            "width": 358,
+            "height": 201.375
+          }
+        ],
+        "tables": 0,
+        "start": 0.007552,
+        "end": 2.974537,
+        "player": "https://playout.3qsdn.com/embed/b01d8108-4088-493f-801b-5e7ec70ab00b"
+      },
+      {
+        "id": 51373,
+        "width": 1200,
+        "playback": true,
+        "http": 200,
+        "overflow": false,
+        "heading": "OSDCEC.027: Hydronic Valve Authority — Pressure Drop and Cooling Control",
+        "images": [
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49822-photo-canonical.webp?w=600&ssl=1",
+            "loaded": true
+          }
+        ],
+        "iframes": [
+          {
+            "src": "https://playout.3qsdn.com/embed/b01d8108-4088-493f-801b-5e7ec70ab00b",
+            "width": 546,
+            "height": 307.125
+          }
+        ],
+        "tables": 0,
+        "start": 0.007816,
+        "end": 2.974403,
+        "player": "https://playout.3qsdn.com/embed/b01d8108-4088-493f-801b-5e7ec70ab00b"
+      }
+    ],
+    "fixtureRun": 49018871909,
+    "fixturePlayback": "10/10",
+    "assetRun": 49018956932,
+    "assets": [
+      {
+        "id": 51373,
+        "kind": "photo",
+        "size": [
+          600,
+          970
+        ],
+        "format": "WEBP",
+        "matches": [],
+        "sha256": "066c8580d3522e1621323a6fd5b12892e73492e571d85a6c35b56a4a1b4044e5"
+      },
+      {
+        "id": 51376,
+        "kind": "photo",
+        "size": [
+          1200,
+          970
+        ],
+        "format": "WEBP",
+        "matches": [],
+        "sha256": "4b8368cc74d41b1aabb65cbdeaab5d1efa004afaf34b8241d5a6c4e2b5ebd944"
+      },
+      {
+        "id": 51379,
+        "kind": "cover",
+        "size": [
+          1200,
+          630
+        ],
+        "format": "WEBP",
+        "matches": [],
+        "sha256": "2e71eea9184f1d81f2377e862a0eb82dbf8b8fad26660d01a600ba5073ab0575"
+      },
+      {
+        "id": 51371,
+        "kind": "cover",
+        "size": [
+          1200,
+          630
+        ],
+        "format": "WEBP",
+        "matches": [],
+        "sha256": "d7904eb5fe4a8c8ff26df5bbe9634e1e0a8fd713592fb5d6337b08e34d091908"
+      },
+      {
+        "id": 51376,
+        "kind": "cover",
+        "size": [
+          1200,
+          630
+        ],
+        "format": "WEBP",
+        "matches": [],
+        "sha256": "b68aa50e427078fcede6fd64d9234b66768da8d35f0d4e4317033cf647441b49"
+      },
+      {
+        "id": 51382,
+        "kind": "photo",
+        "size": [
+          781,
+          970
+        ],
+        "format": "WEBP",
+        "matches": [],
+        "sha256": "f6bd565b6f576a5c2525096b234b812a5c2acc88fdff5b74e49f05b54e2b1df9"
+      },
+      {
+        "id": 51379,
+        "kind": "photo",
+        "size": [
+          1200,
+          800
+        ],
+        "format": "WEBP",
+        "matches": [],
+        "sha256": "3a26f7c92ed61ddc9c7238387bbc1096940bf8cbc69d5666a8e5d5e6ddd2bfb1"
+      },
+      {
+        "id": 51382,
+        "kind": "cover",
+        "size": [
+          1200,
+          630
+        ],
+        "format": "WEBP",
+        "matches": [],
+        "sha256": "7057626466ca9480f014fa8976e41afa684e3b05686ebcaa778ad06544652146"
+      },
+      {
+        "id": 51371,
+        "kind": "photo",
+        "size": [
+          1200,
+          800
+        ],
+        "format": "WEBP",
+        "matches": [],
+        "sha256": "6c87ed6b66f3c8245188b300002534528da827c897b16d9fed55ade7007fe6a4"
+      },
+      {
+        "id": 51373,
+        "kind": "cover",
+        "size": [
+          1200,
+          630
+        ],
+        "format": "WEBP",
+        "matches": [],
+        "sha256": "1046e84e1286b16fa8b3ab57c492f5e8207aeee7d105b9eaef160808be727499"
+      }
+    ],
+    "links": [
+      {
+        "id": 51371,
+        "url": "https://bitcoinversus.tech/2026/12/12/osdctc-027-alarm-deadband-persistence-chatter/",
+        "http": 200
+      },
+      {
+        "id": 51371,
+        "url": "https://bitcoinversus.tech/2026/12/08/osdctc-025-leak-detection-wet-alarms-sensor-faults/",
+        "http": 200
+      },
+      {
+        "id": 51371,
+        "url": "https://bitcoinversus.tech/2026/12/03/osdctc-024-differential-pressure-scaling-cdu-bms/",
+        "http": 200
+      },
+      {
+        "id": 51373,
+        "url": "https://bitcoinversus.tech/2026/12/12/osdcec-026-chilled-water-low-delta-t-flow-load/",
+        "http": 200
+      },
+      {
+        "id": 51371,
+        "url": "https://bitcoinversus.tech/2026/12/12/osdctc-026-telemetry-freshness-heartbeats-quality-flags/",
+        "http": 200
+      },
+      {
+        "id": 51371,
+        "url": "https://bitcoinversus.tech/2026/11/28/osdctc-023-cdu-pump-cavitation-trapped-air-diagnostics/",
+        "http": 200
+      },
+      {
+        "id": 51373,
+        "url": "https://bitcoinversus.tech/2026/12/10/osdcec-024-air-filter-pressure-drop-same-flow-baselines-fan-energy/",
+        "http": 200
+      },
+      {
+        "id": 51373,
+        "url": "https://bitcoinversus.tech/2026/12/12/osdcec-025-cooling-coil-approach-temperature-sensor-validation/",
+        "http": 200
+      },
+      {
+        "id": 51373,
+        "url": "https://bitcoinversus.tech/2026/12/10/osdcec-022-chilled-water-differential-pressure-reset-valve-demand/",
+        "http": 200
+      },
+      {
+        "id": 51376,
+        "url": "https://bitcoinversus.tech/2026/12/12/osfotc-026-otdr-dead-zones-event-detection-loss-measurement-and-pulse-width/",
+        "http": 200
+      },
+      {
+        "id": 51376,
+        "url": "https://bitcoinversus.tech/2026/12/11/osfotc-025-optical-loss-reference-methods-measurement-boundaries/",
+        "http": 200
+      },
+      {
+        "id": 51382,
+        "url": "https://bitcoinversus.tech/2026/12/12/osftc-027-i2c-clock-stretching-diagnostics-timeouts/",
+        "http": 200
+      },
+      {
+        "id": 51373,
+        "url": "https://bitcoinversus.tech/2026/11/28/osdcec-019-heat-exchanger-approach-lmtd-thermal-capacity/",
+        "http": 200
+      },
+      {
+        "id": 51379,
+        "url": "https://bitcoinversus.tech/2026/12/12/osfoec-023-polarization-dependent-loss-power-extremes/",
+        "http": 200
+      },
+      {
+        "id": 51376,
+        "url": "https://bitcoinversus.tech/2026/12/12/osfotc-028-otdr-ghost-events-multiple-reflections/",
+        "http": 200
+      },
+      {
+        "id": 51379,
+        "url": "https://bitcoinversus.tech/2026/12/08/osfoec-021-residual-chromatic-dispersion-mixed-spans-compensation/",
+        "http": 200
+      },
+      {
+        "id": 51376,
+        "url": "https://bitcoinversus.tech/2026/12/12/osfotc-027-otdr-launch-receive-fibers-end-connections/",
+        "http": 200
+      },
+      {
+        "id": 51376,
+        "url": "https://bitcoinversus.tech/2026/12/10/osfotc-021-bidirectional-otdr-event-loss-apparent-gainers/",
+        "http": 200
+      },
+      {
+        "id": 51379,
+        "url": "https://bitcoinversus.tech/2026/12/12/osfoec-022-statistical-pmd-mixed-span-rss-budget/",
+        "http": 200
+      },
+      {
+        "id": 51382,
+        "url": "https://bitcoinversus.tech/2026/12/12/osftc-026-mcu-reset-cause-flags-capture-clear-boot-evidence/",
+        "http": 200
+      },
+      {
+        "id": 51379,
+        "url": "https://bitcoinversus.tech/2026/11/28/osfoec-019-polarization-maintaining-fiber-birefringence-beat-length-per/",
+        "http": 200
+      },
+      {
+        "id": 51379,
+        "url": "https://bitcoinversus.tech/2026/10/13/osfoec-010-optical-performance-monitoring-telemetry/",
+        "http": 200
+      },
+      {
+        "id": 51382,
+        "url": "https://bitcoinversus.tech/2026/12/02/osftc-021-mcu-timer-input-capture-frequency-pulse-width-counter-rollover/",
+        "http": 200
+      },
+      {
+        "id": 51382,
+        "url": "https://bitcoinversus.tech/2026/11/07/osftc-016-mcu-clock-source-diagnostics-oscillators-pll-clock-failure/",
+        "http": 200
+      },
+      {
+        "id": 51382,
+        "url": "https://bitcoinversus.tech/2026/11/01/osftc-015-brownout-reset-diagnostics-embedded-firmware/",
+        "http": 200
+      }
+    ],
+    "watermarkRun": 49019038116,
+    "watermark": [
+      {
+        "id": 51373,
+        "kind": "photo",
+        "score": 0.9678542017936707,
+        "box": [
+          16,
+          905,
+          180,
+          60
+        ],
+        "second": 0.7759597897529602,
+        "secondBox": [
+          457,
+          109,
+          72,
+          24
+        ],
+        "blackFraction": 0.8450925925925926,
+        "bottomLeft": true,
+        "sha256": "066c8580d3522e1621323a6fd5b12892e73492e571d85a6c35b56a4a1b4044e5"
+      },
+      {
+        "id": 51371,
+        "kind": "cover",
+        "score": 0.9733203053474426,
+        "box": [
+          16,
+          554,
+          180,
+          60
+        ],
+        "second": 0.5263118147850037,
+        "secondBox": [
+          238,
+          536,
+          120,
+          40
+        ],
+        "blackFraction": 0.845925925925926,
+        "bottomLeft": true,
+        "sha256": "d7904eb5fe4a8c8ff26df5bbe9634e1e0a8fd713592fb5d6337b08e34d091908"
+      },
+      {
+        "id": 51373,
+        "kind": "cover",
+        "score": 0.9771314859390259,
+        "box": [
+          18,
+          532,
+          240,
+          80
+        ],
+        "second": 0.48261237144470215,
+        "secondBox": [
+          4,
+          457,
+          72,
+          24
+        ],
+        "blackFraction": 0.8566666666666667,
+        "bottomLeft": true,
+        "sha256": "1046e84e1286b16fa8b3ab57c492f5e8207aeee7d105b9eaef160808be727499"
+      },
+      {
+        "id": 51371,
+        "kind": "photo",
+        "score": 0.9813421368598938,
+        "box": [
+          0,
+          704,
+          288,
+          96
+        ],
+        "second": 0.7168169021606445,
+        "secondBox": [
+          467,
+          65,
+          76,
+          25
+        ],
+        "blackFraction": 0.8596643518518519,
+        "bottomLeft": true,
+        "sha256": "6c87ed6b66f3c8245188b300002534528da827c897b16d9fed55ade7007fe6a4"
+      },
+      {
+        "id": 51376,
+        "kind": "cover",
+        "score": 0.97328120470047,
+        "box": [
+          16,
+          554,
+          180,
+          60
+        ],
+        "second": 0.6451283693313599,
+        "secondBox": [
+          771,
+          540,
+          72,
+          24
+        ],
+        "blackFraction": 0.8457407407407408,
+        "bottomLeft": true,
+        "sha256": "b68aa50e427078fcede6fd64d9234b66768da8d35f0d4e4317033cf647441b49"
+      },
+      {
+        "id": 51379,
+        "kind": "cover",
+        "score": 0.9729366302490234,
+        "box": [
+          16,
+          554,
+          180,
+          60
+        ],
+        "second": 0.2848459780216217,
+        "secondBox": [
+          805,
+          58,
+          128,
+          43
+        ],
+        "blackFraction": 0.8448148148148148,
+        "bottomLeft": true,
+        "sha256": "2e71eea9184f1d81f2377e862a0eb82dbf8b8fad26660d01a600ba5073ab0575"
+      },
+      {
+        "id": 51379,
+        "kind": "photo",
+        "score": 0.9715232253074646,
+        "box": [
+          12,
+          728,
+          180,
+          60
+        ],
+        "second": 0.6472962498664856,
+        "secondBox": [
+          558,
+          715,
+          72,
+          24
+        ],
+        "blackFraction": 0.8446296296296296,
+        "bottomLeft": true,
+        "sha256": "3a26f7c92ed61ddc9c7238387bbc1096940bf8cbc69d5666a8e5d5e6ddd2bfb1"
+      },
+      {
+        "id": 51376,
+        "kind": "photo",
+        "score": 0.9679281711578369,
+        "box": [
+          16,
+          905,
+          180,
+          60
+        ],
+        "second": 0.6075226664543152,
+        "secondBox": [
+          460,
+          892,
+          72,
+          24
+        ],
+        "blackFraction": 0.8452777777777778,
+        "bottomLeft": true,
+        "sha256": "4b8368cc74d41b1aabb65cbdeaab5d1efa004afaf34b8241d5a6c4e2b5ebd944"
+      },
+      {
+        "id": 51382,
+        "kind": "cover",
+        "score": 0.9727905988693237,
+        "box": [
+          16,
+          554,
+          180,
+          60
+        ],
+        "second": 0.61529541015625,
+        "secondBox": [
+          502,
+          422,
+          72,
+          24
+        ],
+        "blackFraction": 0.8453703703703703,
+        "bottomLeft": true,
+        "sha256": "7057626466ca9480f014fa8976e41afa684e3b05686ebcaa778ad06544652146"
+      },
+      {
+        "id": 51382,
+        "kind": "photo",
+        "score": 0.9677155613899231,
+        "box": [
+          16,
+          905,
+          180,
+          60
+        ],
+        "second": 0.7215551137924194,
+        "secondBox": [
+          326,
+          294,
+          72,
+          24
+        ],
+        "blackFraction": 0.845462962962963,
+        "bottomLeft": true,
+        "sha256": "f6bd565b6f576a5c2525096b234b812a5c2acc88fdff5b74e49f05b54e2b1df9"
+      }
+    ],
+    "limitations": [
+      "Watermark template correlation 0.9677–0.9814 at bottom-left; no comparably strong second match; not bitwise identical and not independently human visually inspected",
+      "Playback advanced with muted sound; English-language publisher evidence, not independent listening",
+      "Exact archived v15.2 full prompt not found, applied current user rules",
+      "Supplemental lessons, not directional sequence; preserve formal directional positions"
+    ]
+  }
+}
