@@ -100,18 +100,19 @@
   "qa": {
     "publication": "PUBLISHED — EXCEPTIONS OPEN",
     "wordpress_readback": "Both posts confirmed publish with original post IDs and featured_media 50749 and 50753.",
-    "public_accessibility": "Both public articles returned HTTP 200 in independent browser at 390 and 1280 pixels.",
+    "public_accessibility": "Both public articles verified HTTP 200 with independent Chromium on 390 and 1280px viewports in final run.",
     "authorized_exceptions": [
       "Visual single-watermark inspection",
       "Actual embedded video playback and English audio verification",
       "Mobile and desktop rendering"
     ],
     "other_open_checks": [
-      "50724 replacement native video playback retest",
-      "Full visual review (including different-size watermark duplicates), and 50720 independent language confirmation"
+      "No human visual inspection of full rendered page or differently scaled watermark duplicates; same-size template scan passed.",
+      "NASA video spoken language not independently listened to; DOE English transcript available.",
+      "Native social interaction on Axiom not tested; prior Reddit oEmbed returned HTTP 200."
     ],
     "user_authorization": "Publish drafts #50720 and #50724 now with the explicitly disclosed functional QA exceptions. Independently verify public accessibility, synchronize all three repositories and update LieTracker.",
-    "rotation": "Not advanced because independent public verification remains incomplete.",
+    "rotation": "Random supplemental batch; no sequential cursor assigned. No eligible sequential cursor to advance.",
     "retest": {
       "date": "2026-12-12",
       "post_50720": {
@@ -161,9 +162,41 @@
         "replacement_url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Wireless_Charging_for_Electric_Vehicles.webm",
         "english_transcript": "https://commons.wikimedia.org/wiki/TimedText:Wireless_Charging_for_Electric_Vehicles.webm.en.srt",
         "replacement_retest_run": 48984455760,
-        "replacement_retest_status": "pending"
+        "replacement_retest_status": "passed both viewport playback, audio decoding and four links"
       },
-      "rotation": "Original draft batch specifies random supplemental selections; no sequential cursor assigned. Do not mutate unrelated cursors."
+      "rotation": "Original draft batch specifies random supplemental selections; no sequential cursor assigned. Do not mutate unrelated cursors.",
+      "final": {
+        "run": 48984455760,
+        "job": 150664598696,
+        "status": "completed success",
+        "both_posts": {
+          "http": [
+            200,
+            200
+          ],
+          "viewports": [
+            390,
+            1280
+          ],
+          "horizontal_overflow": false,
+          "retained_images_loaded": true,
+          "internal_links_per_post": [
+            200,
+            200,
+            200,
+            200
+          ],
+          "canonical_exact": true,
+          "template_matches_per_retained_asset": 1,
+          "playback": true,
+          "audio_decoding": true
+        },
+        "limitations": [
+          "No human visual inspection of full rendered page or differently scaled watermark duplicates; same-size template scan passed.",
+          "NASA video spoken language not independently listened to; DOE English transcript available.",
+          "Native social interaction on Axiom not tested; prior Reddit oEmbed returned HTTP 200."
+        ]
+      }
     }
   }
 }
