@@ -1,0 +1,5 @@
+# GODLAW — Sports video sources (2026-12-12)
+
+Effective immediately and across future Content Engineer versions, the mandatory X.com-only highlight requirement applies to NFL coverage only. NFL stories, rankings and recaps use native, relevant X.com highlights rather than YouTube highlights. NBA, WNBA, MLB, college football (CFB), and every other sport may use relevant YouTube or native X.com video embeds. Prefer official league, team, athlete or reputable sports publisher sources. Each ranked player requires a distinct relevant video in that player's section. Preserve coherent distribution, italicized contextual captions, no LinkedIn embeds, and actual in-article playback verification at desktop and mobile widths. This rule supersedes the prior universal sports X-only requirement; all other editorial GODLAWS remain in force.
+
+Applied to published post #51231: Russell Westbrook official NBA video p16BhBlmrQw and Jason Kidd official NBA video Qb4D9yEy41o. WordPress readback confirms two YouTube iframes and five native X widgets; actual playback of the two new videos remains unverified.
