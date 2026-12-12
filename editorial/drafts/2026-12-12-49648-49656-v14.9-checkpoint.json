@@ -1,0 +1,430 @@
+{
+  "date": "2026-12-12",
+  "status": "draft checkpoint; no published archive or cursor advancement",
+  "standard": "v14.9 requested; v14.7 master and v14.9 multimedia placement GODLAW recovered",
+  "qa": {
+    "coverRun": 48965438879,
+    "photo2Run": 48965715120,
+    "playbackRun": 48965985040,
+    "watermarkAsset": 34354,
+    "watermarkSHA256": "2bcd079133f8132731679e12769a855759e117be268fb8e6153f7ee888827248",
+    "renderedVisualsInspected": 15,
+    "smartChart": "100 format names reviewed; no tables or chart selected; worked examples are hypothetical, not field data",
+    "runtime": "Java 21, Go 1.23.2, GNU comm 9.7 passed assertions; Ruby syntax only; illustrative OTDR inequalities checked; native Chef convergence and physical OTDR untested",
+    "open": "Hosted hash/link/oEmbed and actual playback workflow still running as of checkpoint; responsive public page not yet applicable, release not authorized with exceptions; all photographs inherited from previously credited source assets; some reused across earlier batches; exact v14.9 full master not recovered."
+  },
+  "posts": [
+    {
+      "id": 49648,
+      "slug": "",
+      "status": "draft",
+      "link": "https://bitcoinversus.tech/?p=49648",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "featured_media": 49714,
+      "meta": {
+        "advanced_seo_description": "CompletableFuture thenCombine — Joining Independent Results and Handling Failures. Learn the concepts through a practical example and exercise.",
+        "jetpack_seo_html_title": "OSJava.018: CompletableFuture thenCombine — Joining Independent Results and Handling Failures",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSJava.018: CompletableFuture thenCombine — Joining Independent Results and Handling Failures — Technical lesson. #Java #Concurrency #Programming #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": false,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSJava.018: CompletableFuture thenCombine — Joining Independent Results and Handling Failures",
+      "content": "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objective</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong>Prerequisites:</strong> Basic Java generics, lambdas and exception handling; a JDK with JShell.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>Combine two independently obtained results without blocking the thread that constructs the dependency. Recognize what happens when either stage fails and distinguish combining results from starting asynchronous work. Imagine an inventory service retrieving a rack identifier and an optic count from separate sources. The report requires both values, but neither lookup logically depends on the other.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The workstation photograph supplies context for developing and testing Java services; it does not depict the fictional rack inventory.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">How the dependency works</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>A future is a handle to a result, not necessarily a running thread. An executor schedules tasks; a completion stage represents a dependency on a result.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49715,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49648-photo-v149.webp\" alt=\"Code photograph (contextual photograph)\" class=\"wp-image-49715\"/><figcaption class=\"wp-element-caption\"><em>Code photograph — Martin Vorel, CC BY-SA 4.0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osjavascript009-code-photo.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:paragraph -->\n<p>A CompletableFuture represents a result that may become available later. The thenCombine method takes a second CompletionStage and a two-argument function. The function runs only after both stages complete normally. It produces a new future whose type is determined by the function's return value. The original stages retain their individual results and can have other dependents. A non-Async continuation can execute in a completing thread; do not assume that it has a dedicated worker.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The following video provides further context for the concept before the worked example.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=xpjvY45Hbyg\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=xpjvY45Hbyg\n</div><figcaption class=\"wp-element-caption\"><em>Geekific explains CompletableFuture composition and exception handling, including combining futures from 5:55. <a href=\"https://www.youtube.com/watch?v=xpjvY45Hbyg\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Apply the definitions to the independent exercise below; use the supplied example rather than production data.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Runnable example</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>A local Java development workstation is appropriate for the deterministic practice example.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49730,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49648-photo2-v149.webp\" alt=\"Desktop workstation (contextual photograph)\" class=\"wp-image-49730\"/><figcaption class=\"wp-element-caption\"><em>Desktop workstation — Nenad Stojković, CC BY 2.0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/47552-desktop-source-photo.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by/2.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:paragraph -->\n<p>The following JShell example deliberately uses manually completed futures. This makes completion order observable without relying on thread scheduling or external services.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">import java.util.concurrent.CompletableFuture;</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">var rack = new CompletableFuture&lt;String&gt;();</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">var count = new CompletableFuture&lt;Integer&gt;();</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">var report = rack.thenCombine(count, (r, n) -&gt; r + \": \" + n);</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">rack.complete(\"R12\");</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">System.out.println(report.isDone());</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">count.complete(24);</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">System.out.println(report.join());</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The following tutorial extends the example to asynchronously initiated tasks. Keep the distinction between starting a task and registering a dependent stage.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>For a complementary explanation, review the tutorial alongside the exercise.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=js6YPbb4cQk\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=js6YPbb4cQk\n</div><figcaption class=\"wp-element-caption\"><em>IT Bulls explains starting asynchronous operations, combining results and handling exceptions. <a href=\"https://www.youtube.com/watch?v=js6YPbb4cQk\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Compare the tutorial with the documented behavior and expected outcomes in the lesson.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Expected output</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>The first printed value is false, and the second is R12: 24. Completing the rack stage alone cannot satisfy the dependency. Calling join before the count stage completes would block the caller. This demonstration builds the dependency graph but does not start an independent computation; supplyAsync is one way to start work when an appropriate executor is available.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Failure and resource boundaries</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>If one stage completes exceptionally, the combined computation completes exceptionally rather than providing a partial report. The combination function can itself throw an exception. Handle failures explicitly, and avoid converting missing inventory into a fabricated zero. Non-async callbacks should remain short; for blocking work, choose an explicitly managed executor and appropriate timeout policy. Cancellation of the combined future is not a promise to interrupt the source tasks.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Practice and answer</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Reverse the order of the two complete calls. Does the final output change? No, the combination still receives the rack value first and count second, according to the receiver and argument positions. Next, replace the count completion with completeExceptionally(new IllegalStateException(\"offline\")). The report will complete exceptionally and join will throw a CompletionException. In production, inspect the cause and decide whether to retry, degrade explicitly, or fail the request.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Before using this pattern with production services, establish who owns each executor and how long callers may wait. Test successful completion in both orders, exceptional completion, and a combination function that throws. A test that depends on a fixed delay can pass on one machine and fail on another; deterministic completion is preferable for unit tests.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Developers also discuss the difference between independent execution and composing already-started tasks.</p><!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/java/comments/1l5omfb\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/java/comments/1l5omfb\n</div><figcaption class=\"wp-element-caption\"><em>Practitioner discussion of CompletableFuture and virtual threads, including joining independent operations. <a href=\"https://www.reddit.com/r/java/comments/1l5omfb\">Open original</a>.</em></figcaption></figure><!-- /wp:embed -->\n<!-- wp:paragraph --><p>Distinguish opinions about thread models from the API contract; verify behavior with the official Java reference.</p><!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Further study</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Official reference: <a href=\"https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html\">Oracle CompletableFuture API</a>. Related lessons: <a href=\"https://bitcoinversus.tech/2026/12/11/osjava-017-map-computeifabsent-lazy-initialization-collection-grouping/\">Map computeIfAbsent</a> · <a href=\"https://bitcoinversus.tech/2026/12/11/osjava-016-optional-map-flatmap-lazy-defaults/\">Optional</a> · <a href=\"https://bitcoinversus.tech/2026/12/11/osjava-015-comparator-chaining-primary-keys-tie-breakers/\">Comparator chaining</a> · <a href=\"https://bitcoinversus.tech/2026/12/11/osdotnet-010-linked-cancellation-tokens-caller-deadlines/\">Linked cancellation</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Cover photograph: Programming workspace — Preply.com Images, CC BY 2.0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/44836-context-photo-1.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by/2.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></p>\n<!-- /wp:paragraph -->",
+      "excerpt": "CompletableFuture thenCombine — Joining Independent Results and Handling Failures. Technical concepts, practical examples and explained answers.",
+      "placement": [
+        {
+          "kind": "image",
+          "heading": "How the dependency works",
+          "asset": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49648-photo-v149.webp",
+          "before": "A future is a handle to a result, not necessarily a running thread. An executor schedules tasks; a completion stage represents a dependency on a result.",
+          "after": "A CompletableFuture represents a result that may become available later. The thenCombine method takes a second CompletionStage and a two-argument function. The function runs only after both stages complete normally. It p"
+        },
+        {
+          "kind": "embed",
+          "heading": "How the dependency works",
+          "asset": "https://www.youtube.com/watch?v=xpjvY45Hbyg",
+          "before": "The following video provides further context for the concept before the worked example.",
+          "after": "Apply the definitions to the independent exercise below; use the supplied example rather than production data."
+        },
+        {
+          "kind": "image",
+          "heading": "Runnable example",
+          "asset": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49648-photo2-v149.webp",
+          "before": "A local Java development workstation is appropriate for the deterministic practice example.",
+          "after": "The following JShell example deliberately uses manually completed futures. This makes completion order observable without relying on thread scheduling or external services."
+        },
+        {
+          "kind": "embed",
+          "heading": "Runnable example",
+          "asset": "https://www.youtube.com/watch?v=js6YPbb4cQk",
+          "before": "For a complementary explanation, review the tutorial alongside the exercise.",
+          "after": "Compare the tutorial with the documented behavior and expected outcomes in the lesson."
+        },
+        {
+          "kind": "embed",
+          "heading": "Practice and answer",
+          "asset": "https://www.reddit.com/r/java/comments/1l5omfb",
+          "before": "Developers also discuss the difference between independent execution and composing already-started tasks.",
+          "after": "Distinguish opinions about thread models from the API contract; verify behavior with the official Java reference."
+        }
+      ]
+    },
+    {
+      "id": 49650,
+      "slug": "",
+      "status": "draft",
+      "link": "https://bitcoinversus.tech/?p=49650",
+      "categories": [
+        44329,
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 49716,
+      "meta": {
+        "advanced_seo_description": "context.AfterFunc — Cancellation Callbacks and Stop Semantics. Learn the concepts through a practical example and exercise.",
+        "jetpack_seo_html_title": "OSGo.014: context.AfterFunc — Cancellation Callbacks and Stop Semantics",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSGo.014: context.AfterFunc — Cancellation Callbacks and Stop Semantics — Technical lesson. #Golang #Go #Concurrency #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": false,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSGo.014: context.AfterFunc — Cancellation Callbacks and Stop Semantics",
+      "content": "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objective</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong>Prerequisites:</strong> Go 1.21 or newer; goroutines, channels and basic functions.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>Register a cancellation callback with context.AfterFunc, understand the returned stop function, and coordinate callback completion explicitly. In a network service, an operation may own a temporary resource that must be released when the request is canceled. A cancellation callback can connect that event to cleanup without polling.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A development workstation is a suitable environment for testing cancellation behavior before deploying a network service.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Cancellation is an event, not a join</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>A context carries cancellation and deadlines. A goroutine is an independently scheduled Go execution unit; a channel provides communication and synchronization.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49717,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49650-photo-v149.webp\" alt=\"Mac Studio workstation (contextual photograph)\" class=\"wp-image-49717\"/><figcaption class=\"wp-element-caption\"><em>Mac Studio workstation — AzureSaturn, CC0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/mac-studio-azuresaturn-cc0.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:paragraph -->\n<p>Go 1.21 introduced context.AfterFunc. It arranges for a function to run in its own goroutine after a context becomes done. If the context is already done, the function is scheduled immediately. The returned stop function reports whether it prevented the callback from starting. A false result does not tell the caller that the callback has finished. It could already be running, finished, or previously stopped.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The following video provides further context for the concept before the worked example.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=2cxmJUJ2Ge0\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=2cxmJUJ2Ge0\n</div><figcaption class=\"wp-element-caption\"><em>A Go context tutorial covers cancellation and introduces AfterFunc at 24:50. <a href=\"https://www.youtube.com/watch?v=2cxmJUJ2Ge0\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Apply the definitions to the independent exercise below; use the supplied example rather than production data.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Runnable example</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Network-facing services need explicit cancellation and cleanup boundaries; the routers illustrate the setting.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49731,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49650-photo2-v149.webp\" alt=\"Core routers (contextual photograph)\" class=\"wp-image-49731\"/><figcaption class=\"wp-element-caption\"><em>Core routers — Patrick Finnegan, CC BY 2.0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/45455-network-core-routers.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by/2.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:paragraph -->\n<p>Save the following complete program as main.go. The unbuffered channel is closed by the callback and lets the main goroutine observe completion without an arbitrary sleep.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">package main\n\nimport (\n    \"context\"\n    \"fmt\"\n)\n\nfunc main() {\n    ctx, cancel := context.WithCancel(context.Background())\n    done := make(chan struct{})\n    stop := context.AfterFunc(ctx, func() {\n        fmt.Println(\"cleanup\")\n        close(done)\n    })\n    cancel()\n    &lt;-done\n    fmt.Println(stop())\n}</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">go run main.go</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>For a complementary explanation, review the tutorial alongside the exercise.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=TBZ-m9h4Ymo\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=TBZ-m9h4Ymo\n</div><figcaption class=\"wp-element-caption\"><em>Go Byte introduces cancellation and deadlines for request-scoped work. <a href=\"https://www.youtube.com/watch?v=TBZ-m9h4Ymo\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Compare the tutorial with the documented behavior and expected outcomes in the lesson.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Expected output</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>The program prints cleanup followed by false. Receiving from the closed channel ensures the callback reached its completion signal before main calls stop. The false value means stopping the callback is no longer possible. If stop were called before cancellation and returned true, the callback would not run; waiting on done in that case would deadlock.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Watch the context overview before extending the program to a request with a deadline. The callback mechanism remains the same when a deadline, rather than an explicit cancellation call, ends the context.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Operational implications</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>A successful request may no longer need its cleanup callback. Call stop when the association is no longer useful, but separately manage ownership of any resource that must be released regardless of cancellation. If another path can close the same resource, use an appropriate synchronization or idempotent cleanup mechanism. Avoid data races on callback state and never assume cancel waits for arbitrary goroutines. Context cancellation communicates a request to stop work, not an unconditional termination guarantee.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Practice and answer</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Create a second context and register a callback that closes another channel. Stop the callback before canceling the context. The first stop call should return true; a subsequent stop returns false. Cancel the context afterward, but do not block waiting for the stopped callback. A nonblocking select can check the channel without hanging. This distinction is essential when designing shutdown paths: preventing work, requesting cancellation and observing completion are three different events.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A useful test harness should record callback completion separately from the request outcome. If cleanup takes substantial time, give it its own lifecycle and avoid relying on the canceled request context to perform work that requires a live context. The choice depends on ownership, not simply whether the callback exists.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Consider the community discussion in relation to the official reference, rather than treating it as a normative specification.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/golang/comments/1rhzdxd/what_cancelled_my_go_context/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/golang/comments/1rhzdxd/what_cancelled_my_go_context/\n</div><figcaption class=\"wp-element-caption\"><em>A Go practitioner discusses recording cancellation causes; a cancellation callback is not a substitute for tracing the reason. <a href=\"https://www.reddit.com/r/golang/comments/1rhzdxd/what_cancelled_my_go_context/\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Use the authoritative documentation to verify the applicable behavior.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Further study</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Official reference: <a href=\"https://pkg.go.dev/context#AfterFunc\">Go context package documentation</a>. Related lessons: <a href=\"https://bitcoinversus.tech/2026/12/11/osgo-013-sync-oncevalue-lazy-initialization-concurrent-callers/\">OnceValue</a> · <a href=\"https://bitcoinversus.tech/2026/12/11/osgo-012-errors-join-multiple-failure-causes/\">errors.Join</a> · <a href=\"https://bitcoinversus.tech/2026/12/08/osgo-011-error-wrapping-errors-is-as/\">Error wrapping</a> · <a href=\"https://bitcoinversus.tech/2026/12/11/osdotnet-010-linked-cancellation-tokens-caller-deadlines/\">Cancellation tokens</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Cover photograph: Networked servers — Derrick Coetzee, CC0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osgo009-nersc-rack.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></p>\n<!-- /wp:paragraph -->",
+      "excerpt": "context.AfterFunc — Cancellation Callbacks and Stop Semantics. Technical concepts, practical examples and explained answers.",
+      "placement": [
+        {
+          "kind": "image",
+          "heading": "Cancellation is an event, not a join",
+          "asset": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49650-photo-v149.webp",
+          "before": "A context carries cancellation and deadlines. A goroutine is an independently scheduled Go execution unit; a channel provides communication and synchronization.",
+          "after": "Go 1.21 introduced context.AfterFunc. It arranges for a function to run in its own goroutine after a context becomes done. If the context is already done, the function is scheduled immediately. The returned stop function"
+        },
+        {
+          "kind": "embed",
+          "heading": "Cancellation is an event, not a join",
+          "asset": "https://www.youtube.com/watch?v=2cxmJUJ2Ge0",
+          "before": "The following video provides further context for the concept before the worked example.",
+          "after": "Apply the definitions to the independent exercise below; use the supplied example rather than production data."
+        },
+        {
+          "kind": "image",
+          "heading": "Runnable example",
+          "asset": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49650-photo2-v149.webp",
+          "before": "Network-facing services need explicit cancellation and cleanup boundaries; the routers illustrate the setting.",
+          "after": "Save the following complete program as main.go. The unbuffered channel is closed by the callback and lets the main goroutine observe completion without an arbitrary sleep."
+        },
+        {
+          "kind": "embed",
+          "heading": "Runnable example",
+          "asset": "https://www.youtube.com/watch?v=TBZ-m9h4Ymo",
+          "before": "For a complementary explanation, review the tutorial alongside the exercise.",
+          "after": "Compare the tutorial with the documented behavior and expected outcomes in the lesson."
+        },
+        {
+          "kind": "embed",
+          "heading": "Practice and answer",
+          "asset": "https://www.reddit.com/r/golang/comments/1rhzdxd/what_cancelled_my_go_context/",
+          "before": "Consider the community discussion in relation to the official reference, rather than treating it as a normative specification.",
+          "after": "Use the authoritative documentation to verify the applicable behavior."
+        }
+      ]
+    },
+    {
+      "id": 49652,
+      "slug": "",
+      "status": "draft",
+      "link": "https://bitcoinversus.tech/?p=49652",
+      "categories": [
+        44329,
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 49718,
+      "meta": {
+        "advanced_seo_description": "Sensitive Resources — Reducing Secret Exposure in Convergence Logs. Learn the concepts through a practical example and exercise.",
+        "jetpack_seo_html_title": "OSChefInfra.010: Sensitive Resources — Reducing Secret Exposure in Convergence Logs",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSChefInfra.010: Sensitive Resources — Reducing Secret Exposure in Convergence Logs — Technical lesson. #ChefInfra #DevOps #Automation #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": false,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSChefInfra.010: Sensitive Resources — Reducing Secret Exposure in Convergence Logs",
+      "content": "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objective</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong>Prerequisites:</strong> Basic Chef recipes, Ruby syntax and Linux permissions; an isolated test node.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>Use the Chef Infra sensitive resource property to reduce accidental disclosure of resource data in convergence logs, while understanding why log suppression is not encryption or access control. A configuration management system frequently writes files containing operational settings. Some settings are confidential and should not appear in ordinary convergence reports.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A technician's workstation illustrates the setting for reviewing configuration changes before deploying them to managed systems.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">The common resource property</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Convergence means bringing a managed resource into its declared desired state. Idempotence means repeat execution should not require additional changes when that state is already satisfied.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49719,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49652-photo-v149.webp\" alt=\"Technician with laptop (contextual photograph)\" class=\"wp-image-49719\"/><figcaption class=\"wp-element-caption\"><em>Technician with laptop — Derrick Coetzee, CC0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ossql011-nersc-technician-coetzee.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:paragraph -->\n<p>Chef Infra resources support a common Boolean property named sensitive. Set it to true when the resource handles data that should not be logged by Chef Infra Client. The property changes reporting behavior; it does not transform plaintext into ciphertext. It also does not automatically protect a value logged separately by custom code, child processes, external services or other parts of a deployment pipeline.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The following video provides further context for the concept before the worked example.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=_pUdL4w9E7k\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=_pUdL4w9E7k\n</div><figcaption class=\"wp-element-caption\"><em>Chef's overview describes infrastructure automation and convergence; the sensitive flag is documented in the linked reference. <a href=\"https://www.youtube.com/watch?v=_pUdL4w9E7k\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Apply the definitions to the independent exercise below; use the supplied example rather than production data.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Disposable laboratory recipe</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Configuration management of racks requires controls for credentials and permissions; the photograph is contextual.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49732,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49652-photo2-v149.webp\" alt=\"Server and network rack (contextual photograph)\" class=\"wp-image-49732\"/><figcaption class=\"wp-element-caption\"><em>Server and network rack — Jan Prucha, CC BY-SA 3.0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/cardano-node-infrastructure-reference-server-rack.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:paragraph -->\n<p>Use an isolated test node and an existing local account. Create a private laboratory directory owned by that account and set CHEF_LAB_DIR to its absolute path in the Chef process environment. The example deliberately writes a synthetic value, never a real credential. The target file is restricted to its owner with Unix mode 0600. In a real cookbook, obtain credentials from a separately approved secret management system rather than hardcoding them.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">file ::File.join(ENV.fetch('CHEF_LAB_DIR'), 'chef-sensitive-lab.conf') do\n  content \"demo_token=TRAINING_ONLY\\n\"\n  mode '0600'\n  sensitive true\n  action :create\nend</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>For a complementary explanation, review the tutorial alongside the exercise.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=T66PB-Kn0kE\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=T66PB-Kn0kE\n</div><figcaption class=\"wp-element-caption\"><em>Lance Albertson introduces Test Kitchen and InSpec for isolated cookbook tests. <a href=\"https://www.youtube.com/watch?v=T66PB-Kn0kE\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Compare the tutorial with the documented behavior and expected outcomes in the lesson.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Expected behavior</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>When evaluated in a compatible Chef Infra environment, the file resource converges to the desired content and permission mode. Sensitive resource data should not be printed in the ordinary resource report. A subsequent run with the same desired state should not require a content change. The file remains readable by authorized users, and anyone with sufficient privileges may still access it. Use a disposable directory and verify that the target path is controlled by the test user.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The broader Chef convergence model helps explain why protecting resource reporting matters, even when a recipe does not make a change on every run.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">What the flag cannot solve</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Do not place production tokens in a Git repository, recipe literals, command arguments, screenshots or shared test fixtures. Consider file ownership, permission inheritance, backups, logs collected by external agents, retention and rotation. Treat debugging and exception-handling paths as potential leakage locations. Test output with synthetic marker values before trusting a cookbook to process real confidential information. Where practical, avoid creating plaintext secret files altogether.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Practice and answer</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Identify three separate controls in the example: sensitive reduces Chef log exposure, mode restricts filesystem permissions, and the synthetic value avoids handling a genuine credential. If a recipe explicitly prints the value with a separate logging statement, does sensitive automatically redact that message? No. Remove the explicit logging operation and audit surrounding components. Clean up the disposable lab file using the same controlled Chef resource or an approved test-node cleanup procedure.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>For a controlled test, create an owner-only directory before convergence and place the demonstration file inside it. Compare the log output with a synthetic marker while keeping the test isolated. Inspect the resulting permissions separately from log suppression, because these are independent controls.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Consider the community discussion in relation to the official reference, rather than treating it as a normative specification.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/devops/comments/iu9di3\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/devops/comments/iu9di3\n</div><figcaption class=\"wp-element-caption\"><em>A community discussion of Chef and infrastructure management; consult the official resource reference for secret-handling behavior. <a href=\"https://www.reddit.com/r/devops/comments/iu9di3\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Use the authoritative documentation to verify the applicable behavior.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Further study</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Official reference: <a href=\"https://docs.chef.io/client/19/resources/common_functionality/\">Chef common resource functionality</a>. Related lessons: <a href=\"https://bitcoinversus.tech/2026/12/11/oschefinfra-009-resource-retries-transient-failures-bounded-attempts/\">Resource retries</a> · <a href=\"https://bitcoinversus.tech/2026/12/11/oschefinfra-008-why-run-preview-convergence-proposed-changes/\">Why-run mode</a> · <a href=\"https://bitcoinversus.tech/2026/12/07/oschefinfra-007-resource-guards-idempotence-drift/\">Resource guards</a> · <a href=\"https://bitcoinversus.tech/2026/12/05/oschefinfra-006-chef-custom-resources-properties-unified-mode/\">Custom resources</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Cover photograph: Xeon workstation — Notdjey, CC BY 2.0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/notdjey-xeon-workstation-2019.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by/2.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></p>\n<!-- /wp:paragraph -->",
+      "excerpt": "Sensitive Resources — Reducing Secret Exposure in Convergence Logs. Technical concepts, practical examples and explained answers.",
+      "placement": [
+        {
+          "kind": "image",
+          "heading": "The common resource property",
+          "asset": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49652-photo-v149.webp",
+          "before": "Convergence means bringing a managed resource into its declared desired state. Idempotence means repeat execution should not require additional changes when that state is already satisfied.",
+          "after": "Chef Infra resources support a common Boolean property named sensitive. Set it to true when the resource handles data that should not be logged by Chef Infra Client. The property changes reporting behavior; it does not t"
+        },
+        {
+          "kind": "embed",
+          "heading": "The common resource property",
+          "asset": "https://www.youtube.com/watch?v=_pUdL4w9E7k",
+          "before": "The following video provides further context for the concept before the worked example.",
+          "after": "Apply the definitions to the independent exercise below; use the supplied example rather than production data."
+        },
+        {
+          "kind": "image",
+          "heading": "Disposable laboratory recipe",
+          "asset": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49652-photo2-v149.webp",
+          "before": "Configuration management of racks requires controls for credentials and permissions; the photograph is contextual.",
+          "after": "Use an isolated test node and an existing local account. Create a private laboratory directory owned by that account and set CHEF_LAB_DIR to its absolute path in the Chef process environment. The example deliberately wri"
+        },
+        {
+          "kind": "embed",
+          "heading": "Disposable laboratory recipe",
+          "asset": "https://www.youtube.com/watch?v=T66PB-Kn0kE",
+          "before": "For a complementary explanation, review the tutorial alongside the exercise.",
+          "after": "Compare the tutorial with the documented behavior and expected outcomes in the lesson."
+        },
+        {
+          "kind": "embed",
+          "heading": "Practice and answer",
+          "asset": "https://www.reddit.com/r/devops/comments/iu9di3",
+          "before": "Consider the community discussion in relation to the official reference, rather than treating it as a normative specification.",
+          "after": "Use the authoritative documentation to verify the applicable behavior."
+        }
+      ]
+    },
+    {
+      "id": 49654,
+      "slug": "",
+      "status": "draft",
+      "link": "https://bitcoinversus.tech/?p=49654",
+      "categories": [
+        2509703,
+        6
+      ],
+      "featured_media": 49720,
+      "meta": {
+        "advanced_seo_description": "OTDR Dead Zones — Event Detection, Loss Measurement and Pulse Width. Learn the concepts through a practical example and exercise.",
+        "jetpack_seo_html_title": "OSFOTC.026: OTDR Dead Zones — Event Detection, Loss Measurement and Pulse Width",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "OSFOTC.026: OTDR Dead Zones — Event Detection, Loss Measurement and Pulse Width — Technical lesson. #FiberOptics #OTDR #DataCenters #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": false,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSFOTC.026: OTDR Dead Zones — Event Detection, Loss Measurement and Pulse Width",
+      "content": "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objective</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong>Prerequisites:</strong> Basic optical loss in decibels, connector types and optical safety.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>Distinguish an OTDR event dead zone from an attenuation dead zone, choose a pulse-width setting appropriate for closely spaced events, and explain why identifying a connector does not necessarily mean its loss can be measured accurately. These distinctions matter in short data center links and longer outside-plant installations.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Optical distribution frames can contain closely spaced connection points. The photograph illustrates the installation context, not a measured OTDR trace.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Two different measurement limits</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Backscatter is the small fraction of light returned toward the instrument along the fiber. Reflectance is returned light from a discrete event; attenuation describes optical power loss.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49721,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49654-photo-v149.webp\" alt=\"Optical distribution frame (contextual photograph)\" class=\"wp-image-49721\"/><figcaption class=\"wp-element-caption\"><em>Optical distribution frame — Adamantios, CC BY-SA 3.0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/optical-distribution-frame-adamantios-2007.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:paragraph -->\n<p>An optical time-domain reflectometer launches optical pulses and measures returned light against time. A strong reflection can saturate the receiver and temporarily obscure the backscatter trace. The event dead zone describes the separation needed to distinguish another reflective event under specified test conditions. The attenuation dead zone describes the distance needed before the backscatter has recovered sufficiently for reliable loss measurement. Instrument specifications depend on test conditions including reflectance, pulse width and receiver design.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The following video provides further context for the concept before the worked example.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=xyCvZw1EVaw\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=xyCvZw1EVaw\n</div><figcaption class=\"wp-element-caption\"><em>EXFO demonstrates OTDR setup. Consult the manufacturer's specifications for event and attenuation dead-zone values. <a href=\"https://www.youtube.com/watch?v=xyCvZw1EVaw\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Apply the definitions to the independent exercise below; use the supplied example rather than production data.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Illustrative interpretation</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Network equipment is a common destination of fiber links; the pictured router is not an OTDR or a measured test trace.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49733,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49654-photo2-v149.webp\" alt=\"Cisco router (contextual photograph)\" class=\"wp-image-49733\"/><figcaption class=\"wp-element-caption\"><em>Cisco router — Maraguache, CC BY-SA 4.0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osntc054-cisco-router-maraguache.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:paragraph -->\n<p>Suppose a hypothetical instrument configuration has a 3 m event dead zone and a 12 m attenuation dead zone under the stated test conditions. A second reflective connector 6 m beyond a strong reflection may be distinguishable as a separate event, while its individual loss may not be reliably measurable. An event 15 m away is outside both example distances, although trace noise, event strength and setup still determine whether a valid reading is possible. These figures are training assumptions, not a product specification or measured field result.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The following manufacturer's setup video provides practical context for adjusting instrument settings and collecting a trace.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>For a complementary explanation, review the tutorial alongside the exercise.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=mOfFXDRnObs\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=mOfFXDRnObs\n</div><figcaption class=\"wp-element-caption\"><em>FOA Lecture 18 explains OTDR setup for practical fiber measurements. <a href=\"https://www.youtube.com/watch?v=mOfFXDRnObs\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Compare the tutorial with the documented behavior and expected outcomes in the lesson.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Pulse width and practical testing</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>A shorter pulse generally improves spatial resolution but supplies less returned signal for distant events. A longer pulse can improve reach while obscuring nearby features. Start with suitable launch and receive cords and a pulse setting that reaches the far end with acceptable signal quality. For close events, try a narrower pulse and additional averaging, then compare with a longer-pulse trace if needed. Preserve both traces rather than replacing inconvenient results. Follow the instrument manufacturer's procedures and the applicable test plan.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Field safety and acceptance</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Never look into a fiber or connector to determine whether it is active. Confirm optical safety and service status through the approved procedure, use compatible equipment, and follow authorization requirements before disconnecting live links. A merged OTDR event is not proof that there is only one physical connector. If accurate end-to-end insertion loss is required, use the specified optical loss test method rather than inventing individual losses from unresolved events. Read the <a href=\"https://www.thefoa.org/tech/ref/testing/OTDR/OTDR.html\">FOA technical guide</a> for additional OTDR setup principles.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Practice and answer</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Using the illustrative 3 m and 12 m limits, consider reflective events at separations of 2 m, 8 m and 20 m. At 2 m, distinguishing separate events is not assured. At 8 m, detection may be possible but accurate individual loss is not assured. At 20 m, both example limits are exceeded, so measurement is more plausible subject to signal quality and instrument specifications. Document the chosen pulse width and any unresolved events in the test record.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Record the wavelength, range, pulse width, averaging time and launch cord configuration with each trace. Comparing results without those settings can lead to a misleading apparent change in a connector or splice. When the trace cannot resolve individual events, record that limitation explicitly.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Consider the community discussion in relation to the official reference, rather than treating it as a normative specification.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/FiberOptics/comments/1m8lsll\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/FiberOptics/comments/1m8lsll\n</div><figcaption class=\"wp-element-caption\"><em>Technicians discuss how closely spaced fiber events can be merged by an OTDR. Field anecdotes do not replace manufacturer specifications. <a href=\"https://www.reddit.com/r/FiberOptics/comments/1m8lsll\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Use the authoritative documentation to verify the applicable behavior.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Further study</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Official reference: <a href=\"https://www.exfo.com/en/resources/glossary/optical-time-domain-reflectometer-otdr/\">EXFO OTDR glossary</a>. Related lessons: <a href=\"https://bitcoinversus.tech/2026/12/11/osfotc-025-optical-loss-reference-methods-measurement-boundaries/\">Loss reference methods</a> · <a href=\"https://bitcoinversus.tech/2026/12/11/osfotc-024-optical-loss-acceptance-margins-measurement-uncertainty/\">Acceptance margins</a> · <a href=\"https://bitcoinversus.tech/2026/12/11/osfotc-023-reference-test-cord-verification-substitution-repeatability/\">Test cord verification</a> · <a href=\"https://bitcoinversus.tech/2026/12/10/osfotc-021-bidirectional-otdr-event-loss-apparent-gainers/\">Bidirectional event loss</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Cover photograph: Optical patch panel — Fabienne Serriere, CC BY-SA 3.0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ams-ix-fiber-patch-panel-fabienne-serriere.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></p>\n<!-- /wp:paragraph -->",
+      "excerpt": "OTDR Dead Zones — Event Detection, Loss Measurement and Pulse Width. Technical concepts, practical examples and explained answers.",
+      "placement": [
+        {
+          "kind": "image",
+          "heading": "Two different measurement limits",
+          "asset": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49654-photo-v149.webp",
+          "before": "Backscatter is the small fraction of light returned toward the instrument along the fiber. Reflectance is returned light from a discrete event; attenuation describes optical power loss.",
+          "after": "An optical time-domain reflectometer launches optical pulses and measures returned light against time. A strong reflection can saturate the receiver and temporarily obscure the backscatter trace. The event dead zone desc"
+        },
+        {
+          "kind": "embed",
+          "heading": "Two different measurement limits",
+          "asset": "https://www.youtube.com/watch?v=xyCvZw1EVaw",
+          "before": "The following video provides further context for the concept before the worked example.",
+          "after": "Apply the definitions to the independent exercise below; use the supplied example rather than production data."
+        },
+        {
+          "kind": "image",
+          "heading": "Illustrative interpretation",
+          "asset": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49654-photo2-v149.webp",
+          "before": "Network equipment is a common destination of fiber links; the pictured router is not an OTDR or a measured test trace.",
+          "after": "Suppose a hypothetical instrument configuration has a 3 m event dead zone and a 12 m attenuation dead zone under the stated test conditions. A second reflective connector 6 m beyond a strong reflection may be distinguish"
+        },
+        {
+          "kind": "embed",
+          "heading": "Illustrative interpretation",
+          "asset": "https://www.youtube.com/watch?v=mOfFXDRnObs",
+          "before": "For a complementary explanation, review the tutorial alongside the exercise.",
+          "after": "Compare the tutorial with the documented behavior and expected outcomes in the lesson."
+        },
+        {
+          "kind": "embed",
+          "heading": "Practice and answer",
+          "asset": "https://www.reddit.com/r/FiberOptics/comments/1m8lsll",
+          "before": "Consider the community discussion in relation to the official reference, rather than treating it as a normative specification.",
+          "after": "Use the authoritative documentation to verify the applicable behavior."
+        }
+      ]
+    },
+    {
+      "id": 49656,
+      "slug": "",
+      "status": "draft",
+      "link": "https://bitcoinversus.tech/?p=49656",
+      "categories": [
+        44329,
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 49722,
+      "meta": {
+        "advanced_seo_description": "comm — Compare Sorted Inventories and Identify Missing Records. Learn the concepts through a practical example and exercise.",
+        "jetpack_seo_html_title": "Linux Command #79: comm — Compare Sorted Inventories and Identify Missing Records",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "Linux Command #79: comm — Compare Sorted Inventories and Identify Missing Records — Technical lesson. #Linux #GNU #SysAdmin #BitcoinVersusTech",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": false,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "Linux Command #79: comm — Compare Sorted Inventories and Identify Missing Records",
+      "content": "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objective</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong>Prerequisites:</strong> GNU coreutils, shell redirection, text files and basic sorting.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>Use comm to compare two sorted text inventories and identify missing, unexpected and matching entries. An infrastructure technician might compare an approved rack inventory with a list collected during an audit. The command works on complete lines, not individual columns or arbitrary spreadsheet fields.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A keyboard and terminal session are sufficient to perform the inventory comparison without accessing a production device.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Three output columns</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>A locale controls text collation, or sorting order. In a set comparison, a unique entry belongs to only one set, while the intersection contains entries in both.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49723,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49656-photo-v149.webp\" alt=\"Laptop keyboard (contextual photograph)\" class=\"wp-image-49723\"/><figcaption class=\"wp-element-caption\"><em>Laptop keyboard — Sa’Adat-E-Zubaire, CC0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/windows059-hp-probook-keyboard.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:paragraph -->\n<p>By default, comm reports lines unique to the first file, lines unique to the second file, and lines appearing in both. Tabs separate the output columns. Options -1, -2 and -3 suppress the corresponding columns. If both input files represent sets, sort them using the same locale and remove duplicates first. Repeated lines can otherwise affect comparison results. This is a text comparison, not a device discovery or validation utility.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The following video provides further context for the concept before the worked example.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=0pvRERj-kjs\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=0pvRERj-kjs\n</div><figcaption class=\"wp-element-caption\"><em>Chandrashekar Babu demonstrates comm with sorted inventories and explains unique and common lines. <a href=\"https://www.youtube.com/watch?v=0pvRERj-kjs\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Apply the definitions to the independent exercise below; use the supplied example rather than production data.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Hands-on laboratory</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>A terminal on an ordinary workstation can compare fictional records without touching live equipment.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49734,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49656-photo2-v149.webp\" alt=\"Laptop code (contextual photograph)\" class=\"wp-image-49734\"/><figcaption class=\"wp-element-caption\"><em>Laptop code — Negative Space, CC0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/47227-programming-original.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:paragraph -->\n<p>Run these commands in a new, disposable working directory. The two input files contain fictional rack names. Using the C locale for each command ensures the sorting and comparison rules agree.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">printf '%s\\n' rack-01 rack-02 rack-03 &gt; expected.txt</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">printf '%s\\n' rack-01 rack-03 rack-04 &gt; observed.txt</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">LC_ALL=C sort -u expected.txt &gt; expected.sorted</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">LC_ALL=C sort -u observed.txt &gt; observed.sorted</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">LC_ALL=C comm --check-order -23 expected.sorted observed.sorted</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>For a complementary explanation, review the tutorial alongside the exercise.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=eRDbueg4mn0\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=eRDbueg4mn0\n</div><figcaption class=\"wp-element-caption\"><em>The file-comparison tutorial contrasts diff, cmp and comm; the comm segment starts at 0:54. <a href=\"https://www.youtube.com/watch?v=eRDbueg4mn0\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Compare the tutorial with the documented behavior and expected outcomes in the lesson.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Expected output</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>The command prints rack-02. Suppressing columns two and three leaves the entries unique to the first inventory, which in this laboratory means expected but not observed. To identify unexpected observed entries, suppress columns one and three instead.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">LC_ALL=C comm --check-order -13 expected.sorted observed.sorted</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">LC_ALL=C comm --check-order -12 expected.sorted observed.sorted</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Interpretation</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>The first of these two commands prints rack-04. The second prints rack-01 and rack-03 on separate lines. An inventory mismatch is a reason to investigate, not proof of missing hardware: the collection process might have failed, identifiers may use inconsistent capitalization, or a change may not have been recorded. Check the source data before taking action.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The tutorial provides another example of comparing two sorted text lists. The same principles apply to package inventories and configuration records.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Failure modes and practice</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>The GNU --check-order option treats out-of-order input as an error. Do not use partial output after an ordering error; check the exit status and correct the input first. When comparing exact identifiers, whitespace and capitalization may be significant, so do not silently normalize them without a documented policy. If expected.sorted and observed.sorted contain identical entries, comm -23 and comm -13 produce no output, while comm -12 prints every matching line. Practice adding rack-05 to the observed input, re-sorting, and confirming that it appears in the unexpected list.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Remember that a sorted file can still contain invalid identifiers. Validate the format of each source independently and decide whether duplicates are meaningful before applying sort -u. If duplicate entries represent multiple physical devices, preserve the original list and investigate the repetitions rather than discarding evidence.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Consider the community discussion in relation to the official reference, rather than treating it as a normative specification.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://bsky.app/profile/distrowatch.mastodon.social.ap.brid.gy/post/3mvkoryw22cb2\",\"type\":\"rich\",\"providerNameSlug\":\"bluesky\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-bluesky wp-block-embed-bluesky\"><div class=\"wp-block-embed__wrapper\">\nhttps://bsky.app/profile/distrowatch.mastodon.social.ap.brid.gy/post/3mvkoryw22cb2\n</div><figcaption class=\"wp-element-caption\"><em>DistroWatch shares GNU coreutils release information; consult the manual for exact comm behavior. <a href=\"https://bsky.app/profile/distrowatch.mastodon.social.ap.brid.gy/post/3mvkoryw22cb2\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Use the authoritative documentation to verify the applicable behavior.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Further study</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Official reference: <a href=\"https://manpages.debian.org/bookworm/coreutils/comm.1.en.html\">GNU comm manual via Debian</a>. Related lessons: <a href=\"https://bitcoinversus.tech/2026/12/11/linux-command-78-readlink-stored-symlink-targets-dangling-references/\">readlink</a> · <a href=\"https://bitcoinversus.tech/2026/12/11/linux-command-77-mktemp-secure-temporary-files-directories/\">mktemp</a> · <a href=\"https://bitcoinversus.tech/2026/12/11/linux-command-76-realpath-canonical-paths-symbolic-links/\">realpath</a> · <a href=\"https://bitcoinversus.tech/2026/12/08/linux-command-75-stat-inodes-hard-links-file-metadata/\">stat</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Cover photograph: Linux workstation — Kowalski7cc, CC0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ospython052-linux-laptop-kowalski7cc.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></p>\n<!-- /wp:paragraph -->",
+      "excerpt": "comm — Compare Sorted Inventories and Identify Missing Records. Technical concepts, practical examples and explained answers.",
+      "placement": [
+        {
+          "kind": "image",
+          "heading": "Three output columns",
+          "asset": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49656-photo-v149.webp",
+          "before": "A locale controls text collation, or sorting order. In a set comparison, a unique entry belongs to only one set, while the intersection contains entries in both.",
+          "after": "By default, comm reports lines unique to the first file, lines unique to the second file, and lines appearing in both. Tabs separate the output columns. Options -1, -2 and -3 suppress the corresponding columns. If both i"
+        },
+        {
+          "kind": "embed",
+          "heading": "Three output columns",
+          "asset": "https://www.youtube.com/watch?v=0pvRERj-kjs",
+          "before": "The following video provides further context for the concept before the worked example.",
+          "after": "Apply the definitions to the independent exercise below; use the supplied example rather than production data."
+        },
+        {
+          "kind": "image",
+          "heading": "Hands-on laboratory",
+          "asset": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49656-photo2-v149.webp",
+          "before": "A terminal on an ordinary workstation can compare fictional records without touching live equipment.",
+          "after": "Run these commands in a new, disposable working directory. The two input files contain fictional rack names. Using the C locale for each command ensures the sorting and comparison rules agree."
+        },
+        {
+          "kind": "embed",
+          "heading": "Hands-on laboratory",
+          "asset": "https://www.youtube.com/watch?v=eRDbueg4mn0",
+          "before": "For a complementary explanation, review the tutorial alongside the exercise.",
+          "after": "Compare the tutorial with the documented behavior and expected outcomes in the lesson."
+        },
+        {
+          "kind": "embed",
+          "heading": "Failure modes and practice",
+          "asset": "https://bsky.app/profile/distrowatch.mastodon.social.ap.brid.gy/post/3mvkoryw22cb2",
+          "before": "Consider the community discussion in relation to the official reference, rather than treating it as a normative specification.",
+          "after": "Use the authoritative documentation to verify the applicable behavior."
+        }
+      ]
+    }
+  ]
+}
