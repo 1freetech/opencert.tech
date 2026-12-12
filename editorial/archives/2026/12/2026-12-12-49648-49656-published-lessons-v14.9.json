@@ -1,7 +1,7 @@
 {
   "date": "2026-12-12",
   "standard": "Content Engineer v14.9 FULL requested; functional exceptions explicitly authorized by user",
-  "status": "Published and separately signed-out server verified",
+  "status": "Published with explicitly authorized exceptions; signed-out server and responsive geometry verified",
   "qa": [
     {
       "id": 49648,
@@ -447,5 +447,571 @@
       "content": "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objective</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong>Prerequisites:</strong> GNU coreutils, shell redirection, text files and basic sorting.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>Use comm to compare two sorted text inventories and identify missing, unexpected and matching entries. An infrastructure technician might compare an approved rack inventory with a list collected during an audit. The command works on complete lines, not individual columns or arbitrary spreadsheet fields.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A keyboard and terminal session are sufficient to perform the inventory comparison without accessing a production device.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Three output columns</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>A locale controls text collation, or sorting order. In a set comparison, a unique entry belongs to only one set, while the intersection contains entries in both.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49723,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49656-photo-v149.webp\" alt=\"Laptop keyboard (contextual photograph)\" class=\"wp-image-49723\"/><figcaption class=\"wp-element-caption\"><em>Laptop keyboard — Sa’Adat-E-Zubaire, CC0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/windows059-hp-probook-keyboard.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:paragraph -->\n<p>By default, comm reports lines unique to the first file, lines unique to the second file, and lines appearing in both. Tabs separate the output columns. Options -1, -2 and -3 suppress the corresponding columns. If both input files represent sets, sort them using the same locale and remove duplicates first. Repeated lines can otherwise affect comparison results. This is a text comparison, not a device discovery or validation utility.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The following video provides further context for the concept before the worked example.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=0pvRERj-kjs\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=0pvRERj-kjs\n</div><figcaption class=\"wp-element-caption\"><em>Chandrashekar Babu demonstrates comm with sorted inventories and explains unique and common lines. <a href=\"https://www.youtube.com/watch?v=0pvRERj-kjs\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Apply the definitions to the independent exercise below; use the supplied example rather than production data.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Hands-on laboratory</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>A terminal on an ordinary workstation can compare fictional records without touching live equipment.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49734,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49656-photo2-v149.webp\" alt=\"Laptop code (contextual photograph)\" class=\"wp-image-49734\"/><figcaption class=\"wp-element-caption\"><em>Laptop code — Negative Space, CC0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/47227-programming-original.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:paragraph -->\n<p>Run these commands in a new, disposable working directory. The two input files contain fictional rack names. Using the C locale for each command ensures the sorting and comparison rules agree.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">printf '%s\\n' rack-01 rack-02 rack-03 &gt; expected.txt</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">printf '%s\\n' rack-01 rack-03 rack-04 &gt; observed.txt</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">LC_ALL=C sort -u expected.txt &gt; expected.sorted</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">LC_ALL=C sort -u observed.txt &gt; observed.sorted</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">LC_ALL=C comm --check-order -23 expected.sorted observed.sorted</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>For a complementary explanation, review the tutorial alongside the exercise.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=eRDbueg4mn0\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=eRDbueg4mn0\n</div><figcaption class=\"wp-element-caption\"><em>The file-comparison tutorial contrasts diff, cmp and comm; the comm segment starts at 0:54. <a href=\"https://www.youtube.com/watch?v=eRDbueg4mn0\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Compare the tutorial with the documented behavior and expected outcomes in the lesson.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Expected output</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>The command prints rack-02. Suppressing columns two and three leaves the entries unique to the first inventory, which in this laboratory means expected but not observed. To identify unexpected observed entries, suppress columns one and three instead.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">LC_ALL=C comm --check-order -13 expected.sorted observed.sorted</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">LC_ALL=C comm --check-order -12 expected.sorted observed.sorted</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Interpretation</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>The first of these two commands prints rack-04. The second prints rack-01 and rack-03 on separate lines. An inventory mismatch is a reason to investigate, not proof of missing hardware: the collection process might have failed, identifiers may use inconsistent capitalization, or a change may not have been recorded. Check the source data before taking action.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The tutorial provides another example of comparing two sorted text lists. The same principles apply to package inventories and configuration records.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Failure modes and practice</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>The GNU --check-order option treats out-of-order input as an error. Do not use partial output after an ordering error; check the exit status and correct the input first. When comparing exact identifiers, whitespace and capitalization may be significant, so do not silently normalize them without a documented policy. If expected.sorted and observed.sorted contain identical entries, comm -23 and comm -13 produce no output, while comm -12 prints every matching line. Practice adding rack-05 to the observed input, re-sorting, and confirming that it appears in the unexpected list.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Remember that a sorted file can still contain invalid identifiers. Validate the format of each source independently and decide whether duplicates are meaningful before applying sort -u. If duplicate entries represent multiple physical devices, preserve the original list and investigate the repetitions rather than discarding evidence.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Consider the community discussion in relation to the official reference, rather than treating it as a normative specification.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://bsky.app/profile/distrowatch.mastodon.social.ap.brid.gy/post/3mvkoryw22cb2\",\"type\":\"rich\",\"providerNameSlug\":\"bluesky\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-bluesky wp-block-embed-bluesky\"><div class=\"wp-block-embed__wrapper\">\nhttps://bsky.app/profile/distrowatch.mastodon.social.ap.brid.gy/post/3mvkoryw22cb2\n</div><figcaption class=\"wp-element-caption\"><em>DistroWatch shares GNU coreutils release information; consult the manual for exact comm behavior. <a href=\"https://bsky.app/profile/distrowatch.mastodon.social.ap.brid.gy/post/3mvkoryw22cb2\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Use the authoritative documentation to verify the applicable behavior.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Further study</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Official reference: <a href=\"https://manpages.debian.org/bookworm/coreutils/comm.1.en.html\">GNU comm manual via Debian</a>. Related lessons: <a href=\"https://bitcoinversus.tech/2026/12/11/linux-command-78-readlink-stored-symlink-targets-dangling-references/\">readlink</a> · <a href=\"https://bitcoinversus.tech/2026/12/11/linux-command-77-mktemp-secure-temporary-files-directories/\">mktemp</a> · <a href=\"https://bitcoinversus.tech/2026/12/11/linux-command-76-realpath-canonical-paths-symbolic-links/\">realpath</a> · <a href=\"https://bitcoinversus.tech/2026/12/08/linux-command-75-stat-inodes-hard-links-file-metadata/\">stat</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Cover photograph: Linux workstation — Kowalski7cc, CC0, previously credited photograph. <a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ospython052-linux-laptop-kowalski7cc.jpg\">Source photograph</a> · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">License</a>. Resized and WebP encoded; publisher trademark excluded from photograph license. Context only.</em></p>\n<!-- /wp:paragraph -->",
       "excerpt": "comm — Compare Sorted Inventories and Identify Missing Records. Technical concepts, practical examples and explained answers."
     }
-  ]
+  ],
+  "browserQA": {
+    "run": 48971252870,
+    "job": 150622364910,
+    "public": [
+      {
+        "id": 49656,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/linux-command-79-comm-compare-sorted-inventories-and-identify-missing-records/",
+        "h1": "Linux Command #79: comm — Compare Sorted Inventories and Identify Missing Records",
+        "article": false,
+        "bodyTextLength": 0,
+        "permalinkMatch": true
+      },
+      {
+        "id": 49652,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/oschefinfra-010-sensitive-resources-reducing-secret-exposure-in-convergence-logs/",
+        "h1": "OSChefInfra.010: Sensitive Resources — Reducing Secret Exposure in Convergence Logs",
+        "article": false,
+        "bodyTextLength": 0,
+        "permalinkMatch": true
+      },
+      {
+        "id": 49654,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/osfotc-026-otdr-dead-zones-event-detection-loss-measurement-and-pulse-width/",
+        "h1": "OSFOTC.026: OTDR Dead Zones — Event Detection, Loss Measurement and Pulse Width",
+        "article": false,
+        "bodyTextLength": 0,
+        "permalinkMatch": true
+      },
+      {
+        "id": 49648,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/osjava-018-completablefuture-thencombine-joining-independent-results-and-handling-failures/",
+        "h1": "OSJava.018: CompletableFuture thenCombine — Joining Independent Results and Handling Failures",
+        "article": false,
+        "bodyTextLength": 0,
+        "permalinkMatch": true
+      },
+      {
+        "id": 49650,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/osgo-014-context-afterfunc-cancellation-callbacks-and-stop-semantics/",
+        "h1": "OSGo.014: context.AfterFunc — Cancellation Callbacks and Stop Semantics",
+        "article": false,
+        "bodyTextLength": 0,
+        "permalinkMatch": true
+      }
+    ],
+    "viewports": [
+      {
+        "id": 49648,
+        "viewport": 390,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/osjava-018-completablefuture-thencombine-joining-independent-results-and-handling-failures/",
+        "h1": "OSJava.018: CompletableFuture thenCombine — Joining Independent Results and Handling Failures",
+        "overflow": false,
+        "article": false,
+        "search": true,
+        "images": [
+          {
+            "src": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49648-cover-v149.webp",
+            "loaded": true,
+            "width": 374
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49648-photo-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 374
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49648-photo2-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 374
+          }
+        ],
+        "code": [
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          }
+        ],
+        "frames": [
+          "https://www.youtube.com/embed/xpjvY45Hbyg?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://www.youtube.com/embed/js6YPbb4cQk?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://embed.reddit.com/r/java/comments/1l5omfb/completablefuture_and_virtual_thread_discussion/?embed=true&ref_source=embed&ref=share&utm_medium=widgets&utm_source=embedv2&utm_term=23&utm_name=post_embed&embed_host_url=https%3A%2F%2Fbitcoinversus.tech%2F2026%2F12%2F12%2Fosjava-018-completablefuture-thencombine-joining-independent-results-and-handling-failures%2F",
+          "https://widgets.wp.com/likes/?ver=16.5#blog_id=217076149&post_id=49648&origin=bitcoinversus.tech&obj_id=217076149-49648-6b1d3624aca79",
+          "https://widgets.wp.com/likes/master.html?ver=20261212#ver=20261212",
+          "about:blank"
+        ]
+      },
+      {
+        "id": 49648,
+        "viewport": 1440,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/osjava-018-completablefuture-thencombine-joining-independent-results-and-handling-failures/",
+        "h1": "OSJava.018: CompletableFuture thenCombine — Joining Independent Results and Handling Failures",
+        "overflow": false,
+        "article": false,
+        "search": true,
+        "images": [
+          {
+            "src": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49648-cover-v149.webp",
+            "loaded": true,
+            "width": 406.40625
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49648-photo-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 400
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49648-photo2-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 400
+          }
+        ],
+        "code": [
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          }
+        ],
+        "frames": [
+          "https://www.youtube.com/embed/xpjvY45Hbyg?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://www.youtube.com/embed/js6YPbb4cQk?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://embed.reddit.com/r/java/comments/1l5omfb/completablefuture_and_virtual_thread_discussion/?embed=true&ref_source=embed&ref=share&utm_medium=widgets&utm_source=embedv2&utm_term=23&utm_name=post_embed&embed_host_url=https%3A%2F%2Fbitcoinversus.tech%2F2026%2F12%2F12%2Fosjava-018-completablefuture-thencombine-joining-independent-results-and-handling-failures%2F",
+          "https://widgets.wp.com/likes/?ver=16.5#blog_id=217076149&post_id=49648&origin=bitcoinversus.tech&obj_id=217076149-49648-6b1d3624aca79",
+          "https://widgets.wp.com/likes/master.html?ver=20261212#ver=20261212",
+          "about:blank"
+        ]
+      },
+      {
+        "id": 49650,
+        "viewport": 390,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/osgo-014-context-afterfunc-cancellation-callbacks-and-stop-semantics/",
+        "h1": "OSGo.014: context.AfterFunc — Cancellation Callbacks and Stop Semantics",
+        "overflow": false,
+        "article": false,
+        "search": true,
+        "images": [
+          {
+            "src": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49650-cover-v149.webp",
+            "loaded": true,
+            "width": 374
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49650-photo-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 374
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49650-photo2-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 374
+          }
+        ],
+        "code": [
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          }
+        ],
+        "frames": [
+          "https://www.youtube.com/embed/2cxmJUJ2Ge0?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://www.youtube.com/embed/TBZ-m9h4Ymo?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://embed.reddit.com/r/golang/comments/1rhzdxd/what_cancelled_my_go_context/?embed=true&ref_source=embed&ref=share&utm_medium=widgets&utm_source=embedv2&utm_term=23&utm_name=post_embed&embed_host_url=https%3A%2F%2Fbitcoinversus.tech%2F2026%2F12%2F12%2Fosgo-014-context-afterfunc-cancellation-callbacks-and-stop-semantics%2F",
+          "https://widgets.wp.com/likes/?ver=16.5#blog_id=217076149&post_id=49650&origin=bitcoinversus.tech&obj_id=217076149-49650-6b1d3627a1d3f",
+          "https://widgets.wp.com/likes/master.html?ver=20261212#ver=20261212",
+          "about:blank"
+        ]
+      },
+      {
+        "id": 49650,
+        "viewport": 1440,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/osgo-014-context-afterfunc-cancellation-callbacks-and-stop-semantics/",
+        "h1": "OSGo.014: context.AfterFunc — Cancellation Callbacks and Stop Semantics",
+        "overflow": false,
+        "article": false,
+        "search": true,
+        "images": [
+          {
+            "src": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49650-cover-v149.webp",
+            "loaded": true,
+            "width": 406.40625
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49650-photo-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 400
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49650-photo2-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 400
+          }
+        ],
+        "code": [
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          }
+        ],
+        "frames": [
+          "https://www.youtube.com/embed/2cxmJUJ2Ge0?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://www.youtube.com/embed/TBZ-m9h4Ymo?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://embed.reddit.com/r/golang/comments/1rhzdxd/what_cancelled_my_go_context/?embed=true&ref_source=embed&ref=share&utm_medium=widgets&utm_source=embedv2&utm_term=23&utm_name=post_embed&embed_host_url=https%3A%2F%2Fbitcoinversus.tech%2F2026%2F12%2F12%2Fosgo-014-context-afterfunc-cancellation-callbacks-and-stop-semantics%2F",
+          "https://widgets.wp.com/likes/?ver=16.5#blog_id=217076149&post_id=49650&origin=bitcoinversus.tech&obj_id=217076149-49650-6b1d3627a1d3f",
+          "https://widgets.wp.com/likes/master.html?ver=20261212#ver=20261212",
+          "about:blank"
+        ]
+      },
+      {
+        "id": 49652,
+        "viewport": 390,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/oschefinfra-010-sensitive-resources-reducing-secret-exposure-in-convergence-logs/",
+        "h1": "OSChefInfra.010: Sensitive Resources — Reducing Secret Exposure in Convergence Logs",
+        "overflow": false,
+        "article": false,
+        "search": true,
+        "images": [
+          {
+            "src": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49652-cover-v149.webp",
+            "loaded": true,
+            "width": 374
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49652-photo-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 374
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49652-photo2-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 374
+          }
+        ],
+        "code": [
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          }
+        ],
+        "frames": [
+          "https://www.youtube.com/embed/_pUdL4w9E7k?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://www.youtube.com/embed/T66PB-Kn0kE?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://embed.reddit.com/r/devops/comments/iu9di3/whats_the_point_of_chef/?embed=true&ref_source=embed&ref=share&utm_medium=widgets&utm_source=embedv2&utm_term=23&utm_name=post_embed&embed_host_url=https%3A%2F%2Fbitcoinversus.tech%2F2026%2F12%2F12%2Foschefinfra-010-sensitive-resources-reducing-secret-exposure-in-convergence-logs%2F",
+          "https://widgets.wp.com/likes/?ver=16.5#blog_id=217076149&post_id=49652&origin=bitcoinversus.tech&obj_id=217076149-49652-6b1d362827f81",
+          "https://widgets.wp.com/likes/master.html?ver=20261212#ver=20261212",
+          "about:blank"
+        ]
+      },
+      {
+        "id": 49652,
+        "viewport": 1440,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/oschefinfra-010-sensitive-resources-reducing-secret-exposure-in-convergence-logs/",
+        "h1": "OSChefInfra.010: Sensitive Resources — Reducing Secret Exposure in Convergence Logs",
+        "overflow": false,
+        "article": false,
+        "search": true,
+        "images": [
+          {
+            "src": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49652-cover-v149.webp",
+            "loaded": true,
+            "width": 406.40625
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49652-photo-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 400
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49652-photo2-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 400
+          }
+        ],
+        "code": [
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          }
+        ],
+        "frames": [
+          "https://www.youtube.com/embed/_pUdL4w9E7k?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://www.youtube.com/embed/T66PB-Kn0kE?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://embed.reddit.com/r/devops/comments/iu9di3/whats_the_point_of_chef/?embed=true&ref_source=embed&ref=share&utm_medium=widgets&utm_source=embedv2&utm_term=23&utm_name=post_embed&embed_host_url=https%3A%2F%2Fbitcoinversus.tech%2F2026%2F12%2F12%2Foschefinfra-010-sensitive-resources-reducing-secret-exposure-in-convergence-logs%2F",
+          "https://widgets.wp.com/likes/?ver=16.5#blog_id=217076149&post_id=49652&origin=bitcoinversus.tech&obj_id=217076149-49652-6b1d362827f81",
+          "https://widgets.wp.com/likes/master.html?ver=20261212#ver=20261212",
+          "about:blank"
+        ]
+      },
+      {
+        "id": 49654,
+        "viewport": 390,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/osfotc-026-otdr-dead-zones-event-detection-loss-measurement-and-pulse-width/",
+        "h1": "OSFOTC.026: OTDR Dead Zones — Event Detection, Loss Measurement and Pulse Width",
+        "overflow": false,
+        "article": false,
+        "search": true,
+        "images": [
+          {
+            "src": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49654-cover-v149.webp",
+            "loaded": true,
+            "width": 374
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49654-photo-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 374
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49654-photo2-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 374
+          }
+        ],
+        "code": [],
+        "frames": [
+          "https://www.youtube.com/embed/xyCvZw1EVaw?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://www.youtube.com/embed/mOfFXDRnObs?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://embed.reddit.com/r/FiberOptics/comments/1m8lsll/how_does_this_pos_afl_flexscan_otdr_work_thank/?embed=true&ref_source=embed&ref=share&utm_medium=widgets&utm_source=embedv2&utm_term=23&utm_name=post_embed&embed_host_url=https%3A%2F%2Fbitcoinversus.tech%2F2026%2F12%2F12%2Fosfotc-026-otdr-dead-zones-event-detection-loss-measurement-and-pulse-width%2F",
+          "https://widgets.wp.com/likes/?ver=16.5#blog_id=217076149&post_id=49654&origin=bitcoinversus.tech&obj_id=217076149-49654-6b1d362c95541",
+          "https://widgets.wp.com/likes/master.html?ver=20261212#ver=20261212",
+          "about:blank"
+        ]
+      },
+      {
+        "id": 49654,
+        "viewport": 1440,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/osfotc-026-otdr-dead-zones-event-detection-loss-measurement-and-pulse-width/",
+        "h1": "OSFOTC.026: OTDR Dead Zones — Event Detection, Loss Measurement and Pulse Width",
+        "overflow": false,
+        "article": false,
+        "search": true,
+        "images": [
+          {
+            "src": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49654-cover-v149.webp",
+            "loaded": true,
+            "width": 406.40625
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49654-photo-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 400
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49654-photo2-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 400
+          }
+        ],
+        "code": [],
+        "frames": [
+          "https://www.youtube.com/embed/xyCvZw1EVaw?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://www.youtube.com/embed/mOfFXDRnObs?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://embed.reddit.com/r/FiberOptics/comments/1m8lsll/how_does_this_pos_afl_flexscan_otdr_work_thank/?embed=true&ref_source=embed&ref=share&utm_medium=widgets&utm_source=embedv2&utm_term=23&utm_name=post_embed&embed_host_url=https%3A%2F%2Fbitcoinversus.tech%2F2026%2F12%2F12%2Fosfotc-026-otdr-dead-zones-event-detection-loss-measurement-and-pulse-width%2F",
+          "https://widgets.wp.com/likes/?ver=16.5#blog_id=217076149&post_id=49654&origin=bitcoinversus.tech&obj_id=217076149-49654-6b1d362c95541",
+          "https://widgets.wp.com/likes/master.html?ver=20261212#ver=20261212",
+          "about:blank"
+        ]
+      },
+      {
+        "id": 49656,
+        "viewport": 390,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/linux-command-79-comm-compare-sorted-inventories-and-identify-missing-records/",
+        "h1": "Linux Command #79: comm — Compare Sorted Inventories and Identify Missing Records",
+        "overflow": false,
+        "article": false,
+        "search": true,
+        "images": [
+          {
+            "src": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49656-cover-v149.webp",
+            "loaded": true,
+            "width": 374
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49656-photo-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 374
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49656-photo2-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 374
+          }
+        ],
+        "code": [
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          }
+        ],
+        "frames": [
+          "https://www.youtube.com/embed/0pvRERj-kjs?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://www.youtube.com/embed/eRDbueg4mn0?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://embed.bsky.app/embed/did:plc:ctxkiofmztugoinjuwcamn27/app.bsky.feed.post/3mvkoryw22cb2?id=8284401732803927&ref_url=https%253A%252F%252Fbitcoinversus.tech%252F2026%252F12%252F12%252Flinux-command-79-comm-compare-sorted-inventories-and-identify-missing-records%252F",
+          "https://widgets.wp.com/likes/?ver=16.5#blog_id=217076149&post_id=49656&origin=bitcoinversus.tech&obj_id=217076149-49656-6b1d362cd557e",
+          "https://widgets.wp.com/likes/master.html?ver=20261212#ver=20261212",
+          "about:blank"
+        ]
+      },
+      {
+        "id": 49656,
+        "viewport": 1440,
+        "http": 200,
+        "url": "https://bitcoinversus.tech/2026/12/12/linux-command-79-comm-compare-sorted-inventories-and-identify-missing-records/",
+        "h1": "Linux Command #79: comm — Compare Sorted Inventories and Identify Missing Records",
+        "overflow": false,
+        "article": false,
+        "search": true,
+        "images": [
+          {
+            "src": "https://bitcoinversus.tech/wp-content/uploads/2026/12/49656-cover-v149.webp",
+            "loaded": true,
+            "width": 406.40625
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49656-photo-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 400
+          },
+          {
+            "src": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/49656-photo2-v149.webp?resize=1200%2C800&ssl=1",
+            "loaded": true,
+            "width": 400
+          }
+        ],
+        "code": [
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          },
+          {
+            "wrap": "pre-wrap",
+            "overflow": false
+          }
+        ],
+        "frames": [
+          "https://www.youtube.com/embed/0pvRERj-kjs?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://www.youtube.com/embed/eRDbueg4mn0?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://embed.bsky.app/embed/did:plc:ctxkiofmztugoinjuwcamn27/app.bsky.feed.post/3mvkoryw22cb2?id=6941072132739838&ref_url=https%253A%252F%252Fbitcoinversus.tech%252F2026%252F12%252F12%252Flinux-command-79-comm-compare-sorted-inventories-and-identify-missing-records%252F",
+          "https://widgets.wp.com/likes/?ver=16.5#blog_id=217076149&post_id=49656&origin=bitcoinversus.tech&obj_id=217076149-49656-6b1d362cd557e",
+          "https://widgets.wp.com/likes/master.html?ver=20261212#ver=20261212",
+          "about:blank"
+        ]
+      }
+    ],
+    "summary": "5 signed-out HTTP 200; 10 responsive geometry checks without page or code overflow; 30 images loaded; 36 code observations pre-wrap; 60 iframe observations (not playback); template uses main instead of article; H1/content present. No screenshot pixel review."
+  }
 }
