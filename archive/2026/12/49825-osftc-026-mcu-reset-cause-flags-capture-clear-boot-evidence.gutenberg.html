@@ -1,0 +1,57 @@
+<!-- wp:paragraph --><p>An embedded controller restarts, but the restart alone does not explain the failure. Reset-cause flags can narrow an investigation when firmware records them before clearing them. A flag may also represent an earlier event, so the record must distinguish observed evidence from a diagnosis.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Cover: Illustrative reset-cause bit mask. Editorial illustration, not documentary photography.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Know basic MCU boot sequences, register masks and serial logging. Learn to snapshot flags early, interpret multiple asserted bits without inventing a chronological sequence and preserve the evidence before clearing status according to the device manual.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Capture the evidence before it disappears</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Reset sources can include external pin assertion, software reset, power-related reset and watchdog expiration. The register layout and retention rules differ by device. On many STM32 devices, reset flags remain asserted until the documented reset-flag clear operation. A later reset may add another flag; a single bit mask does not encode which event occurred first. Consult the exact device reference rather than treating generic names as addresses or register values.</p><!-- /wp:paragraph -->
+
+<!-- wp:video {"id":50007} --><figure class="wp-block-video"><video controls playsinline preload="metadata" src="https://videos.files.wordpress.com/LWmTzNTW/49825-native-english-lab.mp4"></video><figcaption class="wp-element-caption"><em>Original BitcoinVersus.tech lesson microlecture with synthesized English narration; the example is simulated.</em></figcaption></figure><!-- /wp:video -->
+
+<!-- wp:paragraph --><p><em>Further viewing: <a href="https://www.youtube.com/watch?v=ec7J4AVFQfo">A tutorial on retrieving STM32 reset causes; compare the demonstrated implementation with the reference manual for your own MCU.</a></em></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>At boot, preserve the raw register alongside a boot counter, firmware version and available timestamp. Decode the saved value after capture. Clear the hardware status only after the evidence is recorded in the intended diagnostic path. If storage fails, the system must follow its approved fault-handling policy rather than silently reporting a successful log.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical laboratory</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The following offline Python model assigns four arbitrary bit positions. These are not actual STM32 register masks. The model treats all asserted flags as observations; it deliberately avoids guessing a single cause from a multi-bit value.</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><p style="white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace;background:transparent;border:0;padding:0">flags = {1: 'power', 2: 'pin', 4: 'software', 8: 'watchdog'}
+def decode(raw):
+    return [name for bit, name in flags.items() if raw &amp; bit]
+for raw in (0, 1, 12):
+    print(raw, decode(raw))
+assert decode(12) == ['software', 'watchdog']
+assert decode(0) == []</p><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>Expected output:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><p style="white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace;background:transparent;border:0;padding:0">0 []
+1 ['power']
+12 ['software', 'watchdog']</p><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>A zero mask is not proof that the restart was harmless. The status might have been cleared or the relevant flag might not exist on that device. The value 12 indicates that two modeled bits are set, not that a software request preceded a watchdog reset.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":49944,"sizeSlug":"full","linkDestination":"none"} --><figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/49825-photo-canonical.webp" alt="Digital oscilloscope and electronics test bench" class="wp-image-49944"/><figcaption class="wp-element-caption"><em>A digital oscilloscope on an electronics test bench; the displayed waveform is not a reset-cause measurement. Radarvector / Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and branded.</em></figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Professional troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>On an isolated approved development board, first verify the documented retention and clear behavior. Compare a normal boot, a controlled software reset and an approved external reset test. Correlate records with the power rail and reset-line waveform when appropriate. Do not deliberately reset a live controller or change protective firmware in a production facility. Avoid logging sensitive application contents when a small reason code and raw status are sufficient.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Consider the following practitioner discussion alongside the authoritative documentation; it is not a substitute for the approved procedure.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><em>Community discussion: <a href="https://www.reddit.com/r/embedded/comments/1bpaoa5">Embedded developers discuss reset-reason registers and watchdog recovery. A reported flag is evidence, not proof of the underlying fault.</a></em></p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Use the preceding definitions and synthetic example to answer the following questions.</p><!-- /wp:paragraph --><!-- wp:heading --><h2 class="wp-block-heading">Exercises and answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. Why snapshot the raw status? Answer: later software may clear it, and preserving the original allows independent interpretation.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>2. Does a two-bit mask encode order? Answer: no.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>3. What if the mask is zero? Answer: record the observation and investigate retention and clearing rules.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>4. What evidence complements the register? Answer: boot counter, firmware version, timestamps, power and reset-line measurements.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Further learning</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Read <a href="https://www.st.com/resource/en/reference_manual/rm0440-stm32g4-series-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=327">ST’s STM32G4 reference manual RM0440, RCC_CSR</a> and the exact device reference manual. Continue with <a href="https://bitcoinversus.tech/2026/11/01/osftc-015-brownout-reset-diagnostics-embedded-firmware/">brownout diagnostics</a>, <a href="https://bitcoinversus.tech/2026/11/07/osftc-016-mcu-clock-source-diagnostics-oscillators-pll-clock-failure/">clock diagnostics</a>, <a href="https://bitcoinversus.tech/2026/12/02/osftc-021-mcu-timer-input-capture-frequency-pulse-width-counter-rollover/">timer input capture</a> and <a href="https://bitcoinversus.tech/2026/12/11/osfec-022-windowed-watchdog-early-refresh-timing-margins/">windowed watchdog engineering</a>.</p><!-- /wp:paragraph -->
