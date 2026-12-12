@@ -1,0 +1,92 @@
+<!-- wp:paragraph --><p>A coolant dashboard can display a plausible temperature even after a communication feed fails. Telemetry freshness is the age of trustworthy information, not the time since a screen was refreshed. Technicians need evidence that the measurement pipeline is alive.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Cover: Simulated sample ages and quality flags. Editorial illustration, not documentary photography.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Before starting, know how to read coolant alarms in a building management system (BMS) and what a coolant distribution unit (CDU) does. By the end, you can distinguish data acquisition from display refresh, calculate sample age in seconds and decide whether a value is fresh, stale or invalid.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Foundational principles</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Telemetry is remotely collected measurement data. A heartbeat is a periodic indication that an endpoint or acquisition pipeline remains active. A quality flag describes the reliability or validity of a value. In Open Platform Communications Unified Architecture (OPC UA), a source timestamp relates to the value or status at the source and a server timestamp relates to the server's knowledge of the value. A source timestamp can legitimately remain unchanged for an unchanged value; do not equate that alone with a failed sensor. Use documented periodic acquisition or heartbeat evidence, quality, expected reporting cadence and synchronized clocks. In the simulated periodic sampler, a last-confirmed sample older than 15 seconds is stale. That threshold is a lab assumption, not an industry-wide safety limit.</p><!-- /wp:paragraph -->
+
+<!-- wp:video {"id":49999} --><figure class="wp-block-video"><video controls playsinline preload="metadata" src="https://videos.files.wordpress.com/oYoKMR4M/47514-native-english-lab.mp4"></video><figcaption class="wp-element-caption"><em>Original BitcoinVersus.tech lesson microlecture with synthesized English narration; the example is simulated.</em></figcaption></figure><!-- /wp:video -->
+
+<!-- wp:paragraph --><p><em>Further viewing: <a href="https://www.youtube.com/watch?v=E2XJfmAEdqw">Uwe Steinkrauss introduces OPC UA concepts in an OPC Foundation technical lecture.</a></em></p><!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p>A cooling system can have several measurement points on the same equipment. A heartbeat from a gateway proves the gateway is responding, not that every connected probe has produced a new sample.</p>
+<!-- /wp:paragraph -->
+<!-- wp:image {"id":49709,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osdctc-026-asperitas-context.webp" alt="Open immersion-cooled cabinet with rows of computing modules and yellow network cables." class="wp-image-49709"/><figcaption class="wp-element-caption"><em>Asperitas AIC24 immersion system, a real example of equipment cooled by liquid. The photograph does not show the simulated setup. <a href="https://commons.wikimedia.org/wiki/File:Asperitas_AIC24_Immersion_system.jpg">Rolf Brink</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and marked.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical laboratory</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use Python 3 offline with simulated seconds from one clock. Each tuple contains a channel, last confirmed acquisition time and quality. Sample age (s) = observation time (s) − last confirmed acquisition time (s). A bad-quality result takes precedence over the age check in the lab.</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><p style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;background:transparent;border:0;box-shadow:none;padding:0;font-family:monospace;font-size:0.95em">now = 100
+rows = [('supply', 96, 'Good'), ('return', 80, 'Good'), ('flow', 98, 'Bad')]
+for name, sampled, quality in rows:
+    age = now - sampled
+    state = 'invalid' if quality != 'Good' else ('stale' if age &gt; 15 else 'fresh')
+    print(name, age, state)</p><!-- /wp:html -->
+
+<!-- wp:paragraph --><p>Expected output:</p><!-- /wp:paragraph -->
+
+<!-- wp:html --><p style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;background:transparent;border:0;box-shadow:none;padding:0;font-family:monospace;font-size:0.95em">supply 4 fresh
+return 20 stale
+flow 2 invalid</p><!-- /wp:html -->
+
+<!-- wp:image {"id":49710,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osdctc-026-telemetry-sample-age.webp" alt="Supply is fresh at 4 seconds, return is stale at 20 seconds and flow is invalid at 2 seconds. The dashed line marks the 15-second simulation limit." class="wp-image-49710"/><figcaption class="wp-element-caption"><em>SmartChart: Simulated sample ages on a common scale. Flow has the youngest sample and still cannot be trusted because its quality is bad.</em></figcaption></figure>
+<!-- /wp:image -->
+<!-- wp:paragraph -->
+<p>In a real installation, check which device supplies each timestamp and whether drivers report periodically or only on change. The lab assumes acquisition and observation use the same clock.</p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><em>Further viewing: <a href="https://www.youtube.com/watch?v=-tDGzwsBokY">The OPC Foundation’s short overview explains why industrial systems use a common interface to exchange data. The Python lab illustrates an application rule, not a rule imposed by OPC UA.</a></em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Professional troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The flow record is recent but invalid. The return reading has acceptable reported quality but lacks recent acquisition evidence. A current dashboard refresh is not confirmation of new data. Verify clock synchronization, poll/heartbeat counters, gateway health, point mappings and alarm history. Escalate according to site procedures; do not bypass protective controls or change live cooling settings based on the exercise.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Community discussion: <a href="https://www.reddit.com/r/PLC/comments/1obf6zx/has_anyone_here_dealt_with_timestamp_drift/">PLC practitioners discuss timestamp drift between controllers and OPC UA servers; their observations illustrate timing issues, not formal protocol requirements.</a></em></p><!-- /wp:paragraph -->
+
+
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and definition-based answer key</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>1. What does freshness measure?</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Answer: Elapsed time since confirmed acquisition or other documented evidence of current data.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>2. Why is flow invalid despite its age?</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Answer: A quality flag reports reliability; a recent bad-quality value is not trustworthy.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>3. Is the unchanged temperature necessarily stale?</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Answer: No. A constant value may be valid; independent heartbeat or periodic acquisition evidence distinguishes it from lost updates.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>4. What is the return channel age?</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Answer: 20 seconds: current time minus confirmed acquisition time.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>5. Why avoid a universal 15-second threshold?</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Answer: A freshness limit is a site-specific decision tied to reporting intervals, process dynamics and approved procedures.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Summary</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Ask two separate questions when triaging a value: Is the measurement valid, and is there evidence it is current? A recent bad reading fails the first test. A plausible but old reading fails the second.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and further learning</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><a href="https://reference.opcfoundation.org/specs/OPC-10000-4/7.11">OPC Foundation DataValue</a>, <a href="https://reference.opcfoundation.org/specs/OPC-10000-4/7.11.3">source timestamp</a>, <a href="https://reference.opcfoundation.org/specs/OPC-10000-4/7.11.4">server timestamp</a> and <a href="https://reference.opcfoundation.org/specs/OPC-10000-6/6.3">time synchronization</a></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><a href="https://bitcoinversus.tech/2026/12/08/osdctc-025-leak-detection-wet-alarms-sensor-faults/">Leak detection</a></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><a href="https://bitcoinversus.tech/2026/12/03/osdctc-024-differential-pressure-scaling-cdu-bms/">Pressure scaling</a></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><a href="https://bitcoinversus.tech/2026/10/31/osdctc-016-liquid-cooling-monitoring-cdu-telemetry-leak-detection/">Cooling telemetry</a></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><a href="https://bitcoinversus.tech/2026/11/28/osdctc-023-cdu-pump-cavitation-trapped-air-diagnostics/">Pump diagnostics</a></p><!-- /wp:paragraph -->
