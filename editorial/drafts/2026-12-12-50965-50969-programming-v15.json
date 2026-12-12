@@ -1,0 +1,221 @@
+{
+  "date": "2026-12-12",
+  "status": "DRAFT pending mandatory preflight",
+  "rotation": {
+    "source": "TechCert and OpenCert lesson-rotation.json",
+    "forwardNext": "OSSolidity.012",
+    "sequence": [
+      "OSSolidity.012",
+      "OSSQL.017",
+      "OSBash.017",
+      "OSPowerShell.014",
+      "OSC#.011"
+    ],
+    "powerShellReconciled": "Registry .012 stale; .012 and .013 already published; .014 absent in live and archive ID searches.",
+    "reverseUnchanged": true
+  },
+  "checks": [
+    {
+      "id": 50965,
+      "status": "draft",
+      "cover": 49011,
+      "coverUrl": "https://bitcoinversus.tech/wp-content/uploads/2026/12/48995-cover-v149.webp",
+      "coverSize": [
+        1200,
+        630
+      ],
+      "format": "image/webp",
+      "bodyImages": 1,
+      "links": 4,
+      "media": [
+        {
+          "tag": "video",
+          "url": "https://archive.org/download/MIT15.S12F18/MIT15_S12F18_lec06_300k.mp4"
+        }
+      ],
+      "headings": 6,
+      "codeBlocks": 1,
+      "prohibited": false,
+      "duplicateCover": false
+    },
+    {
+      "id": 50966,
+      "status": "draft",
+      "cover": 48972,
+      "coverUrl": "https://bitcoinversus.tech/wp-content/uploads/2026/12/46830-cover-dec11.webp",
+      "coverSize": [
+        1200,
+        630
+      ],
+      "format": "image/webp",
+      "bodyImages": 1,
+      "links": 4,
+      "media": [
+        {
+          "tag": "video",
+          "url": "https://cdn.cs50.net/sql/2023/x/lectures/1/lecture1-360p.mp4"
+        }
+      ],
+      "headings": 6,
+      "codeBlocks": 1,
+      "prohibited": false,
+      "duplicateCover": false
+    },
+    {
+      "id": 50967,
+      "status": "draft",
+      "cover": 49008,
+      "coverUrl": "https://bitcoinversus.tech/wp-content/uploads/2026/12/46835-cover-v149.webp",
+      "coverSize": [
+        1200,
+        630
+      ],
+      "format": "image/webp",
+      "bodyImages": 1,
+      "links": 4,
+      "media": [
+        {
+          "tag": "video",
+          "url": "https://hpc.nih.gov/training/handouts/BashScripting_20191217.mp4"
+        }
+      ],
+      "headings": 6,
+      "codeBlocks": 1,
+      "prohibited": false,
+      "duplicateCover": false
+    },
+    {
+      "id": 50968,
+      "status": "draft",
+      "cover": 48776,
+      "coverUrl": "https://bitcoinversus.tech/wp-content/uploads/2026/12/48752-cover.webp",
+      "coverSize": [
+        1200,
+        630
+      ],
+      "format": "image/webp",
+      "bodyImages": 1,
+      "links": 4,
+      "media": [
+        {
+          "tag": "iframe",
+          "url": "https://learn-video.azurefd.net/vod/player?show=getting-started-with-microsoft-powershell&ep=objects-for-the-admin"
+        }
+      ],
+      "headings": 6,
+      "codeBlocks": 1,
+      "prohibited": false,
+      "duplicateCover": false
+    },
+    {
+      "id": 50969,
+      "status": "draft",
+      "cover": 50521,
+      "coverUrl": "https://bitcoinversus.tech/wp-content/uploads/2026/12/50463-v15-cover.webp",
+      "coverSize": [
+        1200,
+        630
+      ],
+      "format": "image/webp",
+      "bodyImages": 1,
+      "links": 4,
+      "media": [
+        {
+          "tag": "iframe",
+          "url": "https://learn-video.azurefd.net/vod/player?show=csharp-for-beginners&ep=language-integrated-query-linq-and-ienumerable-csharp-for-beginners"
+        }
+      ],
+      "headings": 6,
+      "codeBlocks": 1,
+      "prohibited": false,
+      "duplicateCover": false
+    }
+  ],
+  "qa": {
+    "candidateRun": 48985460223,
+    "sourceChecks": "Identifier searches WordPress publish/draft/pending/future and GitHub three repos returned no results before creation. Topic searches found related but distinct prior lessons.",
+    "publisherCorrections": "NIH and Harvard direct official MP4 advanced; replaced invalid Microsoft /embed paths with publisher player; replaced blocked Cyfrin candidate with contextual MIT lecture plus direct technical reference; all changed players require retest.",
+    "limits": "Exact v15.0 master document not recovered; all mandatory gates remain enforced. Independent audio, cover pixel and responsive full-article review not complete; no publish or cursor advance."
+  },
+  "posts": [
+    {
+      "id": 50965,
+      "slug": "ossolidity-012-abi-encoding-dynamic-value-boundaries",
+      "status": "draft",
+      "link": "https://bitcoinversus.tech/?p=50965",
+      "categories": [
+        44329,
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 49011,
+      "title": "OSSolidity.012: ABI Encoding — Preserving Boundaries Between Dynamic Values",
+      "content": "<!-- wp:paragraph --><p>Two different pairs of strings can produce exactly the same packed byte sequence before a hash is computed. This matters when a smart contract uses a digest to identify structured information. The application binary interface, or ABI, defines how typed values become bytes, and the choice of encoding determines whether the boundaries between fields are preserved.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Coding workstation — Farzad Nazifi, CC0. Previously credited photograph; resized with canonical watermark. Contextual photograph.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>You should know Solidity functions, strings, and the distinction between data and a digest. By the end of this lesson, compare standard ABI encoding with packed encoding, predict a simple ambiguity, and explain why a hash cannot recover information discarded before hashing. Work in a local or test-only environment; no deployed contract or real funds are required.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Foundational principles</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Standard ABI encoding of dynamic values includes offsets and lengths so a decoder supplied with the original types can reconstruct their boundaries. Packed encoding concatenates direct representations more tightly. Two adjacent dynamic strings can lose the distinction between where the first ends and the second begins. The hash function operates on the resulting bytes, not on the original argument list. Equal byte sequences necessarily yield equal digests, without requiring a cryptographic hash collision.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><figure class=\"wp-block-embed\" style=\"margin:1em 0\"><video controls preload=\"none\" playsinline style=\"width:100%;height:auto;aspect-ratio:16/9\" title=\"MIT OpenCourseWare — Smart Contracts and DApps\" src=\"https://archive.org/download/MIT15.S12F18/MIT15_S12F18_lec06_300k.mp4\"></video><figcaption><em>MIT OpenCourseWare's original lecture provides smart-contract context; it does not demonstrate the specific ABI encoding example. For the encoding details, see the Solidity specification and <a href=\"https://updraft.cyfrin.io/courses/advanced-foundry/how-to-create-an-NFT-collection/evm-opcodes-advanced\">Cyfrin's advanced EVM lesson</a>. <a href=\"https://ocw.mit.edu/courses/15-s12-blockchain-and-money-fall-2018/resources/session-6-smart-contracts-and-dapps/\">Publisher lesson</a>.</em></figcaption></figure><!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The pure function below compares two deliberately ambiguous inputs using both encodings. Deploy only in a local development environment if you want to call the function. The first result should be true, because both packed encodings produce the bytes for abc. The second should be false: the standard encodings contain different length and offset information, so their digests differ for these inputs.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\ncontract EncodingLab {\n    function compare() external pure returns (bool, bool) {\n        return (\n            keccak256(abi.encodePacked(&quot;ab&quot;, &quot;c&quot;)) == keccak256(abi.encodePacked(&quot;a&quot;, &quot;bc&quot;)),\n            keccak256(abi.encode(&quot;ab&quot;, &quot;c&quot;)) == keccak256(abi.encode(&quot;a&quot;, &quot;bc&quot;))\n        );\n    }\n}</code></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Expected return values: true, false. The example is not a signature protocol or a deployment recommendation. If the inputs have fixed widths, the boundary analysis may differ; always review the actual types and the encoding specification.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49012,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/48995-photo-v149.webp\" alt=\"Programming workspace (contextual photograph)\" class=\"wp-image-49012\"/><figcaption class=\"wp-element-caption\"><em>Programming workspace — Preply.com Images, CC BY 2.0. Previously credited photograph; resized with canonical watermark. Contextual photograph; not a screenshot of the exercise.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Professional validation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>In a code review, identify the purpose of each digest and record the types, field order, encoding and protocol context. Use standard ABI encoding when an unambiguous typed representation is required. For signed messages, consider a documented typed-data standard and replay protections rather than inventing a signing scheme from a concatenation. Test empty strings, changed field order, non-ASCII text and values with similar visible representations. A successful unit test for one pair does not establish that every possible input is uniquely encoded.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Why do both packed examples have the same hash? They first produce identical bytes. Does this demonstrate a break in Keccak-256? No, the ambiguity occurs before the hash function. Would adding the same prefix to both packed sequences resolve the ambiguity between adjacent strings? No. What must a decoder know? The encoding format and original types. Explain why a standard encoding should still be paired with appropriate protocol separation when used in authentication.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The distinction is important beyond blockchain: serialization, database keys and message framing all depend on unambiguous boundaries. A compact representation is useful only when the receiver has enough information to interpret it consistently.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">References and further learning</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><a href=\"https://docs.soliditylang.org/en/latest/abi-spec.html\">Official technical documentation</a>. Continue with <a href=\"https://bitcoinversus.tech/2026/12/11/ossolidity-011-receive-fallback-calldata-selectors-payability/\">OSSolidity.011</a>, <a href=\"https://bitcoinversus.tech/2026/12/11/ossolidity-010-constant-immutable-deployment-configuration/\">OSSolidity.010</a>, <a href=\"https://bitcoinversus.tech/2026/12/07/ossolidity-009-custom-errors-typed-revert-data-input-validation/\">OSSolidity.009</a>, <a href=\"https://bitcoinversus.tech/2026/12/05/ossolidity-008-events-indexed-topics-transaction-logs-rollback/\">OSSolidity.008</a>.</p><!-- /wp:paragraph -->",
+      "excerpt": "Two different pairs of strings can produce exactly the same packed byte sequence before a hash is computed. This matters when a smart contract uses a digest to identify structured information. The application binary interface, or ABI, defines how typed values become bytes, and the choice of encoding determines whether the boundaries between fields are preserved."
+    },
+    {
+      "id": 50966,
+      "slug": "ossql-017-sqlite-on-delete-cascade-transaction-boundaries",
+      "status": "draft",
+      "link": "https://bitcoinversus.tech/?p=50966",
+      "categories": [
+        44329,
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 48972,
+      "title": "OSSQL.017: SQLite ON DELETE CASCADE — Referential Actions and Transaction Boundaries",
+      "content": "<!-- wp:paragraph --><p>A relational database can enforce the relationship between a parent record and its dependent records. Deleting a parent may be prohibited, may leave a nullable reference, or may remove dependent rows automatically. SQLite's ON DELETE CASCADE action implements the last behavior. Understanding its scope is essential before using it in a schema that stores operational records.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Desktop workstation — Nenad Stojković, CC BY 2.0. Previously credited photograph; resized with canonical watermark. Contextual photograph.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Know basic CREATE TABLE and DELETE statements, primary keys, and transactions. By the end, predict which rows a cascade removes, distinguish an automatic referential action from a committed transaction, and explain why the foreign-key enforcement setting matters for every database connection. Use a new disposable database rather than production data.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Foundational principles</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A foreign key specifies that a child value must refer to an acceptable parent key, unless the relationship permits null. A cascade is a configured referential action: deleting a parent causes matching children to be deleted. It can propagate through additional relationships if their schemas also define cascade actions. In SQLite, foreign-key enforcement must be enabled for the connection; check the setting before beginning a transaction. A successful statement inside an explicit transaction does not itself establish durability.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><figure class=\"wp-block-embed\" style=\"margin:1em 0\"><video controls preload=\"none\" playsinline style=\"width:100%;height:auto;aspect-ratio:16/9\" title=\"Harvard CS50 SQL — Relating\" src=\"https://cdn.cs50.net/sql/2023/x/lectures/1/lecture1-360p.mp4\"></video><figcaption><em>Harvard's CS50 lecture introduces relationships and foreign keys; the laboratory below focuses specifically on the SQLite cascade action. <a href=\"https://cs50.harvard.edu/sql/weeks/1/\">Publisher lesson</a>.</em></figcaption></figure><!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Create a fresh in-memory or disposable SQLite database and run the following commands in order, using a single connection. The second query observes the uncommitted deletion; the rollback then restores both rows. If you are using an interactive shell, ensure that the client does not silently start a transaction before you enable foreign keys.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">PRAGMA foreign_keys = ON;\nCREATE TABLE projects(id INTEGER PRIMARY KEY);\nCREATE TABLE tasks(id INTEGER PRIMARY KEY,\n  project_id INTEGER REFERENCES projects(id) ON DELETE CASCADE);\nINSERT INTO projects VALUES (1), (2);\nINSERT INTO tasks VALUES (10,1), (11,1), (12,2);\nBEGIN;\nDELETE FROM projects WHERE id = 1;\nSELECT COUNT(*) FROM tasks;\nROLLBACK;\nSELECT COUNT(*) FROM tasks;</code></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The counts are 1 and 3. Task 12 remains because it refers to project 2. The first count is a view of the current transaction, whereas the second reflects the restored records after rollback. This example assumes foreign keys are active and all prior statements succeeded.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49223,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49204-photo-v149.webp\" alt=\"Networked servers (contextual photograph)\" class=\"wp-image-49223\"/><figcaption class=\"wp-element-caption\"><em>Networked servers — Derrick Coetzee, CC0. Previously credited photograph; resized with canonical watermark. Contextual photograph; not a screenshot of the exercise.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Professional validation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Review the schema before deleting any parent record. Indexing the child-key column can help avoid scanning a large child table during referential checks. Inspect dependent relationships and establish whether removal is intended; audit records often require a different retention policy. Test the deletion on a disposable copy and compare the counts before and after the operation. A row count alone does not establish which rows disappeared, so inspect identifiers as well. Never disable constraints merely to make a failing production deletion succeed.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>If project 2 were deleted instead, which task would disappear? Task 12. Does a cascade commit automatically inside BEGIN? No. What happens when enforcement is disabled? The configured referential behavior is not enforced by that connection. Why must tests include a rollback? To distinguish statement effects from durable changes. How would you preserve historical tasks? Choose a schema and retention policy that retains the required data rather than cascading it away.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The appropriate referential action is a design decision, not a universal best practice. A database used for temporary project data has different requirements from a system holding financial, compliance or safety records.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">References and further learning</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><a href=\"https://www.sqlite.org/foreignkeys.html\">Official technical documentation</a>. Continue with <a href=\"https://bitcoinversus.tech/2026/12/12/ossql-016-sqlite-returning-modified-rows-commit/\">OSSQL.016</a>, <a href=\"https://bitcoinversus.tech/2026/12/12/ossql-015-sqlite-upsert-conflict-targets-excluded-values/\">OSSQL.015</a>, <a href=\"https://bitcoinversus.tech/2026/12/11/ossql-014-sqlite-partial-indexes-predicate-selective-uniqueness/\">OSSQL.014</a>, <a href=\"https://bitcoinversus.tech/2026/12/08/ossql-013-deferred-foreign-keys-referential-integrity-commit/\">OSSQL.013</a>.</p><!-- /wp:paragraph -->",
+      "excerpt": "A relational database can enforce the relationship between a parent record and its dependent records. Deleting a parent may be prohibited, may leave a nullable reference, or may remove dependent rows automatically. SQLite's ON DELETE CASCADE action implements the last behavior. Understanding its scope is essential before using it in a schema that stores operational records."
+    },
+    {
+      "id": 50967,
+      "slug": "osbash-017-default-expansion-unset-empty-variables",
+      "status": "draft",
+      "link": "https://bitcoinversus.tech/?p=50967",
+      "categories": [
+        44329,
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 49008,
+      "title": "OSBash.017: Bash Default Expansion — Distinguishing Unset and Empty Variables",
+      "content": "<!-- wp:paragraph --><p>An unset variable and a variable containing an empty string are different states in Bash. When a script uses environment variables as configuration, that distinction can affect whether an explicit empty setting is honored or replaced by a default. Parameter expansion lets the script express its intended rule directly.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Linux development workstation — Kowalski7cc, CC0. Previously credited photograph; resized with canonical watermark. Contextual photograph.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Know how variables are assigned, how double quoting works, and how printf displays strings. By the end, use the colon and non-colon forms of default expansion, predict whether an empty value triggers a fallback, and distinguish substituting a default from assigning a default. Run the examples in a disposable Bash shell.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Foundational principles</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The expansion ${name:-word} substitutes word when name is unset or null. Without the colon, ${name-word} substitutes word only if name is unset. An empty string therefore remains empty in the second form. Neither form assigns the fallback to the variable. The related ${name:=word} form does assign the fallback when name is unset or null, provided the parameter can be assigned. Double quotes preserve the resulting string as a single argument and prevent unintended filename expansion.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><figure class=\"wp-block-embed\" style=\"margin:1em 0\"><video controls preload=\"none\" playsinline style=\"width:100%;height:auto;aspect-ratio:16/9\" title=\"NIH HPC — Bash Shell Scripting\" src=\"https://hpc.nih.gov/training/handouts/BashScripting_20191217.mp4\"></video><figcaption><em>NIH HPC's recorded Bash workshop provides background on writing and testing shell scripts. <a href=\"https://hpc.nih.gov/training/index.php\">Publisher lesson</a>.</em></figcaption></figure><!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>In a clean Bash session, run the following example. Each line prints the two forms between visible angle markers, making it possible to distinguish a missing value from an empty one. The second group then demonstrates the effect of assigning a default. The example does not modify files or execute commands derived from variable content.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">unset label\nprintf &quot;&lt;%s&gt; &lt;%s&gt;\\n&quot; &quot;${label:-auto}&quot; &quot;${label-auto}&quot;\nlabel=&quot;&quot;\nprintf &quot;&lt;%s&gt; &lt;%s&gt;\\n&quot; &quot;${label:-auto}&quot; &quot;${label-auto}&quot;\nlabel=&quot;rack 7&quot;\nprintf &quot;&lt;%s&gt; &lt;%s&gt;\\n&quot; &quot;${label:-auto}&quot; &quot;${label-auto}&quot;\nunset label\nprintf &quot;&lt;%s&gt;\\n&quot; &quot;${label:=auto}&quot;\nprintf &quot;&lt;%s&gt;\\n&quot; &quot;$label&quot;</code></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Expected lines: &lt;auto&gt; &lt;auto&gt;, &lt;auto&gt; &lt;&gt;, &lt;rack 7&gt; &lt;rack 7&gt;, &lt;auto&gt;, &lt;auto&gt;. The literal angle markers are only a display convention. The example preserves the space in rack 7 because the expanded values are quoted.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49322,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/49314-photo-v149.webp\" alt=\"Technician with laptop (contextual photograph)\" class=\"wp-image-49322\"/><figcaption class=\"wp-element-caption\"><em>Technician with laptop — Derrick Coetzee, CC0. Previously credited photograph; resized with canonical watermark. Contextual photograph; not a screenshot of the exercise.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Professional validation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Treat a default as an explicit configuration choice. An empty directory, identifier or credential field may represent invalid input rather than permission to use a fallback. Validate required values and do not print secret variables while diagnosing configuration. The expression ${name:?message} can reject an unset or empty value in a noninteractive script, but the script's error handling must account for its termination behavior. Test the three states separately: absent, empty and present. Also test whitespace and unusual characters so that a value is not inadvertently split into multiple arguments.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>For an empty label, which form returns the fallback? The colon form. For an unset label, what do both default forms return? The fallback. Does the minus form change the variable itself? No. Which form assigns a value? The equals form. Why preserve double quotes? The resulting value can contain spaces, wildcard characters or an empty string that should remain one argument.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The same distinction appears in configuration files and API inputs: an absent value may mean use a default, while an explicit empty value may express a deliberate choice. Document that contract before selecting the expansion operator.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">References and further learning</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><a href=\"https://www.gnu.org/software/bash/manual/html_node/Shell-Parameter-Expansion.html\">Official technical documentation</a>. Continue with <a href=\"https://bitcoinversus.tech/2026/12/12/osbash-016-printf-v-formatting-variables/\">OSBash.016</a>, <a href=\"https://bitcoinversus.tech/2026/12/12/osbash-015-mapfile-record-arrays-delimiters-bounded-reads/\">OSBash.015</a>, <a href=\"https://bitcoinversus.tech/2026/12/11/osbash-014-read-literal-lines-ifs-unterminated-records/\">OSBash.014</a>, <a href=\"https://bitcoinversus.tech/2026/12/08/osbash-013-process-substitution-loop-scope-streams/\">OSBash.013</a>.</p><!-- /wp:paragraph -->",
+      "excerpt": "An unset variable and a variable containing an empty string are different states in Bash. When a script uses environment variables as configuration, that distinction can affect whether an explicit empty setting is honored or replaced by a default. Parameter expansion lets the script express its intended rule directly."
+    },
+    {
+      "id": 50968,
+      "slug": "ospowershell-014-group-object-pipeline-records",
+      "status": "draft",
+      "link": "https://bitcoinversus.tech/?p=50968",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "featured_media": 48776,
+      "title": "OSPowerShell.014: Group-Object — Grouping Pipeline Records by Property",
+      "content": "<!-- wp:paragraph --><p>PowerShell pipelines pass structured objects between commands, which makes it possible to group records without parsing their displayed text. Group-Object summarizes collections by matching property values. It is useful for analyzing inventory records, event categories and repeated status values when the underlying data is consistently structured.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Context photograph: Windows workstation — SankalpSasnur, CC0, Wikimedia Commons. Source photograph · License . Resized on black and converted to WebP with a separate publisher watermark. Adapted photograph retains the original license; publisher trademark excluded. Not the lesson experiment. Contextual photograph.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Know basic PowerShell objects, arrays and pipelines. By the end, group records by a named property, interpret the Count and Group properties, and explain the difference between counting records and counting distinct identifiers. Use synthetic inventory records; do not collect or disclose production identifiers for this exercise.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Foundational principles</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Group-Object creates one group for each matching key under its comparison rules. Each result normally includes the group name, a count of matching input objects and the collection of group members. Selecting properties from the output does not change the original input. If you need a report for machines rather than events, establish whether each machine can occur multiple times. The count is the number of input records, not necessarily the number of unique assets.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><figure class=\"wp-block-embed\" style=\"margin:1em 0\"><div style=\"width:100%;aspect-ratio:16/9\"><iframe src=\"https://learn-video.azurefd.net/vod/player?show=getting-started-with-microsoft-powershell&amp;ep=objects-for-the-admin\" title=\"Microsoft Learn — Objects for the Admin\" style=\"border:0;width:100%;height:100%\" loading=\"lazy\" allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\" allowfullscreen></iframe></div><figcaption><em>Microsoft Learn explains using objects and properties across the PowerShell pipeline. <a href=\"https://learn.microsoft.com/en-us/shows/getting-started-with-microsoft-powershell/objects-for-the-admin\">Publisher lesson</a>.</em></figcaption></figure><!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Build three objects representing fictional rack records. Group by State, sort by group name, then print the group names with their counts. This example uses explicit object properties so that the grouping criterion is independent of how the input happens to look in the console.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">$records = @(\n    [pscustomobject]@{ Id = 'A'; State = 'Ready' }\n    [pscustomobject]@{ Id = 'B'; State = 'Review' }\n    [pscustomobject]@{ Id = 'C'; State = 'Ready' }\n)\n$groups = $records | Group-Object -Property State | Sort-Object Name\n$groups | ForEach-Object {\n    '{0}: {1}' -f $_.Name, $_.Count\n}</code></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Expected lines: Ready: 2 and Review: 1. A Ready group has two matching records, A and C. To inspect the original objects rather than just their counts, select the desired group and examine its Group property. Using formatting commands before grouping may turn your input into formatting objects, rather than the inventory records you intended to analyze.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":48948,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/48928-photo.webp\" alt=\"Desktop workstation (contextual photograph)\" class=\"wp-image-48948\"/><figcaption class=\"wp-element-caption\"><em>Desktop workstation — Nenad Stojković, CC BY 2.0. Previously credited source photograph; resized with separate canonical publisher watermark. Contextual photograph; not a screenshot of the exercise.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Professional validation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Before using a grouped operational report, inspect the input types and verify that the expected property exists on every record. Missing values, whitespace, case differences and inconsistent source labels can change the meaning of the resulting categories. Decide whether records require normalization before grouping, and preserve the original value when auditing changes. A group with a large count may represent duplicate observations from one asset. Reconcile counts with independent identifiers before using the summary for incident decisions. Keep this exercise read-only and avoid processing private logs without permission.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>How many distinct State groups are produced? Two. Does Count measure unique machines? Not necessarily; it counts input objects. Where are original members held? In the Group property. Why group before formatting the output? Formatting changes what downstream commands receive. If a new record with State Review is added, what would its count become? Two, assuming the same grouping rules.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Structured grouping is a useful bridge between scripting and data analysis. When each input object carries reliable attributes, group counts can be reproduced and checked without relying on visually aligned terminal columns.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">References and further learning</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><a href=\"https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/group-object\">Official technical documentation</a>. Continue with <a href=\"https://bitcoinversus.tech/2026/12/11/ospowershell-013-select-string-literal-log-search-context/\">OSPowerShell.013</a>, <a href=\"https://bitcoinversus.tech/2026/12/11/ospowershell-012-shouldprocess-whatif-confirm-state-changes/\">OSPowerShell.012</a>, <a href=\"https://bitcoinversus.tech/2026/12/07/ospowershell-011-json-serialization-depth-roundtrip/\">OSPowerShell.011</a>, <a href=\"https://bitcoinversus.tech/2026/12/05/ospowershell-010-csv-import-export-object-properties-type-conversion-validation/\">OSPowerShell.010</a>.</p><!-- /wp:paragraph -->",
+      "excerpt": "PowerShell pipelines pass structured objects between commands, which makes it possible to group records without parsing their displayed text. Group-Object summarizes collections by matching property values. It is useful for analyzing inventory records, event categories and repeated status values when the underlying data is consistently structured."
+    },
+    {
+      "id": 50969,
+      "slug": "oscsharp-011-linq-deferred-execution-enumeration-snapshots",
+      "status": "draft",
+      "link": "https://bitcoinversus.tech/?p=50969",
+      "categories": [
+        44329,
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 50521,
+      "title": "OSC#.011: C# LINQ Deferred Execution — Queries, Enumeration and Snapshots",
+      "content": "<!-- wp:paragraph --><p>A LINQ query in C# can describe which elements should be selected without reading them immediately. When the underlying collection changes before the query is enumerated, the later result can reflect the updated collection. A materialized list instead captures the selected elements at the time of materialization. This distinction helps explain unexpected results in ordinary application code.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Negative Space / Wikimedia Commons, CC0; resized and branded. https://commons.wikimedia.org/wiki/File:Laptop_Programmcode.jpg Contextual photograph.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Know lists, lambda expressions and generic collections. By the end, distinguish defining a query from evaluating it, predict the effect of modifying a collection between enumerations, and explain how ToList creates a materialized result. Use a local console application with a small collection of integers.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Foundational principles</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Language Integrated Query, or LINQ, provides operations such as Where and Select for working with sequences. In LINQ to Objects, Where returns an enumerable that evaluates its predicate as elements are requested. Storing that enumerable is not the same as storing a list of its results. ToList enumerates the sequence and builds a new list. This is a shallow materialization: if the elements are mutable reference objects, the new list contains references to those objects, not independent deep copies.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><figure class=\"wp-block-embed\" style=\"margin:1em 0\"><div style=\"width:100%;aspect-ratio:16/9\"><iframe src=\"https://learn-video.azurefd.net/vod/player?show=csharp-for-beginners&amp;ep=language-integrated-query-linq-and-ienumerable-csharp-for-beginners\" title=\"Microsoft Learn — LINQ and IEnumerable\" style=\"border:0;width:100%;height:100%\" loading=\"lazy\" allow=\"autoplay; fullscreen; encrypted-media; picture-in-picture\" allowfullscreen></iframe></div><figcaption><em>Scott Hanselman and David Fowler introduce LINQ query expressions and deferred execution. <a href=\"https://learn.microsoft.com/en-us/shows/csharp-for-beginners/language-integrated-query-linq-and-ienumerable-csharp-for-beginners\">Publisher lesson</a>.</em></figcaption></figure><!-- /wp:html -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical laboratory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>In a new .NET console project, use this complete top-level program. It constructs a query, materializes a snapshot, changes the source list, and then prints both the deferred query and the earlier snapshot. Do not change a List while actively enumerating it; this example changes the collection before enumeration starts.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><code style=\"white-space:pre-wrap;overflow-wrap:anywhere\">using System;\nusing System.Collections.Generic;\nusing System.Linq;\n\nvar values = new List&lt;int&gt; { 1, 2, 3, 4 };\nvar even = values.Where(n =&gt; n % 2 == 0);\nvar snapshot = even.ToList();\nvalues.Add(6);\nConsole.WriteLine(string.Join(&quot;, &quot;, even));\nConsole.WriteLine(string.Join(&quot;, &quot;, snapshot));</code></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Expected output is 2, 4, 6 followed by 2, 4. The deferred sequence sees the added value when it is enumerated. The list created earlier contains only the two values selected at that time. The source contains five integers; neither LINQ operation removed anything.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":49013,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/48995-photo2-v149.webp\" alt=\"Xeon workstation (contextual photograph)\" class=\"wp-image-49013\"/><figcaption class=\"wp-element-caption\"><em>Xeon workstation — Notdjey, CC BY 2.0. Previously credited photograph; resized with canonical watermark. Contextual photograph; not a screenshot of the exercise.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Professional validation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A repeated enumeration can repeat expensive computations or observe different source data. Materialization can provide consistent sequence membership for later work, but it uses memory proportional to the result and does not make referenced objects immutable. Avoid relying on side effects inside predicates. In database-backed LINQ, an IQueryable provider can translate operations into a remote query, with its own execution and lifetime rules; this lesson is specifically about LINQ to Objects. Test empty sequences, repeated enumerations and changes before and after materialization. Do not assume that every LINQ operation is deferred.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Which call materializes the selected values? ToList. Does Where immediately produce a new list? No. If 8 is appended before a later enumeration, is it included in the query result? Yes, but not the earlier snapshot. Does ToList deep-copy mutable reference objects? No. Why might repeated enumeration be costly? It can repeat filtering and other work. Explain when you would deliberately materialize a result rather than leave it deferred.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>An explicit materialization boundary makes code easier to reason about when a report needs a consistent set of values. It also helps reveal when the program is performing the same work more than once.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">References and further learning</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><a href=\"https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/statements/linq\">Official technical documentation</a>. Continue with <a href=\"https://bitcoinversus.tech/2026/12/07/oscsharp-010-csharp-generics-collections-interface-constraints/\">OSC#.010</a>, <a href=\"https://bitcoinversus.tech/2026/12/05/oscsharp-009-csharp-interfaces-behavior-contracts-multiple-implementations-testability/\">OSC#.009</a>, <a href=\"https://bitcoinversus.tech/2026/11/30/oscsharp-008-csharp-inheritance-virtual-methods-runtime-polymorphism/\">OSC#.008</a>, <a href=\"https://bitcoinversus.tech/2026/11/29/oscsharp-007-csharp-classes-objects-constructors-properties-encapsulation/\">OSC#.007</a>.</p><!-- /wp:paragraph -->",
+      "excerpt": "A LINQ query in C# can describe which elements should be selected without reading them immediately. When the underlying collection changes before the query is enumerated, the later result can reflect the updated collection. A materialized list instead captures the selected elements at the time of materialization. This distinction helps explain unexpected results in ordinary application code."
+    }
+  ]
+}
