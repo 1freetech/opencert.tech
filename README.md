@@ -21,3 +21,8 @@ OpenCert is the free version (`1freetech/opencert.tech`). TechCert is the backup
 ## Multimedia governance — December 4, 2026 (v13.3)
 
 Apply the [Multimedia Diversity & Anti-Monotony Protocol](editorial/MASTER_ROTATION_SYSTEM_V13.3.md) to new lessons alongside all existing curriculum, safety, authoring and archival requirements. Review the prior ten lessons in the applicable rotation, vary video creators and social platforms, require a relevant YouTube video plus a separate social embed, and verify actual reader-visible rendering and playback. Preserve both lesson cursors, identifiers and scheduling obligations.
+
+
+## Current editorial governance — December 13, 2026 (v15.8 FULL)
+
+Apply [Master Recursive Learning & Content Engineer v15.8 FULL](editorial/MASTER_RECURSIVE_LEARNING_CONTENT_ENGINEER_V15.8_FULL.md) as the current consolidated operating specification. It supersedes conflicting historical governance and rotation descriptions above; retain all compatible policies, independent live cursors, archives and schedules. Section 50 resolves the latest editor corrections and cumulative regression prevention. This documentation update does not change live site settings or deployment configuration.
