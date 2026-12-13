@@ -1,0 +1,114 @@
+{
+  "version": "v15.7 FULL",
+  "date": "2026-12-13",
+  "type": "final publication with explicitly authorized playback, multimedia and responsive functional QA exceptions",
+  "post": {
+    "id": 53579,
+    "slug": "clock-domain-crossing-metastability-synchronizers-asynchronous-fifo-fpga",
+    "status": "publish",
+    "date": "2026-12-13T13:55:33",
+    "modified": "2026-12-13T13:55:33",
+    "link": "https://bitcoinversus.tech/2026/12/13/clock-domain-crossing-metastability-synchronizers-asynchronous-fifo-fpga/",
+    "categories": [
+      793675377
+    ],
+    "featured_media": 53583,
+    "meta": {
+      "advanced_seo_description": "How two-stage synchronizers, handshakes and asynchronous FIFOs reduce clock domain crossing failures in FPGA and digital hardware designs.",
+      "jetpack_seo_html_title": "",
+      "jetpack_seo_noindex": false,
+      "jetpack_seo_schema_type": "article",
+      "jetpack_seo_llms_txt_always_include": false,
+      "_jetpack_newsletter_access": "",
+      "_jetpack_dont_email_post_to_subs": false,
+      "_jetpack_newsletter_tier_id": 0,
+      "_jetpack_memberships_contains_paywalled_content": false,
+      "_wpcom_ai_launchpad_first_post": false,
+      "_jetpack_hide_featured_image": false,
+      "_jetpack_featured_image_duplicate_dismissed": 0,
+      "_jetpack_feature_clip_id": 0,
+      "_jetpack_memberships_contains_paid_content": false,
+      "footnotes": "",
+      "jetpack_publicize_message": "How two-stage synchronizers, handshakes and asynchronous FIFOs reduce clock domain crossing failures in FPGA and digital hardware designs. #FPGA #DigitalDesign #ClockDomainCrossing #Metastability",
+      "jetpack_publicize_feature_enabled": true,
+      "jetpack_social_post_already_shared": true,
+      "jetpack_social_options": {
+        "image_generator_settings": {
+          "template": "highway",
+          "default_image_id": 0,
+          "font": "",
+          "enabled": false
+        },
+        "version": 2
+      },
+      "jetpack_post_was_ever_published": false
+    },
+    "title": "Why Clock Domain Crossing Can Corrupt Digital Signals and How FPGA Designers Prevent It",
+    "content": "<!-- wp:paragraph --><p>Digital hardware can execute billions of operations correctly and still occasionally corrupt a signal when two circuits use independent clocks. Clock domain crossing (CDC) describes the transfer of information between circuits whose sampling edges are not guaranteed to align. It matters in field-programmable gate arrays (FPGAs), networking equipment and systems-on-chip, where processor interfaces, memory controllers and peripheral logic often operate at different frequencies.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Featured photograph: Xilinx Spartan-3 FPGA prototyping board. <a href=\"https://commons.wikimedia.org/wiki/File:Fpgaboard.jpg\">WillWare / Wikimedia Commons</a>, public domain original; resized, color-quantized, padded and branded.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Why sampling can become unreliable</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A flip-flop normally captures a stable input at a clock edge. If the input changes too close to that edge, violating setup or hold timing, its output may enter a metastable condition before settling to a valid logic level. The eventual value and time to settle cannot be guaranteed. A receiving circuit that reads the result before it settles can behave incorrectly.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>As discussed in our <a href=\"https://bitcoinversus.tech/2026/12/10/osftc-024-spi-timing-clock-polarity-phase-setup-margin/\">SPI timing diagnostics lesson</a>, sampling margin is an essential part of reliable communication. Independent clock domains make it impossible to guarantee an ordinary fixed timing relationship between all source and destination edges.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Synchronizing a single-bit control signal</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A common solution for a slowly changing single-bit level uses two successive flip-flops clocked by the destination clock. The first samples the asynchronous input. The second provides an additional clock interval for the first stage to settle before downstream logic uses the signal. <a href=\"https://docs.amd.com/r/en-US/ug574-ultrascale-clb/Asynchronous-Clock-Domain-Crossing\">AMD's UltraScale architecture documentation</a> describes this technique and the use of asynchronous FIFOs for wider transfers.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The synchronizer reduces the probability of a metastability-related failure rather than eliminating it. For example, a destination running at 100 MHz has a 10 ns nominal clock period. A second stage provides roughly one additional period of resolution time, less circuit and routing delays. The actual failure probability depends on the hardware characteristics and signal transition rate. A short pulse may still be missed entirely, so event transfers may require a toggle or request-and-acknowledge protocol.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=eyNU6mn_-7g\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=eyNU6mn_-7g\n</div><figcaption class=\"wp-element-caption\"><em>Nandland explains crossing clock domains in FPGA designs. <a href=\"https://www.youtube.com/watch?v=eyNU6mn_-7g\">Watch the original tutorial</a>.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:image {\"id\":53584,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-53579-fpga-spartan-chip-body.webp\" alt=\"Xilinx Spartan-3E XC3S200A FPGA mounted on a circuit board\" class=\"wp-image-53584\"/><figcaption class=\"wp-element-caption\"><em>Xilinx Spartan-3E FPGA on an Extron DMP 128 circuit board, illustrating the class of configurable digital hardware. <a href=\"https://commons.wikimedia.org/wiki/File:Extron_DMP_128_-_board_-_Xilinx_Spartan_XC3S200A-9676.jpg\">© Raimond Spekking / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized, color-quantized, padded and branded; derivative under the same license.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Why a bus needs more than independent synchronizers</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Consider a four-bit counter changing from binary 0111 to 1000. Four signals change, and independently sampling them could produce a mixture of old and new bits. For a stream of arbitrary words, an asynchronous first-in, first-out (FIFO) buffer is often appropriate. Its memory holds the words while separate clock domains maintain their own read and write pointers. Gray-coded pointers, for which consecutive counts differ by one bit, help communicate buffer state across the boundary when the design also meets required timing and synchronization constraints.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The distinction is important for <a href=\"https://bitcoinversus.tech/2026/10/14/osfoec-011-optical-transport-network-engineering/\">optical transport systems</a> and <a href=\"https://bitcoinversus.tech/2026/11/08/osntc-039-precision-time-protocol-ieee-1588-grandmasters-hardware-timestamps-troubleshooting/\">precision timestamping</a>: aligning clocks or recovering timing does not automatically guarantee safe transfers between all internal circuits.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Verification must go beyond simulation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Engineers should identify asynchronous paths, choose a suitable crossing structure for each transfer and use dedicated CDC analysis alongside timing verification. Ordinary digital simulation may not reproduce analog metastability. A design that passes functional tests therefore still needs structural review. The same disciplined approach applies when evaluating <a href=\"https://bitcoinversus.tech/2026/11/29/oif-cei-6-0-224g-pam4-medium-long-reach-november-2026/\">high-speed electrical interfaces</a>: link speed alone does not establish reliable data movement. CDC design is fundamentally about preserving information when the timing assumptions of one circuit no longer apply to another.</p><!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+    "excerpt": "How two-stage synchronizers, handshakes and asynchronous FIFOs reduce clock domain crossing failures in FPGA and digital hardware designs."
+  },
+  "rotation": {
+    "slot": 27,
+    "next": 26,
+    "condition": "Advance after identical final archive readback and ledger update; no advancement inferred from archive alone."
+  },
+  "qa": {
+    "source": "AMD UltraScale asynchronous CDC documentation and Nandland tutorial; targeted WordPress search for clock domain crossing showed no matching article title",
+    "wordCountIncludingCaptions": 581,
+    "internalLinksHttp200": 4,
+    "assets": [
+      {
+        "id": 53583,
+        "role": "cover",
+        "source": "https://commons.wikimedia.org/wiki/File:Fpgaboard.jpg",
+        "license": "Public domain original",
+        "author": "WillWare",
+        "sha256": "c521d175d5b05464b4b5eeb233d22e337d61219b19b34bf0000bd90532eed76a",
+        "dimensions": [
+          1200,
+          630
+        ],
+        "hostedExact": true
+      },
+      {
+        "id": 53584,
+        "role": "body",
+        "source": "https://commons.wikimedia.org/wiki/File:Extron_DMP_128_-_board_-_Xilinx_Spartan_XC3S200A-9676.jpg",
+        "license": "CC BY-SA 4.0",
+        "author": "Raimond Spekking",
+        "sha256": "1b6d1d3a58f507320b10ea9f770c477b54bbba641b5db7075835b4e4696054c1",
+        "dimensions": [
+          1200,
+          800
+        ],
+        "hostedExact": true
+      }
+    ],
+    "visual": "both prepared derivatives visually inspected with exactly one canonical watermark; public-hosted bytes exact",
+    "initialRun": 49149279834,
+    "assetJob": 151192194313,
+    "playerJob": 151192194178,
+    "retestRun": 49149427179,
+    "retestJob": 151192651350,
+    "playbackAttempts": 8,
+    "advancingPlayback": 0,
+    "limitations": [
+      "Actual playback and English audio not verified; automated results do not prove universal visitor failure",
+      "Complete responsive/interactive QA, native story-specific social embed, exhaustive duplicate check and SmartChart catalogue review not certified",
+      "No explicit exception authorization for this post; previous exception applies to #53456 only"
+    ]
+  },
+  "authorization": "Publish draft #53579 with the explicitly authorized outstanding playback, multimedia and responsive functional QA exceptions. Independently verify, synchronize all three final archives, update LieTracker and advance the descending rotation to #26.",
+  "publicVerification": {
+    "run": 49149901636,
+    "job": 151194162057,
+    "http": 200,
+    "canonical": "https://bitcoinversus.tech/2026/12/13/clock-domain-crossing-metastability-synchronizers-asynchronous-fifo-fpga/",
+    "headline": true,
+    "coverReference": true,
+    "bodyReference": true,
+    "videoReference": true,
+    "hostedHashesExact": true,
+    "verifiedAt": "2026-12-13T18:55:55Z"
+  }
+}
