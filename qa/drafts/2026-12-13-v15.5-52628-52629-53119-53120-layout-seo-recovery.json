@@ -1,0 +1,200 @@
+{
+  "version": "v15.5 FULL",
+  "date": "2026-12-13",
+  "state": "DRAFT QA checkpoint; no publication or final archive",
+  "rotation": {
+    "direction": "descending",
+    "lastVerifiedHistoricalCheckpoint": 6,
+    "advanced": false
+  },
+  "repairs": [
+    "All four body photos moved away from video blocks; excess source whitespace normalized; exact edit-context readback",
+    "52628 and 52629 missing advanced SEO descriptions restored",
+    "53119 relevant December 13 Reddit discussion embedded with caveat; exact readback"
+  ],
+  "outstanding": {
+    "52628": "Actual responsive draft-page rendering, spoken English, social interaction, hosted body-photo pixels and final duplicate checks not certified",
+    "52629": "Social embed missing; actual draft rendering, English audio confirmation, hosted photo pixels and final duplicate checks not certified; prior replacement MP4 fixture advanced",
+    "53119": "Company-controlled video not verified; actual playback, social interaction, hosted images, responsive layout and deduplication not certified",
+    "53120": "No featured media; social embed absent; official video provenance/English playback, hosted images, responsive layout and deduplication not certified"
+  },
+  "posts": [
+    {
+      "id": 52628,
+      "slug": "cloudflare-infire-rust-inference-engine-open-source-december-2026",
+      "status": "draft",
+      "modified": "2026-12-13T11:20:06",
+      "link": "https://bitcoinversus.tech/?p=52628",
+      "categories": [
+        12374,
+        27318186
+      ],
+      "featured_media": 52749,
+      "meta": {
+        "advanced_seo_description": "Cloudflare open-sources Infire, an experimental Rust AI inference engine using GPU scheduling and RDMA cache transfers. Explore its design and limitations.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "Cloudflare Open-Sources Infire, Its Experimental Rust AI Inference Engine #Cloudflare #Rust #AIInference #OpenSource",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": false,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "Cloudflare Open-Sources Infire, Its Experimental Rust AI Inference Engine",
+      "content": "<!-- wp:paragraph --><p>Cloudflare released the source code of Infire on December 11, making its experimental Rust inference engine available under Apache 2.0. The company's <a href=\"https://blog.cloudflare.com/open-sourcing-infire/\">engineering account</a> describes an effort to increase the amount of useful model work performed per accelerator without compromising response latency. Cloudflare explicitly describes the project as a reference implementation rather than production-ready software and says it does not currently plan to use it for new model deployments.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Four NVIDIA H100 GPUs in a TSUBAME 4.0 compute node, Fukumoto / <a href=\"https://commons.wikimedia.org/wiki/File:TSUBAME4.0_P5160984.jpg\">Wikimedia Commons</a> / <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Historical contextual photograph, not Cloudflare equipment or the Infire release. Cropped, resized and branded; original license retained, publisher trademark excluded.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Why build another inference engine?</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>An inference engine turns incoming model requests into operations that accelerators can execute. It schedules work, allocates memory and coordinates data transfers. The same GPU may process prompts of different lengths while returning tokens to multiple users. The scheduling decision can determine whether a processor spends its time performing useful computations or waiting for data. Cloudflare chose Rust to gain greater control over those decisions, while retaining access to CUDA kernels and other components developed outside the language.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The <a href=\"https://github.com/cloudflareresearch/infire\">Infire repository</a> gives researchers an implementation to inspect. That matters because a published throughput result alone does not explain how work was scheduled or how memory was reserved. The project's engineering discussion complements our <a href=\"https://bitcoinversus.tech/2026/12/13/vllm-kimi-k31-pro-vera-rubin-prefill-cache-december-2026/\">recent vLLM coverage</a>, which concerns a different inference engine and accelerator configuration. Neither project establishes a universal speed advantage across all models.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><div style=\"width:100%;aspect-ratio:16/9\"><iframe src=\"https://iframe.cloudflarestream.com/9c5ee26758f02a91399febde1a2b64d4?controls=true\" title=\"Cloudflare: Behind the scenes of running AI models at scale\" style=\"width:100%;height:100%;border:0\" allow=\"accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen\" allowfullscreen loading=\"lazy\"></iframe></div><!-- /wp:html -->\n\n<!-- wp:paragraph --><p><em>Cloudflare Connect 2026: official contextual session on running AI models at scale, not a demonstration of the Infire release.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Moving prompt state across the network</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Prompt processing and subsequent token generation have different demands on compute and memory. Separating them into different worker groups can make resource allocation more flexible. But the workers must exchange the attention cache associated with each request. The transferred state must correspond to the exact prompt and use a compatible memory layout. Otherwise, the second group cannot reliably resume generation. Infire uses the Mooncake transfer engine to move cache data between GPU memories with RDMA, avoiding an intermediate copy through host memory.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The network is therefore part of the inference system rather than merely a connection to clients. Our <a href=\"https://bitcoinversus.tech/category/information-technology/\">network infrastructure coverage</a> examines the other components needed to deliver computing services. Bandwidth available to a transfer can vary with concurrent traffic, protocol overhead and the arrangement of accelerator hosts. A theoretical bandwidth calculation is not a measured end-to-end request time.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/actutech/comments/1yijv3x/cloudflare_publie_en_open_source_infire_son/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/actutech/comments/1yijv3x/cloudflare_publie_en_open_source_infire_son/\n</div><figcaption class=\"wp-element-caption\"><em>December 12 community link to coverage of the Infire release, in French; not independent performance validation.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:image {\"id\":53132,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-52628-cloudflarebody-20261213.webp\" alt=\"Historical NVIDIA GRID K1 graphics board\" class=\"wp-image-53132\"/><figcaption class=\"wp-element-caption\"><em>Historical contextual photograph, not Cloudflare infrastructure. Phiarc, CC BY-SA 4.0; adapted under the same license, excluding publisher trademark. <a href=\"https://commons.wikimedia.org/wiki/File:NVidia_GRID_K1_PCB.jpg\">Source</a>.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">A research release, not a production recommendation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Model architectures evolve quickly, so an inference engine needs continuing engineering work to support new attention mechanisms and numerical formats. Cloudflare reports that Infire supported earlier models but has fallen behind some established alternatives in feature coverage. That is an important distinction for operators considering a deployment: access to source code is not the same as a commitment to security maintenance, compatibility or service availability.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Developers working in <a href=\"https://bitcoinversus.tech/category/computer-programming/\">systems programming</a> can use the code to study implementation choices rather than assume a direct replacement for an existing serving stack. The release also illustrates why <a href=\"https://bitcoinversus.tech/category/data-center-news/\">data center infrastructure</a> decisions involve more than accelerator acquisition. A well-designed production service must balance memory, interconnects, software updates, fault isolation and monitoring. The lasting contribution of Infire may be the engineering knowledge exposed by the code, rather than adoption of the engine itself.</p><!-- /wp:paragraph -->\n<!-- wp:block {\"ref\":33935} /-->"
+    },
+    {
+      "id": 52629,
+      "slug": "silvaco-powerveris-vertical-power-device-layout-simulation-december-2026",
+      "status": "draft",
+      "modified": "2026-12-13T11:20:10",
+      "link": "https://bitcoinversus.tech/?p=52629",
+      "categories": [
+        284207,
+        27318186
+      ],
+      "featured_media": 52638,
+      "meta": {
+        "advanced_seo_description": "Silvaco launches PowerVeris to simulate vertical silicon, SiC and GaN power-device layouts before fabrication. Explore the tool and its limitations.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "Silvaco Launches PowerVeris to Evaluate Vertical Power Device Layouts Before Tapeout #Semiconductors #PowerElectronics #EDA #Silvaco",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": false,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "Silvaco Launches PowerVeris to Evaluate Vertical Power Device Layouts Before Tapeout",
+      "content": "<!-- wp:paragraph --><p>Silvaco introduced PowerVeris on December 3, a design software product intended for engineers developing vertical silicon, silicon carbide and gallium nitride power devices. The <a href=\"https://investors.silvaco.com/news-releases/news-release-details/silvaco-launches-powerveristm-reduce-physical-iterations-and\">company announcement</a> describes software that can estimate electrical characteristics from a device layout before the manufacturer commits to fabricating and testing another wafer. The release is a commercial tool announcement, not independent evidence that a particular fabrication process has achieved a higher yield.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: MJ900 transistor die, Mister rf / <a href=\"https://commons.wikimedia.org/wiki/File:MJ900_die.jpg\">Wikimedia Commons</a> / <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Historical contextual photograph, not the reported announcement or product. Cropped, resized and branded; original license retained, publisher trademark excluded.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">What layout means for power devices</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A power transistor must control current while blocking voltage when switched off. The layout determines how the individual conducting regions, electrodes and interconnections are arranged. In vertical devices, current travels through the thickness of the structure rather than only along the top surface. Physical geometry can influence the path that current takes through the device and the distribution of electrical potential.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Electrical resistance creates heat when current passes through the device. Engineers therefore study the resistance of the on-state conduction path alongside the behavior of the gate, which controls switching. A design that performs well in one respect may introduce trade-offs elsewhere. A smaller feature or different metal arrangement can change current distribution or complicate the manufacturing process. These choices are part of <a href=\"https://bitcoinversus.tech/category/electrical-engineering/\">electrical engineering</a> as well as semiconductor fabrication.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><video controls preload=\"metadata\" playsinline style=\"width:100%;height:auto\" src=\"https://silvaco.com/wp-content/uploads/2024/06/Silvaco_Partner-Video_Micron-Technology_01.mp4\"></video><!-- /wp:html -->\n\n<!-- wp:paragraph --><p><em>Silvaco and Micron Technology discuss fab technology co-optimization and digital twins for semiconductor development. This earlier company-hosted video provides simulation context; it is not a PowerVeris demonstration. <a href=\"https://silvaco.com/solutions/ftco/\">Source: Silvaco.</a></em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Testing a virtual device</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>According to the <a href=\"https://silvaco.com/products/design/analog-custom-ic/powerveris/\">product description</a>, PowerVeris evaluates the layout in conjunction with information about the process technology. It can produce estimates of conduction resistance, internal gate resistance, voltage drop and the timing of gate signals. Visual maps and distributions can help identify where the electrical behavior of a large device may differ across its area. Engineers can then decide which alternatives deserve the expense of manufacturing trials.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The connection between numerical predictions and physical results is essential. Input parameters must accurately describe the materials, geometry and relevant process variation. A simulation may be useful for comparing two alternatives without providing an exact prediction of the finished transistor. Device-level measurements are still needed to determine how closely the model represents fabricated hardware. Our <a href=\"https://bitcoinversus.tech/2026/12/11/cumi-infineon-200mm-sic-substrate-india-december-2026/\">silicon carbide substrate report</a> describes an earlier step in the same manufacturing chain.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":53131,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-52629-silvacobody-20261213.webp\" alt=\"Six-inch silicon carbide wafers\" class=\"wp-image-53131\"/><figcaption class=\"wp-element-caption\"><em>Contextual photograph, not the PowerVeris product. FDominec, CC BY-SA 4.0; adapted under the same license, excluding publisher trademark. <a href=\"https://commons.wikimedia.org/wiki/File:SiC_wafers_6inch.jpg\">Source</a>.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">From layout to a qualified component</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Power devices are used in equipment that converts and distributes electricity, including industrial drives and <a href=\"https://bitcoinversus.tech/category/data-center-news/\">data center systems</a>. Their operating requirements depend on the converter design, expected temperature range, switching rate and reliability targets. A software estimate does not eliminate the need to test packaged devices under appropriate electrical and thermal conditions. It also does not establish that a component meets the requirements of a specific application.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The value proposition for <a href=\"https://bitcoinversus.tech/category/semiconductors/\">semiconductor manufacturers</a> is the possibility of ruling out weaker design alternatives earlier. The meaningful evidence would be a comparison of predicted and measured electrical behavior, the number of fabrication iterations required, and the cost and time of qualification. Silvaco's launch introduces a tool for that process; the eventual gains will depend on how accurately it is calibrated and used.</p><!-- /wp:paragraph -->\n<!-- wp:block {\"ref\":33935} /-->"
+    },
+    {
+      "id": 53119,
+      "slug": "carbon-country-smallwood-solar-flexible-bitcoin-mining-maryland-december-2026",
+      "status": "draft",
+      "modified": "2026-12-13T11:20:44",
+      "link": "https://bitcoinversus.tech/?p=53119",
+      "categories": [
+        57414501,
+        109347,
+        27318186
+      ],
+      "featured_media": 53129,
+      "meta": {
+        "advanced_seo_description": "A December 11 crowdfunding filing describes a proposed solar array for agricultural operations and supplementary cryptocurrency mining, not an operating mining installation.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "Carbon Country Proposes 100 kW Solar Array to Support Farming and Flexible Bitcoin Mining in Maryland #BitcoinMining #SolarEnergy #Maryland",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": false,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "Carbon Country Proposes 100 kW Solar Array to Support Farming and Flexible Bitcoin Mining in Maryland",
+      "content": "<!-- wp:paragraph --><p>Carbon Country’s December 11 <a href=\"https://www.sec.gov/Archives/edgar/data/2081956/000208195626000005/CarbonCountryFormC.pdf\">Form C filing</a> describes a proposed solar installation in Indian Head, Maryland, that would supply agricultural equipment and potentially flexible cryptocurrency mining. Smallwood Phase 1 is designed for 100 kilowatts (kW) of alternating-current output. The filing states that the planned agricultural and mining operations had not been energized as of December 3. The project is therefore an infrastructure proposal rather than evidence of a functioning solar-powered mining facility.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured photograph: solar panels on a U.S. farm, not the proposed Smallwood installation. David Kosling / USDA, public domain. <a href=\"https://commons.wikimedia.org/wiki/File:Photovoltaic_Panels_Reap_Solar_Energy_on_Farms_(20240809-USDA-RD-DCK-0324).jpg\">Source</a>.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Why panel capacity differs from usable output</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The project calls for 216 modules rated at 590 watts each. Multiplication gives 127,440 watts of direct-current nameplate capacity, or 127.44 kW. The inverter system is specified at 100 kW AC. These are equipment ratings rather than measurements of continuous output. Panel temperature, sunlight, wiring losses and inverter conversion all influence actual generation. The design has no battery storage.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Our <a href=\"https://bitcoinversus.tech/category/solar-energy/\">solar energy coverage</a> explores the difference between installed capacity and electricity delivered over time. Carbon Country estimates annual generation of 175,736 kilowatt-hours, based on an earlier analysis adjusted for the revised system. Dividing that estimate by 8,760 hours gives an annual average of approximately 20.1 kW. That average cannot be treated as continuously available mining power.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=gScmT89twKk\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=gScmT89twKk\n</div><figcaption class=\"wp-element-caption\"><em>Earlier interview featuring Carbon Country co-founder Josh Phelps discussing farming, solar and mining; not footage of the Smallwood installation.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Mining as an adjustable electricity consumer</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>An ASIC is an application-specific integrated circuit that performs a specialized calculation. Bitcoin mining ASICs consume electricity while searching for a valid block hash. Operators may reduce demand by switching machines off when another process needs the power. At Smallwood, mushroom cultivation is another proposed use, so the surplus must be calculated after agricultural loads. Our <a href=\"https://bitcoinversus.tech/category/bitcoin-mining/\">Bitcoin mining coverage</a> examines these operational trade-offs.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>A hypothetical 3 kW machine operating for six hours consumes 18 kWh. Whether that energy is available depends on the actual generation and competing demand during those hours. A surplus also has an alternative value if it can be exported to the grid. With no battery included, operating at night would require another electricity source.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":53130,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-53119-solarbody-20261213.webp\" alt=\"Solar panels at a Delaware farm\" class=\"wp-image-53130\"/><figcaption class=\"wp-element-caption\"><em>Contextual photograph, not the proposed Maryland project. U.S. Senator Chris Coons, public domain. <a href=\"https://commons.wikimedia.org/wiki/File:T.S._Smith_%26_Sons_solar-powered_farm_(6283609238).jpg\">Source</a>.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Construction and financing remain conditional</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The offering seeks $375,000 to $425,000 in gross proceeds toward project completion and associated costs. The issuer identifies Southern Maryland Electric Cooperative as the local utility. Funding, commissioning and permission to operate remain important dependencies. The issuer also discloses liquidity and financing risks; the generation estimate has not been independently verified for the revised design.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Readers can follow the technical and commercial development through our <a href=\"https://bitcoinversus.tech/category/energy/\">energy coverage</a> and <a href=\"https://bitcoinversus.tech/category/power-efficiency/\">power efficiency reporting</a>. For now, the useful distinction is between a proposed flexible load and measured mining performance. Neither the number of deployed miners nor the operating hashrate is established by the project description.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/JoinOwntric/comments/1yjx6df/carbon_country_owes_177m_on_15k_of_2026_revenue/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/JoinOwntric/comments/1yjx6df/carbon_country_owes_177m_on_15k_of_2026_revenue/\n</div><figcaption class=\"wp-element-caption\"><em>December 13 community discussion of the Smallwood financing filing. The discussion is not independent engineering verification or an endorsement of the offering.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:paragraph --><p><em>Sources: Carbon Country Form C, December 11; <a href=\"https://www.carboncountry.us/projects\">company project overview</a>; <a href=\"https://asic.tools/en/news/carbon-country-smallwood-solar-bitcoin-maryland-december11/\">ASIC.tools reporting</a>.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->"
+    },
+    {
+      "id": 53120,
+      "slug": "bitronics-nerdaxe-gaia-pro-4-ths-ethernet-december-2026",
+      "status": "draft",
+      "modified": "2026-12-13T11:20:18",
+      "link": "https://bitcoinversus.tech/?p=53120",
+      "categories": [
+        57414501,
+        27318186
+      ],
+      "featured_media": 0,
+      "meta": {
+        "advanced_seo_description": "The home-mining manufacturer advertises 3.8–4 TH/s at approximately 50 W using one BM1373 ASIC, with December 15 availability planned.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "Bitronics Lists 4 TH/s Nerdaxe Gaia PRO With Built-In Ethernet for December 15 #Nerdaxe #BitcoinMining #Ethernet",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": false,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "Bitronics Lists 4 TH/s Nerdaxe Gaia PRO With Built-In Ethernet for December 15",
+      "content": "<!-- wp:paragraph --><p>Bitronics lists its <a href=\"https://bitronics.store/products/nerdaxe-gaia-pro\">Nerdaxe Gaia PRO</a> with an advertised hashrate of 3.8 to 4 terahashes per second (TH/s), approximately 50 watts of power consumption and integrated Ethernet. The company’s listing indicates December 15 availability and a €250 price. These are manufacturer claims and an announced availability date, not independently measured performance or confirmation that units have shipped.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">One ASIC and two power phases</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The machine uses one BM1373 application-specific integrated circuit (ASIC), a chip designed to perform Bitcoin’s SHA-256 hashing workload. Bitronics describes a two-phase power stage that supplies the chip. A multiphase regulator distributes current across switching circuits, which may help manage component temperatures and electrical ripple. Actual results depend on component selection, control settings, cooling and load.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The PRO’s announced operating point differs from the standard Gaia, which the company lists at 2.4 TH/s and 30 W. Our recent <a href=\"https://bitcoinversus.tech/2026/12/13/nexus-s1-1-s1-2-bm1373-chip-power-measurements-december-2026/\">Nexus hardware report</a> covers another BM1373 implementation. Identical chip identifiers do not guarantee identical system efficiency because operating voltage, frequency and supporting electronics can differ.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=SqAlbMQXuqs\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=SqAlbMQXuqs\n</div><figcaption class=\"wp-element-caption\"><em>Earlier Bitronics-related Nerdaxe Gaia development video discussing the standard Gaia, not a measurement of the new PRO model.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">What the advertised figures imply</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Power divided by hashrate gives efficiency in joules per terahash (J/TH). Using the rounded 50 W rating, 4 TH/s implies 12.5 J/TH; 3.8 TH/s implies about 13.2 J/TH. These are calculations from the advertised numbers, not laboratory measurements. For comparison, the standard Gaia’s 30 W divided by 2.4 TH/s also equals 12.5 J/TH. The PRO is therefore advertised primarily as a higher-throughput implementation rather than a demonstrated efficiency breakthrough.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Continuous operation at 50 W would consume about 1.2 kilowatt-hours per day, or 36 kWh over 30 days. Actual consumption depends on configuration and the measurement boundary. A wall meter includes power-supply losses that onboard telemetry may omit. Our <a href=\"https://bitcoinversus.tech/category/power-efficiency/\">power efficiency coverage</a> explains why consistent measurements matter.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":53133,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-53120-gaiabody-20261213.webp\" alt=\"Historical USB Bitcoin mining rig\" class=\"wp-image-53133\"/><figcaption class=\"wp-element-caption\"><em>Historical contextual photograph, not the Gaia PRO. Targaryen, CC BY-SA 4.0; adapted under the same license, excluding publisher trademark. <a href=\"https://commons.wikimedia.org/wiki/File:Bitcoin_USB_rig.jpg\">Source</a>.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Ethernet and home deployment</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A wired network connection provides an alternative to Wi-Fi for pool communications and dashboard access. It does not itself increase the ASIC’s physical hashing speed. For a home operator, stable network connectivity can reduce avoidable interruptions, provided the router and firmware are configured correctly. Read our <a href=\"https://bitcoinversus.tech/category/information-technology/\">networking coverage</a> for more context.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Bitronics describes closed-case and open-stand configurations. Cooling requirements, noise and safe power-supply selection should be evaluated for the exact version. The next useful evidence will be sustained pool-side hashrate, wall-power readings and temperature measurements from delivered devices. Until then, the specifications should be read as advertised targets. Follow our <a href=\"https://bitcoinversus.tech/category/bitcoin-mining/\">Bitcoin mining coverage</a> for further hardware developments.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Sources: <a href=\"https://bitronics.store/products/nerdaxe-gaia-pro\">Bitronics product listing</a>, <a href=\"https://bitronics.store/collections/bestsellers?view=miners\">manufacturer comparison</a> and <a href=\"https://asic.tools/en/news/bitronics-nerdaxe-gaia-pro-4th-50w-december15/\">ASIC.tools</a>.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->"
+    }
+  ]
+}
