@@ -1,0 +1,87 @@
+<!-- wp:paragraph -->
+<p>Proof of work (PoW) is a cryptographic mechanism that requires a participant to perform computational work before a verifier accepts a submitted result. A well-designed proof is expensive to produce on average but comparatively inexpensive to check. The mechanism is best known for securing Bitcoin’s transaction history, although its origins precede cryptocurrency and include defenses against spam and resource abuse.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">History and origins</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Cryptographers Cynthia Dwork and Moni Naor presented <a href="https://www.microsoft.com/en-us/research/publication/pricing-via-processing-or-combatting-junk-mail/">an early computational pricing proposal</a> at CRYPTO ’92, published in 1993. Adam Back introduced Hashcash in 1997 and described the system formally in his <a href="https://nakamotoinstitute.org/library/hashcash/">2002 Hashcash paper</a>. Hashcash required senders to discover a computational stamp that a recipient could check without repeating the search.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>In 2008, Satoshi Nakamoto’s <a href="https://nakamotoinstitute.org/library/bitcoin/">Bitcoin white paper</a> adapted the concept to decentralized electronic cash. Bitcoin began operating in January 2009, using proof of work alongside digital signatures, peer-to-peer networking and independently enforced consensus rules.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How proof of work operates</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A hash function converts an input into a fixed-length output. In a hash-based puzzle, a participant changes a value called a nonce and evaluates the resulting hash until its numerical value satisfies a specified target. For a uniformly distributed hash, requiring 20 leading zero bits yields a success probability of one in 1,048,576 per attempt. A solution can appear on the first attempt or after millions of trials; the proof establishes a statistical cost rather than an exact count of operations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=bBC-nXj3Ng4","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=bBC-nXj3Ng4
+</div><figcaption class="wp-element-caption"><em>3Blue1Brown explains Bitcoin’s ledger, hashing and proof-of-work mechanism using mathematical animations.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Proof of work in Bitcoin</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bitcoin miners assemble candidate blocks containing transactions. Mining hardware repeatedly performs double SHA-256 hashing on an 80-byte block header. A qualifying block hash must be at or below the protocol’s difficulty target. Miners can modify the nonce and other permitted header-related inputs to generate additional candidates.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Bitcoin nodes independently validate blocks and transactions. Among valid competing histories, nodes follow the chain with the greatest cumulative proof of work, not simply the greatest number of blocks. Difficulty is recalculated every 2,016 blocks to maintain an average interval near ten minutes. Successful miners may collect a block subsidy and transaction fees. The <a href="https://developer.bitcoin.org/devguide/block_chain.html">Bitcoin developer guide</a> describes these consensus mechanics.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html --><figure style="margin:12px 0"><iframe title="Bitcoin community discussion of proof of work and difficulty" src="https://www.redditmedia.com/r/Bitcoin/comments/15t1gip/?ref_source=embed&amp;ref=share&amp;embed=true" style="width:100%;max-width:600px;height:300px;border:0;display:block;margin:0 auto" loading="lazy"></iframe><figcaption class="wp-element-caption"><em>Bitcoin community discussion of mining, proof of work and difficulty. Community discussion, not a primary technical reference. <a href="https://www.reddit.com/r/Bitcoin/comments/15t1gip">Original discussion</a>.</em></figcaption></figure><!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Energy, hardware and security</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Hashrate measures hashing operations per second. Mining efficiency is commonly expressed in joules per terahash (J/TH). A hypothetical miner performing 200 TH/s at 15 J/TH draws approximately 3,000 watts for the stated hashing workload. Facility cooling, networking and electrical losses can increase total power consumption. See our analysis of <a href="https://bitcoinversus.tech/2025/07/24/proof-of-work-landauers-principle-and-the-absolute-limits-of-bitcoin-mining-hardware-efficiency/">the thermodynamic limits of mining hardware</a> and <a href="https://bitcoinversus.tech/2026/09/06/understanding-proof-of-work-through-the-power-efficiency-model/">proof of work through the Power Efficiency Model</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":52922,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/52853-proof-of-work-mining-farm-context.webp" alt="Historical Bitcoin mining farm with rows of mining hardware and green status lights" class="wp-image-52922"/><figcaption class="wp-element-caption"><em>Bitcoin mining farm, June 14, 2014. Photograph by Marko Ahtisaari / <a href="https://commons.wikimedia.org/wiki/File:Bitcoin_mining_farm.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; resized and watermarked.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Changing a confirmed transaction requires rebuilding the affected block and catching up with the competing chain’s accumulated work. An attacker controlling a majority of active hashrate could potentially reorganize recent blocks or censor transactions, but cannot forge another user’s digital signature or make independently validating nodes accept invalid currency issuance. Our <a href="https://bitcoinversus.tech/2026/12/10/bitcoin-vs-brute-force-physical-economics-network-attack/">analysis of network attack economics</a> examines the distinction between computational expenditure and cryptographic authorization.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Applications beyond cryptocurrency</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In August 2023, the <a href="https://blog.torproject.org/introducing-proof-of-work-defense-for-onion-services/">Tor Project</a> introduced a client-puzzle defense for onion services under denial-of-service pressure. Requests demonstrating computational effort can receive higher priority. Related mechanisms can discourage automated abuse without relying on cryptocurrency or a shared blockchain. Our <a href="https://bitcoinversus.tech/2026/11/18/tor-cloudflare-proof-of-work-bot-defense-firewall-malware-2026/">Tor and Cloudflare explainer</a> examines practical limitations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Proof of work versus proof of stake</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Proof of stake uses economically committed assets and protocol-specific validator selection rather than competitive hash computation. Both mechanisms require independent validity rules, but their security assumptions and resource requirements differ. Proof of work imposes a physical computational cost; proof of stake places economic capital at risk under the applicable protocol.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">References and further reading</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>See <a href="https://en.wikipedia.org/wiki/Proof_of_work">Wikipedia’s proof-of-work entry</a>, Nakamoto’s white paper, the Bitcoin developer documentation and Tor’s <a href="https://spec.torproject.org/hspow-spec/">client-puzzle specification</a> for historical and technical background.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Cover photograph: an early Avalon ASIC Bitcoin mining machine, Zhang Nangeng (uploaded by Xiangfu) / <a href="https://commons.wikimedia.org/wiki/File:Avalon-An_ASIC_base_bitcoin_machine.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>; resized and watermarked.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
