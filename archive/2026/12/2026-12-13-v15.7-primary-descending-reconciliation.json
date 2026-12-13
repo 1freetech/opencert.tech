@@ -1,0 +1,576 @@
+{
+  "version": "v15.7 FULL",
+  "date": "2026-12-13",
+  "type": "reconciliation of existing publications; not new releases or full Super QA certification",
+  "priorCursor": 6,
+  "verifiedSlots": [
+    6,
+    5,
+    4,
+    3,
+    2,
+    1,
+    0,
+    31,
+    30,
+    29,
+    28
+  ],
+  "next": 27,
+  "verification": {
+    "run": 49149113873,
+    "job": 151191651659,
+    "http200": 11,
+    "canonicalMatches": 11,
+    "headlineElements": 11,
+    "verifiedAt": "2026-12-13T18:48:15Z",
+    "scope": "signed-out HTTP, canonical URL and h1 presence; no new playback, audio, image or responsive QA certification"
+  },
+  "exceptions": "Preserve all original release exceptions. This checkpoint records actual current saved public source; earlier archives remain intact. No retrospective authorization inferred for #52631/#52632.",
+  "posts": [
+    {
+      "slot": 6,
+      "post": {
+        "id": 52628,
+        "slug": "cloudflare-infire-rust-inference-engine-open-source-december-2026",
+        "status": "publish",
+        "date": "2026-12-13T12:32:46",
+        "modified": "2026-12-13T12:32:46",
+        "link": "https://bitcoinversus.tech/2026/12/13/cloudflare-infire-rust-inference-engine-open-source-december-2026/",
+        "categories": [
+          12374,
+          27318186
+        ],
+        "featured_media": 52749,
+        "meta": {
+          "advanced_seo_description": "Cloudflare open-sources Infire, an experimental Rust AI inference engine using GPU scheduling and RDMA cache transfers. Explore its design and limitations.",
+          "jetpack_seo_html_title": "",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": false,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_feature_clip_id": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "Cloudflare Open-Sources Infire, Its Experimental Rust AI Inference Engine #Cloudflare #Rust #AIInference #OpenSource",
+          "jetpack_publicize_feature_enabled": true,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "Cloudflare Open-Sources Infire, Its Experimental Rust AI Inference Engine",
+        "content": "<!-- wp:paragraph --><p>Cloudflare released the source code of Infire on December 11, making its experimental Rust inference engine available under Apache 2.0. The company's <a href=\"https://blog.cloudflare.com/open-sourcing-infire/\">engineering account</a> describes an effort to increase the amount of useful model work performed per accelerator without compromising response latency. Cloudflare explicitly describes the project as a reference implementation rather than production-ready software and says it does not currently plan to use it for new model deployments.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Four NVIDIA H100 GPUs in a TSUBAME 4.0 compute node, Fukumoto / <a href=\"https://commons.wikimedia.org/wiki/File:TSUBAME4.0_P5160984.jpg\">Wikimedia Commons</a> / <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Historical contextual photograph, not Cloudflare equipment or the Infire release. Cropped, resized and branded; original license retained, publisher trademark excluded.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Why build another inference engine?</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>An inference engine turns incoming model requests into operations that accelerators can execute. It schedules work, allocates memory and coordinates data transfers. The same GPU may process prompts of different lengths while returning tokens to multiple users. The scheduling decision can determine whether a processor spends its time performing useful computations or waiting for data. Cloudflare chose Rust to gain greater control over those decisions, while retaining access to CUDA kernels and other components developed outside the language.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The <a href=\"https://github.com/cloudflareresearch/infire\">Infire repository</a> gives researchers an implementation to inspect. That matters because a published throughput result alone does not explain how work was scheduled or how memory was reserved. The project's engineering discussion complements our <a href=\"https://bitcoinversus.tech/2026/12/13/vllm-kimi-k31-pro-vera-rubin-prefill-cache-december-2026/\">recent vLLM coverage</a>, which concerns a different inference engine and accelerator configuration. Neither project establishes a universal speed advantage across all models.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><div style=\"width:100%;aspect-ratio:16/9\"><iframe src=\"https://iframe.cloudflarestream.com/9c5ee26758f02a91399febde1a2b64d4?controls=true\" title=\"Cloudflare: Behind the scenes of running AI models at scale\" style=\"width:100%;height:100%;border:0\" allow=\"accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen\" allowfullscreen loading=\"lazy\"></iframe></div><!-- /wp:html -->\n\n<!-- wp:paragraph --><p><em>Cloudflare Connect 2026: official contextual session on running AI models at scale, not a demonstration of the Infire release.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Moving prompt state across the network</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Prompt processing and subsequent token generation have different demands on compute and memory. Separating them into different worker groups can make resource allocation more flexible. But the workers must exchange the attention cache associated with each request. The transferred state must correspond to the exact prompt and use a compatible memory layout. Otherwise, the second group cannot reliably resume generation. Infire uses the Mooncake transfer engine to move cache data between GPU memories with RDMA, avoiding an intermediate copy through host memory.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The network is therefore part of the inference system rather than merely a connection to clients. Our <a href=\"https://bitcoinversus.tech/category/information-technology/\">network infrastructure coverage</a> examines the other components needed to deliver computing services. Bandwidth available to a transfer can vary with concurrent traffic, protocol overhead and the arrangement of accelerator hosts. A theoretical bandwidth calculation is not a measured end-to-end request time.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/actutech/comments/1yijv3x/cloudflare_publie_en_open_source_infire_son/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/actutech/comments/1yijv3x/cloudflare_publie_en_open_source_infire_son/\n</div><figcaption class=\"wp-element-caption\"><em>December 12 community link to coverage of the Infire release, in French; not independent performance validation.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">A research release, not a production recommendation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Model architectures evolve quickly, so an inference engine needs continuing engineering work to support new attention mechanisms and numerical formats. Cloudflare reports that Infire supported earlier models but has fallen behind some established alternatives in feature coverage. That is an important distinction for operators considering a deployment: access to source code is not the same as a commitment to security maintenance, compatibility or service availability.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":53132,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-52628-cloudflarebody-20261213.webp\" alt=\"Historical NVIDIA GRID K1 graphics board\" class=\"wp-image-53132\"/><figcaption class=\"wp-element-caption\"><em>Historical contextual photograph, not Cloudflare infrastructure. Phiarc, CC BY-SA 4.0; adapted under the same license, excluding publisher trademark. <a href=\"https://commons.wikimedia.org/wiki/File:NVidia_GRID_K1_PCB.jpg\">Source</a>.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph --><p>Developers working in <a href=\"https://bitcoinversus.tech/category/computer-programming/\">systems programming</a> can use the code to study implementation choices rather than assume a direct replacement for an existing serving stack. The release also illustrates why <a href=\"https://bitcoinversus.tech/category/data-center-news/\">data center infrastructure</a> decisions involve more than accelerator acquisition. A well-designed production service must balance memory, interconnects, software updates, fault isolation and monitoring. The lasting contribution of Infire may be the engineering knowledge exposed by the code, rather than adoption of the engine itself.</p><!-- /wp:paragraph -->\n<!-- wp:block {\"ref\":33935} /-->",
+        "excerpt": "Cloudflare released the source code of Infire on December 11, making its experimental Rust inference engine available under Apache 2.0. The company's engineering account describes an effort to increase the amount of useful model work performed per ac"
+      }
+    },
+    {
+      "slot": 5,
+      "post": {
+        "id": 52629,
+        "slug": "silvaco-powerveris-vertical-power-device-layout-simulation-december-2026",
+        "status": "publish",
+        "date": "2026-12-13T12:32:48",
+        "modified": "2026-12-13T12:32:48",
+        "link": "https://bitcoinversus.tech/2026/12/13/silvaco-powerveris-vertical-power-device-layout-simulation-december-2026/",
+        "categories": [
+          284207,
+          27318186
+        ],
+        "featured_media": 52638,
+        "meta": {
+          "advanced_seo_description": "Silvaco launches PowerVeris to simulate vertical silicon, SiC and GaN power-device layouts before fabrication. Explore the tool and its limitations.",
+          "jetpack_seo_html_title": "",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": false,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_feature_clip_id": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "Silvaco Launches PowerVeris to Evaluate Vertical Power Device Layouts Before Tapeout #Semiconductors #PowerElectronics #EDA #Silvaco",
+          "jetpack_publicize_feature_enabled": true,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "Silvaco Launches PowerVeris to Evaluate Vertical Power Device Layouts Before Tapeout",
+        "content": "<!-- wp:paragraph --><p>Silvaco introduced PowerVeris on December 3, a design software product intended for engineers developing vertical silicon, silicon carbide and gallium nitride power devices. The <a href=\"https://investors.silvaco.com/news-releases/news-release-details/silvaco-launches-powerveristm-reduce-physical-iterations-and\">company announcement</a> describes software that can estimate electrical characteristics from a device layout before the manufacturer commits to fabricating and testing another wafer. The release is a commercial tool announcement, not independent evidence that a particular fabrication process has achieved a higher yield.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: MJ900 transistor die, Mister rf / <a href=\"https://commons.wikimedia.org/wiki/File:MJ900_die.jpg\">Wikimedia Commons</a> / <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Historical contextual photograph, not the reported announcement or product. Cropped, resized and branded; original license retained, publisher trademark excluded.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">What layout means for power devices</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A power transistor must control current while blocking voltage when switched off. The layout determines how the individual conducting regions, electrodes and interconnections are arranged. In vertical devices, current travels through the thickness of the structure rather than only along the top surface. Physical geometry can influence the path that current takes through the device and the distribution of electrical potential.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Electrical resistance creates heat when current passes through the device. Engineers therefore study the resistance of the on-state conduction path alongside the behavior of the gate, which controls switching. A design that performs well in one respect may introduce trade-offs elsewhere. A smaller feature or different metal arrangement can change current distribution or complicate the manufacturing process. These choices are part of <a href=\"https://bitcoinversus.tech/category/electrical-engineering/\">electrical engineering</a> as well as semiconductor fabrication.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><video controls preload=\"metadata\" playsinline style=\"width:100%;height:auto\" src=\"https://silvaco.com/wp-content/uploads/2024/06/Silvaco_Partner-Video_Micron-Technology_01.mp4\"></video><!-- /wp:html -->\n\n<!-- wp:paragraph --><p><em>Silvaco and Micron Technology discuss fab technology co-optimization and digital twins for semiconductor development. This earlier company-hosted video provides simulation context; it is not a PowerVeris demonstration. <a href=\"https://silvaco.com/solutions/ftco/\">Source: Silvaco.</a></em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Testing a virtual device</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>According to the <a href=\"https://silvaco.com/products/design/analog-custom-ic/powerveris/\">product description</a>, PowerVeris evaluates the layout in conjunction with information about the process technology. It can produce estimates of conduction resistance, internal gate resistance, voltage drop and the timing of gate signals. Visual maps and distributions can help identify where the electrical behavior of a large device may differ across its area. Engineers can then decide which alternatives deserve the expense of manufacturing trials.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":53131,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-52629-silvacobody-20261213.webp\" alt=\"Six-inch silicon carbide wafers\" class=\"wp-image-53131\"/><figcaption class=\"wp-element-caption\"><em>Contextual photograph, not the PowerVeris product. FDominec, CC BY-SA 4.0; adapted under the same license, excluding publisher trademark. <a href=\"https://commons.wikimedia.org/wiki/File:SiC_wafers_6inch.jpg\">Source</a>.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph --><p>The connection between numerical predictions and physical results is essential. Input parameters must accurately describe the materials, geometry and relevant process variation. A simulation may be useful for comparing two alternatives without providing an exact prediction of the finished transistor. Device-level measurements are still needed to determine how closely the model represents fabricated hardware. Our <a href=\"https://bitcoinversus.tech/2026/12/11/cumi-infineon-200mm-sic-substrate-india-december-2026/\">silicon carbide substrate report</a> describes an earlier step in the same manufacturing chain.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/chipdesign/comments/1yewtz0/singledevice_simulation_vs_circuit_simulation/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/chipdesign/comments/1yewtz0/singledevice_simulation_vs_circuit_simulation/\n</div><figcaption class=\"wp-element-caption\"><em>December 2026 engineering discussion of device-level and circuit-level simulation, including Silvaco MixedMode; context rather than a PowerVeris benchmark.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">From layout to a qualified component</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Power devices are used in equipment that converts and distributes electricity, including industrial drives and <a href=\"https://bitcoinversus.tech/category/data-center-news/\">data center systems</a>. Their operating requirements depend on the converter design, expected temperature range, switching rate and reliability targets. A software estimate does not eliminate the need to test packaged devices under appropriate electrical and thermal conditions. It also does not establish that a component meets the requirements of a specific application.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The value proposition for <a href=\"https://bitcoinversus.tech/category/semiconductors/\">semiconductor manufacturers</a> is the possibility of ruling out weaker design alternatives earlier. The meaningful evidence would be a comparison of predicted and measured electrical behavior, the number of fabrication iterations required, and the cost and time of qualification. Silvaco's launch introduces a tool for that process; the eventual gains will depend on how accurately it is calibrated and used.</p><!-- /wp:paragraph -->\n<!-- wp:block {\"ref\":33935} /-->",
+        "excerpt": "Silvaco introduced PowerVeris on December 3, a design software product intended for engineers developing vertical silicon, silicon carbide and gallium nitride power devices. The company announcement describes software that can estimate electrical cha"
+      }
+    },
+    {
+      "slot": 4,
+      "post": {
+        "id": 52630,
+        "slug": "nexus-s1-1-s1-2-bm1373-chip-power-measurements-december-2026",
+        "status": "publish",
+        "date": "2026-12-13T10:20:51",
+        "modified": "2026-12-13T10:21:41",
+        "link": "https://bitcoinversus.tech/2026/12/13/nexus-s1-1-s1-2-bm1373-chip-power-measurements-december-2026/",
+        "categories": [
+          792826578,
+          57414501,
+          27318186
+        ],
+        "featured_media": 52793,
+        "meta": {
+          "advanced_seo_description": "Bitaxe.de reports 6 and 11 TH/s for single- and dual-BM1373 Nexus miners. Compare supplier efficiency measurements and chip versus wall power.",
+          "jetpack_seo_html_title": "",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": false,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_feature_clip_id": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "Bitaxe.de reports 6 and 11 TH/s Nexus miners using one and two BM1373 ASICs. #BitcoinMining #ASIC #Bitaxe #SHA256",
+          "jetpack_publicize_feature_enabled": true,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "Bitaxe.de Reports 6 and 11 TH/s Nexus Miners Using One and Two BM1373 ASICs",
+        "content": "<!-- wp:paragraph --><p>Bitaxe.de has updated its Nexus S1-1 and S1-2 mining hardware listings following December 11 measurements. The German mining hardware supplier's <a href=\"https://bitaxe.de/en/compare\">current model comparison</a> lists 6 TH/s for the single-chip S1-1 and 11 TH/s for the two-chip S1-2, both using the BM1373 SHA-256 ASIC. The figures describe supplier measurements at the chips, rather than independently verified power consumption at the wall outlet.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Original BitcoinVersus.tech photorealistic conceptual illustration of single- and dual-ASIC desktop miners; not a photograph of the Nexus products or their test configuration.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Comparing the two configurations</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The supplier’s detailed <a href=\"https://bitaxe.de/en/product/nexus-s1-5th\">S1-1 test report</a> records 6.02 TH/s at 85.7 W, giving approximately 14.24 J/TH. The <a href=\"https://bitaxe.de/en/product/nexus-s1-10th\">S1-2 test report</a> records 11.04 TH/s at 163 W, or approximately 14.76 J/TH. The supplier’s separate frequency-sweep measurement at the factory voltage reported 11.06 TH/s at 163.3 W; this was not the same continuous-run measurement. Both calculations agree with the supplier’s published efficiency figures of 14.2 and 14.8 J/TH when rounded to one decimal place. The smaller unit’s measurement represents the final 20 minutes of a 25-minute run; the larger unit’s test lasted 30 minutes. Earlier specifications for these same product listings described different chip counts and hashrates, so readers should confirm the hardware revision before ordering or changing firmware. These are distinct operating points and should not be interpreted as a controlled comparison at identical clock frequencies and voltages.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The two-chip miner provides about 83 percent more listed hashrate than the single-chip version, with about 90 percent more stated chip power. The extra ASIC increases processing capacity, but the reported operating point does not improve energy efficiency. A reliable comparison would require simultaneous measurements of accepted work and input power after the equipment reaches its operating temperature. Readers following our <a href=\"https://bitcoinversus.tech/category/power-efficiency/\">power efficiency coverage</a> will recognize the importance of consistently defining the electrical measurement boundary.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":52776,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/52630-historical-avalon-a3255-context.webp\" alt=\"Historical Avalon A3255 Bitcoin mining ASIC\" class=\"wp-image-52776\"/><figcaption class=\"wp-element-caption\"><em>Historical Avalon A3255 ASIC, a contextual example of dedicated SHA-256 silicon, not the Nexus BM1373. Xiangfu / <a href=\"https://commons.wikimedia.org/wiki/File:Avalon_ASIC_A3255_chip.jpg\">Wikimedia Commons</a> / <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. Cropped, resized and branded; derivative CC BY-SA 3.0, publisher trademark excluded.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Chip power and wall power are different measurements</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>An ASIC needs power conversion circuitry, cooling and a controller. The amount of power drawn from an outlet therefore includes consumption that may be excluded from a chip-only measurement. A power supply also loses some energy during conversion. At continuous operation, the stated chip demand alone would correspond to approximately 2.06 kWh per day for the smaller machine and 3.91 kWh for the larger one. Actual electricity use may be higher, and variations in workload or tuning can change the result.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The supplier's <a href=\"https://bitaxe.de/en/bm1370-vs-bm1373-asic-chips-compared\">November chip comparison</a> provides additional context on the BM1373 family. Related <a href=\"https://bitcoinversus.tech/category/asics-hardware/\">ASIC hardware coverage</a> examines mining board design and device performance. In a compact miner, the cooling system has to remove concentrated heat without sacrificing reliable operation. The enclosure, heatsink and airflow influence the sustained performance that a user can obtain.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/BitcoinMining/comments/1tze6g4/new_nerd_nexus_s1_lottery_miner/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/BitcoinMining/comments/1tze6g4/new_nerd_nexus_s1_lottery_miner/\n</div><figcaption class=\"wp-element-caption\"><em>June 7 community discussion of the earlier Nexus S1 announcement; preliminary claims in that discussion are not the December measurements.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">What should be measured next?</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The relevant figures for a deployed machine are sustained hashrate, accepted work at the pool, wall-power consumption, component temperatures and operating stability. Short test results are useful for characterizing a new model but cannot establish long-term reliability. The probability of discovering a Bitcoin block also depends on the difficulty of the network and the time for which the device operates, not solely on advertised hashrate.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>These Nexus configurations illustrate how a small number of newer ASICs can deliver meaningful amounts of SHA-256 computation in compact equipment. Our <a href=\"https://bitcoinversus.tech/category/bitcoin-mining/\">Bitcoin mining</a> and <a href=\"https://bitcoinversus.tech/category/electrical-engineering/\">electrical engineering</a> reporting follow the physical constraints behind that progress. The next useful evidence would be an independent measurement of both units under a documented test procedure that includes auxiliary consumption and sustained accepted hashrate.</p><!-- /wp:paragraph -->\n<!-- wp:block {\"ref\":33935} /-->",
+        "excerpt": "Bitaxe.de has updated its Nexus S1-1 and S1-2 mining hardware listings following December 11 measurements. The German mining hardware supplier's current model comparison lists 6 TH/s for the single-chip S1-1 and 11 TH/s for the two-chip S1-2, both us"
+      }
+    },
+    {
+      "slot": 3,
+      "post": {
+        "id": 52631,
+        "slug": "cardano-foundation-x402-mainnet-api-payment-facilitator-december-2026",
+        "status": "publish",
+        "date": "2026-12-13T10:26:00",
+        "modified": "2026-12-13T10:26:00",
+        "link": "https://bitcoinversus.tech/2026/12/13/cardano-foundation-x402-mainnet-api-payment-facilitator-december-2026/",
+        "categories": [
+          4269,
+          6,
+          27318186
+        ],
+        "featured_media": 52640,
+        "meta": {
+          "advanced_seo_description": "Cardano Foundation documents its free, open-source x402 facilitator, enabling developers to verify and settle paid API requests on Cardano.",
+          "jetpack_seo_html_title": "",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": false,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_feature_clip_id": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "Cardano Foundation opens its mainnet x402 payment facilitator for paid API requests. #Cardano #x402 #Blockchain #API",
+          "jetpack_publicize_feature_enabled": true,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "Cardano Foundation Opens Mainnet x402 Facilitator for Paid API Requests",
+        "content": "<!-- wp:paragraph --><p>The Cardano Foundation published an integration guide on December 10 describing a live mainnet payment facilitator for x402 application programming interfaces. The <a href=\"https://cardanofoundation.org/blog/how-to-add-cardano-x402-api\">Foundation's engineering guide</a> documents how developers can add Cardano settlement alongside other supported networks. The facilitator is available without a service charge from the Foundation and its source is open. Blockchain transaction costs and other costs of operating a paid service are separate.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Charles Hoskinson at Web Summit 2022, Piaras Ó Mídheach/Web Summit via Sportsfile / <a href=\"https://commons.wikimedia.org/wiki/File:2022_-_Crypto_PO1_7525_(52475009129).jpg\">Wikimedia Commons</a> / <a href=\"https://creativecommons.org/licenses/by/2.0/\">CC BY 2.0</a>. Historical contextual photograph, not the reported announcement or product. Cropped, resized and branded; original license retained, publisher trademark excluded.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">How a paid request works</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A conventional API often requires a customer to create an account and obtain an access key before calling a protected endpoint. A paid HTTP request can instead receive payment requirements when access has not yet been purchased. An application then constructs a payment associated with the requested service. The server needs to determine whether the payment satisfies its requirements before returning the protected result. The x402 approach uses the HTTP 402 payment-required status as a standardized part of that exchange.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>In the Cardano implementation, a client signs the transaction that sends the funds. The facilitator checks the submitted transaction and sends it to the network rather than accepting custody of the client's money. The Foundation provides a <a href=\"https://x402.mainnet.cardanofoundation.org\">mainnet facilitator endpoint</a> and a separate testing endpoint. A developer still needs to configure the recipient, supported assets, payment conditions and settlement behavior.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=HM4Hp3SxI7s\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=HM4Hp3SxI7s\n</div><figcaption class=\"wp-element-caption\"><em>Cardano developer office hours, October 2026; related developer context, not footage of the December x402 release.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">A service that already uses the scheme</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The Foundation identifies Blink Labs as an example of a live implementation that sells access to Cardano node interfaces, accepting ada and several stablecoins. Its <a href=\"https://x402.blinklabs.cloud\">service site</a> illustrates how paid access can replace a conventional API credential in a particular application. The example does not establish the total transaction volume or the number of users served by the integration. An API provider also needs to consider its own accounting and support obligations.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The design connects <a href=\"https://bitcoinversus.tech/category/computer-programming/\">software development</a> with blockchain transaction settlement. Automated clients can interact with a service without a person manually entering a payment for every request. That capability is relevant to <a href=\"https://bitcoinversus.tech/category/artificial-intelligence/\">AI agents</a>, which may access external data and tools while completing a task. However, giving automated software the ability to make payments requires sensible spending controls and careful key management. A standardized payment protocol does not itself determine whether a purchased service is trustworthy.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/cardano/comments/1yhgi6j/you_can_now_accept_cardano_payments_in_an_x402/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/cardano/comments/1yhgi6j/you_can_now_accept_cardano_payments_in_an_x402/\n</div><figcaption class=\"wp-element-caption\"><em>December 10 community discussion of the Cardano x402 documentation and payment-size constraints; comments are not independently verified deployment results.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Payment verification is not service delivery</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A provider must distinguish between a payment that has been submitted, one that has settled according to the chosen network requirements, and one that grants the requested access. Failure handling matters because a client may retry after a network interruption. Without reliable reconciliation, a service could deliver an item more than once or charge for work that did not complete. Escrow-based approaches can offer a different arrangement, but the contract and its release conditions must also be evaluated.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Our <a href=\"https://bitcoinversus.tech/category/finance/\">financial technology</a> and <a href=\"https://bitcoinversus.tech/category/bitcoin/\">Bitcoin</a> coverage describes other digital settlement mechanisms. The Cardano announcement is a specific technical integration, not evidence of broad adoption or a prediction of the token's market value. Useful future measures would include completed paid requests, payment failure rates, transaction costs, security reviews and the number of independently operating services.</p><!-- /wp:paragraph -->\n<!-- wp:block {\"ref\":33935} /-->",
+        "excerpt": "The Cardano Foundation published an integration guide on December 10 describing a live mainnet payment facilitator for x402 application programming interfaces. The Foundation's engineering guide documents how developers can add Cardano settlement alo"
+      }
+    },
+    {
+      "slot": 2,
+      "post": {
+        "id": 52632,
+        "slug": "bitcoin-etf-weekly-net-inflows-571-million-december-11-2026",
+        "status": "publish",
+        "date": "2026-12-13T10:26:03",
+        "modified": "2026-12-13T10:26:03",
+        "link": "https://bitcoinversus.tech/2026/12/13/bitcoin-etf-weekly-net-inflows-571-million-december-11-2026/",
+        "categories": [
+          36507086,
+          4269,
+          27318186
+        ],
+        "featured_media": 52642,
+        "meta": {
+          "advanced_seo_description": "US spot Bitcoin ETF flows totaled $571.3 million in the five trading sessions ending December 11, according to Farside Investors.",
+          "jetpack_seo_html_title": "",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": false,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_feature_clip_id": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "US spot Bitcoin ETFs recorded $571.3 million in weekly net inflows through December 11 despite Friday withdrawals. #Bitcoin #BitcoinETF #ETF #Finance",
+          "jetpack_publicize_feature_enabled": true,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "US Spot Bitcoin ETFs Record $571.3 Million Weekly Inflow Despite Friday Withdrawals",
+        "content": "<!-- wp:paragraph --><p>US spot Bitcoin exchange-traded funds recorded approximately $571.3 million in net inflows during the five trading sessions ending December 11. The daily totals published by <a href=\"https://farside.co.uk/bitcoin-etf-flow-all-data/\">Farside Investors</a> show positive net flows from Monday through Wednesday followed by net withdrawals on Thursday and Friday. <a href=\"https://www.theblock.co/news/markets/2026-12-12-bitcoin-etfs-snap-six-week-outflow-streak-with-571-million-weekly-inflow-despite-friday-losses-455042\">The Block's December 12 report</a> describes the result as a reversal after six consecutive weeks of net outflows.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Cover: Historical physical Casascius Bitcoin and US $100 bill, Gage Skidmore / <a href=\"https://commons.wikimedia.org/wiki/File:$100_Bill_with_25_BTC_Gold_Casascius_coin_on_Ben_Franklin%27s_face_by_Gage_Skidmore.jpg\">Wikimedia Commons</a> / <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>. Historical contextual photograph, not the reported announcement or product. Cropped, resized and branded; original license retained, publisher trademark excluded.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Three positive sessions outweighed two negative sessions</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The daily figures were positive $214.0 million on December 7, $418.2 million on December 8 and $177.1 million on December 9. The combined total for those three sessions was $809.3 million. Subsequent withdrawals of $40.8 million on Thursday and $197.2 million on Friday reduced the weekly balance by $238.0 million. The resulting $571.3 million is the sum of Farside's rounded daily figures. The data provider updates its figures over time, so later revisions could change the reported total.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":52729,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bitcoin-etf-daily-flows-dec-7-11-2026-smartchart.webp\" alt=\"Daily net flows in US spot Bitcoin ETFs, December 7 to 11, 2026\" class=\"wp-image-52729\"/><figcaption class=\"wp-element-caption\"><em>SmartChart — daily net flows in USD millions; source: Farside Investors. The five sessions sum to +$571.3 million.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:paragraph --><p>A net flow measures the difference between reported creations and redemptions of fund shares in monetary terms. It is not the same as the value of shares traded between investors on an exchange. Trading volume can be substantial even when the aggregate number of outstanding shares changes little. Our <a href=\"https://bitcoinversus.tech/2026/12/05/malaysia-halogen-shariah-bitcoin-etf-first-day-volume-december-2026/\">Malaysia Bitcoin ETF launch report</a> examines a related distinction between trading activity and investment flows.</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><video controls preload=\"metadata\" playsinline style=\"width:100%;height:auto\" src=\"https://dwu7l6as21h3p.cloudfront.net/iSharesBitcoinEducationalVideo-642.720p.wide.mp4\"></video><!-- /wp:html --><!-- wp:paragraph --><p><em>BlackRock iShares educational video on Bitcoin investing; general context, not commentary on the December 11 weekly fund-flow data.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Why positive flows are not the same as a price forecast</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Bitcoin trades outside the hours of US securities exchanges and has buyers and sellers across multiple venues. Fund creations and redemptions are therefore one part of a wider market. A positive weekly flow does not establish that Bitcoin's price will rise during the following week. Conversely, a day of net redemptions does not provide a complete account of demand elsewhere. Market prices also respond to liquidity, positioning and changes in the willingness of holders to transact.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The practical comparison is with prior periods calculated using the same data and definitions. Our <a href=\"https://bitcoinversus.tech/2026/11/07/bitcoin-etfs-lose-1-28-billion-week-blackrock-ibit-outflows-november-2026/\">November ETF outflow report</a> documents a different week of fund activity. Investors should distinguish flows from changes in assets under management, because the latter also reflect movements in Bitcoin's market price. Neither statistic measures the amount of Bitcoin computation performed by miners.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/u_DailyForex1/comments/1yjua2u/bitcoin_and_ethereum_recover_as_crypto_market/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/u_DailyForex1/comments/1yjua2u/bitcoin_and_ethereum_recover_as_crypto_market/\n</div><figcaption class=\"wp-element-caption\"><em>December 13 market discussion citing the same weekly ETF inflow; the data source for this report remains Farside Investors.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">What the weekly reversal establishes</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The December data show a net increase in capital allocated through the tracked US spot funds over the specified five sessions. The result is narrower than a claim that every fund received inflows, or that institutional investment as a whole has reversed course. The Friday result demonstrates how the direction of individual sessions can diverge from the aggregate weekly balance.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For readers following <a href=\"https://bitcoinversus.tech/category/bitcoin/\">Bitcoin markets</a> and <a href=\"https://bitcoinversus.tech/category/finance/\">financial infrastructure</a>, the most useful next observation is whether the positive aggregate persists in subsequent trading sessions. Fund-specific flows, reported holdings and the wider market provide complementary evidence. The weekly figure describes what occurred in a defined period; it does not establish the future direction of Bitcoin's valuation.</p><!-- /wp:paragraph -->\n<!-- wp:block {\"ref\":33935} /-->",
+        "excerpt": "US spot Bitcoin exchange-traded funds recorded approximately $571.3 million in net inflows during the five trading sessions ending December 11. The daily totals published by Farside Investors show positive net flows from Monday through Wednesday foll"
+      }
+    },
+    {
+      "slot": 1,
+      "post": {
+        "id": 53119,
+        "slug": "carbon-country-smallwood-solar-flexible-bitcoin-mining-maryland-december-2026",
+        "status": "publish",
+        "date": "2026-12-13T12:37:32",
+        "modified": "2026-12-13T12:37:32",
+        "link": "https://bitcoinversus.tech/2026/12/13/carbon-country-smallwood-solar-flexible-bitcoin-mining-maryland-december-2026/",
+        "categories": [
+          57414501,
+          109347,
+          27318186
+        ],
+        "featured_media": 53129,
+        "meta": {
+          "advanced_seo_description": "A December 11 crowdfunding filing describes a proposed solar array for agricultural operations and supplementary cryptocurrency mining, not an operating mining installation.",
+          "jetpack_seo_html_title": "",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": false,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_feature_clip_id": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "Carbon Country Proposes 100 kW Solar Array to Support Farming and Flexible Bitcoin Mining in Maryland #BitcoinMining #SolarEnergy #Maryland",
+          "jetpack_publicize_feature_enabled": true,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "Carbon Country Proposes 100 kW Solar Array to Support Farming and Flexible Bitcoin Mining in Maryland",
+        "content": "<!-- wp:paragraph --><p>Carbon Country’s December 11 <a href=\"https://www.sec.gov/Archives/edgar/data/2081956/000208195626000005/CarbonCountryFormC.pdf\">Form C filing</a> describes a proposed solar installation in Indian Head, Maryland, that would supply agricultural equipment and potentially flexible cryptocurrency mining. Smallwood Phase 1 is designed for 100 kilowatts (kW) of alternating-current output. The filing states that the planned agricultural and mining operations had not been energized as of December 3. The project is therefore an infrastructure proposal rather than evidence of a functioning solar-powered mining facility.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured photograph: solar panels on a U.S. farm, not the proposed Smallwood installation. David Kosling / USDA, public domain. <a href=\"https://commons.wikimedia.org/wiki/File:Photovoltaic_Panels_Reap_Solar_Energy_on_Farms_(20240809-USDA-RD-DCK-0324).jpg\">Source</a>.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Why panel capacity differs from usable output</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The project calls for 216 modules rated at 590 watts each. Multiplication gives 127,440 watts of direct-current nameplate capacity, or 127.44 kW. The inverter system is specified at 100 kW AC. These are equipment ratings rather than measurements of continuous output. Panel temperature, sunlight, wiring losses and inverter conversion all influence actual generation. The design has no battery storage.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Our <a href=\"https://bitcoinversus.tech/category/solar-energy/\">solar energy coverage</a> explores the difference between installed capacity and electricity delivered over time. Carbon Country estimates annual generation of 175,736 kilowatt-hours, based on an earlier analysis adjusted for the revised system. Dividing that estimate by 8,760 hours gives an annual average of approximately 20.1 kW. That average cannot be treated as continuously available mining power.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=gScmT89twKk\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=gScmT89twKk\n</div><figcaption class=\"wp-element-caption\"><em>Earlier interview featuring Carbon Country co-founder Josh Phelps discussing farming, solar and mining; not footage of the Smallwood installation.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Mining as an adjustable electricity consumer</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>An ASIC is an application-specific integrated circuit that performs a specialized calculation. Bitcoin mining ASICs consume electricity while searching for a valid block hash. Operators may reduce demand by switching machines off when another process needs the power. At Smallwood, mushroom cultivation is another proposed use, so the surplus must be calculated after agricultural loads. Our <a href=\"https://bitcoinversus.tech/category/bitcoin-mining/\">Bitcoin mining coverage</a> examines these operational trade-offs.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>A hypothetical 3 kW machine operating for six hours consumes 18 kWh. Whether that energy is available depends on the actual generation and competing demand during those hours. A surplus also has an alternative value if it can be exported to the grid. With no battery included, operating at night would require another electricity source.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":53130,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-53119-solarbody-20261213.webp\" alt=\"Solar panels at a Delaware farm\" class=\"wp-image-53130\"/><figcaption class=\"wp-element-caption\"><em>Contextual photograph, not the proposed Maryland project. U.S. Senator Chris Coons, public domain. <a href=\"https://commons.wikimedia.org/wiki/File:T.S._Smith_%26_Sons_solar-powered_farm_(6283609238).jpg\">Source</a>.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Construction and financing remain conditional</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The offering seeks $375,000 to $425,000 in gross proceeds toward project completion and associated costs. The issuer identifies Southern Maryland Electric Cooperative as the local utility. Funding, commissioning and permission to operate remain important dependencies. The issuer also discloses liquidity and financing risks; the generation estimate has not been independently verified for the revised design.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/JoinOwntric/comments/1yjx6df/carbon_country_owes_177m_on_15k_of_2026_revenue/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/JoinOwntric/comments/1yjx6df/carbon_country_owes_177m_on_15k_of_2026_revenue/\n</div><figcaption class=\"wp-element-caption\"><em>December 13 community discussion of the Smallwood financing filing. The discussion is not independent engineering verification or an endorsement of the offering.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:paragraph --><p>Readers can follow the technical and commercial development through our <a href=\"https://bitcoinversus.tech/category/energy/\">energy coverage</a> and <a href=\"https://bitcoinversus.tech/category/power-efficiency/\">power efficiency reporting</a>. For now, the useful distinction is between a proposed flexible load and measured mining performance. Neither the number of deployed miners nor the operating hashrate is established by the project description.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Sources: Carbon Country Form C, December 11; <a href=\"https://www.carboncountry.us/projects\">company project overview</a>; <a href=\"https://asic.tools/en/news/carbon-country-smallwood-solar-bitcoin-maryland-december11/\">ASIC.tools reporting</a>.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+        "excerpt": "A December 11 crowdfunding filing describes a proposed solar array for agricultural operations and supplementary cryptocurrency mining, not an operating mining installation."
+      }
+    },
+    {
+      "slot": 0,
+      "post": {
+        "id": 53120,
+        "slug": "bitronics-nerdaxe-gaia-pro-4-ths-ethernet-december-2026",
+        "status": "publish",
+        "date": "2026-12-13T12:37:35",
+        "modified": "2026-12-13T13:10:16",
+        "link": "https://bitcoinversus.tech/2026/12/13/bitronics-nerdaxe-gaia-pro-4-ths-ethernet-december-2026/",
+        "categories": [
+          57414501,
+          27318186
+        ],
+        "featured_media": 53222,
+        "meta": {
+          "advanced_seo_description": "The home-mining manufacturer advertises 3.8–4 TH/s at approximately 50 W using one BM1373 ASIC, with December 15 availability planned.",
+          "jetpack_seo_html_title": "",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": false,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_feature_clip_id": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "Bitronics Lists 4 TH/s Nerdaxe Gaia PRO With Built-In Ethernet for December 15 #Nerdaxe #BitcoinMining #Ethernet",
+          "jetpack_publicize_feature_enabled": true,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "Bitronics Lists 4 TH/s Nerdaxe Gaia PRO With Built-In Ethernet for €250",
+        "content": "<!-- wp:paragraph -->\n<p>Bitronics lists its <a href=\"https://bitronics.store/products/nerdaxe-gaia-pro\">Nerdaxe Gaia PRO</a> with an advertised hashrate of 3.8 to 4 terahashes per second (TH/s), approximately 50 watts of power consumption and integrated Ethernet. The company’s listing indicates December 15 availability and a €250 price. These are manufacturer claims and an announced availability date, not independently measured performance or confirmation that units have shipped.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Cover: historical compact USB Bitcoin ASIC miners, FML / <a href=\"https://commons.wikimedia.org/wiki/File:USB_Erupter.jpg\">Wikimedia Commons</a> / <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">CC0 1.0</a>. Contextual photograph, not the Nerdaxe Gaia PRO; cropped, resized and branded.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">One ASIC and two power phases</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The machine uses one BM1373 application-specific integrated circuit (ASIC), a chip designed to perform Bitcoin’s SHA-256 hashing workload. Bitronics describes a two-phase power stage that supplies the chip. A multiphase regulator distributes current across switching circuits, which may help manage component temperatures and electrical ripple. Actual results depend on component selection, control settings, cooling and load.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The PRO’s announced operating point differs from the standard Gaia, which the company lists at 2.4 TH/s and 30 W. Our recent <a href=\"https://bitcoinversus.tech/2026/12/13/nexus-s1-1-s1-2-bm1373-chip-power-measurements-december-2026/\">Nexus hardware report</a> covers another BM1373 implementation. Identical chip identifiers do not guarantee identical system efficiency because operating voltage, frequency and supporting electronics can differ.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">What the advertised figures imply</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Power divided by hashrate gives efficiency in joules per terahash (J/TH). Using the rounded 50 W rating, 4 TH/s implies 12.5 J/TH; 3.8 TH/s implies about 13.2 J/TH. These are calculations from the advertised numbers, not laboratory measurements. For comparison, the standard Gaia’s 30 W divided by 2.4 TH/s also equals 12.5 J/TH. The PRO is therefore advertised primarily as a higher-throughput implementation rather than a demonstrated efficiency breakthrough.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Continuous operation at 50 W would consume about 1.2 kilowatt-hours per day, or 36 kWh over 30 days. Actual consumption depends on configuration and the measurement boundary. A wall meter includes power-supply losses that onboard telemetry may omit. Our <a href=\"https://bitcoinversus.tech/category/power-efficiency/\">power efficiency coverage</a> explains why consistent measurements matter.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":53133,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-53120-gaiabody-20261213.webp\" alt=\"Historical USB Bitcoin mining rig\" class=\"wp-image-53133\"/><figcaption class=\"wp-element-caption\"><em>Historical contextual photograph, not the Gaia PRO. Targaryen, CC BY-SA 4.0; adapted under the same license, excluding publisher trademark. <a href=\"https://commons.wikimedia.org/wiki/File:Bitcoin_USB_rig.jpg\">Source</a>.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Ethernet and home deployment</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The manufacturer identifies the Ethernet controller as the WIZnet W5500. A wired network connection provides an alternative to Wi-Fi for pool communications and dashboard access. It does not itself increase the ASIC’s physical hashing speed. For a home operator, stable network connectivity can reduce avoidable interruptions, provided the router and firmware are configured correctly. Read our <a href=\"https://bitcoinversus.tech/category/information-technology/\">networking coverage</a> for more context.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/Bitaxe_Miners/comments/1q5ltl6/just_for_fun_why_not_ethernet_shield_for_nearqaxe/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/Bitaxe_Miners/comments/1q5ltl6/just_for_fun_why_not_ethernet_shield_for_nearqaxe/\n</div><figcaption class=\"wp-element-caption\"><em>January 2026 community discussion of a W5500 Ethernet module for NerdAxe-family miners; historical context, not testing of the Gaia PRO.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Bitronics describes closed-case and open-stand configurations. Cooling requirements, noise and safe power-supply selection should be evaluated for the exact version. The next useful evidence will be sustained pool-side hashrate, wall-power readings and temperature measurements from delivered devices. Until then, the specifications should be read as advertised targets. Follow our <a href=\"https://bitcoinversus.tech/category/bitcoin-mining/\">Bitcoin mining coverage</a> for further hardware developments.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Sources: <a href=\"https://bitronics.store/products/nerdaxe-gaia-pro\">Bitronics product listing</a>, <a href=\"https://bitronics.store/collections/bestsellers?view=miners\">manufacturer comparison</a> and <a href=\"https://asic.tools/en/news/bitronics-nerdaxe-gaia-pro-4th-50w-december15/\">ASIC.tools</a>.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+        "excerpt": "The home-mining manufacturer advertises 3.8–4 TH/s at approximately 50 W using one BM1373 ASIC, with December 15 availability planned."
+      }
+    },
+    {
+      "slot": 31,
+      "post": {
+        "id": 53363,
+        "slug": "mit-quantum-purity-amplification-ibm-fidelity-december-2026",
+        "status": "publish",
+        "date": "2026-12-13T13:25:35",
+        "modified": "2026-12-13T13:25:35",
+        "link": "https://bitcoinversus.tech/2026/12/13/mit-quantum-purity-amplification-ibm-fidelity-december-2026/",
+        "categories": [
+          793870598,
+          27318186
+        ],
+        "featured_media": 53382,
+        "meta": {
+          "advanced_seo_description": "MIT researchers tested a quantum purity amplification protocol on IBM superconducting processors, reporting a fidelity improvement of up to about 10 percentage points.",
+          "jetpack_seo_html_title": "",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "article",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": false,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_feature_clip_id": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "MIT researchers tested a quantum purity amplification protocol on IBM superconducting processors, reporting a fidelity improvement of up to about 10 percentage points. #QuantumComputing #QuantumErrorMitigation #SuperconductingQubits",
+          "jetpack_publicize_feature_enabled": true,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "MIT Tests Quantum Purity Amplification With Up to a 10-Percentage-Point Fidelity Improvement",
+        "content": "<!-- wp:paragraph --><p>Researchers at MIT and Concordia University have experimentally tested a method for improving the quality of quantum states without first identifying the precise noise affecting them. The team's <a href=\"https://news.mit.edu/2026/new-protocol-purifies-qubits-to-preserve-their-fragile-states-1209\">December 9 research announcement</a> reports an improvement in state fidelity of up to approximately 10 percentage points. The findings appear in the peer-reviewed journal PRX Quantum, in a <a href=\"https://doi.org/10.1103/xk9x-3741\">paper by Zhaoyi Li and colleagues</a>.</p><!-- /wp:paragraph -->\n\n\n<!-- wp:paragraph --><p><em>Cover: IBM quantum computer demonstration in Delhi, October 2024. Dev Jadiya / <a href=\"https://commons.wikimedia.org/wiki/File:IBM_Quantum_Computer_Demo.jpg\">Wikimedia Commons</a> / <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Contextual photograph, not the MIT experiment; resized and branded, publisher trademark excluded.</em></p><!-- /wp:paragraph -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Quantum information and unwanted interactions</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Quantum states are sensitive to disturbances introduced during preparation, manipulation and measurement. Fidelity expresses how closely a produced state corresponds to the intended state. A higher value is desirable because it indicates better preservation of the target information, although it does not necessarily translate directly into a proportional improvement in application performance.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>One approach is to encode information in a logical qubit distributed across physical qubits. This technique can detect or correct certain errors when the necessary conditions are met. Our <a href=\"https://bitcoinversus.tech/2026/12/11/uk-proqure-planqc-neutral-atom-testbed-december-2026/\">coverage of the UK ProQure neutral-atom testbed</a> describes research aimed at developing such protection. The MIT protocol addresses a related but distinct problem: improving a prepared state using multiple noisy preparations.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=nriges-ifwc\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=nriges-ifwc\n</div><figcaption class=\"wp-element-caption\"><em>Qiskit’s October 7, 2026 lesson explains post-selected quantum error detection and correction as related background; it does not demonstrate MIT’s quantum purity amplification protocol.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Combining separately prepared quantum states</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Under the study's unbiased stochastic noise assumptions, the researchers used symmetry operations on repeated preparations of the same state. Instead of attempting to identify every physical disturbance, the protocol exploits similarities among the preparations and suppresses differences associated with noise. It is important to distinguish preparing the same known circuit several times from making arbitrary copies of an unknown quantum state, which quantum mechanics does not generally permit.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The reported experiment used up to five preparations of a two-qubit state on IBM's 156-qubit Boston and Marrakesh superconducting processors. The team also introduced controlled noise to test the protocol. The resulting increase is an absolute percentage-point change, not a universal ten-percent reduction in all error mechanisms. For example, an illustrative change from 70% to 80% fidelity would represent ten percentage points; those illustrative endpoints are not the reported experimental data.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/informaq/comments/1yhsbhj/mit_develops_qpa_protocol_to_amplify_quantum/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/informaq/comments/1yhsbhj/mit_develops_qpa_protocol_to_amplify_quantum/\n</div><figcaption class=\"wp-element-caption\"><em>December 10 community post discussing the QPA report; not independent experimental evidence.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:image {\"id\":53386,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-53363-body-20261213.webp\" alt=\"D-Wave superconducting quantum annealing chip\" class=\"wp-image-53386\"/><figcaption class=\"wp-element-caption\"><em>Historical D-Wave TwoX quantum annealing chip, 2015; a different architecture, not the IBM experimental chip. Mwjohnson0 / <a href=\"https://commons.wikimedia.org/wiki/File:D-Wave-Washington-1000Q.jpg\">Wikimedia Commons</a> / <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Cropped, resized and branded; publisher trademark excluded.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Where the protocol may fit</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A useful application must account for the expense of preparing several states and executing additional quantum operations. Extra operations themselves can introduce errors. An improvement on a small circuit therefore needs to be evaluated against resource overhead and against competing methods at larger scales. The report does not establish fault-tolerant operation or an advantage over a classical computer.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The work adds another potential method to the hardware and algorithm improvements discussed in our <a href=\"https://bitcoinversus.tech/2026/12/11/ibm-quantum-day-revenue-potential-nighthawk-december-2026/\">IBM Quantum Day report</a>. Other hardware approaches, including the <a href=\"https://bitcoinversus.tech/2026/12/10/quobly-series-a-silicon-spin-qubits/\">silicon spin-qubit platform</a>, may face different operational constraints. The researchers intend to examine additional hardware platforms. As the <a href=\"https://bitcoinversus.tech/2026/12/12/nsf-33-million-quantum-x-grand-research-challenge-december-2026/\">NSF quantum algorithm competition</a> highlights, useful quantum computing requires progress on algorithms as well as devices. Future experiments must establish whether the fidelity benefit survives larger circuits, realistic noise correlations and the cost of additional state preparations.</p><!-- /wp:paragraph -->\n<!-- wp:block {\"ref\":33935} /-->",
+        "excerpt": "MIT researchers tested a quantum purity amplification protocol on IBM superconducting processors, reporting a fidelity improvement of up to about 10 percentage points."
+      }
+    },
+    {
+      "slot": 30,
+      "post": {
+        "id": 53364,
+        "slug": "virginia-frontier-ai-emergency-compute-restrictions-december-2026",
+        "status": "publish",
+        "date": "2026-12-13T13:25:36",
+        "modified": "2026-12-13T13:25:36",
+        "link": "https://bitcoinversus.tech/2026/12/13/virginia-frontier-ai-emergency-compute-restrictions-december-2026/",
+        "categories": [
+          12374,
+          793870597,
+          27318186
+        ],
+        "featured_media": 53383,
+        "meta": {
+          "advanced_seo_description": "Virginia's governor proposes emergency authority to restrict computing power for dangerous AI models and daily penalties of $1 million for noncompliance. The proposal is not enacted law.",
+          "jetpack_seo_html_title": "",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "article",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": false,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_feature_clip_id": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "Virginia's governor proposes emergency authority to restrict computing power for dangerous AI models and daily penalties of $1 million for noncompliance. The proposal is not enacted law. #ArtificialIntelligence #AIGovernance #DataCenters #Virginia",
+          "jetpack_publicize_feature_enabled": true,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "Virginia Proposes Emergency AI Compute Restrictions and $1 Million Daily Penalties",
+        "content": "<!-- wp:paragraph --><p>Virginia Governor Abigail Spanberger announced an artificial intelligence legislative agenda on December 10 that includes proposed authority to restrict computing resources for dangerous models during a declared emergency. The <a href=\"https://www.governor.virginia.gov/newsroom/news-releases/2026/december-releases/name-1131019-en.html\">governor's office announcement</a> describes a proposed penalty of $1 million per day for companies that fail to comply. The measures are intended for the 2027 legislative session; the announcement does not itself create an enforceable emergency power.</p><!-- /wp:paragraph -->\n\n\n<!-- wp:paragraph --><p><em>Cover: Abigail Spanberger in her official 2023 congressional portrait. U.S. House of Representatives / <a href=\"https://commons.wikimedia.org/wiki/File:Rep._Abigail_Spanberger_-_118th_Congress.jpg\">Wikimedia Commons</a> / public domain. Historical portrait, not the December 2026 press conference; resized and branded.</em></p><!-- /wp:paragraph -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Why computing resources matter</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Advanced AI services depend on physical computing capacity as well as software. An operator can allocate accelerator time, memory and network resources to different workloads. Training a model and serving its responses are separate activities, and both can be distributed among facilities. The relationship between software and infrastructure explains why a proposed restriction on computing power could affect deployment decisions, even when the underlying model is developed elsewhere.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Our <a href=\"https://bitcoinversus.tech/2026/12/13/cloudflare-infire-rust-inference-engine-open-source-december-2026/\">report on Cloudflare's experimental inference engine</a> illustrates how execution can be coordinated among multiple accelerator groups. A legal instruction directed at a model would therefore require an operationally meaningful scope: which services, workloads and entities are affected, and what constitutes compliance? Those details cannot be inferred from the announcement alone.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=9bpTLtDa9fk\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=9bpTLtDa9fk\n</div><figcaption class=\"wp-element-caption\"><em>13News Now’s December 10, 2026 report examines Virginia’s proposed AI safety rules and emergency intervention powers.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Independent safety assessment</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The agenda also proposes obligations for frontier-model developers, including testing, safety transparency and reporting of incidents. A frontier model is a system near the leading edge of current capabilities. Independent assessment could help evaluate claims made by developers, but the accuracy and reproducibility of any evaluation depend on its methodology and access to the relevant system.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The <a href=\"https://virginiamercury.com/2026/12/10/spanberger-seeks-power-to-restrict-dangerous-ai-models-in-emergencies/\">Virginia Mercury's reporting</a> places the proposal within a broader package covering personal information, algorithmic employment decisions and deceptive synthetic media. Those issues require different controls from restrictions on computing infrastructure. A system that monitors cybersecurity incidents, for instance, cannot automatically determine whether a compensation algorithm uses personal information lawfully.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/Virginia/comments/1yiczps/spanberger_seeks_power_to_restrict_dangerous_ai/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/Virginia/comments/1yiczps/spanberger_seeks_power_to_restrict_dangerous_ai/\n</div><figcaption class=\"wp-element-caption\"><em>Virginia community discussion of the proposed emergency AI restrictions; comments express individual opinions.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:image {\"id\":53384,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-53364-body-20261213.webp\" alt=\"Virginia State Capitol, Richmond, April 2026\" class=\"wp-image-53384\"/><figcaption class=\"wp-element-caption\"><em>Virginia State Capitol in Richmond, April 2026. APK / <a href=\"https://commons.wikimedia.org/wiki/File:Virginia_State_Capitol_-_Richmond.jpg\">Wikimedia Commons</a> / <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>. Contextual photograph; cropped, resized and branded.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Operational and legislative questions</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Data center operators must already manage availability, power constraints and incident response. Our <a href=\"https://bitcoinversus.tech/2026/12/11/spacex-colossus-3-cochise-county-50-billion-6gw-data-center-land-use-december-2026/\">report on a proposed 6 GW campus</a> shows how infrastructure decisions can involve separate regulatory processes. Our <a href=\"https://bitcoinversus.tech/2026/12/07/top-7-data-center-power-technologies-2026/\">data center power technology overview</a> describes the physical systems that support continuity. Any proposed emergency control must be assessed separately from normal electrical load management. Potential concerns include interruption of unrelated services, identification of distributed workloads, the evidence required to trigger an intervention and procedures for ending restrictions.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Supporters argue that enforceable safeguards are needed before dangerous capabilities become widespread. Critics of state-specific regulation raise concerns about fragmented compliance requirements and effects on innovation. The legislative process will determine the scope of the authority, if adopted. As with the <a href=\"https://bitcoinversus.tech/2026/12/12/us-fy2027-defense-bill-ai-chip-export-controls-december-2026/\">federal proposals on AI chip exports</a>, it is essential to distinguish policy proposals from current legal obligations. The December announcement sets out an intended direction rather than an implemented shutdown system.</p><!-- /wp:paragraph -->\n<!-- wp:block {\"ref\":33935} /-->",
+        "excerpt": "Virginia's governor proposes emergency authority to restrict computing power for dangerous AI models and daily penalties of $1 million for noncompliance. The proposal is not enacted law."
+      }
+    },
+    {
+      "slot": 29,
+      "post": {
+        "id": 53365,
+        "slug": "infleqtion-sqale-30-logical-qubit-iqp-circuit-december-2026",
+        "status": "publish",
+        "date": "2026-12-13T13:25:38",
+        "modified": "2026-12-13T13:25:38",
+        "link": "https://bitcoinversus.tech/2026/12/13/infleqtion-sqale-30-logical-qubit-iqp-circuit-december-2026/",
+        "categories": [
+          793870598,
+          27318186
+        ],
+        "featured_media": 53385,
+        "meta": {
+          "advanced_seo_description": "A December 9 preprint details Infleqtion's neutral-atom experiments using 30 logical qubits in 80 physical qubits and explains the costs of postselection.",
+          "jetpack_seo_html_title": "",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "article",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": false,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_feature_clip_id": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "A December 9 preprint details Infleqtion's neutral-atom experiments using 30 logical qubits in 80 physical qubits and explains the costs of postselection. #QuantumComputing #NeutralAtoms #LogicalQubits #Infleqtion",
+          "jetpack_publicize_feature_enabled": true,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "Infleqtion Preprint Details 30 Logical Qubits Encoded in 80 Physical Qubits",
+        "content": "<!-- wp:paragraph --><p>A December 9 research <a href=\"https://arxiv.org/abs/2612.14493\">preprint by Daniel C. Cole and colleagues</a> describes experiments using 30 logical qubits represented by 80 physical qubits on Infleqtion's Sqale neutral-atom processor. The paper provides additional detail about a milestone the company <a href=\"https://infleqtion.com/blog/demonstration-of-30-logical-qubits-on-sqale/\">announced on September 24, 2026</a>. The December development is the research disclosure, not the first announcement of the hardware milestone. The preprint is not yet established as peer-reviewed.</p><!-- /wp:paragraph -->\n\n\n<!-- wp:paragraph --><p><em>Cover: Sandia National Laboratories neutral-atom experimental apparatus, November 2024. Craig Fritz / U.S. Department of Energy / <a href=\"https://commons.wikimedia.org/wiki/File:DEFENSE_(54394239497).jpg\">Wikimedia Commons</a> / public domain. Contextual photograph of different equipment, not Infleqtion’s Sqale processor; resized and branded.</em></p><!-- /wp:paragraph -->\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Encoding information in neutral atoms</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Neutral-atom quantum processors manipulate individual atoms with precisely controlled optical fields. A physical qubit is a directly controlled quantum system; a logical qubit is an encoded information unit. Encoding allows particular error-detection or correction procedures, but the number of logical qubits alone does not specify the strength of those procedures or the reliability of every operation.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The overall ratio in the reported experiment is 80 divided by 30, or approximately 2.67 physical qubits per logical qubit. That aggregate ratio describes the stated experiment; it should not be treated as a general resource estimate for universal fault-tolerant computation. Other neutral-atom efforts, including the <a href=\"https://bitcoinversus.tech/2026/12/11/uk-proqure-planqc-neutral-atom-testbed-december-2026/\">UK ProQure testbed</a> and <a href=\"https://bitcoinversus.tech/2026/12/08/atom-computing-355-million-neutral-atom-modular-quantum-computers-december-2026/\">Atom Computing's modular system development</a>, illustrate why architecture and control methods matter alongside raw qubit counts.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=GHvHIBSKVYw\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=GHvHIBSKVYw\n</div><figcaption class=\"wp-element-caption\"><em>Infleqtion’s official Quantum World Congress 2026 keynote, published October 5, presents the 30-logical-qubit milestone and its underlying architecture; it predates the December preprint.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Circuit sampling and error detection</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The team executed instantaneous quantum polynomial-time circuits, a particular family of quantum circuits studied partly because of the difficulty of sampling certain distributions classically. Its first experiment targeted a 30-logical-qubit hypergraph state. The authors report that using in-place entangling operations allowed the circuit to be implemented with one array rearrangement stage.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The researchers report that discarding shots with detected errors increased the fraction of accepted measurements belonging to the ideal distribution's support by a factor of 2,262. Rejecting data carries a cost because more repetitions are needed to obtain usable observations. The paper estimates normalized linear cross-entropy benchmark fidelity at 20.5%. Neither metric means every circuit execution succeeded, and the postselection factor is not a speedup over classical computing.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/INFQ/comments/1woy4u6/major_milestone/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/INFQ/comments/1woy4u6/major_milestone/\n</div><figcaption class=\"wp-element-caption\"><em>Community discussion of the earlier 30-logical-qubit announcement, rather than the December preprint.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:image {\"id\":53408,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-53365-body-20261213.webp\" alt=\"Sandia researchers Matt Chow and Bethany Little discussing neutral-atom quantum research, November 2024\" class=\"wp-image-53408\"/><figcaption class=\"wp-element-caption\"><em>Sandia researchers Matt Chow and Bethany Little discuss neutral-atom quantum research, November 2024. Craig Fritz / <a href=\"https://www.flickr.com/photos/departmentofenergy/54395306584/\">U.S. Department of Energy</a> / public domain. Contextual photograph, not the Infleqtion experiment; cropped, resized and branded.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">A synthetic optimization example</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A second experiment used an optimization objective inspired by residential mortgage pooling. The reported sampled solution reached 89.7% of the maximum payoff for a synthetic nine-mortgage problem. A small artificial problem is useful for studying an execution workflow, but cannot establish that a production financial workload would benefit from quantum computation.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The <a href=\"https://bitcoinversus.tech/2026/12/12/nsf-33-million-quantum-x-grand-research-challenge-december-2026/\">NSF quantum algorithm competition</a> reflects the broader search for applications with measurable benefits. Meanwhile, hardware efforts such as <a href=\"https://bitcoinversus.tech/2026/12/11/ibm-quantum-day-revenue-potential-nighthawk-december-2026/\">IBM's quantum development program</a> pursue different engineering approaches. The Infleqtion study contributes evidence about how circuit design and hardware operations can be coordinated. Future comparisons should report end-to-end cost, accepted sample rates and performance against appropriate classical methods, rather than extrapolating from a single resource count.</p><!-- /wp:paragraph -->\n<!-- wp:block {\"ref\":33935} /-->",
+        "excerpt": "A December 9 preprint details Infleqtion's neutral-atom experiments using 30 logical qubits in 80 physical qubits and explains the costs of postselection."
+      }
+    },
+    {
+      "slot": 28,
+      "post": {
+        "id": 53456,
+        "slug": "germany-autonomous-driving-supervised-commercial-operation-104-test-permits-december-2026",
+        "status": "publish",
+        "date": "2026-12-13T13:35:35",
+        "modified": "2026-12-13T13:35:35",
+        "link": "https://bitcoinversus.tech/2026/12/13/germany-autonomous-driving-supervised-commercial-operation-104-test-permits-december-2026/",
+        "categories": [
+          32356486,
+          27318186
+        ],
+        "featured_media": 53483,
+        "meta": {
+          "advanced_seo_description": "Germany proposes an intermediate supervised commercial stage for autonomous vehicles and centralized approval, following an evaluation identifying 104 testing approvals.",
+          "jetpack_seo_html_title": "",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "article",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": false,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_feature_clip_id": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "Germany proposes an intermediate supervised commercial stage for autonomous vehicles and centralized approval, following an evaluation identifying 104 testing approvals. #AutonomousDriving #VehicleSafety #Mobility #Germany",
+          "jetpack_publicize_feature_enabled": true,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "Germany Proposes Supervised Commercial Autonomous Driving After 104 Test Permits",
+        "content": "<!-- wp:paragraph --><p>Germany's Federal Ministry of Transport presented proposed changes to autonomous-driving regulation on December 9, including an intermediate stage between testing and fully driverless commercial operation. The ministry's proposal, also described in <a href=\"https://www.reuters.com/business/germany-targets-faster-rollout-of-autonomous-vehicles-with-draft-reforms-2026-12-09/\">Reuters' December 9 reporting</a>, outlines a framework for putting vehicles into economically useful service with safety personnel before all conditions for unattended operation are met. These are proposals for legislation, not a new operating authorization.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The <a href=\"https://www.tuev-verband.de/pressemitteilungen/autonomes-fahren-tuev-verband-begruesst-reformvorschlaege-des-bmv\">TÜV Association's December 10 response</a> reports that an accompanying evaluation identified 104 testing approvals but no regular-operation approvals. The distinction matters: a testing permit does not establish that a vehicle is ready for a commercial driverless service.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Featured photograph: an autonomous electric shuttle in Bad Birnbach, Bavaria, October 2017; archival context, not the December 2026 proposal. <a href=\"https://commons.wikimedia.org/wiki/File:Autonomes_Fahren_in_Bad_Birnbach.jpg\">Richard Huber / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized, color-quantized, padded and branded; derivative distributed under the same license.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">A bridge between testing and deployment</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A development fleet can gather evidence on how its automated driving system responds to road layouts, other road users and unexpected situations. Commercial operation introduces additional responsibilities, including passenger handling, service reliability, maintenance and incident reporting. The proposed intermediate stage would allow operators to develop those capabilities while retaining human safety support. The <a href=\"https://www.eurotransport.de/fahrzeuge/lkw/autonomes-fahren-bmv-reform-begleiteter-regelbetrieb-logistik/\">logistics industry report</a> identifies freight and fleet operations alongside passenger transport as potential applications.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Our coverage of <a href=\"https://bitcoinversus.tech/2026/12/12/dhl-oxa-applied-ev-heathrow-autonomous-baggage-validation-december-2026/\">autonomous baggage transport trials at Heathrow</a> illustrates how a narrowly defined operating environment can help engineers test a service before extending its scope. Road-based deployments face a different set of interactions, particularly where pedestrians and manually driven vehicles share the same space.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=6tmlamXhbzw\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=6tmlamXhbzw\n</div><figcaption class=\"wp-element-caption\"><em>AP Archive, April 2025: a remotely driven rental vehicle trial in Berlin with a safety person aboard. Remote driving is distinct from autonomous driving; the footage illustrates earlier human-supervised mobility development, not the December 2026 proposal. <a href=\"https://www.youtube.com/watch?v=6tmlamXhbzw\">Watch at the source</a>.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Connecting vehicle approval to operating conditions</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The reform would not require a separate operating-area permit for the proposed supervised stage. For procedures where an operating-area permit is required, it also proposes centralizing vehicle and area approvals under the Federal Motor Transport Authority, known as KBA. Independent technical assessors could participate earlier in the application process. For engineers, this creates a potential opportunity to evaluate the intended service area alongside the vehicle rather than treating the two as independent problems.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>An automated driving system is designed for a specified set of conditions, commonly described as its operational design domain. These may include road types, environmental conditions and speed ranges. Expanding a service area requires evidence that the system can operate safely within its new boundaries. Our report on <a href=\"https://bitcoinversus.tech/2026/12/12/usf-autonomous-vehicle-hurricane-digital-twin-weather-hazards-december-2026/\">hurricane-hazard simulation at the University of South Florida</a> demonstrates why environmental changes belong in that assessment.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":53484,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-53456-germany-bad-birnbach-2020-body.webp\" alt=\"EasyMile EZ10 electric autonomous shuttle in Bad Birnbach, Germany, archival photograph dated January 17, 2020\" class=\"wp-image-53484\"/><figcaption class=\"wp-element-caption\"><em>An EasyMile EZ10 shuttle in Bad Birnbach, Germany; archival photograph dated January 17, 2020. <a href=\"https://commons.wikimedia.org/wiki/File:Autonomer_Bus_Bad_Birnbach_.jpg\">Ioki DeutscheBahn / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Resized, color-quantized, padded and branded; derivative distributed under the same license.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Safety evidence remains essential</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The intermediate operating stage should not be confused with fully unattended autonomy. Safety personnel, fallback procedures and clear intervention responsibilities remain important engineering considerations. The TÜV Association supports a streamlined process while emphasizing independent evaluation, reliable software updates and cybersecurity throughout vehicle service life.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Other regulatory systems are also developing methods for evaluating deployment. <a href=\"https://bitcoinversus.tech/2026/12/12/singapore-lta-autonomous-vehicle-pulse-report-189300-km-december-2026/\">Singapore's quarterly autonomous vehicle reporting</a> provides an example of operational transparency, while <a href=\"https://bitcoinversus.tech/2026/12/12/michigan-nature-autonomous-driving-safety-scalability-december-2026/\">research on safety and scalability</a> examines how evidence requirements change as fleets expand. Germany's proposals will need to be translated into specific legislative provisions before operators can rely on them. The engineering challenge is to make the transition from trials to service more practical without treating commercial readiness as proof of safety.</p><!-- /wp:paragraph -->\n<!-- wp:block {\"ref\":33935} /-->",
+        "excerpt": "Germany proposes an intermediate supervised commercial stage for autonomous vehicles and centralized approval, following an evaluation identifying 104 testing approvals."
+      }
+    }
+  ]
+}
