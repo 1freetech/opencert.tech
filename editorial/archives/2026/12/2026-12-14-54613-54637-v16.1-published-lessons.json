@@ -1,0 +1,230 @@
+{
+  "version": "16.1 FULL",
+  "date": "2026-12-14",
+  "rotation": "forward",
+  "posts": [
+    {
+      "id": 54613,
+      "slug": "linux-command-82-fold-wrap-long-lines-display-width-bytes",
+      "status": "publish",
+      "date": "2026-12-14T21:25:40",
+      "link": "https://bitcoinversus.tech/2026/12/14/linux-command-82-fold-wrap-long-lines-display-width-bytes/",
+      "categories": [
+        44329,
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 54650,
+      "meta": {
+        "advanced_seo_description": "Use GNU fold to wrap text by display width or bytes, with tested Linux examples and safe handling of original records.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": true,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": false,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "Linux Command #82: fold — Wrap Long Lines by Display Width and Bytes",
+      "content": "<!-- wp:paragraph -->\n<p>Long lines in text files can be difficult to inspect on a narrow terminal. GNU fold inserts line breaks at a chosen width, producing a new stream of text without changing its input file. Unlike sorting or joining records, it changes the way a record is divided into physical output lines. This makes it useful for readable scratch reports, but inappropriate for structured data whose line boundaries carry meaning.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Learn to wrap ASCII text by width, prefer whitespace boundaries, distinguish screen columns from bytes, and avoid corrupting machine-readable records. You need a GNU/Linux shell, GNU Coreutils, and familiarity with pipelines and output redirection. The exercises use harmless sample text and do not require elevated privileges.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Elementary overview</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Imagine a long label that will not fit on a sheet of paper. Folding the text makes the label continue on the next line. The letters remain in order, but the location of the line breaks changes. A tab can occupy several screen columns even though it is only one byte in an ordinary ASCII file.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Wrapping a line at a fixed width</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A column is a position in the displayed line. GNU fold normally counts columns and defaults to a width of 80. The following pipeline writes ten ASCII letters followed by a newline to standard output, then wraps the stream at four columns:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=tj_PQw4QwNQ\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=tj_PQw4QwNQ\n</div><figcaption class=\"wp-element-caption\"><em>A third-party demonstration of the Linux fold command.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p><code>printf '%s\\n' ABCDEFGHIJ | fold -w 4</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Expected output: ABCD, EFGH and IJ, each on a separate line. The last line does not need to reach the selected width. The original data is not stored or overwritten by this pipeline.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Prefer word boundaries</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>When human-readable prose is the input, the spaces option makes fold prefer the last available blank within the width limit. It does not guarantee that a word longer than the width remains whole. Try this:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>printf '%s\\n' 'red blue green' | fold -s -w 9</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Expected output: red blue followed by a trailing space on the first line, and green on the second. The trailing space is still part of the output. A consumer that treats whitespace as significant should account for this behavior.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Bytes and display columns</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The byte-counting option treats individual bytes as units. Tabs, backspaces and carriage returns otherwise affect column counting in special ways. Compare the following byte-mode experiment with ordinary folding:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>printf 'A\\tB\\n' | fold -b -w 2 | sed -n l</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Expected output in sed's visible-line notation: A followed by an escaped tab and a dollar end marker, then B with its own end marker. Byte wrapping can split multibyte encoded characters; do not assume it preserves Unicode graphemes. Terminal fonts, escape sequences and complex scripts can also complicate visual alignment.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Operational applications and troubleshooting</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Use fold to prepare disposable inspection copies of long human-readable notes. Keep the original report untouched, particularly when it is a log, CSV file, JSON stream or configuration. A downstream line-oriented parser may interpret every inserted newline as a different record. For related record operations, review <a href=\"https://bitcoinversus.tech/2026/12/12/linux-command-81-paste-combine-corresponding-lines/\">paste</a>, <a href=\"https://bitcoinversus.tech/2026/12/12/linux-command-80-join-match-sorted-records-by-key/\">join</a> and <a href=\"https://bitcoinversus.tech/2026/12/12/linux-command-79-comm-compare-sorted-inventories-and-identify-missing-records/\">comm</a>. Those utilities address different problems from presentation wrapping.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=LZl6M0k6LeE\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=LZl6M0k6LeE\n</div><figcaption class=\"wp-element-caption\"><em>A separate tutorial covering width and whitespace options; preserve original machine-readable files.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Avoid redirecting output to the same input filename: shell redirection can truncate the file before the command reads it. Use a distinct scratch destination and check the resulting text before distributing it. If lines look misaligned, inspect tab characters and determine whether the width describes bytes or display columns.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Exercises and explained answers</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p><strong>Why does width four produce three output lines for ten ASCII letters?</strong> Four letters fit on each of the first two lines, leaving two for the last.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>Will the spaces option keep a twenty-character word intact at width ten?</strong> No. A word exceeding the width may still be divided.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>Is byte width appropriate for every UTF-8 report?</strong> No. A character may consist of multiple bytes, so byte boundaries can split it.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>Can you safely fold a CSV and feed the result into its existing parser?</strong> Not without validating the format. Newlines can change record interpretation.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">References and elementary conclusion</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The <a href=\"https://www.gnu.org/software/coreutils/manual/html_node/fold-invocation.html\">GNU Coreutils fold manual</a> documents the options. All three sample pipelines were executed with GNU Coreutils 9.7. For additional exercises, visit <a href=\"https://bitcoinversus.tech/stories-linux-2/\">Linux lessons</a> and <a href=\"https://bitcoinversus.tech/stories-tech-docs/\">TechDocs</a>. Fold helps make a long line easier to read; it does not understand the meaning of the information inside that line. Keep your original information safe and wrap only a presentation copy when record boundaries matter.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured photograph: <a href=\"https://commons.wikimedia.org/wiki/File:Hacker_typing_on_a_Linux_laptop_-_Milano_2022.jpg\">Kowalski7cc, Wikimedia Commons</a>, <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">CC0 1.0</a>. Cropped to 1200 × 630 and branded; adapted photograph available under the stated source license. Trademark rights reserved separately.</em></p>\n<!-- /wp:paragraph -->",
+      "excerpt": "Learn how GNU fold wraps long lines, prefers blank boundaries and distinguishes columns from bytes."
+    },
+    {
+      "id": 54635,
+      "slug": "windows-command-061-powercfg-lastwake-most-recent-wake-source",
+      "status": "publish",
+      "date": "2026-12-14T21:25:42",
+      "link": "https://bitcoinversus.tech/2026/12/14/windows-command-061-powercfg-lastwake-most-recent-wake-source/",
+      "categories": [
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 54651,
+      "meta": {
+        "advanced_seo_description": "Learn to use powercfg /lastwake and correlate Windows sleep transition evidence without changing power settings.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "Windows Command.061: powercfg /lastwake — Investigate the Most Recent Wake Source",
+      "content": "<!-- wp:paragraph -->\n<p>A Windows computer that wakes unexpectedly may have responded to a device, a scheduled timer or another supported power-management event. The powercfg /lastwake command retrieves information about the most recent sleep transition's wake source. It provides evidence about a past event, rather than a list of all future wake possibilities.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Learn to inspect the last wake source, correlate it with event timestamps, distinguish permission from causation and recognize inconclusive results. Use a Windows 10 or Windows 11 practice computer that you own or administer, with permission to test sleep and wake. Save open work and avoid interrupting a remotely managed production machine.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Elementary overview</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A sleeping computer is not necessarily switched off. It can respond to signals that tell it to resume. Windows sometimes records a clue about that signal. The clue is useful, but it may not name every component involved. Think of it as a record of the last event rather than a prediction of the next one.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Inspecting the most recent wake</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Open Windows Terminal or Command Prompt with appropriate permissions. Run the following read-only command:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>powercfg /lastwake</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A result can include a wake history count, a wake source count, a source type or identifying information about a device. Exact wording and available detail vary by hardware, firmware and sleep model. An empty or unknown source does not prove that nothing woke the computer; it means the available report is inconclusive.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=ISBMkWR8X18\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=ISBMkWR8X18\n</div><figcaption class=\"wp-element-caption\"><em>ProgrammingKnowledge2 demonstrates Windows wake-source inspection using powercfg. Follow the diagnostic steps; do not change wake permissions without authorization.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Separating the past from the present</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A wake-armed device is one currently configured to wake the system. Listing these devices does not establish that any one of them caused the last event. The following read-only query provides additional context:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>powercfg /devicequery wake_armed</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>To inspect active scheduled wake timers, use:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>powercfg /waketimers</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Compare this query with the dedicated <a href=\"https://bitcoinversus.tech/2026/12/12/windows-command-060-powercfg-waketimers-scheduled-wake-events/\">wake timers lesson</a>. A timer currently present might not have existed during the last transition. Conversely, a timer that fired may no longer appear. The <a href=\"https://bitcoinversus.tech/2026/12/07/windows-command-059-powercfg-requests-diagnose-sleep-display/\">power requests command</a> addresses a different issue: an application or driver preventing sleep in the first place.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Correlating with the event log</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Open Event Viewer, select Windows Logs and then System. Look for power-related events at the recorded resume time, including Power-Troubleshooter events where present. Record the local time, event source, event ID and any reported wake details. The <a href=\"https://bitcoinversus.tech/2026/11/15/windows-command-54-wevtutil-qe-read-filter-event-logs/\">wevtutil query lesson</a> and <a href=\"https://bitcoinversus.tech/2026/11/20/windows-command-55-wevtutil-epl-export-event-logs-evtx/\">event-log export lesson</a> explain how to inspect and preserve event evidence.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=tXqgImpVW4I\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=tXqgImpVW4I\n</div><figcaption class=\"wp-element-caption\"><em>A related Windows sleep diagnostic tutorial; do not alter power settings on managed systems without approval.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>In a controlled practice test, save work, put the computer to sleep and wake it with its normal approved method. Run lastwake immediately afterward and record the response. Repeat only if safe. A reported USB controller can represent a parent device rather than an exact peripheral; compare the result with device information instead of assigning blame from one label.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Troubleshooting and safety</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>If output is sparse, inspect available sleep states:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>powercfg /a</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Modern Standby and traditional sleep do not necessarily expose identical diagnostic details. Do not disable network wake, maintenance timers or keyboard wake permissions on managed systems without authorization. These can be essential for remote support and scheduled maintenance. Do not clear logs while investigating.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Exercises and explained answers</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p><strong>A mouse appears in wake_armed but not lastwake. Did it cause the event?</strong> Not established. The first command shows current permission, not historical causation.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>Lastwake reports an unknown source. What next?</strong> Preserve the output and correlate with System events, sleep state and timestamps.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>A maintenance timer is active now. Does it explain yesterday's wake?</strong> Not by itself. Establish the relevant historical time and supporting event evidence.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">References and elementary conclusion</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>See <a href=\"https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options\">Microsoft's powercfg documentation</a>. A Windows wake report is a clue about the last transition, not a complete explanation of every sleep problem. Compare several sources before changing settings. Practice outputs vary by machine; these commands are documented examples rather than results from a Windows runtime test.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured photograph: <a href=\"https://commons.wikimedia.org/wiki/File:Microsoft_Windows_11.jpg\">KK IN HK, Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Cropped to 1200 × 630 and branded; adapted photograph available under the stated source license. Trademark rights reserved separately.</em></p>\n<!-- /wp:paragraph -->",
+      "excerpt": "Investigate the most recent Windows sleep wake event using powercfg and corroborating event evidence."
+    },
+    {
+      "id": 54637,
+      "slug": "oseec-040-transformer-overexcitation-volts-per-hertz-magnetic-flux",
+      "status": "publish",
+      "date": "2026-12-14T21:25:44",
+      "link": "https://bitcoinversus.tech/2026/12/14/oseec-040-transformer-overexcitation-volts-per-hertz-magnetic-flux/",
+      "categories": [
+        5812,
+        2509703,
+        6
+      ],
+      "featured_media": 54652,
+      "meta": {
+        "advanced_seo_description": "Learn transformer overexcitation, per-unit V/Hz calculations, magnetic flux and function 24 relay protection.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": false,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_feature_clip_id": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": true,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OSEEC.040: Transformer Overexcitation — Volts per Hertz and Magnetic Flux",
+      "content": "<!-- wp:paragraph -->\n<p>Transformer overexcitation occurs when the applied voltage-to-frequency relationship drives excessive magnetic flux in the core. Voltage can remain near its nominal value while a decrease in frequency creates this condition. Protection engineers therefore monitor volts per hertz rather than relying on voltage magnitude alone.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Calculate a normalized V/Hz ratio, explain why excessive flux creates heating, differentiate overexcitation from energization inrush, and understand the purpose and limits of protective function 24. Prerequisites include sinusoidal AC, RMS voltage, transformer turns ratio, magnetic flux and basic relay protection. All examples are hypothetical calculations, not operating instructions or relay settings.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Elementary overview</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A transformer uses a changing magnetic field to transfer energy between windings. The field must change direction repeatedly. If the voltage is too high, or the field changes too slowly for that voltage, the magnetic core can be pushed beyond its intended working range. A monitoring relay can recognize the dangerous combination and initiate the response designed for that equipment.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Magnetic flux and the voltage-frequency ratio</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Faraday's law relates winding voltage to the rate of change of linked magnetic flux. For a sinusoidal waveform and an idealized winding, the induced RMS voltage is approximately 4.44 times frequency, turns and peak core flux. In normal operation, winding voltage drop is often neglected for a first-order explanation:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>E = 4.44 × f × N × Φmax</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>E is induced RMS voltage in volts, f is frequency in hertz, N is the number of winding turns and Φmax is peak magnetic flux in webers. For a fixed winding, flux is proportional to E divided by f. The approximation does not capture every transient, harmonic or winding-drop effect.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A core approaching saturation has reduced incremental permeability, so further flux increase can produce a large increase in exciting current. Leakage flux can also heat structural components outside the intended magnetic path. Review <a href=\"https://bitcoinversus.tech/2026/10/02/oseec-007-transformers-turns-ratio-step-up-step-down-isolation/\">transformer fundamentals</a> for winding relationships and <a href=\"https://bitcoinversus.tech/2026/12/11/oseec-036-transformer-inrush-differential-harmonic-restraint/\">transformer inrush</a> for a related but distinct transient phenomenon.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Per-unit calculation</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Per unit means a quantity divided by its corresponding rated base. Define Vpu as measured RMS voltage divided by rated RMS voltage, and fpu as measured frequency divided by rated frequency. Use consistent voltage references: phase-to-phase quantities must not be mixed with phase-to-neutral bases.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>V/Hz in per unit = Vpu ÷ fpu</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Consider a hypothetical transformer rated 13.8 kV at 60 Hz. At 13.8 kV and 57 Hz, Vpu is 1.00 and fpu is 0.95. The ratio is 1.00 ÷ 0.95 = 1.05263 per unit. The applied ratio is about 5.26% above its nominal reference even though measured voltage is unchanged.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>If voltage increases to 14.49 kV while frequency is 57 Hz, Vpu is 1.05. Dividing by 0.95 gives 1.10526 per unit, about 10.53% above the nominal ratio. These are arithmetic illustrations, not permissible operating limits. Actual withstand curves and conditions depend on the particular transformer.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Protective function 24 and coordination</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Volts-per-hertz protection is commonly designated function 24. A relay derives the ratio from an appropriate voltage input and frequency estimate. Depending on its design, it can offer alarm, definite-time or inverse-time characteristics. An inverse-time characteristic can permit different response durations at different ratio levels. Engineering settings must reflect manufacturer withstand data, voltage-transformer scaling, applicable standards, operating conditions and coordinated system protection.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=rvpPXiR5IhI\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=rvpPXiR5IhI\n</div><figcaption class=\"wp-element-caption\"><em>A short explanation of the transformer volts-per-hertz envelope; the equipment-specific withstand curve governs protection design.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Do not substitute a generic percentage threshold for an equipment-specific study. A ratio calculation alone does not identify whether a relay should alarm or trip. For context, see <a href=\"https://bitcoinversus.tech/2026/10/06/oseec-013-protective-relaying-fundamentals-cts-vts-ansi-device-numbers-zones-and-trip-logic/\">protective relaying fundamentals</a> and <a href=\"https://bitcoinversus.tech/2026/12/12/oseec-039-restricted-earth-fault-transformer-zones-residual-current/\">restricted earth-fault protection</a>. Function 24 addresses excessive excitation, while restricted earth-fault protection addresses a different fault mechanism.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Evidence and safety</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>An engineer reviewing an event should distinguish measured voltage, measured frequency, the relay's base values and the recorded duration. Check whether the measurements came from the intended winding and whether scaling and time synchronization are correct. Abnormal waveform or voltage-channel quality can affect interpretation. Retain records rather than making changes from a single reading.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=ZwcSBbNV_1g\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=ZwcSBbNV_1g\n</div><figcaption class=\"wp-element-caption\"><em>Electrical O&amp;M discusses transformer protection functions, including overfluxing. Treat settings shown as examples, not approved settings for field use.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>This lesson does not authorize opening energized equipment, bypassing protective relays, changing settings or injecting test signals into live systems. Physical testing requires a qualified team, approved procedure, isolation where required and site-specific electrical safety controls.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Exercises and explained answers</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p><strong>At 1.05 per-unit voltage and nominal frequency, what is the ratio?</strong> 1.05 ÷ 1 = 1.05 per unit.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>At 0.98 per-unit voltage and 0.90 per-unit frequency, what is the ratio?</strong> 0.98 ÷ 0.90 = 1.08889 per unit. Lower voltage does not guarantee normal excitation when frequency falls further.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>Does a ratio of 1.10526 establish the correct relay trip time?</strong> No. The time response requires the equipment's withstand curve and a coordination study.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>Is inrush the same as sustained overexcitation?</strong> No. Inrush can arise during energization from transient flux conditions, whereas sustained excessive V/Hz is a continuing excitation condition.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">References and elementary conclusion</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The open-access review <a href=\"https://www.frontiersin.org/journals/energy-research/articles/10.3389/fenrg.2020.00150/full\">Transformer Monitoring and Protection in Dynamic Power Systems</a> discusses V/Hz protection. The numerical examples were independently recalculated. A transformer needs a suitable relationship between voltage and frequency, not merely an acceptable voltage. Watching both quantities helps protect the magnetic core when system conditions change.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured photograph: <a href=\"https://commons.wikimedia.org/wiki/File:Power_Transformer_02.jpg\">Sonia Budini, Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>. Cropped to 1200 × 630 and branded; adapted photograph available under the stated source license. Trademark rights reserved separately.</em></p>\n<!-- /wp:paragraph -->",
+      "excerpt": "Calculate transformer volts-per-hertz ratios and understand overexcitation, core saturation and protection coordination."
+    }
+  ],
+  "cover_manifest": [
+    {
+      "id": 54613,
+      "role": "cover",
+      "file": "editorial/assets/2026-12-14-54613-54637-covers/54613-cover.webp",
+      "title": "Hacker typing on a Linux laptop - Milano 2022.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hacker_typing_on_a_Linux_laptop_-_Milano_2022.jpg",
+      "author": "User:Kowalski7cc",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "description": "An hacker is typing on a GNU/Linux laptop, during Linux Day 2022 in Milano.",
+      "source_sha256": "f313e9430ecca91d307ff82290196b1d50d90aee89a44a8e414725cbe176494e",
+      "sha256": "f65ece572c30a90a37c21bf7bfaa662b224c77692043f63153535bb18b63d254",
+      "source_size": [
+        1280,
+        853
+      ],
+      "size": [
+        1200,
+        630
+      ]
+    },
+    {
+      "id": 54635,
+      "role": "cover",
+      "file": "editorial/assets/2026-12-14-54613-54637-covers/54635-cover.webp",
+      "title": "Microsoft Windows 11.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Microsoft_Windows_11.jpg",
+      "author": "KK IN HK",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "description": "Microsoft Windows 11",
+      "source_sha256": "8411450ca4d405f5a430b658868a5bec364a30fd6eabe7695ed71349ac0cd3a4",
+      "sha256": "e112d9b42e82d9e756a5c643d09083b1a9792128cb4eb27eaec3913f8bb173ac",
+      "source_size": [
+        1280,
+        853
+      ],
+      "size": [
+        1200,
+        630
+      ]
+    },
+    {
+      "id": 54637,
+      "role": "cover",
+      "file": "editorial/assets/2026-12-14-54613-54637-covers/54637-cover.webp",
+      "title": "Power Transformer 02.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Power_Transformer_02.jpg",
+      "author": "Sonia Budini",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "description": "The power substation was built in the XX century. It is a building functioning under the substation as an integral part of the electricity generation, transmission, and distribution system.",
+      "source_sha256": "8b002abdf9cd2e50f9cf2c5583b818e47654a54f14e66743728c60cd32142ddb",
+      "sha256": "5eafca07fc8fc39c1b2450e66c546304d4a6f078ed643791975c46614522d94f",
+      "source_size": [
+        1280,
+        610
+      ],
+      "size": [
+        1200,
+        630
+      ]
+    }
+  ],
+  "qa": {
+    "publication": "WordPress published and signed-out page fetch HTTP 200, canonical and matching headline confirmed for each",
+    "hosted_cover": "3/3 exact hosted SHA-256 and 1200x630 decode passed; source watermark compositing test passed",
+    "run": 49446581027,
+    "job": 152209187656,
+    "video": "6/6 oEmbed 200; actual playback/audio not certified",
+    "runtime": "Linux GNU Coreutils 9.7, three command pipelines verified; engineering arithmetic independently recomputed; Windows runtime not executed",
+    "open": [
+      "actual video playback and spoken language",
+      "responsive visual and screenshot inspection",
+      "independent social distribution/functionality",
+      "Windows native runtime",
+      "human inspection of hosted image pixels and exhaustive perceptual duplicate sweep"
+    ],
+    "authorization": "User instruction: I thought we already did 61 windows command verify and post them now, following disclosed outstanding QA. Full Super QA not certified."
+  }
+}
