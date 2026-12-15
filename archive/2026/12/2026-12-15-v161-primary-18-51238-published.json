@@ -1,0 +1,352 @@
+{
+  "version": "v16.1 FULL workflow; published with open functional QA",
+  "date": "2026-12-15",
+  "slot": 18,
+  "post": {
+    "id": 51238,
+    "slug": "forearm-emg-32-electrode-finger-tracking-december-2026",
+    "status": "publish",
+    "date": "2026-12-15T12:05:02",
+    "modified": "2026-12-15T12:05:02",
+    "link": "https://bitcoinversus.tech/2026/12/15/forearm-emg-32-electrode-finger-tracking-december-2026/",
+    "categories": [
+      278942,
+      27318186
+    ],
+    "tags": [],
+    "featured_media": 51732,
+    "meta": {
+      "advanced_seo_description": "A forearm EMG preprint compares 32 and 128 electrodes for five finger angles, separating CPU inference from the timing and calibration challenges of real wearables.",
+      "jetpack_seo_html_title": "A 32-Electrode Forearm Model Tracks Finger Motion With Less Computing",
+      "jetpack_seo_noindex": false,
+      "jetpack_seo_schema_type": "article",
+      "jetpack_seo_llms_txt_always_include": false,
+      "_jetpack_newsletter_access": "",
+      "_jetpack_dont_email_post_to_subs": true,
+      "_jetpack_newsletter_tier_id": 0,
+      "_jetpack_memberships_contains_paywalled_content": false,
+      "_wpcom_ai_launchpad_first_post": false,
+      "_jetpack_hide_featured_image": false,
+      "_jetpack_featured_image_duplicate_dismissed": 0,
+      "_jetpack_feature_clip_id": 0,
+      "_jetpack_memberships_contains_paid_content": false,
+      "footnotes": "",
+      "jetpack_publicize_message": "A 32-electrode forearm model approaches 128-electrode test accuracy while reducing CPU inference time. #WearableTechnology #EMG #HumanComputerInteraction #BitcoinVersusTech",
+      "jetpack_publicize_feature_enabled": false,
+      "jetpack_social_post_already_shared": true,
+      "jetpack_social_options": {
+        "image_generator_settings": {
+          "template": "highway",
+          "default_image_id": 0,
+          "font": "",
+          "enabled": false
+        },
+        "version": 2
+      },
+      "_wpas_customize_per_network": false,
+      "jetpack_post_was_ever_published": false
+    },
+    "title": "A 32-Electrode Forearm Model Tracks Finger Motion With Less Computing",
+    "content": "<!-- wp:paragraph -->\n<p>Researchers cut the number of forearm electrodes feeding a finger-motion model from 128 to 32 with only a small change in test accuracy, according to a <a href=\"https://arxiv.org/abs/2612.15002\">December 9 preprint</a>. The smaller model also took less than one millisecond per prediction window on the authors’ test CPU. The result points to a lighter sensing and computing workload for wearable controls, but the experiment used recordings from healthy volunteers, not a wearable tested in the field.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>The cover is a conceptual illustration of surface electromyography, not a photograph of the study hardware.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">What the electrodes measure</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Surface electromyography, or sEMG, records electrical activity associated with muscle activation through electrodes placed on the skin. Luiz José Lucas Barbosa, Ricardo Gonçalves Molinari and Leonardo Abdala Elias used two 64-electrode grids over forearm muscles while 21 participants performed repetitive finger tasks. Motion capture supplied the reference angles. Instead of assigning a gesture label, the model repeatedly estimated five joint angles, providing a continuous signal a controller could use. The approach differs from <a href=\"https://bitcoinversus.tech/2026/11/21/tokyo-nanomesh-sensors-directly-spun-on-skin-gesture-accuracy-2026/\">sensors formed directly on skin</a> and <a href=\"https://bitcoinversus.tech/2026/10/09/tongue-controlled-exoskeleton-restores-hand-function/\">tongue-controlled assistive systems</a>, which acquire different inputs for different control problems.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":51733,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/myo-photo.webp\" alt=\"A black Thalmic Labs Myo armband strapped around a forearm.\" class=\"wp-image-51733\"/><figcaption class=\"wp-element-caption\"><em>The Myo armband was an earlier example of wearable muscle-signal input, not the electrode array used in the study. Photo: <a href=\"https://www.flickr.com/photos/azugaldia/12660932383\">Antonio Zugaldia</a>, <a href=\"https://creativecommons.org/licenses/by/2.0/\">CC BY 2.0</a>; resized and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>The Global View Transformer uses recent activity and combines information across channels. Its input window contained 100 samples, or 48.7 milliseconds of recorded signal. That is not the time the software took to run and not the delay a person would feel. The authors separately report processor runtime and an additional 29 milliseconds of delay from smoothing. Signal capture, display updates or a physical actuator would add their own timing constraints.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=OyYo8IgJQUQ\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=OyYo8IgJQUQ\n</div><figcaption class=\"wp-element-caption\"><em>At the 2024 XR Access Symposium, Kati London of Meta Reality Labs discusses a separate application of surface EMG to computer input. <a href=\"https://www.youtube.com/watch?v=OyYo8IgJQUQ\">View the original presentation</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">The trade-off in the measured results</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The 128-electrode model achieved a mean smoothed test R² of 0.930 when trained separately for each participant; the top-ranked 32-electrode configuration reached 0.922. R² measures how much of the variation in the reference angles the predictions explain; it is not a correlation coefficient. Mean absolute error rose from 5.28° to 5.73°. Median single-threaded float32 inference dropped from 5.12 to 0.72 milliseconds per window on an Intel Core i9-13900H. The smaller model reduced both the input count and internal feature width, so the speedup cannot be attributed to electrode count alone.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":51239,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/gvt-forearm-emg-32-128-electrodes-comparison.webp\" alt=\"128 electrodes: test R-squared 0.930 and CPU inference 5.12 ms. 32 electrodes: 0.922 and 0.72 ms.\" class=\"wp-image-51239\"/><figcaption class=\"wp-element-caption\"><em>SmartChart: The 32-electrode model gave up 0.008 in mean test R² while reducing median CPU time per window from 5.12 ms to 0.72 ms. Source: Barbosa et al., Tables I and IV.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>The 32 inputs were selected from recordings originally made with all 128 channels. A commercial design would still need to establish that a smaller sensor assembly stays in place, maintains skin contact and reproduces the signal quality across repeated uses. <a href=\"https://bitcoinversus.tech/2026/12/06/open-source-analog-asic-electrode-skin-impedance-2mw-december-2026/\">Electrode-contact monitoring</a> tackles one part of that problem; separate <a href=\"https://bitcoinversus.tech/2026/12/09/qualcomm-ganzin-eye-tracking-xr-acquisition-december-2026/\">eye-tracking work in XR</a> illustrates why an input method has to be judged in the device and tasks where it will be used.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">A new wearer remains the harder test</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>When the researchers withheld one person from training and tested the 128-electrode model on that individual, median smoothed R² fell to 0.42 across the 21 tests. The comparison uses a median for held-out subjects and a mean for participant-specific models, but the size of the gap makes clear why the strongest results should not be treated as calibration-free performance. The next hardware question is whether a real 32-electrode wearable can deliver comparable results after it’s taken off and put back on, and across days, hand positions and natural movements.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:file {\"href\":\"https://arxiv.org/pdf/2612.15002v1\",\"displayPreview\":true,\"previewHeight\":500,\"showDownloadButton\":false} -->\n<div class=\"wp-block-file\"><object class=\"wp-block-file__embed\" data=\"https://arxiv.org/pdf/2612.15002v1\" type=\"application/pdf\" style=\"width:100%;height:500px\" aria-label=\"Barbosa, Molinari and Elias research preprint\"></object><a href=\"https://arxiv.org/pdf/2612.15002v1\">Open or download the original preprint from arXiv (PDF)</a></div>\n<!-- /wp:file -->\n\n<!-- wp:paragraph -->\n<p><a href=\"https://github.com/lujoba/emg_estimator\">Read the authors’ analysis code</a></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+    "excerpt": "A December 2026 preprint reports that a 32-electrode version of a finger-motion model cut CPU inference time while giving up little accuracy in participant-specific tests."
+  },
+  "authorization": "Editor direct instruction 'Post now' after disclosed outstanding playback/social/responsive QA; no watermark exception",
+  "prior_batch": "archive/2026/12/2026-12-15-v161-primary-14-17-published.json",
+  "verification": {
+    "signed_out": {
+      "url": "https://bitcoinversus.tech/2026/12/15/forearm-emg-32-electrode-finger-tracking-december-2026/",
+      "final_url": "https://bitcoinversus.tech/2026/12/15/forearm-emg-32-electrode-finger-tracking-december-2026/",
+      "status": 200,
+      "site_visibility": "public",
+      "page_shows": "page",
+      "truncated": false,
+      "seo_plugins": [
+        "jetpack"
+      ],
+      "head": {
+        "title": "A 32-Electrode Forearm Model Tracks Finger Motion With Less Computing",
+        "description": "A forearm EMG preprint compares 32 and 128 electrodes for five finger angles, separating CPU inference from the timing and calibration challenges of real wearables.",
+        "robots": "max-image-preview:large",
+        "canonical": "https://bitcoinversus.tech/2026/12/15/forearm-emg-32-electrode-finger-tracking-december-2026/",
+        "social_tags": {
+          "total": 14,
+          "items": [
+            {
+              "name": "og:type",
+              "content": "article"
+            },
+            {
+              "name": "og:title",
+              "content": "A 32-Electrode Forearm Model Tracks Finger Motion With Less Computing"
+            },
+            {
+              "name": "og:url",
+              "content": "https://bitcoinversus.tech/2026/12/15/forearm-emg-32-electrode-finger-tracking-december-2026/"
+            },
+            {
+              "name": "og:description",
+              "content": "A forearm EMG preprint compares 32 and 128 electrodes for five finger angles, separating CPU inference from the timing and calibration challenges of real wearables."
+            },
+            {
+              "name": "og:site_name",
+              "content": "Bitcoin Versus"
+            },
+            {
+              "name": "og:image",
+              "content": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/gvt-forearm-surface-electrode-cover.webp?fit=1200%2C630&ssl=1"
+            },
+            {
+              "name": "og:image:width",
+              "content": "1200"
+            },
+            {
+              "name": "og:image:height",
+              "content": "630"
+            },
+            {
+              "name": "og:image:alt",
+              "content": "Conceptual illustration of a flexible surface-electrode patch on a forearm beside lab equipment."
+            },
+            {
+              "name": "og:locale",
+              "content": "en_US"
+            },
+            {
+              "name": "twitter:text:title",
+              "content": "A 32-Electrode Forearm Model Tracks Finger Motion With Less Computing"
+            },
+            {
+              "name": "twitter:image",
+              "content": "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/12/gvt-forearm-surface-electrode-cover.webp?fit=1200%2C630&ssl=1&w=1200"
+            },
+            {
+              "name": "twitter:image:alt",
+              "content": "Conceptual illustration of a flexible surface-electrode patch on a forearm beside lab equipment."
+            },
+            {
+              "name": "twitter:card",
+              "content": "summary_large_image"
+            }
+          ]
+        },
+        "json_ld_types": [
+          "Person",
+          "Article",
+          "BreadcrumbList"
+        ],
+        "json_ld_unparsable": 0
+      },
+      "structure": {
+        "headings": {
+          "total": 28,
+          "items": [
+            {
+              "level": 1,
+              "text": "A 32-Electrode Forearm Model Tracks Finger Motion With Less Computing"
+            },
+            {
+              "level": 2,
+              "text": "What the electrodes measure"
+            },
+            {
+              "level": 2,
+              "text": "The trade-off in the measured results"
+            },
+            {
+              "level": 2,
+              "text": "A new wearer remains the harder test"
+            },
+            {
+              "level": 3,
+              "text": "Share this:"
+            },
+            {
+              "level": 3,
+              "text": "Like this:"
+            },
+            {
+              "level": 3,
+              "text": "Leave a Reply Cancel reply"
+            },
+            {
+              "level": 2,
+              "text": "More headlines"
+            },
+            {
+              "level": 3,
+              "text": "ERCOT Identifies 22 Proposed Texas Computing Facilities With Cryptocurrency Mining"
+            },
+            {
+              "level": 3,
+              "text": "OSM-OS Fixes False Self-Test Failures on the Bitaxe Supra Hex 702"
+            },
+            {
+              "level": 3,
+              "text": "There’s Hate, and Then There’s Shedeur Sanders"
+            },
+            {
+              "level": 3,
+              "text": "Georgia and Esyasoft Explore Smart Metering and Digital Utility Modernization"
+            },
+            {
+              "level": 3,
+              "text": "EIB Signs $200 Million Loan for Enel Chile’s 400 MW Battery Programme and Santiago Grid"
+            },
+            {
+              "level": 3,
+              "text": "Mongolia Pitches Green AI Data Centers and Cold-Climate Cooling to International Investors"
+            },
+            {
+              "level": 3,
+              "text": "Somalia Backs Four Regional Digital Integration Frameworks for Spectrum and Cybersecurity"
+            },
+            {
+              "level": 3,
+              "text": "Uruguay’s Antel Completes Fiber Deployment in Towns With More Than 500 Residents"
+            },
+            {
+              "level": 3,
+              "text": "Norbert Wiener: The Mathematician Who Established Cybernetics"
+            },
+            {
+              "level": 2,
+              "text": "Latest headlines"
+            },
+            {
+              "level": 3,
+              "text": "A 32-Electrode Forearm Model Tracks Finger Motion With Less Computing"
+            },
+            {
+              "level": 3,
+              "text": "Travis Hunter Should Earn Two NFL Contracts in One"
+            },
+            {
+              "level": 3,
+              "text": "The Quarterback Fallacy"
+            },
+            {
+              "level": 3,
+              "text": "OSC++.048: C++23 std::byteswap — Byte Order and Safe Binary Conversion"
+            },
+            {
+              "level": 3,
+              "text": "OSPCB.022: PCB Fiducials — Optical Registration and Assembly Alignment"
+            },
+            {
+              "level": 3,
+              "text": "Naja Duo 1202 Moves Bitcoin Miner Fan Control to the ESP32"
+            },
+            {
+              "level": 3,
+              "text": "OSETC.049: AC Contactor Chatter and the Shading Ring"
+            },
+            {
+              "level": 3,
+              "text": "Canton Plans ML-DSA-65 Post-Quantum Signing Through Accelerated Network Upgrades"
+            },
+            {
+              "level": 3,
+              "text": "Bitcoin Block 980,072 Packs 11,423 Transactions but Earns Just 0.00167 BTC in Fees"
+            },
+            {
+              "level": 2,
+              "text": "Reading tools"
+            }
+          ]
+        },
+        "images_missing_alt": {
+          "total": 0,
+          "items": []
+        },
+        "empty_links": {
+          "total": 0,
+          "items": []
+        },
+        "links_to_nowhere": {
+          "total": 4,
+          "items": [
+            "Share",
+            "Toggle photo metadata visibility",
+            "Toggle photo comments visibility",
+            "Download image"
+          ]
+        },
+        "word_count": 1408
+      },
+      "robots_txt": null,
+      "sitemap": null,
+      "file_read": null
+    },
+    "independent_run": 49597791759,
+    "independent_job": 152732407864,
+    "evidence": [
+      {
+        "kind": "PUBLIC",
+        "http": 200,
+        "canonical": "https://bitcoinversus.tech/2026/12/15/forearm-emg-32-electrode-finger-tracking-december-2026/",
+        "headline": "A 32-Electrode Forearm Model Tracks Finger Motion With Less Computing",
+        "video_fallback": true,
+        "pdf_link": true
+      },
+      {
+        "kind": "ASSET",
+        "id": 51732,
+        "status": 200,
+        "size": [
+          1200,
+          630
+        ],
+        "format": "WEBP",
+        "sha256": "3f9aab152963828c6aebf324e3cdba707bb05eeaf07cd8b1ef130222524db630"
+      },
+      {
+        "kind": "ASSET",
+        "id": 51733,
+        "status": 200,
+        "size": [
+          920,
+          690
+        ],
+        "format": "WEBP",
+        "sha256": "9a9eb1eb2fafde0cc8f3c31ecbdbde244c30b9e65812d8d90199a464ed4c0faf"
+      },
+      {
+        "kind": "ASSET",
+        "id": 51239,
+        "status": 200,
+        "size": [
+          1200,
+          900
+        ],
+        "format": "WEBP",
+        "sha256": "e74d80a768d076d9a3e39ae70459c216412e0bd3a1b4303de96e2c61180904c8"
+      }
+    ],
+    "watermark_inspection": {
+      "run": 49597444823,
+      "job": 152731162306,
+      "observed": "Three scaled hosted image inspection copies each show one bottom-left approved-design neon green watermark on solid black; matching grayscale template correlations 0.9425,0.9975,0.8540; original marks retained; byte-exact canonical patch not established; no duplicate visible.",
+      "sha256": [
+        "3f9aab152963828c6aebf324e3cdba707bb05eeaf07cd8b1ef130222524db630",
+        "9a9eb1eb2fafde0cc8f3c31ecbdbde244c30b9e65812d8d90199a464ed4c0faf",
+        "e74d80a768d076d9a3e39ae70459c216412e0bd3a1b4303de96e2c61180904c8"
+      ]
+    },
+    "preflight_run": 49553945926,
+    "internal_links": 4,
+    "chart_catalog": {
+      "manifest": "dd4c93701870b98b8cc0ff1008747a15382d178a",
+      "names_reviewed": 100,
+      "selection": "Existing two separate horizontal bar panels retain distinct units and zero baseline; chart values and labels match article; full atlas examples not reviewed."
+    },
+    "pdf_rotation_ledger_sha": "bf1daf50c3dc4c54280f1fec19625e8d9953fe47",
+    "pdf_reservation_found": false
+  },
+  "limitations": [
+    "YouTube player advancement and spoken English unverified; original video fallback added.",
+    "Native social interaction, live responsive rendering and PDF scroll functionality not established.",
+    "Sitewide perceptual cover deduplication not exhaustive; targeted same-event check found only this draft.",
+    "Source figures retained from existing draft; no fresh full PDF audit in this execution.",
+    "Subscriber email opted out; automatic publicize disabled; no external distribution asserted."
+  ]
+}
