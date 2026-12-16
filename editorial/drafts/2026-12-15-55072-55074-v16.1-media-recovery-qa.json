@@ -1,0 +1,212 @@
+{
+  "version": "16.1 FULL",
+  "date": "2026-12-15",
+  "status": "DRAFT — publication held; not final archive",
+  "posts": [
+    {
+      "id": 55072,
+      "slug": "osfec-026-q15-biquad-filters-feedback-coefficients-post-shift-state-scaling",
+      "status": "draft",
+      "link": "https://bitcoinversus.tech/?p=55072",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "tags": [],
+      "featured_media": 55151,
+      "title": "OSFEC.026: Q15 Biquad Filters — Feedback Coefficients, Post-Shift and State Scaling",
+      "content": "<!-- wp:paragraph -->\n<p>A biquad is a second-order digital filter section. Unlike a finite impulse response (FIR) filter, an infinite impulse response (IIR) biquad can feed earlier output samples back into the next calculation. That feedback makes a small coefficient error or clipped output consequential long after a single input sample.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>After completing the lesson, identify the five coefficients and four delayed samples of a direct-form I biquad, calculate effective Q15 coefficients with a post-shift, and distinguish accumulator overflow, output saturation and unstable feedback. Prerequisites: signed binary arithmetic, Q15 multiplication and FIR accumulation.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>Review <a href=\"https://bitcoinversus.tech/2026/12/13/osfec-025-q15-fir-accumulation-guard-bits-scaling-saturation/\">Q15 FIR accumulation</a>, <a href=\"https://bitcoinversus.tech/2026/12/12/osfec-024-q15-multiplication-product-scaling-quantization-saturation/\">Q15 multiplication</a>, <a href=\"https://bitcoinversus.tech/2026/12/11/osfec-023-q15-saturating-addition-fixed-point-overflow/\">saturating addition</a> and <a href=\"https://bitcoinversus.tech/2026/12/11/osfec-022-windowed-watchdog-early-refresh-timing-margins/\">watchdog timing</a> before deploying embedded filtering.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Definitions and difference equation</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Q15 represents a signed 16-bit integer divided by 32,768; its range is −1 to 0.9999694824. A state variable stores an earlier input or output. A direct-form I implementation computes y[n] = b₀x[n] + b₁x[n−1] + b₂x[n−2] + a₁y[n−1] + a₂y[n−2]. The feedback signs here follow the CMSIS-DSP convention; a design tool using subtraction requires negated feedback coefficients before conversion. Four delay states retain two input and two output values. The denominator roots are the poles; for the corresponding ideal linear discrete-time system, both poles must lie strictly inside the unit circle for asymptotic stability.</p>\n<!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=lvgCyZefR1Y\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=lvgCyZefR1Y\n</div><figcaption class=\"wp-element-caption\"><em>EC Academy introduces direct-form filter structures and coefficient placement; compare its sign convention against the CMSIS-DSP documentation. <a href=\"https://www.youtube.com/watch?v=lvgCyZefR1Y\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:image {\"id\":55153,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/55072-body.webp\" alt=\"Kodak EasyShare LS743 - board 2 - Texas Instruments TMS320DM270 - Digital signal processor with ARM7TDMI core\" class=\"wp-image-55153\"/><figcaption class=\"wp-element-caption\"><em>A Texas Instruments TMS320 digital signal processor on a Kodak camera circuit board, illustrating practical embedded DSP hardware. Photo: Raimond Spekking, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\">CC BY-SA 4.0</a>, <a href=\"https://commons.wikimedia.org/wiki/File:Kodak_EasyShare_LS743_-_board_2_-_Texas_Instruments_TMS320DM270-40522.jpg\">original</a>; resized and branded.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Coefficient scaling and post-shift</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>The post-shift changes the effective coefficient scale: a stored Q15 value c represents c × 2^s for post-shift s. For an intended feedback coefficient of 1.25 with s = 1, store 0.625, or integer 20,480. Apply the same scaling to all five coefficients for that stage or configuration as documented by the library. Do not confuse the coefficient scaling factor with signal gain; it compensates for storage representation. Quantize coefficients, then re-evaluate the effective poles before implementation.</p>\n<!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=rDERCmBAv3I\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=rDERCmBAv3I\n</div><figcaption class=\"wp-element-caption\"><em>Phil’s Lab demonstrates biquad implementation on STM32; compare its direct-form II structure with the direct-form I recurrence in this lesson. <a href=\"https://www.youtube.com/watch?v=rDERCmBAv3I\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Worked example: recursive state</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Use a deliberately first-order special case of a biquad with b₀ = 0.5, a₁ = 0.5 and all other coefficients zero. Set the initial state to zero and feed an impulse of 0.5, followed by three zeros. The first four exact outputs are 0.25, 0.125, 0.0625 and 0.03125. Their Q15 codes are 8192, 4096, 2048 and 1024. The pole at 0.5 gives a decaying sequence. Changing the feedback coefficient to 1 would no longer give the same decay. Saturation is not a substitute for stable coefficient design.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>A product of two Q15 codes has 30 fractional bits. Accumulate products in a sufficiently wide signed accumulator, perform the library-specific shift and narrow only after applying the appropriate saturation. The standard CMSIS Q15 implementation uses a wider accumulator than its fast counterpart; follow the selected function's scaling and overflow guidance.</p>\n<!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=ocou9LMpEKg\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=ocou9LMpEKg\n</div><figcaption class=\"wp-element-caption\"><em>EC Academy explains an IIR design method; the numerical exercise above isolates implementation behavior rather than designing a complete filter. <a href=\"https://www.youtube.com/watch?v=ocou9LMpEKg\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Practical offline lab and troubleshooting</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>On paper or in a spreadsheet, calculate the four output codes in the worked example, then begin a second block with the final output code 1024 retained. Its next zero-input output should be 512. Resetting the state at every block would wrongly yield zero. Test impulses, full-scale positive and negative inputs, silence following a burst and consecutive blocks. Compare fixed-point output with a high-precision reference and track saturation events. Never replace a production protection or control filter without an approved engineering review and bounded offline validation.</p>\n<!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/DSP/comments/1n84ynz\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/DSP/comments/1n84ynz\n</div><figcaption class=\"wp-element-caption\"><em>A DSP community discussion of fixed-point coefficient precision; compare the proposed formats with the official CMSIS-DSP scaling rules. <a href=\"https://www.reddit.com/r/DSP/comments/1n84ynz\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Knowledge assessment and explained answers</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong>1. What distinguishes IIR from FIR?</strong> Feedback can make the output depend on previous outputs as well as inputs.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><strong>2. How is 1.25 stored with post-shift 1?</strong> Divide by two to obtain 0.625, then multiply by 32,768 to obtain 20,480.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><strong>3. What is the fifth output code in the worked example?</strong> 512, because the previous output is multiplied by 0.5.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><strong>4. Why retain state between blocks?</strong> The recurrence depends on previous samples; resetting changes the filter response.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><strong>5. Does output clipping guarantee stable poles?</strong> No. Clipping bounds a numeric representation but does not establish linear-system stability or eliminate nonlinear limit cycles.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Key takeaways and reference</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Scale coefficients consistently, validate the quantized poles, allow adequate accumulator headroom and preserve delay state. Consult <a href=\"https://arm-software.github.io/CMSIS-DSP/main/group__BiquadCascadeDF1.html\">Arm CMSIS-DSP: Biquad Cascade IIR Filters Using Direct Form I Structure</a> for coefficient layout, sign conventions and standard versus fast implementations.</p>\n<!-- /wp:paragraph -->\n<!-- wp:block {\"ref\":33935} /-->",
+      "excerpt": "Learn how fixed-point recursive filters retain state, represent feedback coefficients and manage accumulator headroom."
+    },
+    {
+      "id": 55073,
+      "slug": "oshistory-025-panic-of-1792-securities-collateral-credit-contraction",
+      "status": "draft",
+      "link": "https://bitcoinversus.tech/?p=55073",
+      "categories": [
+        4269,
+        2509703,
+        6
+      ],
+      "tags": [],
+      "featured_media": 55156,
+      "title": "OSHistory.025: The Panic of 1792 — Securities Collateral, Credit Contraction and Market Stabilization",
+      "content": "<!-- wp:paragraph -->\n<p>In 1792, the young United States experienced a securities-market crisis that exposed how speculative borrowing, falling collateral values and limited credit could reinforce one another. Treasury Secretary Alexander Hamilton intervened to support orderly market functioning; the episode illustrates why financial infrastructure matters as much as the securities it supports.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Explain government securities, collateral, leverage and liquidity; trace the feedback between falling prices and lender demands; distinguish a liquidity shortage from insolvency; and evaluate the historical response without confusing it with present-day central banking. Review early public debt and previous credit crises.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>Earlier lessons: <a href=\"https://bitcoinversus.tech/2026/12/13/oshistory-024-credit-crisis-1772-1773-ayr-bank-funding-contagion/\">the Ayr Bank crisis</a>, <a href=\"https://bitcoinversus.tech/2026/12/12/oshistory-023-credit-crisis-1763-bills-of-exchange-liquidity-contagion/\">the 1763 credit crisis</a>, <a href=\"https://bitcoinversus.tech/2026/12/03/oshistory-022-france-1724-1726-credit-crisis-silver-ecu-deflation/\">French monetary contraction</a> and <a href=\"https://bitcoinversus.tech/2026/12/01/oshistory-021-mississippi-bubble-1720-john-law-banknotes-shares-financial-collapse/\">the Mississippi Bubble</a>.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">The new American credit system</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>A government security is a claim on promised payments from the state. The federal debt restructuring of 1790 helped establish a market for United States obligations. The First Bank of the United States began operations in 1791, providing financial services to the government and private economy. Bank shares and public debt became important speculative assets. A speculative position relies on a favorable change in market value; borrowing to purchase assets magnifies gains and losses relative to the investor's equity.</p>\n<!-- /wp:paragraph -->\n<!-- wp:image {\"id\":55157,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/55073-body.webp\" alt=\"First Bank of the United States, 120 South 3rd Street. Built 1795-97 with the design credited to Samuel Blogdett The First Bank was a bank chartered by the United States Congress on February 25, 1791. The charter was for 20 years. The Bank was created to handle the financial needs and requirements of the central government of the newly formed United States\" class=\"wp-image-55157\"/><figcaption class=\"wp-element-caption\"><em>The First Bank of the United States building in Philadelphia was constructed in 1795–1797, after the Panic of 1792. Photo: Reading Tom from Reading, UK, <a href=\"https://creativecommons.org/licenses/by/2.0\">CC BY 2.0</a>, <a href=\"https://commons.wikimedia.org/wiki/File:First_Bank_of_the_US_-_Philadelphia_(2641978235).jpg\">original</a>; resized and branded.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=_1hIHJD5Px8\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=_1hIHJD5Px8\n</div><figcaption class=\"wp-element-caption\"><em>Historian Jonathan Barth explains Hamilton’s financial program and the First Bank. <a href=\"https://www.youtube.com/watch?v=_1hIHJD5Px8\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">How a market panic develops</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>William Duer and other speculators used borrowed money to finance securities positions. When credit became harder to obtain and securities prices fell in early 1792, debts became difficult to service. A lender may demand repayment, refuse to renew a loan or require additional collateral. Sales to meet those obligations increase supply at a time of limited buyers, potentially forcing still lower prices. The resulting contraction can harm borrowers who were not involved in the original speculation.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Worked example: collateral and equity</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Consider a fictional investor holding 100 monetary units of securities funded by a loan of 80 and personal equity of 20. A 15% price decline reduces assets to 85, leaving equity of 5 before interest and expenses. The asset loss is 15%, but the equity loss is 75%. At a price of 80, the simplified balance sheet has zero equity. A lender might require repayment well before that point. These values are teaching assumptions, not reconstructed historical prices or contract terms.</p>\n<!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=PIJIyQcFe9M\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=PIJIyQcFe9M\n</div><figcaption class=\"wp-element-caption\"><em>Minneapolis Fed presentation on Hamilton's banking legacy and its relationship to modern central banking. <a href=\"https://www.youtube.com/watch?v=PIJIyQcFe9M\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Hamilton's response and its limits</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Hamilton worked with existing public and banking institutions to stabilize credit and securities markets. The federal sinking fund, originally established for public-debt management, could purchase securities; Hamilton also communicated with bank officials about lending against sound collateral. The New York Fed's historical analysis describes the interventions as early examples of crisis management. The institutions and legal authority differed from today's Federal Reserve, which did not yet exist. Liquidity support can reduce forced liquidation but cannot automatically make an insolvent borrower solvent.</p>\n<!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/AskHistorians/comments/nd8fs9/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/AskHistorians/comments/nd8fs9/\n</div><figcaption class=\"wp-element-caption\"><em>Community discussion about Hamilton’s debt and banking program; compare the interpretation with the historical sources. <a href=\"https://www.reddit.com/r/AskHistorians/comments/nd8fs9/\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Practical historical evidence lab</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Read the New York Fed account and the Federal Reserve History essay on the First Bank. Construct a written chronology separating the 1790 debt restructuring, the 1791 opening of the bank and the 1792 crisis. Mark which statements are reported historical evidence and which are illustrative balance-sheet mechanisms. Compare the fictional investor's exposure after a 10%, 15% and 25% decline: remaining equity is respectively 10, 5 and −5. Do not treat the exercise as a reconstruction of Duer's accounts or investment advice. Preserve original source citations and distinguish market-wide conditions from individual wrongdoing.</p>\n<!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=TX7E7M9ejHI\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=TX7E7M9ejHI\n</div><figcaption class=\"wp-element-caption\"><em>Forbes and the National Park Service superintendent discuss the historical legacy of the First Bank. <a href=\"https://www.youtube.com/watch?v=TX7E7M9ejHI\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Knowledge assessment and explained answers</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong>1. What is collateral?</strong> An asset pledged to secure repayment of a debt.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><strong>2. Why does borrowing amplify losses?</strong> The loan balance does not automatically fall with the asset price, so the owner's equity absorbs the loss first.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><strong>3. What is the equity after a 10% price decline in the fictional example?</strong> 90 − 80 = 10.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><strong>4. How can forced liquidation spread a panic?</strong> Simultaneous sales may depress market prices and trigger further collateral demands.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><strong>5. Was Hamilton operating the modern Federal Reserve?</strong> No. His intervention used the Treasury-era institutions and authorities of the early republic.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Key takeaways and references</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Financial markets depend on credible obligations, reliable settlement and the ability to obtain liquidity under stress. The Panic of 1792 demonstrates how asset prices, debt obligations and market institutions interact. Read <a href=\"https://libertystreeteconomics.newyorkfed.org/2014/05/crisis-chronicles-central-bank-crisis-management-during-wall-streets-first-crash-1792/\">Federal Reserve Bank of New York, Crisis Chronicles: 1792</a>, <a href=\"https://www.federalreservehistory.org/essays/first-bank-of-the-us\">Federal Reserve History: First Bank of the United States</a>, and <a href=\"https://www.imf.org/en/publications/fandd/issues/2018/03/gaspar\">IMF: The History of the U.S. Financial System</a>.</p>\n<!-- /wp:paragraph -->\n<!-- wp:block {\"ref\":33935} /-->",
+      "excerpt": "Study the Panic of 1792 through leveraged securities purchases, forced liquidation and Alexander Hamilton’s response."
+    },
+    {
+      "id": 55074,
+      "slug": "oshe-015-niagara-falls-adams-power-plant-hydroelectric-ac-transmission",
+      "status": "draft",
+      "link": "https://bitcoinversus.tech/?p=55074",
+      "categories": [
+        792614178,
+        2509703,
+        6
+      ],
+      "tags": [],
+      "featured_media": 55158,
+      "title": "OSHE.015: Niagara Falls’ Adams Power Plant — Hydroelectric Generation and Alternating-Current Transmission",
+      "content": "<!-- wp:paragraph -->\n<p>The Adams hydroelectric generating plant at Niagara Falls entered operation in 1895. Its alternating-current generation system demonstrated how mechanical energy from falling water could become electrical energy for industrial loads beyond the immediate power station. Transmission to Buffalo followed in 1896, making the project an important milestone in the adoption of AC power systems.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Define hydraulic head, flow rate, turbine, generator, transformer and transmission loss; describe the conversion of water energy to electricity; estimate ideal and delivered power; and explain why raising transmission voltage reduces current and resistive loss for a given delivered power. Prerequisites: basic energy conservation and electric power.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p>Related engineering lessons: <a href=\"https://bitcoinversus.tech/2026/12/01/oshe-011-roman-barbegal-watermills-hydraulic-head-overshot-wheels-industrial-power/\">Barbegal watermills</a>, <a href=\"https://bitcoinversus.tech/2026/12/13/oshe-014-forth-bridge-steel-cantilevers-balanced-load-paths/\">Forth Bridge structural load paths</a>, <a href=\"https://bitcoinversus.tech/2026/12/12/oshe-013-brooklyn-bridge-pneumatic-caissons-foundations-worker-safety/\">Brooklyn Bridge foundations</a> and <a href=\"https://bitcoinversus.tech/2026/12/03/oshe-012-crystal-palace-glass-24-foot-grid-prefabrication/\">Crystal Palace prefabrication</a>.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Hydraulic energy and electromechanical conversion</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Hydraulic head is the energy per unit weight of water, expressed as a height in meters. Flow rate measures the volume passing a point per second. Water moving through a turbine transfers energy to a rotating shaft. A generator uses electromagnetic induction to convert mechanical rotation into electrical output. In an idealized steady-flow estimate, hydraulic power P = ρgQH, where ρ is water density, g is gravitational acceleration, Q is volumetric flow and H is net head. Turbine and generator efficiencies reduce delivered electrical power.</p>\n<!-- /wp:paragraph -->\n<!-- wp:image {\"id\":55161,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/55074-body.webp\" alt=\"Adams Power Plant Transformer House, SE view, Niagara Falls, NY\" class=\"wp-image-55161\"/><figcaption class=\"wp-element-caption\"><em>The surviving Adams Power Plant transformer house at Niagara Falls. Photo: Lvklock, <a href=\"https://creativecommons.org/licenses/by-sa/3.0\">CC BY-SA 3.0</a>, <a href=\"https://commons.wikimedia.org/wiki/File:AdamsPowerPlantSE.jpg\">original</a>; resized and branded.</em></figcaption></figure>\n<!-- /wp:image -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=tpigNNTQix8\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=tpigNNTQix8\n</div><figcaption class=\"wp-element-caption\"><em>U.S. Department of Energy explains how moving water generates electricity. <a href=\"https://www.youtube.com/watch?v=tpigNNTQix8\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Worked example: water to electricity</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>For an illustrative system with net head of 50 m and flow of 20 m³/s, take ρ = 1000 kg/m³ and g = 9.81 m/s². Available hydraulic power is 1000 × 9.81 × 20 × 50 = 9,810,000 W, or 9.81 MW. At combined efficiency of 85%, electrical output is 8.3385 MW. The values are hypothetical and are not historical specifications of the Adams station.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Why alternating-current transmission mattered</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Alternating current periodically reverses direction. A transformer changes AC voltage through magnetic coupling, allowing voltage to be increased for transmission and reduced near loads. Electrical conductors have resistance; heating loss is proportional to current squared times resistance. In a simplified unity-power-factor single-phase equivalent, transmitting 1 MW at 2 kV requires 500 A. At 20 kV it requires 50 A. For the same total series resistance of 0.1 Ω, calculated loss falls from 25,000 W to 250 W, a factor of 100. Real polyphase calculations also include phase relationships, power factor and voltage regulation.</p>\n<!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=ae2_pW6JM38\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=ae2_pW6JM38\n</div><figcaption class=\"wp-element-caption\"><em>Explore Niagara documents the local history of the Adams station and hydroelectric power. <a href=\"https://www.youtube.com/watch?v=ae2_pW6JM38\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Historical significance and engineering constraints</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>IEEE's engineering milestone records the Adams plant entering operation on August 26, 1895. Generating electricity at a large hydraulic resource was only one part of the challenge; distributing useful power required compatible generators, voltage conversion, conductors, switching equipment and customer loads. The successful AC system helped demonstrate the feasibility of regional power distribution. Avoid attributing the entire project to one inventor: large infrastructure systems depend on civil, mechanical and electrical engineering as well as financing, construction and operations.</p>\n<!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/Buffalo/comments/1284ahv/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/Buffalo/comments/1284ahv/\n</div><figcaption class=\"wp-element-caption\"><em>Local-history discussion of Niagara Falls’ former hydraulic canal and Adams station. <a href=\"https://www.reddit.com/r/Buffalo/comments/1284ahv/\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Offline engineering lab and safety</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Vary the hypothetical flow from 20 to 10 m³/s while holding head and efficiency constant. Available power becomes 4.905 MW and electrical power approximately 4.169 MW. Next, halve transmission current in the loss example while holding resistance constant; losses become one-quarter of the earlier value. The lab is calculation-only. Never approach exposed energized equipment, turbine intakes or restricted hydroelectric facilities. Use authorized historical records and approved training equipment rather than attempting live measurements.</p>\n<!-- /wp:paragraph -->\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=v1BMWczn7JM\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=v1BMWczn7JM\n</div><figcaption class=\"wp-element-caption\"><em>Practical Engineering explains the modern grid and transmission infrastructure. <a href=\"https://www.youtube.com/watch?v=v1BMWczn7JM\">Open original</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Knowledge assessment and explained answers</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p><strong>1. What does hydraulic head measure?</strong> Energy per unit weight of water, expressed in units of length.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><strong>2. What happens to ideal power if flow doubles at constant head?</strong> It doubles, because Q is a linear factor in ρgQH.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><strong>3. What is the function of a generator?</strong> It converts mechanical rotation to electrical energy by electromagnetic induction.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><strong>4. Why raise transmission voltage?</strong> For fixed power in the simplified model, a higher voltage permits lower current and therefore lower resistive heating.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><strong>5. Are the worked numbers Adams plant specifications?</strong> No. They are clearly labeled hypothetical examples used to teach engineering relationships.</p>\n<!-- /wp:paragraph -->\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Key takeaways and references</h2>\n<!-- /wp:heading -->\n<!-- wp:paragraph -->\n<p>Hydroelectric systems combine civil water conveyance, turbine machinery, electrical conversion and distribution networks. The Adams project illustrates why coordinated system design matters. Read <a href=\"https://ethw.org/Milestones%3AAdams_Hydroelectric_Generating_Plant%2C_1895\">IEEE Engineering and Technology History Wiki: Adams Hydroelectric Generating Plant, 1895</a> for the milestone and historical context.</p>\n<!-- /wp:paragraph -->\n<!-- wp:block {\"ref\":33935} /-->",
+      "excerpt": "Explore the engineering of the Adams plant, hydraulic head, turbine power and alternating-current transmission losses."
+    }
+  ],
+  "manifest": [
+    {
+      "id": 55072,
+      "role": "cover",
+      "file": "editorial/assets/2026-12-15-55072-55074-lesson-media/55072-cover.webp",
+      "title": "Dsp chip.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Dsp_chip.jpg",
+      "author": "Mataresephotos",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "description": "A digital signal processor chip, type Texas Instruments TMS320, found in a guitar effects processor.",
+      "source_sha256": "c9f7cd988eeafa2325558fc035f70038de5318c7543e4935e71d1a6a730bcf1d",
+      "sha256": "b0e53f7b4092730dc457283e571491513bedb13485b1b7b4cbfff32ddd97213a",
+      "source_size": [
+        1280,
+        1997
+      ],
+      "size": [
+        1200,
+        630
+      ]
+    },
+    {
+      "id": 55072,
+      "role": "body",
+      "file": "editorial/assets/2026-12-15-55072-55074-lesson-media/55072-body.webp",
+      "title": "Kodak EasyShare LS743 - board 2 - Texas Instruments TMS320DM270-40522.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Kodak_EasyShare_LS743_-_board_2_-_Texas_Instruments_TMS320DM270-40522.jpg",
+      "author": "Raimond Spekking",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "description": "Kodak EasyShare LS743 - board 2 - Texas Instruments TMS320DM270 - Digital signal processor with ARM7TDMI core",
+      "source_sha256": "ccfe083128a2026de97f816962bc9a2fd33dab764e8ce2a096e3236b5cc7c7ff",
+      "sha256": "6ebd79544af5b4ddd8d003f368b6eabcbb8edce2fa95a0fa7a3940cff5b57e50",
+      "source_size": [
+        1280,
+        1280
+      ],
+      "size": [
+        900,
+        900
+      ]
+    },
+    {
+      "id": 55073,
+      "role": "cover",
+      "file": "editorial/assets/2026-12-15-55072-55074-lesson-media/55073-cover.webp",
+      "title": "Google Arts Project - Alexander Hamilton (1792 portrait) by John Trumbull.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Google_Arts_Project_-_Alexander_Hamilton_(1792_portrait)_by_John_Trumbull.jpg",
+      "author": "John Trumbull",
+      "license": "Public domain",
+      "license_url": "",
+      "description": "Full-length portrait of Alexander Hamilton by John Trumbull . Donated by Credit Suisse to both the Met and the Crystal Bridges Museum of American Art in 2013, which will take turns displaying it (see NYT article, 14. March 2014 )",
+      "source_sha256": "f2cf1cc20685677b0be8e7abc092fcc85547a42e7528f61fe3c4dbf0702a9455",
+      "sha256": "1fb4ed5f3c5d1e3d0871089d053380ce9db15e337226eda95284b08930c80cb5",
+      "source_size": [
+        1280,
+        1944
+      ],
+      "size": [
+        1200,
+        630
+      ]
+    },
+    {
+      "id": 55073,
+      "role": "body",
+      "file": "editorial/assets/2026-12-15-55072-55074-lesson-media/55073-body.webp",
+      "title": "First Bank of the US - Philadelphia (2641978235).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:First_Bank_of_the_US_-_Philadelphia_(2641978235).jpg",
+      "author": "Reading Tom from Reading, UK",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "description": "First Bank of the United States, 120 South 3rd Street. Built 1795-97 with the design credited to Samuel Blogdett The First Bank was a bank chartered by the United States Congress on February 25, 1791. The charter was for 20 years. The Bank was created to handle the financial needs and requirements of the central government of the newly formed United States",
+      "source_sha256": "3063810e613782e1431043dd79844c717e8f6c0a9ce370ea8985f42766b4c0d0",
+      "sha256": "3c18f36ccd4bb755f5a52a0e86de19bb298786daabfe42d901fe8fb5ca87c743",
+      "source_size": [
+        1280,
+        960
+      ],
+      "size": [
+        1200,
+        900
+      ]
+    },
+    {
+      "id": 55074,
+      "role": "cover",
+      "file": "editorial/assets/2026-12-15-55072-55074-lesson-media/55074-cover.webp",
+      "title": "Westinghouse Generators at Niagara Falls.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Westinghouse_Generators_at_Niagara_Falls.jpg",
+      "author": "Works of the Westinghouse Electric & Manufacturing Company",
+      "license": "Public domain",
+      "license_url": "",
+      "description": "Ten 5,000 HP Westinghouse generators at Edward Dean Adams Power Plant in Niagara Falls, the first large-scale, alternating current electric generating plant in the world, built in 1895.",
+      "source_sha256": "98c07e03248577d79f278d46d58d6847ffd4d8fa38ec6e10f18ce0e20e6f8dde",
+      "sha256": "898e1f2f0a9b6d1aaf95790e1f3224db04540d22c2a32210a87ceb1b43836e8b",
+      "source_size": [
+        804,
+        538
+      ],
+      "size": [
+        1200,
+        630
+      ]
+    },
+    {
+      "id": 55074,
+      "role": "body",
+      "file": "editorial/assets/2026-12-15-55072-55074-lesson-media/55074-body.webp",
+      "title": "AdamsPowerPlantSE.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:AdamsPowerPlantSE.jpg",
+      "author": "Lvklock",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "description": "Adams Power Plant Transformer House, SE view, Niagara Falls, NY",
+      "source_sha256": "2a3effdbf8ba6b765d6cfc3fc524098c6db8a3c8198872238e7a860b3a564c0b",
+      "sha256": "ff5bac32272f9f6e6d5ca083b946dad6d680097b7a55a4ac6988e7f3a166d6ff",
+      "source_size": [
+        1280,
+        960
+      ],
+      "size": [
+        1200,
+        900
+      ]
+    }
+  ],
+  "media": {
+    "55072": {
+      "cover": 55151,
+      "body": 55153
+    },
+    "55073": {
+      "cover": 55156,
+      "body": 55157
+    },
+    "55074": {
+      "cover": 55158,
+      "body": 55161
+    }
+  },
+  "qa": {
+    "saved": "3/3 unique featured media IDs; 3/3 separate photos; 9/9 video blocks and 3/3 Reddit blocks; 15/15 italicized captions; footer retained; no prohibited tables/charts; four internal links each",
+    "overlap": "Concurrent overlapping embed edits detected and extra/duplicate blocks removed; final saved source re-read.",
+    "prepared_images": "six distinct source hashes; prepared watermark generation workflow asserts exact bottom-left pixels",
+    "hosted": "metadata confirmed, local DNS failure, hosted pixel verification run 49683319567 in progress at last observation",
+    "outstanding": [
+      "hosted watermark pixel check",
+      "historical cover similarity/visual review",
+      "actual embedded playback and English audio",
+      "native social interaction",
+      "desktop/mobile functional rendering"
+    ],
+    "publication": "not authorized to waive outstanding QA; 0/3 published",
+    "cursor": "unchanged"
+  }
+}
