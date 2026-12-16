@@ -1,0 +1,71 @@
+{
+  "kind": "Exact saved publication reconciliation; not a new publication or full QA",
+  "wordpress": {
+    "id": 55146,
+    "slug": "nvidia-health-validation-gpu-node-admission-december-2026",
+    "status": "publish",
+    "date": "2026-12-16T07:04:49",
+    "date_gmt": "2026-12-16T12:04:49",
+    "modified": "2026-12-16T07:04:49",
+    "link": "https://bitcoinversus.tech/2026/12/16/nvidia-health-validation-gpu-node-admission-december-2026/",
+    "categories": [
+      12374,
+      2509703,
+      27318186
+    ],
+    "featured_media": 55149,
+    "meta": {
+      "advanced_seo_description": "NVIDIA’s Health Validation walkthrough separates GPU node faults from skipped checks and explains what the verdict can tell AI infrastructure operators.",
+      "jetpack_seo_html_title": "",
+      "jetpack_seo_noindex": false,
+      "jetpack_seo_schema_type": "article",
+      "jetpack_seo_llms_txt_always_include": false,
+      "_jetpack_newsletter_access": "",
+      "_jetpack_dont_email_post_to_subs": true,
+      "_jetpack_newsletter_tier_id": 0,
+      "_jetpack_memberships_contains_paywalled_content": false,
+      "_wpcom_ai_launchpad_first_post": false,
+      "_jetpack_hide_featured_image": false,
+      "_jetpack_featured_image_duplicate_dismissed": 0,
+      "_jetpack_feature_clip_id": 0,
+      "_jetpack_memberships_contains_paid_content": false,
+      "footnotes": "",
+      "jetpack_publicize_message": "",
+      "jetpack_publicize_feature_enabled": false,
+      "jetpack_social_post_already_shared": true,
+      "jetpack_social_options": {
+        "image_generator_settings": {
+          "template": "highway",
+          "default_image_id": 0,
+          "font": "",
+          "enabled": false
+        },
+        "version": 2
+      },
+      "_wpas_customize_per_network": false,
+      "jetpack_post_was_ever_published": false
+    },
+    "title": "NVIDIA Shows How to Check GPU Nodes Before Returning Them to Service",
+    "content": "<!-- wp:paragraph -->\n<p>NVIDIA’s Health Validation project tagged <a href=\"https://github.com/dsx-ai-factory/health-validation/releases/tag/v0.4.0\">version 0.4.0 on December 9</a>, bringing its rule catalog, collectors and toolkits under one Go module. The release also changes the format of the machine-readable verdict and reports collection failures as unknown rather than critical, so operators upgrading from the 0.3 series should review alerts that depend on the old severity or schema. NVIDIA’s <a href=\"https://developer.nvidia.com/blog/evaluating-gpu-node-health-in-ai-factories-with-nvidia-health-validation/\">December 8 walkthrough</a> used a separate, untagged revision on Grace Blackwell hardware. It shows an on-demand inspection of one server, not a production rollout or automatic repair.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">One set of checks for provisioning and repair</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A server can appear available to a scheduler while its accelerator fabric or network interfaces are recording faults. NVIDIA’s reference tool brings GPU and CPU state, NVLink status and selected Linux journal events into one evaluation. It looks for NVIDIA driver error reports known as Xids and interruptions on mlx5 links that carry remote direct memory access (RDMA) traffic. The measurements go through a shared catalog of checks instead of relying on separate thresholds in provisioning scripts and repair workflows. The distinction matters as <a href=\"https://bitcoinversus.tech/2026/12/13/exascale-one-megawatt-three-us-data-center-sites-december-2026/\">GPU capacity is commissioned across multiple facilities</a>, where independently maintained rules can classify the same fault differently.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":55147,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bv-55146-nvidia-dgx-gb200-rack-pokiiri.webp\" alt=\"Front view of an NVIDIA DGX GB200 rack with stacked compute and networking trays\" class=\"wp-image-55147\"/><figcaption class=\"wp-element-caption\"><em>An NVIDIA DGX GB200 rack. The photograph is illustrative and does not show the node used in the walkthrough. <a href=\"https://commons.wikimedia.org/wiki/File:Nvidia_DGX_GB200.jpg\">Pokiiri / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>; resized and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>NVIDIA separates the catalog from its reference collector. An operator with an existing telemetry pipeline can translate measurements into the catalog’s expected types and apply its rules without replacing the pipeline. Operators evaluating a different accelerator generation still need to check coverage: the <a href=\"https://github.com/dsx-ai-factory/health-validation/blob/0ed47789eada04f6592afcf4b8380f0ad64773dc/README.md\">repository documentation at the demonstrated revision</a> identifies GB200 support as validated and GB300 support as experimental. A site bringing <a href=\"https://bitcoinversus.tech/2026/11/26/argentum-ai-kyndryl-boulder-10mw-nvidia-b300-630-million-2026/\">B300 servers into an existing facility</a> should not treat the two platforms as equally validated.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">A verdict is only as useful as its coverage</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The result reports which checks ran, which were skipped and what severity the tool assigned. A missing data source is not proof that the component is healthy. NVIDIA’s walkthrough also notes that the command can exit successfully with a warning. A scheduler that checks only the exit code can therefore miss a warning or admit a node without evidence that every required test ran. Operators can set a separate admission requirement for check coverage, just as they choose which signals to collect when <a href=\"https://bitcoinversus.tech/2026/11/25/kepler-0130-kubernetes-ai-workload-gpu-energy-monitoring-2026/\">tracking GPU workloads in Kubernetes</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>In a simulated example, NVIDIA replays a GPU fault that produces a critical verdict and recommends draining the node, resetting the GPU and calling for service if the reset does not clear the fault. The example shows how the rules classify a supplied event. It does not demonstrate a live hardware failure, measure recovery time or prove that a reset fixes the underlying problem. The operator or remediation system carries out any action and decides how to confirm recovery.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Node health is not cluster readiness</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A node may clear a passive inspection without proving it can sustain traffic alongside its peers. <a href=\"https://bitcoinversus.tech/2026/11/08/nvidia-dsx-os-gpu-cluster-testing-automated-recovery-2026/\">NVIDIA’s cluster readiness and automated recovery workflow</a> adds a separate layer for workload-driven tests, including collective communication across accelerators. Health Validation answers a narrower question: whether enough evidence was collected to make a decision about one server. After a repair, operators can use that result to decide whether to keep the node out of rotation or move it to a broader readiness test.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->"
+  },
+  "public_verification": {
+    "status": 200,
+    "final_url": "https://bitcoinversus.tech/2026/12/16/nvidia-health-validation-gpu-node-admission-december-2026/",
+    "canonical": "https://bitcoinversus.tech/2026/12/16/nvidia-health-validation-gpu-node-admission-december-2026/"
+  },
+  "open_qa": [
+    "No YouTube or separate social embed in saved article; no actual playback or English audio verification",
+    "No desktop or phone visual clearance in this pass",
+    "No explicit article-specific waiver confirmed in this rotation"
+  ],
+  "observations": [
+    "Featured attachment 55149 and body photograph 55147 present in saved post",
+    "No comparable dataset for SmartChart selection and no table",
+    "NVIDIA developer forum thread 391559 is an attributed source, not a verified native social embed"
+  ],
+  "rotation": {
+    "series": "professional",
+    "position": 3,
+    "cursor_advanced": false
+  }
+}
