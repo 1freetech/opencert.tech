@@ -4,16 +4,15 @@ WordPress post: 58847
 Status: publish
 Published URL: https://bitcoinversus.tech/2026/12/17/nba-youngboy-reported-100-million-record-deal-hip-hop-contract-comparison/
 Category: Culture (1098)
-Cover: https://bitcoinversus.tech/wp-content/uploads/2026/12/youngboy-contract-cover.webp (58851; 1200×630 WebP; conceptual AI illustration)
-SmartChart: https://bitcoinversus.tech/wp-content/uploads/2026/12/hip-hop-contract-smartchart.webp (58850; 2240×1400 WebP; vertical columns)
+Cover: https://bitcoinversus.tech/wp-content/uploads/2026/12/youngboy-contract-cover.webp (58851; conceptual AI illustration)
+Corrected SmartChart: https://bitcoinversus.tech/wp-content/uploads/2026/12/hip-hop-contract-smartchart-bvt-v2.webp (58861; 2160×1350 WebP)
 
-## QA record
+## QA revision — December 17, 2026
 
-- WordPress public and edit context readback: published, chart and cover assigned, both YouTube blocks present.
-- New contract remains unverified; original X post retained as a contextual link, unusable embed removed. Complex source replaced with primary article link; Open Thoughts August 2026 interview added.
-- Video identity and source availability checked; actual playback, spoken English verification by listening, and responsive browser rendering not independently tested.
-- Legal PDF is Lil Wayne's complaint, not YoungBoy's contract. Cover is explicitly labeled AI-generated conceptual illustration.
-- Both media visually checked locally; one watermark each; no horizontal bars.
+- LieTracker #17: previous generic color palette and noncanonical text watermark rejected; old asset #58850 marked superseded.
+- Replacement black/neon green vertical columns, orange hatched unverified claim, source note and zero baseline; locally inspected. All 120 manifest names inspected (blob 05e42bf424a60e4074a7b581d7561a6461947b0e); #92 bar geometry adapted vertically, not native renderer execution.
+- Canonical watermark #34354 referenced exactly once as HTML overlay; raster compositing and independent browser rendering not verified due to restricted network access. WordPress saved-source readback confirms replacement and no old chart reference.
+- Contract claim remains unverified; two interview blocks retained. Playback, English audio and responsive browser checks remain outstanding.
 
 ## Exact saved Gutenberg source
 
@@ -35,7 +34,7 @@ https://www.youtube.com/watch?v=JYn7fVw5Q-U
 
 <!-- wp:heading --><h2 class="wp-block-heading">SmartChart: How the reported $100 million compares</h2><!-- /wp:heading -->
 
-<!-- wp:image {"id":58850,"sizeSlug":"full","linkDestination":"none"} --><figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/hip-hop-contract-smartchart.webp" alt="Vertical column chart of reported hip-hop contracts, YoungBoy 100 million unverified." class="wp-image-58850"/><figcaption class="wp-element-caption"><em>The vertical-column SmartChart compares the publicly reported scale of five agreements. The patterned YoungBoy column indicates an unverified claim. Drake's valuation is an industry estimate, while Jay-Z's two contracts differ in commercial scope. The values are not inflation-adjusted or guaranteed artist earnings.</em></figcaption></figure><!-- /wp:image -->
+<!-- wp:html --><figure style="margin:1em 0"><div style="position:relative;display:block;background:#050705"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/hip-hop-contract-smartchart-bvt-v2.webp" class="wp-image-58861" alt="Reported hip-hop contract values in USD millions; YoungBoy's $100 million claim is unverified." style="display:block;width:100%;height:auto"/><img src="https://bitcoinversus.tech/wp-content/uploads/2026/11/bitcoinversus-neon-green-black-watermark.png" class="wp-image-34354" alt="BitcoinVersus.tech" style="position:absolute;right:4%;bottom:2%;width:18%;height:auto;max-width:none"/></div><figcaption><em>The vertical-column SmartChart compares publicly reported headline values for five agreements. YoungBoy’s orange patterned column marks an unverified claim, while Drake’s figure is an industry estimate. The contracts differ in scope, including recordings, publishing and touring rights. Values are nominal US dollars and do not represent guaranteed artist earnings.</em></figcaption></figure><!-- /wp:html -->
 
 <!-- wp:paragraph --><p>Drake's expanded Universal Music Group agreement, completed in 2021 and disclosed in May 2022, included recording, publishing, merchandise and visual projects. <a href="https://au.variety.com/2022/music/news/drake-deal-amount-universal-umg-publishing-catalog-million-2328/">Variety</a> placed its potential value around $400 million. It is a useful benchmark for a superstar's bargaining power, not proof that Drake received that sum immediately.</p><!-- /wp:paragraph -->
 
