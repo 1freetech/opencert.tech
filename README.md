@@ -43,6 +43,11 @@ Apply [Master Recursive Learning & Content Engineer v16.3 FULL](editorial/MASTER
 
 Apply [Master Recursive Learning & Content Engineer v16.4 FULL](editorial/MASTER_RECURSIVE_LEARNING_CONTENT_ENGINEER_V16.4_FULL.md) as the previous consolidated operating specification. Section 56 strengthens exact chart contracts, 120-example catalog release proof, universal ranked coverage, caption and sweep verification, and concurrent version control. Sections 1–55 and Appendix A remain binding except where expressly superseded. Preserve historical versions, independent rotation cursors, archives and schedules. Documentation only; live posts, SmartChart code/catalog, curriculum, automation and deployment settings are unchanged by this revision.
 
-## Current editorial governance — December 16, 2026 (v16.5 FULL)
+## Historical editorial governance — December 16, 2026 (v16.5 FULL)
 
 Apply [Master Recursive Learning & Content Engineer v16.5 FULL](editorial/MASTER_RECURSIVE_LEARNING_CONTENT_ENGINEER_V16.5_FULL.md) and the [SmartChart 120 universal rotation amendment](editorial/SMARTCHART_120_ROTATION_AMENDMENT_V16.5.md). Section 57 activates the merged, tested 120-format catalog: screen all 120 entries in new descending display order #120–#1 for every applicable editorial rotation. Record stable chart IDs and new display numbers; preserve lesson chart prohibitions, exact chart contracts, all independent cursors, pending drafts, historical archives and schedules. Sections 1–56 and Appendix A remain binding except where expressly superseded. Documentation and selection policy only; no live article, software, curriculum registry or automation settings changed.
+
+
+## Current editorial governance — December 17, 2026 (v16.6 FULL)
+
+Apply [Master Recursive Learning & Content Engineer v16.6 FULL](editorial/MASTER_RECURSIVE_LEARNING_CONTENT_ENGINEER_V16.6_FULL.md). Section 58 requires every lesson answer to define its key terms within the answer itself, explain the reasoning, and pass individual-answer Super QA. Apply retroactively through verified repairs. Retain the 120-format SmartChart policy, all lesson prohibitions, curriculum cursors, and compatible historical standards.
