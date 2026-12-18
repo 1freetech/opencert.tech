@@ -1,0 +1,60 @@
+{
+  "format": "Bitcoin Versus exact WordPress publication archive",
+  "version": "Content Engineer v16.7 FULL",
+  "rotation": {
+    "id": "primary-news",
+    "direction": "forward",
+    "category_number": 27,
+    "category": "Evergreen Technical Explainers"
+  },
+  "approval": {
+    "record": "Site owner approved publication of these five specific drafts with the disclosed exceptions, December 17, 2026 Pacific.",
+    "exceptions": [
+      "In-article video playback, spoken audio, and desktop and mobile presentation not verified before publishing.",
+      "Exact Reddit thread verified; provider oEmbed returned HTTP403 and inline interaction not verified."
+    ]
+  },
+  "wordpress": {
+    "id": 59057,
+    "slug": "how-cern-white-rabbit-synchronizes-clocks-over-fiber",
+    "status": "publish",
+    "date": "2026-12-17T21:29:52",
+    "date_gmt": "2026-12-18T02:29:52",
+    "modified": "2026-12-17T21:29:52",
+    "link": "https://bitcoinversus.tech/2026/12/17/how-cern-white-rabbit-synchronizes-clocks-over-fiber/",
+    "categories": [
+      793675377
+    ],
+    "tags": [],
+    "featured_media": 59052,
+    "title": "How CERN’s White Rabbit Keeps Clocks in Step Over Fiber",
+    "content": "<!-- wp:paragraph -->\n<p>Suppose two detectors record the same event through different instruments. If their clocks disagree, the timestamps can suggest the wrong sequence even when both detectors work perfectly. CERN helped develop <a href=\"https://kt.cern/white-rabbit/\">White Rabbit</a> to distribute time across a fiber network with accuracy better than one nanosecond under suitable conditions. The trick is not making packets arrive faster. It is measuring how long signals take to travel and separating that delay from the difference between the clocks.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">The round trip can hide a timing error</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A two-way exchange compares when a message leaves one endpoint and arrives at the other, then repeats the exercise in reverse. If both directions take the same time, half the measured round trip gives the one-way delay. Otherwise it gives only the average. Suppose a signal takes 100 nanoseconds one way and 104 nanoseconds back. Splitting the 204-nanosecond round trip evenly gives 102 nanoseconds. The estimated clock offset can be wrong by two nanoseconds even with perfect timestamps.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>One strand of fiber does not automatically make the delays equal. Bidirectional optics may use different wavelengths on the same strand, and those wavelengths can propagate at slightly different speeds. Transmitters and receivers add their own delays. The <a href=\"https://white-rabbit.web.cern.ch/documents/WhiteRabbitSpec.v2.0.pdf\">White Rabbit specification</a> accounts for fiber asymmetry and hardware delays separately. Optical power matters for different reasons, as our explanation of <a href=\"https://bitcoinversus.tech/2026/12/16/fiber-optic-receiver-overload-too-much-light-attenuation-explained/\">fiber receiver overload</a> shows. A link carrying data successfully is not necessarily transferring accurate time.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":59053,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img class=\"wp-image-59053\" src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/fiber-patch-timing-reference-photo.webp\" alt=\"Yellow single-mode fiber patch cable with FC connectors on an optical table\"/><figcaption class=\"wp-element-caption\"><em>A single-mode fiber patch cable sits on an optical table. It illustrates the physical medium that can carry a timing signal and does not show a White Rabbit installation. The pictured connectors do not identify the optics in any particular timing link. <a href=\"https://commons.wikimedia.org/wiki/File:Optical-patch-fiber-FC-APC-connectors.jpg\">Geek3 / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>; resized and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Three jobs that one clock network must do</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Synchronous Ethernet, or SyncE, lets the downstream device recover a clock frequency from the physical link. The clocks can then tick at the same rate, but their ticks may not line up. Precise phase measurements compare where clock edges fall within each cycle. Precision Time Protocol, or PTP, exchanges hardware timestamps to help establish time offset and estimate the link delay. The goal is not merely matching the rate. Two instruments should also agree on when a tick happened and what time to assign it.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The <a href=\"https://www.youtube.com/watch?v=zRgMPH9m2tw\">White Rabbit team’s account of its work at CERN</a> describes what led accelerator engineers to need a common time reference.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=zRgMPH9m2tw\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=zRgMPH9m2tw\n</div><figcaption class=\"wp-element-caption\"><em>Embedded Computing Design interviews people behind White Rabbit. The video explains why a common time reference mattered to CERN’s accelerator work. The specification explains how the system measures and corrects delay.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Accuracy belongs to the installed link</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Engineers at the <a href=\"https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=925954\">National Institute of Standards and Technology</a> independently checked the time delivered by a campus fiber link against a transported clock. That distinction matters: faster Ethernet equipment such as an <a href=\"https://bitcoinversus.tech/2026/12/17/genopsys-800g-dynamic-optical-switching-ai-network-december-2026/\">800G optical switching system</a> or <a href=\"https://bitcoinversus.tech/2026/12/16/bt-nokia-fp5-coherent-optics-ip-core-upgrade-december-2026/\">BT’s coherent optics upgrade</a> targets throughput or reach. White Rabbit targets timing error.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/FPGA/comments/1x9uvfz/nvme_ip_or_white_rabbit_for_a_first_fpga_role/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/FPGA/comments/1x9uvfz/nvme_ip_or_white_rabbit_for_a_first_fpga_role/\n</div><figcaption class=\"wp-element-caption\"><em>A student in r/FPGA asks how White Rabbit work compares with a storage-interface project. The engineering goals differ: one is to move data, the other is to keep distributed hardware in step. The discussion is community context, not proof of the system’s accuracy.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Fiber can support specialized work in many fields, as a separate <a href=\"https://bitcoinversus.tech/2026/11/24/northwestern-chicago-35km-quantum-entanglement-live-fiber-sc26-2026/\">Chicago quantum networking experiment</a> shows. The practical test for a timing network is how closely the endpoints agree against an independent reference after installation. A link can be up, carry traffic and still give you the wrong time.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Cover photo: <a href=\"https://commons.wikimedia.org/wiki/File:CERN_Server.jpg\">Florian Hirzinger / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>; cropped and watermarked. The photograph shows a CERN server room in 2009. It is not a photograph of a White Rabbit installation.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+    "excerpt": "CERN’s White Rabbit network synchronizes clocks over fiber by measuring round-trip delay, aligning clock signals and correcting for unequal travel times."
+  },
+  "qa": {
+    "status": "Published with approved open QA",
+    "public_http": 200,
+    "exact_canonical": true,
+    "live_body_matches_draft": true,
+    "cover_matches_draft": true,
+    "open": [
+      "Actual inline video playback and spoken language not independently verified.",
+      "Responsive desktop/mobile visual inspection not independently verified.",
+      "Exact Reddit thread verified; provider oEmbed returned HTTP403 and inline interaction not verified."
+    ],
+    "media": {
+      "cover": 59052,
+      "authentic_body_photo": 59053,
+      "hosted_cover_exact_to_inspected_source": true,
+      "hosted_body_photo_exact_to_inspected_source": true,
+      "youtube": "https://www.youtube.com/watch?v=zRgMPH9m2tw",
+      "social": "https://www.reddit.com/r/FPGA/comments/1x9uvfz/nvme_ip_or_white_rabbit_for_a_first_fpga_role/"
+    },
+    "smartchart": {
+      "manifest_sha": "05e42bf424a60e4074a7b581d7561a6461947b0e",
+      "formats_considered": 120,
+      "decision": "Qualitative story or conditional worked example; no matched quantitative dataset justifying a chart or table.",
+      "horizontal_bars": 0
+    }
+  }
+}
