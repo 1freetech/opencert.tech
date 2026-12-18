@@ -1,0 +1,62 @@
+{
+  "format": "Bitcoin Versus exact WordPress publication archive",
+  "version": "Content Engineer v16.7 FULL",
+  "rotation": {
+    "id": "primary-news",
+    "direction": "forward",
+    "category_number": 2,
+    "category": "Bitcoin"
+  },
+  "wordpress": {
+    "id": 59080,
+    "slug": "cake-wallet-6-7-0-bitcoin-payjoin-december-2026",
+    "status": "publish",
+    "date": "2026-12-17T21:44:14",
+    "date_gmt": "2026-12-18T02:44:14",
+    "modified": "2026-12-17T21:44:14",
+    "link": "https://bitcoinversus.tech/2026/12/17/cake-wallet-6-7-0-bitcoin-payjoin-december-2026/",
+    "categories": [
+      36507086
+    ],
+    "tags": [],
+    "featured_media": 59070,
+    "title": "Cake Wallet Updates Payjoin for On-Chain Bitcoin Payments",
+    "content": "<!-- wp:paragraph -->\n<p>Cake Wallet updated the software that lets two people collaborate on a single on-chain Bitcoin payment. <a href=\"https://github.com/cake-tech/cake_wallet/releases/tag/v6.7.0\">Version 6.7.0</a>, released Dec. 16 UTC, upgrades the wallet’s existing Payjoin implementation and changes the servers used to coordinate payments. The release gives a concrete example of where Bitcoin privacy can improve without changing the base protocol: how wallets put a transaction together before broadcasting it.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">One transaction, inputs from two wallets</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Bitcoin wallets spend unspent transaction outputs, or UTXOs: discrete amounts of bitcoin created by earlier transactions. In a conventional wallet payment, the inputs commonly come from the sender’s wallet. An analyst can use that pattern to infer that all inputs in a single transaction have the same owner. With Payjoin, the receiver can contribute an input of their own, weakening the inference. The receiver is not paying the sender; the transaction accounts for both parties’ inputs while delivering the agreed payment. <a href=\"https://bitcoinversus.tech/2026/11/07/bull-bitcoin-payjoin-default-onchain-buy-sell-trading-utxo-consolidation-2026/\">Bull Bitcoin’s on-chain trading rollout</a> applies the same principle in a different payment flow.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":59073,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img class=\"wp-image-59073\" src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/payjoin-merchant-terminal-body.webp\" alt=\"Contactless payment terminal next to a coffee cup in Fornebu\"/><figcaption class=\"wp-element-caption\"><em>A contactless terminal in Norway illustrates an ordinary checkout, not a Bitcoin payment. The Cake Wallet update changes software that negotiates a transaction rather than the act of presenting a payment device. The terminal pictured is not known to support Cake Wallet or Payjoin. <a href=\"https://commons.wikimedia.org/wiki/File:Mobile_payment_02.JPG\">HLundgaard / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>; resized and watermarked under the same license.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>Cake Wallet founder Vikrant Sharma’s <a href=\"https://www.youtube.com/watch?v=vhl8MgKJ4sA\">Bitcoin Amsterdam presentation on wallet privacy</a> explains why the wallet pairs Payjoin with other privacy tools.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=vhl8MgKJ4sA\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=vhl8MgKJ4sA\n</div><figcaption class=\"wp-element-caption\"><em>Cake Wallet founder Vikrant Sharma discusses Payjoin and Silent Payments at Bitcoin Amsterdam. Payjoin changes how participants assemble a spend, while Silent Payments addresses how people share receiving information. The presentation predates version 6.7.0 and does not demonstrate the upgraded servers.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Coordination changes before settlement</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>In <a href=\"https://github.com/bitcoin/bips/blob/master/bip-0077.md\">Bitcoin Improvement Proposal 77</a>, an intermediary directory stores encrypted messages so compatible wallets can exchange transaction proposals without staying connected at the same time. The directory supports coordination; it does not settle the payment. The wallets still validate and sign the transaction, and Bitcoin nodes enforce the same consensus rules once it is broadcast. Earlier <a href=\"https://bitcoinversus.tech/2026/11/21/bitcoin-core-tor-i2p-privacy-leak-addrme-fix-36757-2026/\">coverage of Tor and I2P in Bitcoin Core</a> illustrates a separate privacy question: what network traffic can disclose, irrespective of what appears on-chain.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Cake had <a href=\"https://blog.cakewallet.com/bitcoin-privacy-takes-a-leap-forward-cake-wallet-introduces-payjoin-v2/\">already shipped asynchronous Payjoin</a>. December’s change refreshes that implementation rather than introducing a new Bitcoin capability. The <a href=\"https://github.com/cake-tech/cake_wallet/pull/3844\">merged engineering record</a> documents work on transaction amounts and resuming receiver sessions. Those details matter because the amount shown in a wallet’s history should reflect what the recipient actually received, not simply the value of all outputs belonging to that wallet.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://x.com/cakewallet/status/2130688618264199371\",\"type\":\"rich\",\"providerNameSlug\":\"twitter\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-twitter wp-block-embed-twitter\"><div class=\"wp-block-embed__wrapper\">\nhttps://x.com/cakewallet/status/2130688618264199371\n</div><figcaption class=\"wp-element-caption\"><em>A Dec. 9 post from Cake Wallet groups Payjoin and Silent Payments among its Bitcoin privacy tools. The post predates the 6.7.0 release and establishes that both tools were already part of the wallet. The signed release tag, not the social post, documents the December upgrade.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">An ordinary payment remains possible</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p><a href=\"https://docs.cakewallet.com/features/privacy-and-security/payjoin\">Cake’s documentation</a> describes a fallback to an ordinary Bitcoin transaction if the wallets cannot complete Payjoin negotiation. A payment that confirms, therefore, is not by itself proof that both wallets contributed inputs. Payjoin also does not encrypt the public ledger or erase amounts from it. That boundary distinguishes it from <a href=\"https://bitcoinversus.tech/2026/11/22/bitcoin-spscand-silent-payments-electrum-private-scanner-2026/\">Silent Payments scanning</a>, which deals with finding incoming payments made using a reusable receiving identifier.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Merchant tools face their own tradeoffs. <a href=\"https://bitcoinversus.tech/2026/12/05/btcpay-server-removes-payjoin-duplicate-payment-risk-december-2026/\">BTCPay Server separately removed its Payjoin integration</a>, a reminder that support depends on the software at both ends. Cake says the new servers should make coordination more dependable, but the release provides no measured completion rate across wallets or connections. The confirmed change is a new wallet release, not evidence that every Bitcoin payment now takes the collaborative path.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Cover photo: <a href=\"https://commons.wikimedia.org/wiki/File:Trezor_Safe_7.jpg\">FlippyFlink / Wikimedia Commons</a>, CC0; cropped and watermarked. A Trezor hardware device shows a Bitcoin signing screen. It is not a photograph of Cake Wallet 6.7.0 or evidence of Payjoin support.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+    "excerpt": "Cake Wallet 6.7.0 updates the software and servers that coordinate collaborative Bitcoin payments. The change makes no new privacy guarantees and does not alter Bitcoin’s rules."
+  },
+  "qa": {
+    "public_http": 200,
+    "exact_canonical": true,
+    "live_body_matches_draft": true,
+    "cover_matches_draft": true,
+    "status": "Published with approved open QA",
+    "media": {
+      "cover": 59070,
+      "authentic_body_photo": 59073,
+      "chart": null,
+      "social": "https://x.com/cakewallet/status/2130688618264199371",
+      "video_urls": [
+        "https://www.youtube.com/watch?v=vhl8MgKJ4sA"
+      ],
+      "hosted_asset_pixels_and_exact_bytes_verified_before_publication": true
+    },
+    "limitations": [
+      "WordPress signed-out draft previews returned 404. Inline video playback, spoken English and actual desktop/mobile layout not verified.",
+      "Vendor X source identity independently verified; inline rendering/interaction unverified. Founder’s conference talk is context, not official v6.7.0 release demo."
+    ],
+    "smartchart": {
+      "catalog_sha": "05e42bf424a60e4074a7b581d7561a6461947b0e",
+      "formats_considered": 120,
+      "number": null,
+      "decision": "No comparative observed dataset. No chart or table forced.",
+      "horizontal_bars": 0
+    }
+  },
+  "approval": {
+    "record": "The site owner explicitly approved these four stories and one lesson with the individually disclosed media and responsive QA exceptions on December 17, 2026 Pacific.",
+    "limitations": [
+      "WordPress signed-out draft previews returned 404. Inline video playback, spoken English and actual desktop/mobile layout not verified.",
+      "Vendor X source identity independently verified; inline rendering/interaction unverified. Founder’s conference talk is context, not official v6.7.0 release demo."
+    ]
+  }
+}
