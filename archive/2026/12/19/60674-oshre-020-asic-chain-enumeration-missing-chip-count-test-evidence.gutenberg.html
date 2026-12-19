@@ -1,0 +1,67 @@
+<!-- wp:paragraph --><p>A hashboard tester may report fewer detected application-specific integrated circuits (ASICs) than the board design expects. That discrepancy is valuable evidence, but it is not an automatic diagnosis of which chip failed. Firmware, signal timing, power conditions or an upstream chain break can all affect detection. This lesson builds on <a href='https://bitcoinversus.tech/2026/12/18/oshre-019-hashboard-connector-inspection-evidence-escalation/'>OSHRE.019's connector inspection</a> and the diagnostic discipline established in <a href='https://bitcoinversus.tech/2026/12/04/oshre-013-hashboard-tester-validation-reference-board/'>OSHRE.013 on tester validation</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define ASIC, chain enumeration, expected device count and test fixture.</li><li>Separate observed missing count from a confirmed bad-device location.</li><li>Reconcile a hypothetical test report with the board's documented inventory.</li><li>Explain the relevance of firmware profile and power conditions.</li><li>Keep component-level repair decisions behind authorized hardware isolation.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/15/oshre-018-hashboard-supply-ripple-peak-to-peak-probe-artifacts/'>supply ripple evidence</a>, <a href='https://bitcoinversus.tech/2026/12/12/oshre-016-hashboard-power-good-timing-startup-event-records/'>power-good timing</a>, and <a href='https://bitcoinversus.tech/2026/12/07/oshre-014-intermittent-hashboard-faults-repeatability-diagnostic-records/'>repeatability records</a>. No miner or open power supply is needed.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Counting chips is not locating a fault</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>An <strong>ASIC</strong> is a processor designed for a particular task, including SHA-256 mining. A <strong>hashboard</strong> carries many such devices and supporting circuits. <strong>Enumeration</strong> means identifying or counting responding devices during a diagnostic sequence. A <strong>test fixture</strong> provides controlled interfaces for inspecting the board. Diagnostic counts must be compared with the exact board revision and approved firmware profile; otherwise the baseline may already be wrong.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If a known board design has 120 expected chips and only 96 respond, the arithmetic difference is 24. But it does not prove chips 97–120 are all defective. In a serial or daisy-chained communication architecture, one signal interruption may prevent discovery of downstream devices. A supply problem, reset sequencing or timing mismatch may cause the same observation. Test reports are evidence to correlate with electrical and software state, not a license to replace parts blindly.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Crypto Mining Tools' <a href='https://www.youtube.com/watch?v=cXoZ9BQPLmg'>ASIC hashboard troubleshooting demonstration</a> shows a technician using a fixture to inspect board devices. Use it for tester context, not as a validated repair protocol for every miner model.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=cXoZ9BQPLmg","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=cXoZ9BQPLmg</div><figcaption class="wp-element-caption"><em>This ASIC troubleshooting demonstration shows test-fixture use and chip-level investigation on a miner hashboard. A report of missing chips describes what the fixture detected under specific test conditions. It does not automatically establish the physical location of the failed component. The lesson encourages repeatable evidence and correct board identification before repair.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical exercise</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Run the synthetic report below. It calculates a missing-chip count and a detection proportion from documented expectations. These are not physical device measurements or fault-location coordinates.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>expected_chips = 120
+detected_chips = 96
+missing = expected_chips - detected_chips
+coverage = detected_chips / expected_chips
+print('missing=', missing)
+print('detected_pct=', round(100 * coverage, 1))
+print('requires_fault_isolation=', missing &gt; 0)</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>The result is <code>missing= 24</code>, <code>detected_pct= 80.0</code> and <code>requires_fault_isolation= True</code>. The last field means investigation is warranted, not that a specific ASIC is proven defective.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety, limitations and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Never probe powered hashboard circuits or desolder ASICs solely because a test fixture returned a short count. Mining power systems can carry hazardous current and charged capacitors. Follow lockout, discharge, electrostatic discharge (ESD) protection, site policy and the manufacturer's service procedures. Establish that the fixture itself works on a known-good reference board.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If two fixtures disagree, check their profiles, cables, timestamps, thermal conditions and software versions before isolating the board. If an intermittently detected chain reappears after cooling, record the environment and repeat tests rather than asserting the fault is repaired. Do not silently substitute a count from another hardware revision.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five questions with complete explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is chain enumeration?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It is the diagnostic process of communicating with and counting ASIC devices expected on a hashboard under a defined test configuration.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What does 96 detected out of 120 mean?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The tester reported 96 responses against an expected 120, leaving a count deficit of 24 under those test conditions.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. Why are 24 devices not necessarily broken?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> A single communication interruption or shared power/reset problem may hide multiple downstream devices, even if their silicon is otherwise functional.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Why validate the tester?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Incorrect firmware, connectors or reference settings can create false missing-chip reports, so a known-good board is important for establishing fixture reliability.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. What is the safest next action after a mismatch?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Record the board revision, exact test setup and repeatability, isolate power under approved procedures, and escalate for component-level diagnosis.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and curriculum continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>For context see <a href='https://bitcoinversus.tech/2026/12/04/oshre-013-hashboard-tester-validation-reference-board/'>tester validation</a> and <a href='https://bitcoinversus.tech/2026/12/11/oshre-015-hashboard-power-contact-heating-resistance-current-loss/'>power-contact fault evidence</a>. Hardware-dependent location claims require the actual OEM service manual.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured image is original AI-generated editorial artwork, not a documentary photograph. Live device validation, video playback and image-pixel quality require independent checks.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
