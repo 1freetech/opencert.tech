@@ -1,0 +1,67 @@
+<!-- wp:paragraph --><p>After checking quadrature A and B transitions, a technician may need to establish a repeatable angular reference. An incremental encoder can provide a third signal called <strong>index, Z or home</strong>, typically occurring once per shaft revolution. This is not the same as a full absolute-position code. The lesson follows <a href='https://bitcoinversus.tech/2026/12/18/osftc-031-quadrature-encoder-diagnostics-ab-states-missed-edges/'>OSFTC.031 on missed edges</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define incremental encoder, quadrature and index channel.</li><li>Describe what a once-per-revolution index mark can establish.</li><li>Differentiate mechanical position, electrical signal state and homing.</li><li>Count expected index pulses in a paper exercise.</li><li>Recognize how noise, wiring and missed edges can produce different faults.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/15/osftc-030-i2c-repeated-start-combined-transactions-register-reads/'>OSFTC.030 on bus timing</a>, <a href='https://bitcoinversus.tech/2026/12/13/osftc-029-i2c-bus-clear-stuck-data-lines-bounded-recovery/'>OSFTC.029 on recovery decisions</a>, and <a href='https://bitcoinversus.tech/2026/12/12/osftc-026-mcu-reset-cause-flags-capture-clear-boot-evidence/'>OSFTC.026 on logging evidence</a>. The exercise is a text simulation, not a motor-start instruction.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">A/B track movement; Z supplies a reference</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>Quadrature</strong> signals A and B are offset in phase, allowing a controller to infer movement direction and incremental count. An <strong>index pulse</strong> is an additional encoder output associated with a reference angular position, commonly one mark per revolution. The exact pulse width, gating relative to A/B, output drive and voltage level depend on the device. <a href='https://www.usdigital.com/news/blog/what-is-encoder-index/'>US Digital</a> explains index-channel functions and homing.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Homing</strong> means establishing a known reference position within the machine's own coordinate system. Seeing an index pulse alone does not guarantee that a machine is safe to move or that the axis is within its mechanical range. A controller often combines a coarse home switch or controlled motion with an encoder mark. Never use the Z signal as a substitute for an independent safety interlock.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The <a href='https://www.youtube.com/watch?v=CpwGXZX-5Ug'>quadrature encoder demonstration</a> introduces how A/B timing translates rotation into digital transitions. The index channel adds a separate reference event to that signal model.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=CpwGXZX-5Ug","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=CpwGXZX-5Ug</div><figcaption class="wp-element-caption"><em>This encoder demonstration illustrates digital state changes associated with incremental shaft motion. Quadrature A and B channels convey relative movement and direction. The optional Z channel marks a reference position but is not a safety-rated home sensor. Verify index timing and electrical levels with the specific encoder datasheet.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A simulated controller receives one index mark for each completed turn. In the example, the mark count is not allowed to substitute for measured angular position; the code only verifies a count relationship.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code># Paper simulation, not live machine control
+turns = 3
+index_events = [1, 1, 1]
+observed = sum(index_events)
+print('expected=', turns)
+print('observed=', observed)
+print('match=', observed == turns)</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output is <code>expected= 3</code>, <code>observed= 3</code>, and <code>match= True</code>. This confirms the synthetic record has three marks; it does not prove correct shaft direction, absolute position or a functioning physical encoder.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Do not energize, jog or home a production axis to complete this lesson. Follow lockout, guarding and the OEM's approved commissioning process. Index pulses are electronic feedback and may fail through broken cables, electrical noise or mistaken controller configuration. Escalate discrepancies before motion resumes.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If an index count differs from expected turns, compare timestamps and the A/B record with the encoder's datasheet. A missed Z mark can arise from a sampling or capture problem as well as the device. Conversely, an extra pulse may be bounce or interference. A clean synthetic count does not validate real wiring or thresholds.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five questions with explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What does Z mean on a quadrature encoder?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Z is commonly the encoder's index or reference channel. It indicates a designated angular mark, often once per revolution.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. Does Z reveal absolute angular position after any restart?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Not alone. It gives a recurring reference mark. The machine still needs a known homing procedure and direction or count context.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. Why inspect A and B with Z?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> A and B track incremental motion and direction. Correlating them with Z helps assess whether index timing matches the expected shaft movement.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Why is a match in the sample not an encoder certification?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The sample contains invented events with no electrical waveform, sampling clock, mechanical slip or wiring faults.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why must a safety switch remain separate?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> A controller index signal is not by itself a safety-rated protective device. Guarding and independent safety functions depend on machine risk assessment.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Sources and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Consult <a href='https://www.usdigital.com/news/blog/what-is-encoder-index/'>US Digital's index explainer</a> and <a href='https://api.usdigital.com/news/blog/what-is-quadrature/'>quadrature background</a>. For fault evidence, revisit <a href='https://bitcoinversus.tech/2026/12/18/osftc-031-quadrature-encoder-diagnostics-ab-states-missed-edges/'>OSFTC.031</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Original AI-generated editorial cover; not an actual photograph of this lab. The media reference, physical lab and final image pixels require independent QA.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
