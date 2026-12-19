@@ -1,0 +1,61 @@
+<!-- wp:paragraph --><p>An IT team diagnosing repeated sign-in failures across a fleet of servers needs reliable records from more than one machine. <strong>Windows Event Forwarding (WEF)</strong> transfers selected event records from Windows event sources to a <strong>Windows Event Collector (WEC)</strong>. Subscriptions govern what is forwarded and which computers participate. This builds on <a href='https://bitcoinversus.tech/2026/12/18/ositc-026-verify-software-downloads-sha256/'>OSITC.026 on evidence integrity</a> and <a href='https://bitcoinversus.tech/2026/11/29/ositc-018-windows-account-lockout-investigation-4740-4771-4776/'>OSITC.018 on authentication event correlation</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define event source, collector, subscription, forwarder and WinRM.</li><li>Contrast source-initiated and collector-initiated subscriptions.</li><li>Identify ForwardedEvents as a typical collector log.</li><li>Use a read-only command to inspect local event-log configuration.</li><li>Explain why forwarding is not the same as a complete intrusion-detection system.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Prerequisites include Windows administrative fundamentals, the <a href='https://bitcoinversus.tech/2026/12/01/ositc-019-windows-group-policy-troubleshooting-gpresult-rsop-activityid/'>Group Policy lesson</a> and <a href='https://bitcoinversus.tech/2026/11/28/ositc-017-windows-authentication-auditing-event-4624-4625-logon-types/'>Windows sign-in event types</a>. A personal Windows workstation can be used for the observation exercise; a real forwarding deployment requires authorized organizational systems.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">How source-initiated collection is organized</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>An <strong>event</strong> is a structured operating-system record with fields such as provider, ID and time. An <strong>event source</strong> generates records; a <strong>collector</strong> receives copies. A <strong>subscription</strong> describes the event query and transmission arrangements. In a <strong>source-initiated</strong> configuration, a source learns which collector to contact, commonly through Group Policy. In a <strong>collector-initiated</strong> configuration, the collector identifies source computers directly. Microsoft's <a href='https://learn.microsoft.com/en-us/windows/win32/wec/creating-a-source-initiated-subscription'>official subscription documentation</a> describes the difference.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>WinRM</strong> means Windows Remote Management, a Windows mechanism for communicating with remote computers. WEF uses Windows Event Collector and associated management infrastructure; connectivity, permissions, certificates or domain trust rules may prevent delivery. A <strong>subscription</strong> does not guarantee complete historical coverage: Microsoft's <a href='https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/use-windows-event-forwarding-to-assist-in-intrusion-detection'>WEF security guidance</a> explains that forwarding normally begins with events generated after a source receives the subscription.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A <a href='https://www.youtube.com/watch?v=Eei7hZ2QkyM'>Windows Event Forwarding walkthrough</a> covers both source-initiated and collector-initiated configurations. For this lesson, inspect existing settings rather than performing a new network-wide deployment.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Eei7hZ2QkyM","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=Eei7hZ2QkyM</div><figcaption class="wp-element-caption"><em>Gabriel Luiz demonstrates how Windows Event Forwarding subscriptions are configured and compared. The presentation covers collector-initiated and source-initiated delivery, along with management prerequisites. This lesson limits hands-on activity to read-only evidence gathering. Changing a domain-wide event pipeline requires approval and testing.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Read-only diagnostic lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>On a Windows device you administer, open Command Prompt or PowerShell and inspect whether a ForwardedEvents log is available. The following command queries configuration without enabling forwarding. It may fail if the log is absent, inaccessible or the device's policy restricts the query.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>wevtutil gl ForwardedEvents</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>When the log is available, the response includes configuration properties such as enabled state and retention settings. This command does <em>not</em> prove that new events are being delivered. A collector's subscription health, source forwarding plugin operational log and last received timestamps must be examined before declaring the pipeline healthy. Record the host, time and observed response without collecting unrelated private records.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety, limitations and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Never enroll enterprise endpoints, change WinRM settings or configure group policy without authorization. Security-event logs can contain usernames, device identifiers, IP addresses and operational details. Limit collection and retention to an approved scope; verify access controls at the collector. A forwarding system is one part of security monitoring and does not prevent attacks by itself.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If the log is empty, consider whether a subscription exists and whether a recent event matched its query. If a source cannot communicate, review service health, firewall policy and certificate or domain settings with the system owner. Distinguish connectivity from collection quality; a functioning transport may still miss relevant events because of filtering.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five questions and self-contained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is WEF?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Windows Event Forwarding is a Microsoft Windows capability that transmits selected event-log records from source computers to an event collector.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. How does source-initiated differ from collector-initiated?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> In source-initiated forwarding, source computers discover their designated collector through configured policy. In collector-initiated forwarding, the collector specifies which source systems it contacts.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. What does ForwardedEvents mean?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> ForwardedEvents is a typical Windows log on a collector that stores received forwarded records. Its presence alone does not establish that forwarding is currently healthy.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. What does the read-only wevtutil command prove?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It can display the local log's configuration or report an error. It does not modify a subscription, prove the source is reachable or show comprehensive collection.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why is WEF not a complete security control?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It transports selected evidence but does not automatically decide that an event is malicious, close vulnerabilities or guarantee that every relevant record was received.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Primary sources and further lessons</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use the <a href='https://learn.microsoft.com/en-us/windows/win32/wec/windows-event-collector'>Windows Event Collector reference</a> and <a href='https://learn.microsoft.com/en-us/windows/win32/wec/setting-up-a-source-initiated-subscription'>source-initiated setup guide</a>. For event investigations, revisit <a href='https://bitcoinversus.tech/2026/12/13/ositc-024-windows-error-reporting-local-user-mode-crash-dumps-and-evidence-handling/'>OSITC.024 on evidence handling</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured image: an original AI-generated editorial illustration rather than verified documentary photography. Media playback and public-page display require independent checks.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
