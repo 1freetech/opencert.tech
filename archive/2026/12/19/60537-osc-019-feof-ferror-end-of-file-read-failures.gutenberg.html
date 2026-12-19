@@ -1,0 +1,77 @@
+<!-- wp:paragraph --><p>A failed attempt to read another byte from a C stream has two very different explanations: the stream ended normally or an input/output operation failed. <code>feof()</code> and <code>ferror()</code> expose those distinct stream indicators. This lesson builds on <a href='https://bitcoinversus.tech/2026/12/18/osc-018-fread-complete-records-clean-eof-truncated-reads/'>OSC.018 on fread records</a>, with a small standard-C program that does not depend on external files.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define a C FILE stream, EOF indicator, error indicator and fgetc.</li><li>Use fgetc rather than an incorrect while(!feof(...)) condition.</li><li>Distinguish a clean EOF from a reported read error.</li><li>Understand why feof becomes true only after a read encounters the end.</li><li>Test with a temporary file created by tmpfile() and clean it automatically.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/11/29/osc-009-c-strings-null-termination-buffer-capacity-safe-input/'>OSC.009 on character input</a>, <a href='https://bitcoinversus.tech/2026/12/15/osc-017-c-snprintf-bounded-string-formatting/'>OSC.017 on bounded output</a>, and <a href='https://bitcoinversus.tech/2026/12/13/osc-016-c-strtol-validating-decimal-input-range-trailing-characters/'>OSC.016 on input conversion</a>. Use a C11 compiler.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">The indicators describe previous stream activity</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>FILE stream</strong> is a C library object that manages buffered input or output. <code>fgetc(stream)</code> returns a byte (promoted to int) or the special <code>EOF</code> constant. That sentinel alone cannot tell you whether the stream was exhausted or a read failed. After an unsuccessful read, <code>feof(stream)</code> reports the end-of-file indicator and <code>ferror(stream)</code> reports its error indicator. See <a href='https://en.cppreference.com/w/c/io/feof'>feof</a> and <a href='https://en.cppreference.com/w/c/io/ferror'>ferror</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>An important nuance: the stream does not become marked EOF merely because its current position is immediately after the last byte. A subsequent read must attempt to go past the available input. That is why <code>while (!feof(stream))</code> is a poor loop condition: it asks about an indicator before reading and can run one extra iteration. The safe pattern checks the result of the read itself.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The <a href='https://www.youtube.com/watch?v=BQJBe4IbsvQ'>C file-I/O comparison by Jacob Sorber</a> explains standard stream operations alongside system-call approaches. The example here stays entirely within the ISO C stdio interface.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=BQJBe4IbsvQ","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=BQJBe4IbsvQ</div><figcaption class="wp-element-caption"><em>Jacob Sorber compares common approaches to reading and writing files in C. The stream-based approach uses the FILE abstraction rather than direct operating-system file descriptors. A read returning EOF needs a subsequent check to determine whether the stream ended or experienced a failure. This tutorial demonstrates that distinction with an automatically removed temporary stream.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Compile with <code>cc -std=c11 -Wall -Wextra -pedantic main.c -o demo</code>. The program creates a temporary file, writes two characters, rewinds and reads until EOF. It checks the indicator only after the loop.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>#include &lt;stdio.h&gt;
+int main(void) {
+    FILE *f = tmpfile();
+    if (!f) { perror("tmpfile"); return 1; }
+    if (fputs("OK", f) == EOF) {
+        perror("fputs"); fclose(f); return 1;
+    }
+    rewind(f);
+    int ch;
+    while ((ch = fgetc(f)) != EOF) {
+        putchar(ch);
+    }
+    putchar('\n');
+    printf("eof=%d error=%d\n", !!feof(f), !!ferror(f));
+    if (fclose(f) == EOF) return 1;
+    return 0;
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>The expected output is <code>OK</code>, then <code>eof=1 error=0</code>. Temporary-file creation can fail on a restricted system; that error branch reports the failure instead of presenting a successful sample as inevitable.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Operational precautions and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><code>tmpfile()</code> uses the implementation's temporary storage and should clean up its file when closed or when the process terminates. Do not replace it with an arbitrary path to a production file. Check output operations in safety-critical code as well; this minimal lab illustrates input indicators and is not a comprehensive I/O reliability pattern.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If <code>eof</code> remains zero, inspect whether your loop actually attempted the read past the final byte. If both indicators remain zero but the code reports EOF, check the return path. The <code>clearerr()</code> function clears both indicators; it does not repair an underlying broken device. Avoid using the initial FILE pointer after fclose.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises with complete explanations</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is feof?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It reads a stream's end-of-file indicator, which is set after an input operation encounters the end of available data.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What is ferror?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It reads the stream error indicator, which reports an I/O error associated with operations on the FILE stream.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. Why is while(!feof(f)) unreliable?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The EOF indicator is normally not set until a read attempt goes past available data. Testing it before reading can process an extra iteration.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. What does fgetc return at end of input?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It returns the integer macro EOF. You then inspect feof or ferror to determine whether exhaustion or failure explains the result.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why is the file temporary?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The demonstration only needs an isolated stream, so tmpfile avoids overwriting named files and normally cleans up automatically.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Source documentation and next steps</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Read the <a href='https://en.cppreference.com/w/c/io/feof'>feof reference</a>, <a href='https://en.cppreference.com/w/c/io/ferror'>ferror reference</a> and <a href='https://en.cppreference.com/w/c/io/fgetc'>fgetc documentation</a>. Link this lesson back to <a href='https://bitcoinversus.tech/2026/12/18/osc-018-fread-complete-records-clean-eof-truncated-reads/'>OSC.018</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Cover: original AI-generated editorial illustration, not a documentary photograph of the lesson's execution. The demonstration is educational; system and media checks are reported separately.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
