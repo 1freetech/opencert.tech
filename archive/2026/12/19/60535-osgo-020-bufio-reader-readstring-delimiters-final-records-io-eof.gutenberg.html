@@ -1,0 +1,77 @@
+<!-- wp:paragraph --><p>A log stream can end immediately after a final character, without a trailing newline. Go programs that use <code>bufio.Reader.ReadString</code> must not discard that last record when the reader reports <code>io.EOF</code>. Unlike the <a href='https://bitcoinversus.tech/2026/12/18/osgo-019-bufio-scanner-line-limits-clean-eof-errors/'>previous scanner lesson</a>, this one examines the delimiter-and-error pair returned by a buffered reader.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define a buffered reader, delimiter byte, record and end of file.</li><li>Recognize that ReadString returns bytes even alongside io.EOF.</li><li>Distinguish a newline-terminated record from an unterminated final record.</li><li>Test two cases without opening external files.</li><li>Avoid accidentally treating all read errors as harmless end-of-file.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Read <a href='https://bitcoinversus.tech/2026/12/13/osgo-017-go-io-readfull-fixed-length-records-and-partial-reads/'>OSGo.017 on fixed records</a>, <a href='https://bitcoinversus.tech/2026/12/15/osgo-018-go-io-limitreader-bounded-input/'>OSGo.018 on bounded input</a>, and <a href='https://bitcoinversus.tech/2026/12/08/osgo-011-error-wrapping-errors-is-as/'>OSGo.011 on error causes</a>. Use a recent Go toolchain or read the example without a compiler.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">A record and EOF can arrive together</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>buffered reader</strong> retains bytes internally to reduce underlying reads. A <strong>delimiter</strong> is the byte used to end a record; here it is the newline character. The <code>ReadString('\n')</code> method returns a string containing the delimiter if it encounters one. When input ends first, it returns the accumulated text <em>and</em> an error, commonly <code>io.EOF</code>. The official <a href='https://pkg.go.dev/bufio#Reader.ReadString'>Go bufio reference</a> explicitly documents this behavior.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>EOF</strong> means end of file or end of input, not necessarily corrupted data. Process a nonempty final record before breaking on EOF. Other errors, such as a failed underlying reader, must not be silently treated as EOF. <code>errors.Is(err, io.EOF)</code> distinguishes the sentinel from wrapped failures. A line terminator is part of the string returned by ReadString; only remove it when the application calls for normalized records.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A <a href='https://www.youtube.com/watch?v=nntDEmqMSSQ'>Go log-reading demonstration</a> illustrates buffered line processing in a nearby scanner approach. This lesson compares that pattern against ReadString's explicit error result.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=nntDEmqMSSQ","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=nntDEmqMSSQ</div><figcaption class="wp-element-caption"><em>The Go lesson demonstrates a loop that reads log records from a buffered source. This article uses ReadString rather than Scanner to expose the returned delimiter and error explicitly. An unterminated last record can still contain meaningful bytes. Compare the two approaches before selecting one for a production parser.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Create <code>main.go</code> and run <code>go run main.go</code>. The in-memory string contains two newline-terminated records and one final record without a newline. Only <code>io.EOF</code> ends a successful scan.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>package main
+import (
+    "bufio"
+    "errors"
+    "fmt"
+    "io"
+    "strings"
+)
+func main() {
+    r := bufio.NewReader(strings.NewReader("rack-a\nrack-b\nlast"))
+    for {
+        record, err := r.ReadString('\n')
+        if record != "" { fmt.Printf("%q\n", record) }
+        if errors.Is(err, io.EOF) { break }
+        if err != nil { panic(err) }
+    }
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Output is <code>"rack-a\n"</code>, <code>"rack-b\n"</code>, and <code>"last"</code>, each on its own displayed line. The final call returns the text <code>last</code> with EOF; the code prints before checking the error. No network input or files are modified.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Operational precautions and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Real log records may contain private data and maliciously long lines. Do not print sensitive log content to a shared terminal or assume ReadString bounds record size; it can accumulate large strings. For adversarial input, set explicit byte limits using the patterns from OSGo.018. Avoid panic-based error handling in production services unless an unrecoverable process-level failure is intentional.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If <code>last</code> disappears, move the record-processing step before the EOF break. If newline characters appear, remember that <code>%q</code> deliberately escapes them for inspection. If the loop hangs, inspect the reader's error and ensure it eventually advances rather than retrying the same failed read.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises with complete explanations</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is a delimiter?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> A delimiter is the byte marking the boundary of a record. ReadString('\n') searches for the newline byte and includes it in successful returned strings.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. Why print before checking io.EOF?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> ReadString can return useful final bytes and EOF in the same call. Breaking first would lose an unterminated last record.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. Does EOF always mean failure?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> No. EOF is the ordinary end of input. A different non-nil error may mean the underlying stream failed and must be handled separately.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Why are the first two results different from last?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Those records end in newline delimiters, which ReadString preserves. The last record has no terminator.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why add a length cap in a service?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> An attacker or faulty source can send a very long record. The reader may allocate substantial memory while waiting for a newline or end of input.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Source documentation and next steps</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>See <a href='https://pkg.go.dev/bufio#Reader.ReadString'>Go's ReadString documentation</a> and <a href='https://pkg.go.dev/io#EOF'>io.EOF</a>. Contrast record-scanning in <a href='https://bitcoinversus.tech/2026/12/18/osgo-019-bufio-scanner-line-limits-clean-eof-errors/'>OSGo.019</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Cover: original AI-generated editorial illustration, not a documentary photograph of the lesson's execution. The demonstration is educational; system and media checks are reported separately.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
