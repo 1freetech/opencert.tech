@@ -1,0 +1,58 @@
+<!-- wp:paragraph --><p>A request deadline expires, and an application attempts to cancel work represented by a Java <code>CompletableFuture</code>. What exactly becomes canceled? Canceling the future changes its observable completion state, but it does not automatically prove that an underlying thread or remote operation stopped. This lesson follows <a href='https://bitcoinversus.tech/2026/12/18/osjava-023-completablefuture-timeouts-fallbacks-isolated-copies/'>OSJava.023 on timeouts</a>, <a href='https://bitcoinversus.tech/2026/12/15/osjava-022-completablefuture-exceptionally-error-recovery/'>OSJava.022 on recovery</a> and <a href='https://bitcoinversus.tech/2026/12/13/osjava-021-completablefuture-thencompose-chaining-dependent-asynchronous-operations/'>OSJava.021 on composition</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define future, cancellation, exceptional completion and CancellationException.</li><li>Use CompletableFuture.cancel, isCancelled and join.</li><li>Explain why late complete() cannot overwrite a canceled future.</li><li>Distinguish future-state cancellation from interrupting a worker thread.</li><li>Design an application-level strategy for stopping real I/O cooperatively.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Prerequisites: Java exceptions from <a href='https://bitcoinversus.tech/2026/12/05/osjava-012-java-exceptions-checked-exceptions-catch-order-try-with-resources/'>OSJava.012</a> and basic <code>CompletableFuture</code> usage from <a href='https://bitcoinversus.tech/2026/12/12/osjava-020-completablefuture-handle-success-failure-outcomes/'>OSJava.020</a>. Use Java 17 or newer for the demonstration.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Cancellation affects a future's state</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>future</strong> represents a result that may become available later. <strong>Cancellation</strong> is an attempt to mark or stop pending work. A <strong>CancellationException</strong> indicates that a requested future result was canceled. For <code>CompletableFuture</code>, <code>cancel(boolean)</code> completes it exceptionally if it was not already completed, and <code>isCancelled()</code> reports that state. The <a href='https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html'>Java CompletableFuture API</a> specifies that the boolean <code>mayInterruptIfRunning</code> has no effect in this class's implementation.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A future's completion state is not the same as the execution status of every task that might eventually feed it. In this sample the future has no worker thread. Calling <code>cancel(true)</code> transitions it to cancellation; calling <code>complete(7)</code> afterward cannot replace that state. The <code>join()</code> method retrieves a completed result or throws on failure. This exercise demonstrates the state machine without timing-dependent sleeps or concurrency races.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A <a href='https://www.youtube.com/watch?v=xpjvY45Hbyg'>Java CompletableFuture tutorial</a> explains the API's asynchronous composition model. The code below focuses on the cancellation semantics rather than claiming to stop a background service.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=xpjvY45Hbyg","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=xpjvY45Hbyg</div><figcaption class="wp-element-caption"><em>Geekific introduces Java's CompletableFuture and its asynchronous composition methods. CompletableFuture can represent an eventual result, a failure or a canceled state. Canceling that representation does not automatically guarantee an underlying worker has stopped. The separate lab uses an uncompleted future so its expected state transitions are deterministic.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save this as <code>CancelDemo.java</code>, compile with <code>javac CancelDemo.java</code>, and run <code>java CancelDemo</code>. The future has no producer, allowing you to inspect cancellation without a scheduling race.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>import java.util.concurrent.*;
+public class CancelDemo {
+  public static void main(String[] args) {
+    CompletableFuture&lt;Integer&gt; result = new CompletableFuture&lt;&gt;();
+    System.out.println("canceled=" + result.cancel(true));
+    System.out.println("isCancelled=" + result.isCancelled());
+    System.out.println("lateComplete=" + result.complete(7));
+    try {
+      result.join();
+    } catch (CancellationException ex) {
+      System.out.println("join=CancellationException");
+    }
+  }
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output: <code>canceled=true</code>, <code>isCancelled=true</code>, <code>lateComplete=false</code> and <code>join=CancellationException</code>, in that order. The initial cancel succeeds, later completion is rejected, and join exposes the canceled state. The sample is deliberately not evidence that a real producer thread was interrupted.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>In a production service, implement cooperative stop logic for actual ongoing work, close resources responsibly and honor cancellation signals in the task that owns them. Don't cancel a shared future used by unrelated consumers without understanding who depends on its result. A timeout should be reported separately from confirmed termination of a network request or device operation.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If cancel() returns false, the future may already be completed. If join() throws, inspect whether the future was canceled or completed exceptionally for another reason. If a worker continues after cancel(), that is not contradictory to this API: cancellation state and work termination are different concerns. Review the <a href='https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html'>Future cancellation contract</a> when comparing different implementations.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises and fully explained answers</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>1. What does a future represent?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> A future is an object standing for a result that may be produced later. It also records failure or cancellation, so consumers can observe the outcome.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>2. Why does cancel(true) return true in this lab?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> The new CompletableFuture was incomplete. cancel transitions it to canceled exceptional completion and reports that the state change succeeded.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>3. Why does complete(7) return false?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> Completion of a CompletableFuture is one-shot. The future was already canceled, so a later normal value cannot overwrite its state.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>4. Does the true flag guarantee thread interruption here?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> No. CompletableFuture's documented implementation ignores mayInterruptIfRunning, because it does not directly control the thread that might supply a result.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>5. What does join do after cancellation?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> join attempts to obtain the result and throws CancellationException because there is no successful result to return.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Read Oracle's <a href='https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurrent/CompletableFuture.html'>CompletableFuture reference</a> and <a href='https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html'>Future interface documentation</a>. Compare failures handled in <a href='https://bitcoinversus.tech/2026/12/12/osjava-020-completablefuture-handle-success-failure-outcomes/'>OSJava.020</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured image: AI-generated editorial illustration, not a photograph of the example's actual execution. The example uses no network request or worker; Java execution is checked separately.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
