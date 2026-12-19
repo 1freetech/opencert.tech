@@ -1,0 +1,68 @@
+<!-- wp:paragraph --><p>A cooling system's operating temperatures can look reasonable while the actual transported heat differs from expectations. The engineering relationship between water mass flow, heat capacity and supply-to-return temperature rise makes the thermal load explicit. This lesson extends <a href='https://bitcoinversus.tech/2026/12/18/osdcec-030-cooling-sensor-uncertainty-small-temperature-rise/'>OSDCEC.030 on sensor uncertainty</a> and the <a href='https://bitcoinversus.tech/2026/12/12/osdcec-026-chilled-water-low-delta-t-flow-load/'>low delta-T investigation</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define heat transfer rate, mass flow rate, specific heat and delta-T.</li><li>Use Q = m-dot times cp times delta-T with consistent units.</li><li>Calculate a sample 41.8-kW hydronic load.</li><li>Explain how sensor and fluid properties affect the estimate.</li><li>Separate an energy-balance calculation from a commissioning decision.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/15/osdcec-029-cooling-tower-approach-wet-bulb-heat-rejection/'>cooling-tower approach</a>, <a href='https://bitcoinversus.tech/2026/12/13/osdcec-028-chiller-minimum-evaporator-flow-operating-limits/'>minimum flow</a>, and <a href='https://bitcoinversus.tech/2026/12/12/osdcec-027-hydronic-valve-authority-pressure-drop-cooling-control/'>valve authority</a>. The sample needs only arithmetic, not access to live machinery.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Flow times temperature difference gives thermal power</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>mass flow rate</strong> states how many kilograms of fluid pass a point each second (kg/s). <strong>Specific heat capacity</strong> describes energy needed to change one kilogram of a substance by one degree, often kJ/(kg·°C). <strong>Delta-T</strong> is the difference between entering and leaving temperatures. The heat-transfer-rate formula is <code>Q = m_dot × cp × delta_T</code>. Since kJ/s equals kW, the result is thermal power in kilowatts. <a href='https://handbook.ashrae.org/handbooks/S24/IP/S24_Ch13/S24_Ch13_ip.aspx'>ASHRAE's hydronic chapter</a> discusses fluid-based capacity calculations.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For a simplified water loop at 2.0 kg/s, approximate specific heat 4.18 kJ/(kg·°C), and return temperature 5°C above supply, transported heat is 41.8 kW. These are fictional steady operating conditions for learning. Real fluid density and heat capacity vary with temperature and glycol fraction; an instrument may report volumetric rather than mass flow. A properly validated estimate needs correct conversions and matched measurement points.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A <a href='https://www.youtube.com/watch?v=3xzH6R3DChE'>data-center cooling diagnostics lesson</a> provides context for interpreting temperature readings and flow rather than relying on a single sensor value.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=3xzH6R3DChE","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=3xzH6R3DChE</div><figcaption class="wp-element-caption"><em>This cooling reference introduces performance measurements used in data-center heat removal. Supply and return temperatures must be paired with a flow estimate to calculate transported heat. Sensor calibration and fluid composition affect the resulting thermal-power figure. The example uses clearly labeled fictional measurements and does not authorize equipment adjustments.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical exercise</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Calculate the approximate load in Python using mass flow directly. The code avoids the common mistake of treating kg/s as liters per minute without first converting using fluid density.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>mass_flow_kg_s = 2.0
+specific_heat_kj_kg_c = 4.18
+supply_c = 12.0
+return_c = 17.0
+delta_c = return_c - supply_c
+heat_kw = mass_flow_kg_s * specific_heat_kj_kg_c * delta_c
+print('delta_C=', delta_c)
+print('heat_kW=', heat_kw)</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output is <code>delta_C= 5.0</code> and <code>heat_kW= 41.8</code>. A return temperature higher than supply is consistent with chilled water absorbing heat from the load. The formula gives heat carried by the modeled fluid, not the facility's total electrical consumption.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>This is not a request to adjust a chiller, flow-control valve or pump. Follow change-control and lockout requirements for real work. Confirm sensor placements, fluid properties, hydraulic configuration and instrument calibration before comparing a calculated load to alarms or equipment limits.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If measured load is negative, first verify temperature sensor labeling and flow direction. If the result jumps while flow looks stable, compare synchronized temperature timestamps and calibration records. For glycol mixtures, do not use pure-water specific heat as though it were exact. A small delta-T can amplify the relative effect of sensor uncertainty.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five questions and self-contained explanations</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What does mass flow rate represent?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Mass flow rate is the mass of fluid crossing a point per unit time, expressed here in kilograms per second.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What is specific heat capacity?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It is the energy required per unit mass to change the fluid temperature by one degree. This example uses 4.18 kJ per kg per degree C as an approximate water value.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. How was 41.8 kW calculated?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Multiply 2 kg/s by 4.18 kJ/(kg·°C) and by 5°C. The kilograms and degrees cancel, leaving 41.8 kJ/s, or 41.8 kW.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Is 41.8 kW the measured IT electrical power?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> No. It is an illustrative rate of heat transported by water; electrical demand and cooling power consumption are different quantities.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why must glycol concentration be checked?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Adding glycol changes fluid properties including heat capacity and density. Incorrect assumptions produce a biased heat-transfer calculation.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and next steps</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>See <a href='https://handbook.ashrae.org/handbooks/S24/IP/S24_Ch13/S24_Ch13_ip.aspx'>ASHRAE's hydronic chapter</a> and <a href='https://bitcoinversus.tech/2026/12/18/osdcec-030-cooling-sensor-uncertainty-small-temperature-rise/'>the previous sensor-uncertainty lesson</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Original AI-generated editorial cover, not a photo taken during this demonstration. Physical device and video-playback checks are separately documented.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
