@@ -38,7 +38,7 @@ Never substitute an intention, generated report or proposed action for completed
 
 ## 3. Primary technology rotation
 
-Maintain 32 categories with permanent identifiers.
+Maintain 33 categories with permanent identifiers.
 
 | ID | Category |
 |---:|---|
@@ -74,10 +74,11 @@ Maintain 32 categories with permanent identifiers.
 | 29 | Quantum Computing & Technology |
 | 30 | Technology & Politics |
 | 31 | Quantum Computing |
+| 32 | Environment & Green Tech |
 
-Ascending: 0 → 31 → 0.
+Ascending: 0 → 32 → 0.
 
-Descending: 31 → 0 → 31.
+Descending: follow the canonical reverse ledger. Insert #32 at the existing cycle boundary; preserve the previously registered sequence and active cursor.
 
 Maintain completely independent ascending and descending cursors.
 
@@ -99,6 +100,10 @@ Lead with the real development and explain how the relevant technology works, wh
 ### 3B. Technology & Politics (#30)
 
 Cover technology policy, legislation, regulation, public-sector technology, digital rights, semiconductor and AI industrial policy, export controls, competition, cybersecurity governance and technology-related international relations. Report competing substantive perspectives fairly, distinguish proposals from enacted law and implementation, and make the technological implications central. Avoid partisan advocacy, election speculation and generic political coverage without substantive technical relevance. Include #30 in random primary selection and both sequential directions, preserve all existing identifiers and cursors, and leave independent specialized rotations unchanged.
+
+### 3C. Environment & Green Tech (#32)
+
+Reported engineering projects that clean up pollution, reuse or recycle materials, restore ecosystems, and deploy practical environmental technology. Use verifiable operating milestones and measured outcomes; distinguish material collected from material recycled, designed capacity from actual throughput, and pilots from commercial operations. Prioritize cleanups, recycling and reuse plants, pollution interception, recovery and restoration, and measurable deployment of green technology. Do not duplicate the Renewable Energy beat, policy coverage or earlier cleanup reporting merely by changing the label. Use WordPress category 793870602 (`environment-green-tech`). Eligible for both primary directions and randomized primary selection. Preserve independent energy-source, lesson, and specialized rotation positions. When the editor requests an out-of-order opening story, record it in the ledger and then resume the saved position.
 
 ## 4. Professional technology rotation
 
