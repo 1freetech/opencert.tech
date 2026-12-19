@@ -1,0 +1,51 @@
+<!-- wp:paragraph --><p>Two interface cards can contain the same class name but need different visual treatments. Cascading Style Sheets (CSS) ordinarily applies selectors according to cascade priority, specificity and order. The <code>@scope</code> at-rule can confine selectors to a region and, when competing rules otherwise tie, let the closer scope win. This lesson builds on <a href='https://bitcoinversus.tech/2026/12/13/oscss-014-css-has-relational-selectors-and-state-aware-components/'>OSCSS.014 on relational selectors</a> and <a href='https://bitcoinversus.tech/2026/12/12/oscss-012-color-scheme-native-controls-theme-tokens/'>OSCSS.012 on component themes</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define a scope root, scope limit, selector specificity, and scoping proximity.</li><li>Write a scoped rule that affects only the descendants of a component root.</li><li>Explain why an inner scoped rule can win when other cascade priorities match.</li><li>Recognize when a scope limit excludes third-party nested content.</li><li>Test computed styles with browser developer tools and diagnose unsupported features.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Prerequisites: class selectors, HTML element nesting, and <a href='https://bitcoinversus.tech/2026/11/29/oscss-004-css-flexbox-main-cross-axes-alignment-wrapping-flexible-sizing/'>CSS layout basics</a>. Revisit <a href='https://bitcoinversus.tech/2026/12/08/oscss-011-logical-properties-inline-start-writing-direction/'>logical properties</a> for writing-direction-aware component layouts.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Scope is a boundary, not a new specificity score</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>scope root</strong> is an element selected as the starting boundary for a scoped rule. A <strong>scope limit</strong> is an optional selector marking descendants where that rule must stop applying. <strong>Specificity</strong> measures the strength of selectors at one stage of the cascade. <strong>Scoping proximity</strong> compares how many ancestor steps separate a matched element from competing scope roots after higher-priority criteria and specificity have been resolved. MDN's <a href='https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40scope'>@scope reference</a> explains both forms and the cascade order.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Watch the <a href='https://www.youtube.com/watch?v=PkFuytYVqI8'>Kevin Powell explanation of @scope</a> alongside the current reference. The demonstration helps distinguish a nearby component boundary from source order.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=PkFuytYVqI8","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=PkFuytYVqI8</div><figcaption class="wp-element-caption"><em>Kevin Powell demonstrates the CSS @scope at-rule and scoping proximity. The feature applies rules within component boundaries rather than simply increasing selector specificity. Browser support and implementation details should be checked against current compatibility tables.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Worked example: nested cards</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Paste this complete training example into an HTML file. Both rules use the same <code>.status</code> selector and belong to the same origin and cascade layer. The inner card's scope root is closer to its status element, so its text color wins even though its rule is written first.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>&lt;div class="card"&gt;
+  &lt;p class="status"&gt;Outer status&lt;/p&gt;
+  &lt;div class="details"&gt;
+    &lt;p class="status"&gt;Inner status&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;style&gt;
+@scope (.card .details) { .status { color: navy; } }
+@scope (.card) { .status { color: green; } }
+&lt;/style&gt;</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected result in a browser with <code>@scope</code> support: <strong>Outer status</strong> is green and <strong>Inner status</strong> is navy. There is no hidden JavaScript or network request. The example is intentionally small enough to inspect with a browser's computed-style panel. The <a href='https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Specificity'>specificity reference</a> explains why the inner rule does not need an ID or an <code>!important</code> override.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Limits, fallback and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A form such as <code>@scope (.card) to (.third-party)</code> prevents the scoped rule from applying inside a matched third-party subtree. The limit is useful when an embedded widget should own its styles. It does not automatically create Shadow DOM or prevent all inherited properties, so the two ideas should not be confused. CSS <a href='https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scoping'>scoping guidance</a> distinguishes global CSS, scoped rules and encapsulated component mechanisms.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>When a style appears to be ignored, inspect the computed property and check support for the at-rule. An unsupported at-rule can be skipped. A declaration with higher cascade priority, greater specificity, or a relevant <code>!important</code> value can also outrank proximity. For progressive enhancement, provide a simple baseline outside <code>@scope</code>, then place specialized rules inside it. Test keyboard focus and forced-colors behavior using <a href='https://bitcoinversus.tech/2026/12/07/oscss-009-focus-visible-keyboard-navigation-forced-colors/'>OSCSS.009</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice exercises and fully explained answers</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>1. What does the scope root identify?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> It selects the element at which a scoped CSS rule begins to apply. It establishes an ancestor boundary and is not itself a numerical specificity bonus.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>2. Why can the inner status be navy when the green rule comes later?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> Scoping proximity measures ancestor distance to competing roots after earlier cascade criteria tie. The inner status is closer to the .details root, so the navy rule wins before source order breaks a tie.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>3. Will @scope always defeat a more specific global selector?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> No. Specificity is evaluated before scoping proximity at the relevant cascade stage. A higher-specificity winning declaration is not overridden solely because another scope is closer.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>4. What is a scope limit used for?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> A scope limit marks a descendant region where the scoped rule stops matching. It prevents that rule from styling selected subtrees such as a third-party widget.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>5. How should a developer diagnose a fallback problem?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> First verify browser support, then inspect matched rules, cascade layers, importance, specificity and computed values. A fallback outside the at-rule protects readers on browsers that ignore the scoped block.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Further reading</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Start with the <a href='https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40scope'>MDN @scope guide</a> and the <a href='https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Introduction'>cascade explanation</a>. Then compare scope boundaries with <a href='https://bitcoinversus.tech/2026/11/30/oscss-006-css-container-queries-named-containers-responsive-components/'>container queries</a>, which select styles based on container measurements rather than selector reach.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured illustration: AI-generated editorial art, not a screenshot of the actual demo. The expected output describes standards-based behavior; this draft does not claim that every browser has been tested.</em></p><!-- /wp:paragraph -->
+<!-- wp:block {"ref":33935} /-->
