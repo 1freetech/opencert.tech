@@ -1,0 +1,59 @@
+<!-- wp:paragraph --><p>A smart contract can protect a state-changing function by checking who called it before running its body. Solidity's <strong>function modifier</strong> gives that check a reusable name, but the modifier is not a security audit or universal permission system. This lesson follows <a href='https://bitcoinversus.tech/2026/12/18/ossolidity-015-solidity-enums-named-states-defaults/'>OSSolidity.015 on named states</a> and <a href='https://bitcoinversus.tech/2026/12/13/ossolidity-013-solidity-try-catch-external-call-failures-and-revert-boundaries/'>OSSolidity.013 on failures</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define modifier, msg.sender, constructor, immutable and revert.</li><li>Show where the underscore placeholder inserts the modified function body.</li><li>Trace owner and non-owner calls through the same function.</li><li>Explain why a reverted transaction does not keep its state updates.</li><li>Identify access-control risks that modifiers alone do not solve.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Prerequisites: <a href='https://bitcoinversus.tech/2026/11/19/ossolidity-005-function-visibility-public-external-internal-private-view-pure/'>function visibility</a>, <a href='https://bitcoinversus.tech/2026/12/11/ossolidity-010-constant-immutable-deployment-configuration/'>immutable state</a>, and <a href='https://bitcoinversus.tech/2026/12/07/ossolidity-009-custom-errors-typed-revert-data-input-validation/'>custom errors</a>. Use a disposable local chain or the in-browser Remix development environment; do not use a wallet holding real assets.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">A modifier runs around a function body</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>modifier</strong> is a named block of code applied to a function. The special <code>_;</code> placeholder specifies where the function's statements execute. Code before the placeholder can guard the function; code afterward can run only if execution reaches it. <code>msg.sender</code> is the immediate caller of the current message, not necessarily the original human who initiated a transaction. A <strong>revert</strong> cancels state changes from the failing call and reports an error. The <a href='https://docs.soliditylang.org/en/latest/contracts.html#function-modifiers'>Solidity contracts documentation</a> details modifiers and their execution rules.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A constructor runs during deployment to initialize state. An <code>immutable</code> variable is set at construction and cannot later be reassigned. The example stores the deployer as owner. This model is appropriate for understanding the execution path but does not provide delegated roles, transfer procedures or defense against a compromised owner key.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The <a href='https://www.youtube.com/watch?v=-1GB6m39-rM'>Cyfrin Updraft Solidity course</a> demonstrates smart-contract fundamentals, including state changes and access checks. Treat it as learning context while using the primary language documentation for current syntax.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=-1GB6m39-rM","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=-1GB6m39-rM</div><figcaption class="wp-element-caption"><em>Cyfrin's Solidity course is a comprehensive English-language smart-contract programming tutorial. It demonstrates how state and function calls operate in Ethereum-style applications. The example in this lesson is a separate minimal ownership exercise. Do not infer that a sample contract is production-ready merely because it uses an access modifier.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical laboratory</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Paste this self-contained contract into an isolated Solidity development workspace. Deploy it from one test account, call <code>setReading(42)</code> from that same account, and then attempt the call from a different test account.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+contract ReadingAccess {
+    address public immutable owner;
+    uint256 public reading;
+    error NotOwner(address caller);
+    constructor() { owner = msg.sender; }
+    modifier onlyOwner() {
+        if (msg.sender != owner) revert NotOwner(msg.sender);
+        _;
+    }
+    function setReading(uint256 value) external onlyOwner {
+        reading = value;
+    }
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected result: the deploying account can change <code>reading</code> to 42. A different caller triggers <code>NotOwner</code> and leaves the reading unchanged. The custom error carries the caller's address as structured revert data. This is a conceptual expected result; a native Solidity compiler and EVM transaction test were not available during authoring.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety, troubleshooting and interpretation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Never deploy this educational contract with real funds or use it to control financial assets. An owner key can be stolen or lost, and a single owner cannot necessarily support team-based administration. Contract testing should cover authorized and unauthorized callers, cross-contract call chains and the actual bytecode. A modifier can call external code and can introduce risks; read the complete function and modifier together.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If an authorized call unexpectedly fails, verify the account that deployed the contract and the account actually sending the transaction. If the compiler rejects the source, check the selected Solidity compiler version against the pragma. When a transaction reverts, look at the error and trace before assuming a state update partially succeeded. Review <a href='https://bitcoinversus.tech/2026/12/05/ossolidity-008-events-indexed-topics-transaction-logs-rollback/'>event rollback rules</a> when checking resulting logs.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises with explained answers</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>1. What is a function modifier?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> A modifier is reusable Solidity code that surrounds or guards a function's execution. Its underscore placeholder indicates where the modified function body is inserted.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>2. What does msg.sender identify?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> It is the immediate caller of the current EVM message. It may be a contract rather than the person who originally initiated a transaction.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>3. Why does a non-owner's call fail?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> The onlyOwner modifier compares msg.sender with the stored owner address and issues a custom revert before the underscore reaches the function body.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>4. What persists after the unauthorized revert?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> The previous reading remains unchanged. A revert undoes state updates made by the failing call rather than saving a partial result.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>5. Does the owner check guarantee complete security?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> No. It checks one authorization condition. Key custody, delegated roles, other functions, external calls and contract design require separate security analysis.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The official <a href='https://docs.soliditylang.org/en/latest/contracts.html'>Solidity language reference</a> describes modifier evaluation and state initialization. Pair it with <a href='https://docs.soliditylang.org/en/latest/security-considerations.html'>Solidity security considerations</a> before working on actual deployments.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured illustration: original AI-generated editorial artwork, not documentary photography. The code is educational and uncompiled here; no blockchain deployment, transaction test or security audit is claimed.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
