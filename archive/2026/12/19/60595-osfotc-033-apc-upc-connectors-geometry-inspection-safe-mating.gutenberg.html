@@ -1,0 +1,65 @@
+<!-- wp:paragraph --><p>Two fiber-optic connectors may share the same shell shape but still have incompatible mating surfaces. <strong>Angled physical contact (APC)</strong> and <strong>ultra physical contact (UPC)</strong> describe ferrule end-face polish geometry, not a ranking that makes one universally better for every application. Using the wrong mating pair can degrade the optical link and damage end faces. This lesson follows <a href='https://bitcoinversus.tech/2026/12/18/osfotc-032-optical-loss-reference-check-drift/'>OSFOTC.032 on optical-loss reference checks</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define ferrule, APC, UPC, insertion loss and return loss.</li><li>Explain why end-face geometry matters to light reflection.</li><li>Recognize that color coding is a convention, not sufficient evidence.</li><li>Document a connector mismatch without connecting it.</li><li>Describe safe inspection and cleaning boundaries.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/15/osfotc-031-otdr-reference-trace-comparison-baseline-alignment/'>reference trace comparison</a>, <a href='https://bitcoinversus.tech/2026/12/12/osfotc-027-otdr-launch-receive-fibers-end-connections/'>launch and receive fibers</a>, and <a href='https://bitcoinversus.tech/2026/12/12/osfotc-028-otdr-ghost-events-multiple-reflections/'>reflections and ghost events</a>. No live fiber connection is required.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">The polish geometry is a functional interface</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>ferrule</strong> holds the polished end of an optical fiber. A UPC end face is polished to a near-perpendicular, domed contact geometry; APC uses an angled polished interface, commonly around 8 degrees, to redirect reflected light away from the fiber core. <strong>Insertion loss</strong> quantifies lost transmitted power; <strong>return loss</strong> expresses reflected optical power relative to the launched power. They are distinct tests and limits. The <a href='https://thefoa.org/FiberFAQs.html'>Fiber Optic Association's connector guidance</a> discusses APC-specific reference-cable matching.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Commonly green housings signal APC and blue housings signal UPC for some single-mode connectors, but manufacturer labels and part numbers are authoritative. A green connector physically fitting a blue adapter does not establish end-face compatibility. Do not intentionally mate APC to UPC: their differently angled surfaces do not contact as designed. Use an approved inspection microscope rated for the connector type and work with the link confirmed dark or per authorized safe inspection procedures.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A <a href='https://www.youtube.com/watch?v=YYxWetOpDgg'>fiber inspection and loss-testing tutorial</a> demonstrates why a reliable reference depends on connector condition. Connector end-face geometry must also match the intended interface.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=YYxWetOpDgg","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=YYxWetOpDgg</div><figcaption class="wp-element-caption"><em>This fiber-optic testing reference demonstrates the importance of reliable test connections. Connector contamination and incompatible contact surfaces can affect measured insertion loss and reflectance. The field procedure must establish connector type and inspect both sides before mating. The example below is a documentation exercise rather than a powered optical test.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical exercise</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Create a desk-based compatibility checklist for three fictional inventory records: Port A is SC/APC, jumper B is SC/UPC, and jumper C is SC/APC. Identify which jumper matches Port A by polish type while noting that fiber type, keying and device specification must also match. This Python text example encodes the geometry check only.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>port = {'shell': 'SC', 'polish': 'APC'}
+for name, jumper in [('B', {'shell':'SC','polish':'UPC'}),
+                     ('C', {'shell':'SC','polish':'APC'})]:
+    geometry_match = port['shell'] == jumper['shell'] and port['polish'] == jumper['polish']
+    print(name, geometry_match)</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>The expected result is <code>B False</code> and <code>C True</code>. This is only a label comparison. It is not permission to connect C to a live optical network: wavelength, simplex/duplex arrangement, cleanliness, fiber grade and deployment specifications still require checking.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Never look into a fiber end or use an optical microscope on an unverified active fiber. Shut down or isolate optical sources according to the site's laser-safety plan and verify dark status with approved instrumentation. Inspect and clean end faces with approved tools; cap unused connectors. Do not mate APC and UPC surfaces just to test the fit.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If loss rises after reconnecting, check end-face contamination, damaged ferrules, incorrect polish or changed launch/reference conditions before blaming the fiber span. An adapter can preserve physical shape while changing the intended mated interface. Do not accept a link only because data traffic is temporarily present.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five questions and self-contained explanations</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What does APC stand for?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Angled physical contact. Its polished ferrule end face is angled to reduce the amount of reflected light returning to the fiber core.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What does UPC stand for?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Ultra physical contact. It refers to a polished near-perpendicular fiber ferrule contact geometry used in many optical connections.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. Why not mate APC and UPC?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Their physical contact geometries differ, so mating can create poor contact, high reflection or damaged fiber end faces.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Do green and blue alone prove the correct connector?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> No. Color is a useful convention but must be checked against the actual device, adapter and cable specifications.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why is a label-only exercise safer than a live test?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It teaches compatibility rules without energizing a link, exposing eyes to optical power or damaging installed interfaces.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and next steps</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>See the <a href='https://www.foa.org/tech/ref/testing/Instruments/refcables.html'>FOA reference-cable guide</a> and <a href='https://www.foa.org/FiberFAQs.html'>FOA connector FAQ</a>. Revisit <a href='https://bitcoinversus.tech/2026/12/18/osfotc-032-optical-loss-reference-check-drift/'>reference drift</a> before accepting measurement results.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Original AI-generated editorial cover, not a photo taken during this demonstration. Physical device and video-playback checks are separately documented.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
