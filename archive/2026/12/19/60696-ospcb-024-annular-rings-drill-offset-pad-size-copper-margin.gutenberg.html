@@ -1,0 +1,67 @@
+<!-- wp:paragraph --><p>A plated through-hole or via needs reliable copper around the drilled opening. Even when a CAD design centers the hole perfectly, manufacturing registration tolerances can shift the hole relative to its land. The remaining copper width is called the <strong>annular ring</strong>. This extends <a href='https://bitcoinversus.tech/2026/12/19/ospcb-023-stencil-area-ratio-solder-paste-release/'>OSPCB.023 on fabrication geometry</a> from solder paste to drilled copper features.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define pad, drilled hole, plated via, annular ring and misregistration.</li><li>Calculate nominal ring width for a round concentric pad and drill.</li><li>Estimate the narrowest ring after a stated radial offset.</li><li>Explain why finished-hole dimensions differ from drill sizes.</li><li>Identify why real boards require manufacturer capability and applicable IPC rules.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/15/ospcb-022-pcb-fiducials-optical-registration-assembly-alignment/'>OSPCB.022 on registration</a>, <a href='https://bitcoinversus.tech/2026/12/11/ospcb-020-signal-via-transitions-reference-plane-return-current-stitching/'>OSPCB.020 on vias</a>, and <a href='https://bitcoinversus.tech/2026/12/08/ospcb-016-thermal-reliefs-copper-spokes-solderability/'>OSPCB.016 on pad connections</a>. Use geometry, not fabrication tools.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Drill offset consumes the narrowest copper side</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>pad or land</strong> is a copper region surrounding a hole; a <strong>via</strong> connects copper layers through its barrel. For a perfectly centered round hole, nominal annular ring equals <code>(pad diameter − drill diameter) / 2</code>. <strong>Misregistration</strong> is positional offset between drilling and copper imagery. In the simplest 2D geometric model, the narrowest remaining ring decreases by the radial offset. <a href='https://summitinterconnect.com/blog/article/pcb-design-annular-ring/'>Summit Interconnect's manufacturing guidance</a> explains why registration and actual drill dimensions matter.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The <strong>finished hole</strong> may be smaller than the original drill because copper plating contributes material inside the barrel. A designer must therefore distinguish nominal finished size from fabrication drill diameter and allowances. Manufacturers and IPC product classes differ in acceptable annular ring requirements. <a href='https://www.eurocircuits.com/tips-tricks/understanding-annular-rings/'>Eurocircuits</a> discusses this distinction and why relying only on the finished hole may overstate the copper margin.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Sierra Circuits demonstrates the <a href='https://www.youtube.com/watch?v=dlpfudhztiE'>annular-ring geometry and drill-alignment concept</a> in a dedicated fabrication tutorial.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=dlpfudhztiE","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=dlpfudhztiE</div><figcaption class="wp-element-caption"><em>Sierra Circuits explains how a plated drilled hole is surrounded by an annular copper land. The nominal ring narrows when a hole is displaced from the copper pad's center. Real fabrication tolerances, layer registration and the pre-plating drill diameter affect the final margin. The training calculation is a geometric demonstration rather than a board-house acceptance certificate.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Assume a circular copper pad diameter of 0.80 mm, a <em>fabrication drill</em> diameter of 0.40 mm, and a center offset of 0.07 mm. These are synthetic values for a single layer, not a recommended design rule.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>pad_mm = 0.80
+drill_mm = 0.40
+offset_mm = 0.07
+nominal_mm = (pad_mm - drill_mm) / 2
+minimum_mm = nominal_mm - offset_mm
+print('nominal_mm=', round(nominal_mm, 2))
+print('min_ring_mm=', round(minimum_mm, 2))</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output is <code>nominal_mm= 0.2</code> and <code>min_ring_mm= 0.13</code>. This is the remaining geometric copper margin in the worst direction of that offset. It ignores additional independent manufacturing tolerances.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety, troubleshooting and interpretation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Do not submit a fabricated board or use a safety-critical design solely because this formula yields a positive margin. Follow approved IPC class requirements, hole plating specification, drill tolerance, laminate stack-up and the fabricator's capability tables. Actual registration needs measured production evidence.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If an annular ring appears smaller than expected, confirm whether the drawing references finished hole, raw drill or both. Check offset, pad dimensions and layer registration; inner layers can differ from outer layers. A positive calculated ring is not automatic pass status for copper breakout or reliability requirements.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five questions with explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is an annular ring?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It is the portion of a copper pad remaining around a drilled via or plated through-hole, supporting electrical and mechanical connection.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What is a nominal concentric ring?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> For centered round geometries, it is half the difference between the pad diameter and the hole's modeled diameter.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. How does 0.07 mm offset affect the example?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It reduces the narrowest ring from 0.20 mm to 0.13 mm under the simplified geometry.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Why distinguish drilled and finished hole diameters?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Plating can reduce the final opening size; using only the finished size may misrepresent copper left by the actual drilling operation.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Does a 0.13 mm modeled minimum prove fabrication compliance?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> No. Real drill and imaging tolerances, applicable acceptance class, plating and manufacturer rules must all be evaluated.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>See <a href='https://summitinterconnect.com/blog/article/drill-plated-hole-ipc-rule-land-sizes/'>Summit Interconnect on land sizing</a> and <a href='https://www.eurocircuits.com/tips-tricks/understanding-annular-rings/'>Eurocircuits on annular rings</a>, plus <a href='https://bitcoinversus.tech/2026/12/15/ospcb-022-pcb-fiducials-optical-registration-assembly-alignment/'>OSPCB.022</a> for registration.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured art: original AI-generated editorial illustration, not a photograph of a tested device. Source/video playback and cover-raster QA limitations are recorded separately.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
