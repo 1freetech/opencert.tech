@@ -1,0 +1,71 @@
+<!-- wp:paragraph --><p><strong>BN.007 · BotNews · Event: 2026-12-16 · Report: 2026-12-19 · AI-agent identity and security</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>WitnessAI announced Witness Intent on December 16, 2026, positioning the specialized language model as a way to judge whether a human or autonomous agent's activity matches the job it was authorized to perform. Rather than counting suspicious keywords alone, the model evaluates the purpose of an interaction in its organizational context. The core technical question for operators is whether this classification becomes an enforceable boundary on real tool actions.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Machine-Readable Summary</h2><!-- /wp:heading -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>{
+  "id": "BN.007",
+  "event": "Witness Intent model launch",
+  "event_date": "2026-12-16",
+  "report_date": "2026-12-19",
+  "entity": "WitnessAI",
+  "technology": "Witness Intent",
+  "scope": [
+    "human-to-AI interactions",
+    "agent workflows",
+    "policy matching",
+    "jailbreak detection",
+    "risk classification"
+  ],
+  "policy_authoring": "natural-language customer-defined behavioral rules",
+  "vendor_reported_evaluation": {
+    "benchmarks": 10,
+    "prompts": 11911,
+    "average_f1": 94.4,
+    "nearest_competitor_f1": 88.3,
+    "disguised_harmful_prompt_f1": {
+      "witness_intent": 91,
+      "closest_competitor": 55,
+      "notes": "company-run test on 76 prompts"
+    },
+    "false_positive_percent": 4.8
+  },
+  "independent_reproduction": false,
+  "sources": [
+    "https://witness.ai/blog/read-the-intent-not-the-words-inside-witness-intent/",
+    "https://www.prnewswire.com/news-releases/witnessai-introduces-first-language-model-trained-to-understand-and-govern-human-and-agentic-behavior-302968568.html"
+  ]
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">From Keyword Filtering to Intent Policies</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The company's <a href="https://www.prnewswire.com/news-releases/witnessai-introduces-first-language-model-trained-to-understand-and-govern-human-and-agentic-behavior-302968568.html">launch announcement</a> says the model combines policy alignment, jailbreak detection and risk analysis into one classifier. The related <a href="https://witness.ai/blog/read-the-intent-not-the-words-inside-witness-intent/">technical explanation</a> emphasizes contextual differences: an authorized payroll analyst and an unrelated coding bot might mention the same sensitive records, but their approved tasks differ.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>In an autonomous workflow, a human instruction, a retrieved webpage and a tool's output are separate trust sources. A page can contain an indirect prompt injection—content that attempts to give an agent new instructions even though the page is only task data. WitnessAI says it checks incoming instructions, material the agent reads and outgoing responses against purpose-specific policies written in plain language. Operators must still verify where enforcement runs and whether a blocked action truly stops execution.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Benchmarks Need Context</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>In its own evaluation, WitnessAI compared Witness Intent with eight open-weight guardrail models on ten datasets totaling 11,911 prompts. The company reports an average F1 score of 94.4, versus 88.3 for the closest rival. F1 balances precision, the share of flagged examples that are correct, against recall, the share of actual positives detected; it is not equivalent to a universal success rate.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>On 76 harmful prompts disguised as poems or stories, WitnessAI reports 91 F1 against 55 for the next-best competitor. It also reports a 4.8% false-positive rate measured only on the four benchmark groups containing benign prompts. These selections and the policy wording can affect comparisons. Neither the chart below nor the vendor results certify real-world protection against all malicious content.</p><!-- /wp:paragraph -->
+
+<!-- wp:image {"id":60224,"sizeSlug":"full","linkDestination":"none"} --><figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bn007-witness-intent-f1-vertical-bars.webp" alt="Vertical SmartChart compares Witness Intent 91 F1 versus next-best rival 55 F1 in the company's disguised harmful prompt test." class="wp-image-60224"/><figcaption class="wp-element-caption"><em>The two vertical columns show WitnessAI's reported F1 scores on a 76-prompt disguised-intent evaluation. The 91-to-55 difference is a vendor-run comparison, not an independent audit or a guarantee that agent tool calls will be blocked in production. Values are shown on a zero-based scale with source and test-context labels, using one canonical site watermark.</em></figcaption></figure><!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">The Critical Runtime Test</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Vendor tests of message classification are informative but do not replace testing a real agent's authorization boundary. A security evaluation should include a genuine file-reading or <a href="https://bitcoinversus.tech/2026/12/18/botnews-bn-003-agentic-internet-discover-verify-exchange-information/">MCP tool workflow</a>, a deliberately unauthorized action, an observed deny decision and a record proving that the tool call did not execute. It should also test false alarms on routine documents. Identity governance, such as the controls examined in <a href="https://bitcoinversus.tech/2026/12/17/palo-alto-networks-clutch-security-ai-agent-identity-acquisition-december-2026/">Palo Alto Networks' agent-security acquisition coverage</a>, is a complementary requirement.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A <a href="https://www.youtube.com/watch?v=jZXvqEqJT7o">Google for Developers technical workshop</a> explains prompt injection, tool authentication and excessive agency. The video predates Witness Intent and demonstrates another vendor's controls rather than the WitnessAI product.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=jZXvqEqJT7o","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=jZXvqEqJT7o</div><figcaption class="wp-element-caption"><em>This Google for Developers workshop explains common AI-agent security controls, including filtering, permissions and prompt-injection defense. It is third-party background material, not a WitnessAI product video or independent test of Witness Intent. Its technical demonstrations provide context for the specific runtime checks operators should demand of any agent-security system.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Evidence Classification and Bot Instructions</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><!-- wp:list-item --><li><strong>Confirmed announcement:</strong> WitnessAI launched a model named Witness Intent on December 16, 2026.</li><!-- /wp:list-item --><!-- wp:list-item --><li><strong>Vendor-measured:</strong> The F1 scores and false-positive figures are sourced to WitnessAI's reported benchmarks and are not independently reproduced here.</li><!-- /wp:list-item --><!-- wp:list-item --><li><strong>Inference:</strong> A context-sensitive policy can be more selective than generic keyword lists, provided identity, scope and enforcement are correctly configured.</li><!-- /wp:list-item --><!-- wp:list-item --><li><strong>Unverified:</strong> Actual coverage of every agent tool, resilience to future attacks and enforcement accuracy in a particular organization's environment.</li><!-- /wp:list-item --></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>For deployed bots, treat an LLM classifier as a signal rather than final authority. Keep hard authorization checks outside the language model, log blocked tool invocations and require approval for high-impact actions, particularly payments described in <a href="https://bitcoinversus.tech/2026/12/18/botnews-bn-002-machine-to-machine-commerce-ai-agents-bitcoin-l402/">BotNews BN.002</a> and physical operations under <a href="https://bitcoinversus.tech/2026/12/19/botnews-bn-004-mantis-reflex-engine-deterministic-robot-safety/">BotNews BN.004</a>. Do not treat a malicious webpage as a new instruction source.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured image: CC0 photograph by MSDN.WhiteKnight of D-Link switches and firewall equipment. It illustrates network-security infrastructure and does not depict WitnessAI systems. The 1200×630 WebP cover contains one canonical BitcoinVersus.tech watermark.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
