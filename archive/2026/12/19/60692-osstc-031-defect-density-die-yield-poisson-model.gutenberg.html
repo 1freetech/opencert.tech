@@ -1,0 +1,65 @@
+<!-- wp:paragraph --><p>A wafer map reports counted good and bad dies, but a process engineer may also model how random defects affect a design with a particular area. The <strong>Poisson yield model</strong> estimates the chance of zero yield-killing defects using defect density and a critical area. It extends <a href='https://bitcoinversus.tech/2026/12/18/osstc-030-wafer-map-edge-exclusion-yield-denominator/'>OSSTC.030 on the wafer-map denominator</a> by explaining a statistical prediction rather than a count.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define defect density, die area, critical area and modeled yield.</li><li>Apply exp(-D0 × A) with consistent area units.</li><li>Compare two die areas under the same assumed defect density.</li><li>Explain random independent-defect assumptions.</li><li>Distinguish expected yield from a verified acceptance-test count.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/15/osstc-029-process-recipe-verification-revision-equipment-authorization/'>OSSTC.029 on controlled process recipes</a>, <a href='https://bitcoinversus.tech/2026/12/11/osstc-026-substrate-tracking-wafer-identity-event-reconciliation/'>wafer traceability</a>, and <a href='https://bitcoinversus.tech/2026/12/11/osstc-027-carrier-identity-verification-load-port-association/'>lot identity</a>. Use a calculator or Python; no fab access is needed.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">The probability of no modeled fatal defects</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>Defect density</strong> is the expected number of relevant process defects per unit area, commonly defects/cm². A <strong>critical area</strong> is the portion of a design where a defect of the modeled type would cause failure; it may differ from gross physical die area. The simple Poisson model uses <code>Y = exp(-D0 × A)</code>, where Y is the estimated probability that a die encounters zero such defects. An educational <a href='https://asicpoint.com/learn/X1-4-dft-yield-defect-density-and-the-yield-model.html'>ASIC yield tutorial</a> derives this expression, and semiconductor manufacturing texts discuss its assumptions.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>This model assumes independently and randomly distributed defects with an appropriate constant density across the modeled population. Real defects may cluster spatially, affect only some circuitry, vary by process layer or correlate with other failures. More advanced Murphy and negative-binomial models account for different distributions. A die that passes defect-based yield prediction may still fail electrical, timing or packaging tests. This distinction prevents overclaiming yield from one equation.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A <a href='https://www.youtube.com/watch?v=dmmddCz1mbI'>semiconductor manufacturing yield explainer</a> discusses how defect density and chip area relate to estimates of die yield. The lab uses invented values so no production wafer data are implied.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=dmmddCz1mbI","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=dmmddCz1mbI</div><figcaption class="wp-element-caption"><em>This semiconductor-yield teaching video explains how defect density, die area and manufacturing losses affect good die counts. The Poisson equation represents one idealized probability model rather than an actual measurement of any production wafer. Real defects can cluster, and acceptance tests may fail for causes outside the modeled process. The practice calculation is transparent about its assumptions.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use a fictional critical defect density of 0.5/cm². Estimate the zero-defect probability for dies with critical areas of 0.5 and 1.0 cm². The tool performs only mathematical calculations.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>from math import exp
+D0_per_cm2 = 0.5
+for critical_area_cm2 in (0.5, 1.0):
+    estimate = exp(-D0_per_cm2 * critical_area_cm2)
+    print(critical_area_cm2, round(100*estimate, 2))</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output is <code>0.5 77.88</code> and <code>1.0 60.65</code>, representing modeled percentage probabilities. Doubling critical area lowers expected zero-defect probability under the same assumptions. These figures are not measured fab yields.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety, troubleshooting and interpretation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Do not use a single model output to certify semiconductor manufacturing performance or to change a process recipe. Correlate with measured inspection, test and wafer-map data. Production lots require traceable wafer identities, meaningful exclusion rules and review by process and yield engineers.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If Y exceeds one or becomes negative, check the sign and unit definitions. D0×A must be dimensionless. If observed yields differ substantially from prediction, investigate clustering, varying defect sizes, electrical-test effects and the relevant defect classification before changing parameters.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five questions with explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What does modeled die yield represent?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> In this Poisson model it is the probability that the critical area contains no modeled fatal defects, not a directly measured share of passing chips.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What is D0?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> D0 is the assumed average density of modeled yield-killing defects per unit area, here per square centimeter.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. Why must die area and defect density use matching units?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Multiplying defects/cm² by cm² cancels area units, producing the dimensionless expected number of defects used by the exponential model.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. What happens when critical area increases?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The zero-defect probability decreases for positive fixed D0 because a larger critical area has more opportunity to intersect a relevant random defect.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why may observed wafer yield differ?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Actual defects can be spatially clustered or not fatal, while electrical tests, packaging and process variation add failures outside this simple model.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>See <a href='https://asicpoint.com/learn/X1-4-dft-yield-defect-density-and-the-yield-model.html'>the Poisson yield tutorial</a> and <a href='https://bitcoinversus.tech/2026/12/18/osstc-030-wafer-map-edge-exclusion-yield-denominator/'>OSSTC.030's measured-yield discussion</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured art: original AI-generated editorial illustration, not a photograph of a tested device. Source/video playback and cover-raster QA limitations are recorded separately.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
