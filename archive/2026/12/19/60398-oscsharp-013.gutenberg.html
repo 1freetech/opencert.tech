@@ -1,0 +1,61 @@
+<!-- wp:paragraph --><p>A network-monitoring tool should be able to wait for a response without freezing its entire user interface. In C#, <code>async</code> and <code>await</code> express this waiting in a readable sequence. They do not guarantee that work runs on another CPU thread, and they do not make every operation parallel. This lesson builds on <a href='https://bitcoinversus.tech/2026/12/13/osc-012-c-dictionary-trygetvalue-safe-key-lookup-and-missing-values/'>OSC#.012 on safe lookups</a> and provides the language foundation used by <a href='https://bitcoinversus.tech/2026/12/19/osdotnet-013-bounded-channels-backpressure-completion-draining/'>OSDotNet.013 on bounded channels</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define asynchronous work, Task, async, await, suspension, result and exception.</li><li>Explain why waiting asynchronously differs from starting an additional CPU thread.</li><li>Write and trace a complete C# console program with an asynchronous entry point.</li><li>Handle failures with try/catch and keep methods awaitable.</li><li>Identify the limits of testing a sample with a fixed delay and no network traffic.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Prerequisites: C# methods, return types and string interpolation from <a href='https://bitcoinversus.tech/2026/11/19/oscsharp-006-csharp-methods-parameters-return-values-overloading/'>OSC#.006</a>, plus basic exception handling. Install a supported .NET SDK and use <a href='https://bitcoinversus.tech/2026/10/09/oscsharp-001-dotnet-sdk-compiler-install-verify-create-build-run-csharp-toolchain/'>OSC#.001's toolchain setup</a> before attempting the lab.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">The Task model</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>An <strong>asynchronous operation</strong> can make progress without holding the calling thread idle while it waits. A <strong>Task</strong> is a .NET object representing work that may still be running, may have completed, or may have failed. <code>Task&lt;int&gt;</code> represents an operation expected to produce an integer. <strong>async</strong> marks a method that may use <code>await</code>, while <strong>await</strong> suspends that method's continuation until its task completes. Suspension is not the same thing as blocking the current thread. Microsoft's <a href='https://learn.microsoft.com/en-us/dotnet/csharp/async'>C# asynchronous programming guide</a> explains the difference.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The <a href='https://www.youtube.com/watch?v=R-z2Hv-7nxk'>Deep .NET discussion of async/await</a> by Microsoft engineers traces the implementation from tasks to the scheduling machinery. The example below uses the public language surface, not a custom scheduler.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=R-z2Hv-7nxk","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=R-z2Hv-7nxk</div><figcaption class="wp-element-caption"><em>Stephen Toub and Scott Hanselman examine the mechanics behind Task and async/await. Their implementation deep dive explains why asynchronous control flow is more than a synonym for running a new thread. This is additional instruction; the source code below is a separate introductory lab.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Write and trace a deterministic console sample</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Create a new console project, replace its <code>Program.cs</code> with the following example and run <code>dotnet run</code>. <code>Task.Delay</code> schedules a short asynchronous wait without representing a real network request. The sample uses an <code>async Task Main</code> entry point so the process can await the work before exiting.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>using System;
+using System.Threading.Tasks;
+
+class Program
+{
+    static async Task&lt;int&gt; ReadCountAsync()
+    {
+        await Task.Delay(25);
+        return 3;
+    }
+
+    static async Task Main()
+    {
+        Console.WriteLine("Starting");
+        int count = await ReadCountAsync();
+        Console.WriteLine($"Completed: {count}");
+    }
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected standard output, assuming a supported SDK and normal console execution: <code>Starting</code> followed by <code>Completed: 3</code> on the next line. The short delay's exact wall-clock duration is not a meaningful benchmark. The code is <strong>not claimed to have been compiled or executed</strong> in this authoring session.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The call returns a task. Reaching <code>await</code> waits for its result while the runtime manages the continuation. When work fails, awaiting a faulted task rethrows the exception into the caller's flow; Microsoft's <a href='https://learn.microsoft.com/en-us/dotnet/standard/asynchronous-programming-patterns/task-exception-handling'>task exception guidance</a> details how those failures are observed. Check a fault in <code>try/catch</code>; do not swallow an exception simply because it arose asynchronously.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Failure handling, cancellation and operational boundaries</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>cancellation token</strong> is a signal used by cooperating operations to stop. It does not forcibly kill every running operation. Later lessons can add <code>CancellationToken</code> support to calls that accept it; <a href='https://bitcoinversus.tech/2026/12/11/osdotnet-010-linked-cancellation-tokens-caller-deadlines/'>OSDotNet.010</a> shows how multiple cancellation sources can be linked. Avoid <code>.Result</code> and <code>.Wait()</code> when an asynchronous path can be awaited; these synchronously block and can create deadlocks in some contexts.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Do not use <code>async void</code> for ordinary methods that a caller needs to await. For an awaitable method that returns no result, prefer <code>Task</code>; for one that returns a value, use <code>Task&lt;T&gt;</code>. When debugging, inspect whether the returned task was awaited, whether an exception was observed and whether cancellation was expected. Read <a href='https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/await'>Microsoft's await reference</a> rather than inferring runtime behavior from printed timestamps.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and explained answers</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>1. Does async automatically create another thread?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> No. Asynchronous code describes suspension and resumption around incomplete operations. A Task may represent I/O waiting without dedicating a separate thread to that wait; CPU-bound parallelism is a distinct concern.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>2. What does Task&lt;int&gt; represent?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> It is an awaitable operation that will produce an integer result or report failure or cancellation. The type argument int describes the eventual result, not the time taken.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>3. Why does the sample print Starting first?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> The program calls Console.WriteLine before awaiting ReadCountAsync. The awaited method completes before execution resumes at the Completed output, so the ordering is deterministic.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>4. What is wrong with treating a Task.Delay sample as a network performance test?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> Task.Delay is a scheduled wait, not a measurement of network, DNS, server or transport performance. The output demonstrates control flow only.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>5. How should an asynchronous exception be handled?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> Await the task and surround the awaited operation with try/catch when recovery is appropriate. Await rethrows failures into normal C# exception handling, so ignoring the task can hide an important error.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use the <a href='https://learn.microsoft.com/en-us/dotnet/csharp/async'>Microsoft asynchronous programming guide</a> and <a href='https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/await'>await operator reference</a>. Then continue to <a href='https://bitcoinversus.tech/2026/12/14/osdotnet-012-task-waitasync-timeouts-without-canceling-underlying-work/'>OSDotNet.012</a> to understand timeouts without confusing them with cancellation of underlying work.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured illustration: AI-generated editorial programming environment; it is not a screenshot of this sample. Expected output is derived from the example's control flow; native C# compilation was not performed in this draft.</em></p><!-- /wp:paragraph -->
+<!-- wp:block {"ref":33935} /-->
