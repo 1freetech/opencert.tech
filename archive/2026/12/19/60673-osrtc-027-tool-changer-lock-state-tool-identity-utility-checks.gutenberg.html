@@ -1,0 +1,70 @@
+<!-- wp:paragraph --><p>An industrial robot can approach a tool station correctly yet still fail to attach the intended end effector. A reliable tool-change sequence distinguishes mechanical coupling, tool identity and the readiness of electrical or pneumatic connections. This is not an instruction to bypass a robot's interlocks: it is a lesson in checking records before restarting a cell. The previous <a href='https://bitcoinversus.tech/2026/12/18/osrtc-026-vacuum-gripper-pressure-log-pull-down-hold/'>OSRTC.026</a> examined vacuum-gripper pressure behavior after attachment.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define end effector, robot-side master, tool plate, lock confirmation and utility pass-through.</li><li>Distinguish physical coupling from the controller's recorded sensor state.</li><li>Explain why tool identity must match the requested production operation.</li><li>Audit a synthetic set of commissioning records without moving a robot.</li><li>Recognize when recorded confirmation is insufficient for authorization.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/15/osrtc-025-robot-holding-brake-verification-drift-records-safe-escalation/'>holding brake verification</a>, <a href='https://bitcoinversus.tech/2026/12/12/osrtc-024-robot-protective-stops-timestamped-event-records/'>protective stops</a>, and <a href='https://bitcoinversus.tech/2026/12/11/osrtc-023-workpiece-frames-orientation-origin-coordinate-verification/'>workpiece frames</a>. All lab inputs here are fictional software records.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Three independent confirmations before release</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>robot tool changer</strong> is a coupler that allows a robot to switch attachments. Its <strong>master side</strong> is typically mounted on the robot, while the <strong>tool side</strong> is mounted on the end effector. <strong>Lock confirmation</strong> is evidence that a locking mechanism reached an expected state, often from dedicated switches or sensors. <a href='https://ati-ia.com/Products/toolchanger/robot_tool_changer.aspx'>ATI Industrial Automation</a> describes tool changers carrying electrical, pneumatic and other utilities in addition to the mechanical coupling.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A tool ID readout is a separate piece of evidence: it indicates which attachment the control system believes is present. Utility readiness concerns services such as air or communication. None of these fields alone proves a safe connection. An implementation may require redundant sensing, pressure confirmation, deliberate release conditions and an OEM-specific stop or recover sequence. The <a href='https://www.asutec.de/en/tool-changer/'>Asutec manufacturer description</a> discusses fail-safe locking concepts, but details are product-specific.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>ATI's official <a href='https://www.youtube.com/watch?v=nasOlxpzrkE'>robotic tool-changer teaching-aid demonstration</a> shows how its alignment training aids are used. The software exercise below evaluates report logic rather than operating hardware.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=nasOlxpzrkE","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=nasOlxpzrkE</div><figcaption class="wp-element-caption"><em>ATI Industrial Automation demonstrates teaching aids designed for robotic tool changers. Its demonstration illustrates interface alignment rather than a universal permission to operate any robot. A complete tool change also needs verified mechanical locking, correct tool identity and required utilities. This educational example operates only on synthetic status records.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical exercise</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use a safe offline Python example. The controller requests tool ID <code>gripper-02</code>, but one fictional record reports a different attachment. Reject the transaction even if a lock sensor is marked true.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>requested = 'gripper-02'
+records = [
+    {'tool':'gripper-02', 'locked':True, 'air_ok':True},
+    {'tool':'welder-01', 'locked':True, 'air_ok':True},
+    {'tool':'gripper-02', 'locked':False, 'air_ok':True},
+]
+for record in records:
+    matched = record['tool'] == requested
+    ready = matched and record['locked'] and record['air_ok']
+    print(record['tool'], ready)</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected results: <code>gripper-02 True</code>, <code>welder-01 False</code>, and <code>gripper-02 False</code>. The first row is only logically complete within the toy dataset; it is not proof a real robot is safe to resume.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety, limitations and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Never operate, jog, teach or reset a robot based on this exercise. Follow authorized lockout, guarded access and the robot/OEM safety procedures. Stored sensor values may be stale, a utility can be disconnected, and attachment payload limits still apply. Escalate inconsistent records rather than manually spoofing a lock signal.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If a tool appears mechanically coupled but the ID is wrong, verify the approved tool records and connector system before further motion. If an ID matches but the lock indication is missing, do not reinterpret utility pressure as proof of a mechanical latch. Check synchronized timestamps, tool-change state transitions and documented fault codes.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five questions with complete explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is an end effector?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> An end effector is the attachment at the robot arm's working end, such as a gripper or welding tool. It performs the task on the workpiece.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. Why is lock confirmation separate from tool identity?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> A locked connection might hold the wrong attachment. The lock signal speaks to coupling state; the identity check confirms the requested tool.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. What do utility checks indicate?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> They assess services routed through the connection, such as pneumatic supply or electrical communication. They do not by themselves certify the latch.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Why does the second record fail?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Its ID is welder-01 rather than the requested gripper-02, even though the other fictional states are true.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Does all-true in the lab authorize machine operation?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> No. Real systems need validated sensors, safeguards, payload configuration and OEM approval. The lab only evaluates a simplified logical checklist.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and curriculum continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>See <a href='https://ati.novanta.com/products/tool-changers/'>ATI's tool-changer product description</a> and <a href='https://bitcoinversus.tech/2026/12/18/osrtc-026-vacuum-gripper-pressure-log-pull-down-hold/'>OSRTC.026</a> on the attached tool's subsequent vacuum behavior.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured image is original AI-generated editorial artwork, not a documentary photograph. Live device validation, video playback and image-pixel quality require independent checks.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
