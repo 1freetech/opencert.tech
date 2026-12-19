@@ -1,0 +1,65 @@
+<!-- wp:paragraph --><p>An industrial robot can reach a target position yet still excite vibration during starts and stops. Motion planning considers more than final position: a command may jump abruptly in acceleration even when speed is bounded. The rate at which acceleration changes is called <strong>jerk</strong>. S-curve motion profiles can limit jerk and reduce abrupt changes in drive demand. The topic follows <a href='https://bitcoinversus.tech/2026/12/18/osrec-026-robot-settling-time-persistent-tolerance/'>OSREC.026 on settling time</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define position, velocity, acceleration and jerk.</li><li>Compare instantaneous acceleration changes with finite changes.</li><li>Compute discrete jerk from time-stepped acceleration samples.</li><li>Explain why real motion profiles also require speed and torque checks.</li><li>Identify safety and performance claims that cannot be inferred from a simple example.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/15/osrec-025-robot-hand-eye-calibration-ax-xb-held-out-pose-validation/'>OSREC.025 on calibration</a>, <a href='https://bitcoinversus.tech/2026/12/13/osrec-024-robot-estimator-consistency-nees-ground-truth/'>OSREC.024 on consistency</a>, and <a href='https://bitcoinversus.tech/2026/12/12/osrec-023-sensor-innovation-gating-normalized-residuals/'>OSREC.023 on sensor residuals</a>. This is a software exercise, not a robot-controller upload.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Acceleration alone does not describe motion smoothness</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>Position</strong> describes where the robot is; <strong>velocity</strong> is the rate position changes; <strong>acceleration</strong> is the rate velocity changes. <strong>Jerk</strong> is the rate acceleration changes, often expressed in meters per second cubed for translational motion. In a trapezoidal velocity profile, abrupt transitions between constant-acceleration segments correspond to idealized jumps in acceleration. A <strong>jerk-limited S-curve</strong> replaces such transitions with finite-rate changes in acceleration.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The <a href='https://modernrobotics.northwestern.edu/nu-gm-book-resource/9-1-and-9-2-point-to-point-trajectories-part-2-of-2/'>Modern Robotics teaching reference from Northwestern University</a> compares polynomial and S-curve time scaling. Actual improvements depend on path constraints, actuator torque, vibration modes and cycle time; S-curves are not automatically faster. A controller's acceleration and jerk caps must be checked against the complete payload and mechanism.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The <a href='https://www.youtube.com/watch?v=6YFSRlJXXkg'>robot-motion control lesson</a> introduces how motion profiles affect practical settling and control. The local experiment isolates jerk without commanding a motor.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=6YFSRlJXXkg","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=6YFSRlJXXkg</div><figcaption class="wp-element-caption"><em>The motion-control lesson explains how controlled trajectories interact with a robot's observed motion. Jerk describes the change of acceleration and becomes relevant at starts, stops and segment transitions. S-curve timing can make such transitions smoother but still requires mechanical validation. This practice exercise measures discrete changes only, not real robot accuracy or safety.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical exercise</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use a one-second sample period to compute the change in acceleration between consecutive invented samples. The code does not implement a complete trajectory generator; it demonstrates the unit conversion that a diagnostic tool would use.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>acceleration_m_s2 = [0.0, 0.4, 0.8, 0.8, 0.4, 0.0]
+dt_s = 1.0
+jerks = [(b - a) / dt_s for a, b in zip(acceleration_m_s2, acceleration_m_s2[1:])]
+print('jerk_samples=', [round(j, 1) for j in jerks])
+print('peak_abs_jerk=', max(abs(j) for j in jerks))</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output is <code>jerk_samples= [0.4, 0.4, 0.0, -0.4, -0.4]</code> and <code>peak_abs_jerk= 0.4</code>. Values use m/s³, assuming acceleration is in m/s² and sample interval one second. The values are fictional and not a robot acceptance test.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Never deploy an educational trajectory directly to an industrial robot, collaborative robot or CNC axis. OEM speed, position, payload and functional-safety constraints still apply, and acceleration commands can create hazardous motion. Use offline simulation and authorized engineering review for actual tuning.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If jerk is reported in m/s², the time interval was omitted. If a profile seems smoother but takes longer, check the imposed velocity, acceleration and jerk bounds together. Recorded trajectories should be time aligned; missing samples can distort finite differences. A small numerical jerk estimate is not proof of safe stopping or collision avoidance.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five questions and self-contained explanations</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What does jerk measure?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Jerk measures how quickly acceleration changes per unit time. Translational jerk uses units of m/s³.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. Why can an abrupt acceleration command excite vibration?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> An abrupt change creates a sudden change in demanded force or torque, potentially exciting flexible mechanical modes.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. How is a discrete jerk sample calculated?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Subtract consecutive acceleration values and divide by elapsed time: (a_next − a_current)/delta_t.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. What is the highest absolute jerk in this example?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It is 0.4 m/s³ because the largest adjacent acceleration change is 0.4 m/s² over one second.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Does an S-curve guarantee safer or faster motion?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> No. It can limit abrupt transitions but must still satisfy limits for speed, force, payload, obstacles and safety-rated functions.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and next steps</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Northwestern's <a href='https://modernrobotics.northwestern.edu/nu-gm-book-resource/9-1-and-9-2-point-to-point-trajectories-part-2-of-2/'>Modern Robotics trajectory lesson</a> reviews jerk-limited time scaling. Compare <a href='https://bitcoinversus.tech/2026/12/18/osrec-026-robot-settling-time-persistent-tolerance/'>OSREC.026</a> for the separate question of settling time.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Original AI-generated editorial cover, not a photo taken during this demonstration. Physical device and video-playback checks are separately documented.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
