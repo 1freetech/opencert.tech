@@ -1,0 +1,62 @@
+<!-- wp:paragraph --><p>An equipment inventory form can catch an incomplete asset code before a user submits it. HTML provides built-in constraints such as <code>required</code> and <code>pattern</code> that work with browser validation without an external JavaScript library. A browser's answer is a usability check, not a security boundary. This lesson continues <a href='https://bitcoinversus.tech/2026/12/18/oshtml-015-select-optgroup-multiple-formdata-getall/'>OSHTML.015 on select controls</a> and <a href='https://bitcoinversus.tech/2026/12/17/oshtml-014-fieldset-disabled-legend-form-data/'>OSHTML.014 on form groups</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define constraint validation, required, pattern, validity and ValidityState.</li><li>Explain why the pattern checks the whole value and required checks for missing input.</li><li>Build a labeled asset-code input and inspect its validity programmatically.</li><li>Distinguish checkValidity from reportValidity and native form submission.</li><li>Explain why server-side validation is still mandatory.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Prerequisites: <a href='https://bitcoinversus.tech/2026/11/01/oshtml-004-html-forms-labels-inputs-fieldsets-submission-validation/'>OSHTML.004 on form structure</a>, <a href='https://bitcoinversus.tech/2026/12/13/oshtml-013-html-output-semantic-calculation-results-and-form-associations/'>OSHTML.013 on result semantics</a>, and basic JavaScript variables. Use a recent browser with developer tools.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Native browser constraints and their states</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>constraint</strong> is a declared rule a submitted value should satisfy. <code>required</code> says a supported form control must have a value. <code>pattern</code> provides a regular-expression format rule for supported text-like inputs. A <strong>regular expression</strong> is a pattern language for matching strings. The <code>ValidityState</code> object exposes flags such as <code>valueMissing</code> and <code>patternMismatch</code>. The <a href='https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation'>MDN constraint-validation guide</a> explains when these flags are set.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A <strong>Boolean</strong> result is either true or false. Calling <code>checkValidity()</code> returns whether an input passes its constraints; <code>reportValidity()</code> may additionally display the browser's validation feedback. An empty optional input generally does not fail a pattern by itself, so combine <code>required</code> with <code>pattern</code> when the field cannot be blank. The <a href='https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/pattern'>pattern attribute reference</a> describes full-value matching and compatibility.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The <a href='https://www.youtube.com/watch?v=ha7dfDx1ILg'>HTML5 form validation tutorial</a> demonstrates required inputs, patterns and the browser's constraint-validation API. The short lab below focuses on two diagnostic states rather than styling.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=ha7dfDx1ILg","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=ha7dfDx1ILg</div><figcaption class="wp-element-caption"><em>The HTML5 form-validation tutorial demonstrates the browser's built-in field constraints. It distinguishes user-facing error messages from the validity state available to code. A native pattern can check the shape of an asset code but cannot prove the asset exists. Server-side validation remains necessary even when the browser accepts a value.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save this complete file and open it in a browser. The script tests a valid value, then a malformed value, then an empty value. Its result appears below the input without contacting any server.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;&lt;meta charset="utf-8"&gt;
+&lt;title&gt;Asset code validation&lt;/title&gt;
+&lt;form&gt;&lt;label for="asset"&gt;Asset code&lt;/label&gt;
+&lt;input id="asset" name="asset" required pattern="[A-Z]{2}[0-9]{2}" title="Two uppercase letters and two digits"&gt;
+&lt;button&gt;Submit&lt;/button&gt;&lt;/form&gt;
+&lt;p id="result" aria-live="polite"&gt;&lt;/p&gt;
+&lt;script&gt;
+const field = document.getElementById('asset');
+field.value = 'AB12';
+const valid = field.checkValidity();
+field.value = 'A12';
+const patternMismatch = field.validity.patternMismatch;
+field.value = '';
+const valueMissing = field.validity.valueMissing;
+document.getElementById('result').textContent =
+  `valid=${valid}; patternMismatch=${patternMismatch}; valueMissing=${valueMissing}`;
+&lt;/script&gt;&lt;/html&gt;</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected page text: <code>valid=true; patternMismatch=true; valueMissing=true</code>. The first value meets the two-uppercase-letter/two-digit pattern. The second lacks a letter. The final empty string triggers the required constraint. These checks are local browser behavior; no actual inventory record is created.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Never trust a browser-only constraint for asset inventory, access control, payments or user identity. Malicious or automated clients can bypass the form and submit arbitrary requests directly to a server. Independently validate types, lengths, permissions and expected formats on the receiving system. Also provide a descriptive label and readable error instructions so the input is accessible.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If the input seems valid while empty, confirm that <code>required</code> is present. If a malformed code passes, inspect the pattern spelling and the input's type. Remember that code can set a field value; an application still needs to decide when to show messages. Avoid suppressing visible help with a custom script that only announces errors by color.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises and fully explained answers</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>1. What does required mean?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> It is a Boolean HTML attribute that asks the browser to reject a missing value for a supported form control.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>2. What is patternMismatch?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> It is a ValidityState flag set when a nonempty value fails the input's regular-expression pattern constraint.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>3. Why does AB12 pass?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> The pattern calls for exactly two uppercase letters followed by two digits; AB12 satisfies all four character positions.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>4. What is checkValidity compared with reportValidity?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> checkValidity returns a Boolean result and fires invalid events on invalid controls; reportValidity also requests the browser's interactive validation feedback.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>5. Why must the server validate the asset code too?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> The client can be bypassed or modified. The server is the authoritative boundary for accepting and storing an inventory record.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>See <a href='https://developer.mozilla.org/en-US/docs/Web/API/ValidityState'>MDN's ValidityState reference</a> and <a href='https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/required'>required attribute guide</a>. Continue with <a href='https://bitcoinversus.tech/2026/12/08/oshtml-010-details-summary-native-disclosure-exclusive-groups/'>OSHTML.010 on native disclosure controls</a> for accessible feedback patterns.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured image: AI-generated editorial illustration, not a photograph of the example's actual execution. The example is a stand-alone HTML file with no live backend; browser execution is checked separately.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
