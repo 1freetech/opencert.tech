@@ -1,0 +1,54 @@
+<!-- wp:paragraph --><p>A Bash script that prints a multiline status report can accidentally expand dollar signs and run command substitutions that were intended to be literal. A <strong>here-document</strong>, or heredoc, supplies several lines to a command through standard input. The delimiter controls where the input ends; quoting it controls whether shell expansions occur. Building on <a href='https://bitcoinversus.tech/2026/12/18/osbash-019-bash-redirection-stdout-stderr-descriptor-order/'>OSBash.019 on redirection order</a>, this lesson traces the two modes without touching production files.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Explain standard input, delimiter, quoted delimiter and shell expansion.</li><li>Use an unquoted heredoc to insert a variable while keeping escaped dollar signs literal.</li><li>Use a quoted heredoc when text must pass through unchanged.</li><li>Identify why the closing marker must appear exactly on its own line.</li><li>Run the example, check the output and diagnose a missing terminator safely.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Prerequisites: shell variables and quotation from <a href='https://bitcoinversus.tech/2026/10/15/osbash-003-variables-expansion-assignment-parameter-expansion-quoting-environment-command-substitution/'>OSBash.003</a>, ordinary pipelines from <a href='https://bitcoinversus.tech/2026/11/29/osbash-008-bash-pipelines-pipefail-pipestatus-reliable-error-handling/'>OSBash.008</a>, and familiarity with <a href='https://bitcoinversus.tech/2026/12/12/osbash-017-default-expansion-unset-empty-variables/'>parameter expansion</a>. You need Bash 4 or newer and a text editor.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">The delimiter also selects expansion behavior</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The token after <code>&lt;&lt;</code> is a <strong>delimiter</strong>, a word the shell searches for at the end of the input. With <code>&lt;&lt;EOF</code>, Bash expands parameters such as <code>$name</code>, arithmetic expressions and command substitutions within the body. With <code>&lt;&lt;'EOF'</code>, quotation of any part of the delimiter suppresses those expansions. The quote characters are removed from the actual delimiter, so the closing line remains <code>EOF</code>. See the <a href='https://www.gnu.org/software/bash/manual/html_node/Here-Documents.html'>GNU Bash manual on here-documents</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A <strong>parameter expansion</strong> replaces a variable reference with its value; <strong>command substitution</strong> evaluates a command and substitutes its output. Neither is appropriate when the block contains a sample configuration with literal dollar signs. Quoting the delimiter prevents unexpected expansion while preparing literal code or examples. Do not assume a heredoc sanitizes the content for whichever program receives it: the receiving program may have its own parser.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Nick Janetakis demonstrates the same shell feature in a <a href='https://www.youtube.com/watch?v=UAD1v3t7eqo'>practical heredoc tutorial</a>, including output, variable expansion, piping and redirection. The instruction below isolates the delimiter behavior into a reproducible lab.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=UAD1v3t7eqo","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=UAD1v3t7eqo</div><figcaption class="wp-element-caption"><em>Nick Janetakis walks through here-documents as multiline input and shows how quoted delimiters change expansion behavior. The video also discusses using heredocs in pipelines and file creation. The local exercise does not use network commands. It shows the essential distinction with only two commands.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical laboratory</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Paste the following into a new training file and run it with <code>bash lesson.sh</code>. The first body expands the rack variable, but escaping the dollar sign keeps <code>$HOME</code> literal. The second body quotes the delimiter so both references remain literal.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>#!/usr/bin/env bash
+name='rack-07'
+cat &lt;&lt;EOF
+Rack: $name
+Literal dollar: \$HOME
+EOF
+cat &lt;&lt;'TEXT'
+Rack: $name
+Literal dollar: $HOME
+TEXT</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output is four lines: <code>Rack: rack-07</code>; <code>Literal dollar: $HOME</code>; <code>Rack: $name</code>; and <code>Literal dollar: $HOME</code>. The two commands print their input; they do not create files or contact a server. Run <code>bash -n lesson.sh</code> first if checking shell syntax. A missing closing delimiter produces a shell warning and can cause later lines to become unintended input.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety, troubleshooting and interpretation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Do not paste secrets into a terminal transcript or publish them in a heredoc. A heredoc used with <code>sudo</code>, database clients or deployment commands can send powerful instructions into another program even when the delimiter is quoted. Review the destination command before execution. For any output-file exercise, prefer a disposable directory and avoid <code>&gt;</code> on an important existing file.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If output unexpectedly includes a literal variable name, check whether the delimiter is quoted. If a variable expands when it should not, quote the opening delimiter and check that the same bare delimiter closes the block. Leading spaces before the terminator are significant with <code>&lt;&lt;</code>; the related <code>&lt;&lt;-</code> form strips leading <em>tabs</em>, not arbitrary spaces.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises with explained answers</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>1. What is standard input?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> Standard input is the stream from which a command reads incoming data. A heredoc redirects this stream to the multiline body written in the script.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>2. What does quoting the delimiter change?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> A quoted delimiter suppresses shell expansions in the body. It does not require quotation marks around the closing marker; Bash removes the opening delimiter's quote characters.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>3. Why does the first block print rack-07?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> The first delimiter is unquoted, allowing parameter expansion to replace $name with the assigned value rack-07 before cat receives the text.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>4. Why does the first block not reveal the HOME path?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> The backslash escapes the dollar sign in the unquoted heredoc, so the literal characters $HOME are passed rather than the environment variable's value.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>5. Why is a quoted heredoc not a substitute for authorization checks?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> Quoting protects the text from Bash expansion, not from interpretation by the target program. A privileged receiving command can still act on that literal input.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The <a href='https://www.gnu.org/software/bash/manual/html_node/Redirections.html'>GNU Bash redirections reference</a> describes the complete syntax. Compare the safe handling of filenames from <a href='https://bitcoinversus.tech/2026/12/07/osbash-011-null-delimited-filenames-safe-file-traversal/'>OSBash.011</a> and cleanup strategies in <a href='https://bitcoinversus.tech/2026/12/05/osbash-010-bash-traps-exit-cleanup-signals-safe-temporary-files/'>OSBash.010</a> when progressing to scripts that create files.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured illustration: original AI-generated editorial artwork, not documentary photography. The Bash example is intended for a local shell; independent code execution is checked separately from WordPress publication.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
