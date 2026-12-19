@@ -1,0 +1,54 @@
+<!-- wp:paragraph --><p>A web application can attach internal metadata to a component without adding another public property to the component object. JavaScript's <code>WeakMap</code> stores values under object-like keys and does not keep those keys alive solely because they exist in the collection. That distinction matters for caches and object lifetime. This lesson follows <a href='https://bitcoinversus.tech/2026/12/18/osjavascript-018-javascript-map-object-identity-missing-keys/'>OSJavaScript.018 on Map identity</a> and <a href='https://bitcoinversus.tech/2026/11/29/osjavascript-007-javascript-objects-properties-references-shallow-copies/'>OSJavaScript.007 on object references</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define weak reference, garbage collection, key identity and non-enumerability.</li><li>Use WeakMap.set, WeakMap.get and WeakMap.has with an object key.</li><li>Show why equal-looking object literals do not identify the same key.</li><li>Explain why WeakMap does not expose keys or size.</li><li>Identify what a deterministic test cannot prove about garbage collection timing.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Prerequisites: objects, constructors and callbacks, plus <a href='https://bitcoinversus.tech/2026/12/11/osjavascript-013-object-hasown-own-properties-inherited-keys/'>OSJavaScript.013 on own properties</a> and <a href='https://bitcoinversus.tech/2026/12/10/osjavascript-012-structured-clone-cycles-buffer-transfer/'>OSJavaScript.012 on copying</a>. Run with a modern Node.js release or browser developer console.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Weak keys are about reachability, not public iteration</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>weak reference</strong> does not prevent its target from being reclaimed by the garbage collector. <strong>Garbage collection</strong> is automatic memory recovery for objects no longer reachable by strong references. A WeakMap's keys may be objects or non-registered symbols, and the map does not keep a key alive on its own. In contrast, an ordinary Map can hold onto its keys strongly. The <a href='https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap'>MDN WeakMap reference</a> describes allowed key types and behavior.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Because weakly referenced keys may disappear at an unpredictable time, a WeakMap deliberately exposes no general key iterator and no <code>size</code> property. Calling <code>get</code> with the same object reference retrieves its value. Calling <code>get</code> with a newly created object that merely has identical fields does not. The difference is <strong>object identity</strong>: whether two variables refer to the very same object. The <a href='https://web.dev/learn/javascript/collections/keyed'>web.dev keyed-collections guide</a> contrasts Map and WeakMap.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Web Dev Simplified covers garbage collection and WeakMap behavior in a <a href='https://www.youtube.com/watch?v=WqNqeMjd28I'>JavaScript memory-management lesson</a>. The WeakMap discussion begins later in the presentation, so this article provides a focused minimal example.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=WqNqeMjd28I","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=WqNqeMjd28I</div><figcaption class="wp-element-caption"><em>Web Dev Simplified explains object reachability and the situations in which JavaScript can release memory. The video discusses WeakMap and WeakSet as tools for avoiding certain retained references. A WeakMap cannot be enumerated to prove collection timing. The local lab instead tests stable, observable key-identity behavior.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Paste this into a Node.js file and run it. It stores a record under one object, checks a different object with identical fields, and attempts an invalid string key.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>const rack = { id: 7 };
+const metadata = new WeakMap();
+metadata.set(rack, { active: true });
+console.log(metadata.get(rack).active);
+console.log(metadata.has({ id: 7 }));
+try {
+  metadata.set('rack', 42);
+} catch (err) {
+  console.log(err instanceof TypeError);
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output: <code>true</code>, <code>false</code>, then <code>true</code> on three lines. The first lookup uses the same object. The second uses a different object. The final call supplies a primitive string, which cannot be a WeakMap key and raises TypeError. No garbage-collection timing is measured or promised.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A WeakMap is not a way to encrypt or securely hide secrets. Its entries cannot be listed, but code holding the key and the WeakMap reference can still retrieve the value. Do not use it as an authorization or persistence mechanism. It is an in-memory structure: restarting the process loses its contents.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If a lookup unexpectedly returns undefined, confirm that the same original key object is being reused. A cloned object is not an identical key. If a program needs to enumerate every record or count entries reliably, a regular Map is usually more appropriate. Review <a href='https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management'>memory-management fundamentals</a> before inferring that a cache has no leaks.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises and fully explained answers</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>1. What does a weak key mean?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> A weak key is not kept reachable solely by its presence in the WeakMap. When no other strong references keep it alive, it may become eligible for garbage collection.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>2. Why does metadata.has({id:7}) return false?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> That object literal creates a new object, not the same object reference stored as the key. WeakMap identity is based on the reference, not a comparison of properties.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>3. Why can't a WeakMap expose a reliable size?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> Entries can become unreachable and be collected at an unpredictable time. Exposing iteration or size would make garbage-collection behavior observable in an unstable way.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>4. Can a string be a WeakMap key?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> No. Primitive strings are not allowed as keys. Modern WeakMap keys can be objects or non-registered symbols.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>5. Does this sample prove when the rack object is collected?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> No. It tests key identity and a rejected key type, not the nondeterministic garbage collector's timing.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use the <a href='https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap'>MDN WeakMap reference</a> and <a href='https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management'>JavaScript memory-management guide</a>. Compare ownership of data with <a href='https://bitcoinversus.tech/2026/12/12/osjavascript-014-object-groupby-null-prototype-shared-references/'>OSJavaScript.014 on grouped references</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured image: AI-generated editorial illustration, not a photograph of the example's actual execution. The code is a deterministic demonstration of identity, not a benchmark or proof of collection timing.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
