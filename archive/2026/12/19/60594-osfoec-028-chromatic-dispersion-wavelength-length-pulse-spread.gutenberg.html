@@ -1,0 +1,65 @@
+<!-- wp:paragraph --><p>After estimating dispersion slope, an optical engineer needs to translate a fiber characteristic into a link-level estimate. <strong>Chromatic dispersion</strong> means optical components at different wavelengths travel at different group delays. A source with finite spectral width can therefore broaden as it propagates. This lesson follows <a href='https://bitcoinversus.tech/2026/12/18/osfoec-027-chromatic-dispersion-slope-zero-crossing/'>OSFOEC.027</a>, which introduced the zero-dispersion crossing.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define dispersion coefficient D and spectral width.</li><li>Apply the first-order broadening estimate D times L times delta-lambda.</li><li>Keep picoseconds, nanometers and kilometers consistent.</li><li>Explain why source spectrum and fiber type matter.</li><li>Identify when a simple pulse-width estimate is inadequate for receiver qualification.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/13/osfoec-025-optical-signal-to-noise-ratio-reference-bandwidth-receiver-margin/'>OSFOEC.025 on OSNR</a>, <a href='https://bitcoinversus.tech/2026/12/15/osfoec-026-cascaded-optical-amplifier-noise-linear-osnr/'>OSFOEC.026 on amplifiers</a>, and <a href='https://bitcoinversus.tech/2026/12/12/osfoec-024-polarization-axis-misalignment-estimating-crosstalk-from-launch-angle/'>OSFOEC.024 on polarization</a>. No laser or optical receiver is required.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">The units tell the story</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The <strong>dispersion coefficient D</strong> is often expressed in picoseconds per nanometer per kilometer, or ps/(nm·km). A <strong>picosecond</strong> is one trillionth of a second. A <strong>spectral width</strong> is the span of wavelengths present in a source. A simple first-order spread estimate is <code>|D| × link length × spectral width</code>. For an illustrative D of 18 ps/(nm·km), 80 km and a source width of 0.1 nm, the result is 144 ps.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>This is an illustrative magnitude estimate, not an exact prediction of a receiver's eye diagram. Fiber dispersion depends on wavelength, fiber geometry and material properties; different channels may have different D. The <a href='https://www.rp-photonics.com/tutorial_passive_fiber_optics10.html'>RP Photonics dispersion tutorial</a> describes the underlying group-delay dependence. Engineers also consider transmitter chirp, coherent DSP compensation, nonlinear effects and the specified transceiver dispersion tolerance.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The <a href='https://www.youtube.com/watch?v=PWaNMjimtP0'>optical dispersion lecture</a> provides a visual explanation of material and waveguide dispersion, which together influence the wavelength dependence used here.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=PWaNMjimtP0","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=PWaNMjimtP0</div><figcaption class="wp-element-caption"><em>The optics lecture explains why spectral components travel with different group velocities in a fiber. The resulting dispersion coefficient is usually reported with wavelength and distance units. This lesson converts a representative coefficient into a simple link budget calculation. A real transceiver limit must use vendor specifications and the actual fiber characterization.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Run this Python calculation or complete it by hand. The scenario is invented to demonstrate units. The absolute value is used because the exercise asks about the magnitude of estimated broadening.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>dispersion_ps_per_nm_km = 18.0
+length_km = 80.0
+linewidth_nm = 0.1
+spread_ps = abs(dispersion_ps_per_nm_km) * length_km * linewidth_nm
+print('pulse_spread_ps=', round(spread_ps, 1))</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>The expected result is <code>pulse_spread_ps= 144.0</code>. A result in seconds, milliseconds or decibels would indicate a unit error. This calculation does not represent bit error rate or optical signal-to-noise ratio.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Optical fiber test links must never be looked into directly, even if apparently dark. This lab needs no laser. Do not change active DWDM channel plans based on one numerical coefficient; obtain the fiber's measured dispersion curve, channel frequencies, optical power levels and equipment limits.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If a budget changes with wavelength, inspect the actual D(λ) rather than assuming one constant D over the complete optical band. If estimates disagree, compare definitions of source spectral width and whether total dispersion compensation has already been applied. Do not confuse chromatic dispersion with polarization-mode dispersion.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five questions with explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is D in this lesson?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> D is the chromatic dispersion coefficient, a group-delay difference per wavelength width per distance, usually ps/(nm·km).</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. Why multiply by distance?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> A longer span accumulates more delay separation between wavelength components, so the first-order broadening scales with length.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. Why is the example 144 ps?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> 18 ps/(nm·km) times 80 km times 0.1 nm cancels nm and km, giving 144 picoseconds.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Does 144 ps establish a receiver will fail?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> No. The receiver's tolerance, modulation, equalization, spectral shape and other impairments determine actual system performance.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. How is dispersion different from OSNR?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Dispersion concerns wavelength-dependent time spreading; optical signal-to-noise ratio compares signal optical power to noise power in a specified bandwidth.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Sources and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use <a href='https://www.rp-photonics.com/tutorial_passive_fiber_optics10.html'>RP Photonics</a> for dispersion physics and <a href='https://bitcoinversus.tech/2026/12/18/osfoec-027-chromatic-dispersion-slope-zero-crossing/'>OSFOEC.027</a> for wavelength slope. A separate <a href='https://bitcoinversus.tech/2026/12/13/osfoec-025-optical-signal-to-noise-ratio-reference-bandwidth-receiver-margin/'>OSNR lesson</a> covers noise budgets.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Original AI-generated editorial cover; not an actual photograph of this lab. The media reference, physical lab and final image pixels require independent QA.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
