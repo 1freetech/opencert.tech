@@ -1,0 +1,533 @@
+{
+  "governance": "Content Engineer v16.8 FULL",
+  "prompt_blob": "1d268e1e659bd0c1b62e6c377734c6b465e3b2eb",
+  "approval_message": "Sentinel_df23202246948191932874dd5fd0f2ee",
+  "rotation": "Reverse education",
+  "qa": {
+    "signed_out_public": "Every canonical returned HTTP 200; exact saved text, featured attachment and public cover reference checked.",
+    "assets": "Ten final hosted WebP files matched independently downloaded SHA values; five 1200x630 covers with one canonical watermark each. No lesson charts, tables, diagrams or QR.",
+    "links": 20,
+    "lab_evidence": {
+      "node": [
+        [
+          "delay",
+          0,
+          [
+            "rack 1G: 12.00 + 0.10 = 12.10 us",
+            "rack 10G: 1.20 + 0.10 = 1.30 us",
+            "metro 1G: 12.00 + 100.00 = 112.00 us",
+            "metro 10G: 1.20 + 100.00 = 101.20 us"
+          ],
+          true
+        ],
+        [
+          "med",
+          0,
+          [
+            "same AS: A (lower MED)",
+            "different AS: MED not compared",
+            "local policy: B (LOCAL_PREF)",
+            "tie: MED tie; continue"
+          ],
+          true
+        ],
+        [
+          "lead",
+          0,
+          [
+            "A: MATCH in drill only",
+            "B: HOLD readback mismatch",
+            "C: HOLD label mismatch",
+            "D: HOLD stale record",
+            "E: HOLD no independent check"
+          ],
+          true
+        ]
+      ],
+      "zig": {
+        "version": "0.15.2",
+        "output": "zig_exit=0\nsamples=12\nlabel=bench\nidle\nemojicode_exit=0\nStop case matched\n"
+      },
+      "emojicode": {
+        "version": "1.0 beta 2",
+        "native_cases": "stop compile=0\nprogram-exit=0 bytes=18\nStop case matched\ngo compile=0\nprogram-exit=0 bytes=16\nGo case matched\nwait compile=0\nprogram-exit=0 bytes=0\nundeclared compile=1\nundeclared.emojic:8:3: 🚨 error: _🚦 does not have a member named 🔵.\n  🆕🚦▶️🔵❗️ ➡️ current\n  ⬆️\n"
+      }
+    },
+    "open": [
+      "in-page video playback",
+      "spoken English in-page",
+      "social embed interaction",
+      "rendered desktop/mobile layout"
+    ],
+    "notifications": "No social shares or subscriber email sent by this run; notification opt-outs verified."
+  },
+  "posts": [
+    {
+      "publication": {
+        "k": "delay",
+        "id": 60135,
+        "title": "OSNEC.021: Serialization Versus Propagation Delay — Compare Link Rate and Fiber Distance",
+        "url": "https://bitcoinversus.tech/2026/12/19/osnec-021-serialization-propagation-delay-link-rate-fiber-distance/",
+        "date": "2026-12-19T09:59:48",
+        "cover": 60122,
+        "http": 200,
+        "state": "publish",
+        "publicCoverReferenced": true,
+        "ok": true
+      },
+      "wordpress": {
+        "id": 60135,
+        "slug": "osnec-021-serialization-propagation-delay-link-rate-fiber-distance",
+        "status": "publish",
+        "date": "2026-12-19T04:59:48",
+        "date_gmt": "2026-12-19T09:59:48",
+        "modified": "2026-12-19T04:59:48",
+        "link": "https://bitcoinversus.tech/2026/12/19/osnec-021-serialization-propagation-delay-link-rate-fiber-distance/",
+        "categories": [
+          5812,
+          2509703,
+          6
+        ],
+        "tags": [
+          145245,
+          7426
+        ],
+        "featured_media": 60122,
+        "meta": {
+          "advanced_seo_description": "Calculate the serialization and propagation terms of fiber latency and see what a faster port can change.",
+          "jetpack_seo_html_title": "OSNEC.021: Serialization Versus Propagation Delay — Compare Link Rate and Fiber Distance",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "article",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": true,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "",
+          "jetpack_publicize_feature_enabled": false,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "_wpas_customize_per_network": false,
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "OSNEC.021: Serialization Versus Propagation Delay — Compare Link Rate and Fiber Distance",
+        "content": "<!-- wp:paragraph -->\n<p>Upgrading fiber from 1 to 10 Gb/s reduces the time needed to put a packet on the wire. It does not make light reach another city faster. Engineers separate serialization and propagation before choosing between a faster port and a shorter route. Learn to compute both terms and identify what the model leaves out. Prerequisites: bits, bytes and decimal rate conversions. The prior <a href=\"https://bitcoinversus.tech/2026/12/14/osnec-020-ospf-nssa-translator-election-type-7-to-type-5-lsa-boundaries/\">network-engineering lesson</a> addressed reachability; here the question is what the selected link costs in time.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Calculate the two terms separately</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Serialization delay is the interval required to launch the bits of a packet onto a link. For length L in bits and rate R in bits per second, it is L/R seconds. Propagation delay is a bit’s travel time across the physical path; for length d in metres and velocity v in metres per second, it is d/v seconds. Cisco uses <a href=\"https://www.cisco.com/c/en/us/td/docs/solutions/Enterprise/Data_Center/DCI/4-0/Netapp/dciNetapp.pdf#page=12\">about five microseconds per kilometer of fiber</a> as a planning approximation. For first bit sent to last bit received on a single idle hop, add the two. <a href=\"https://www.youtube.com/watch?v=hm1y4LsphQQ\">Jim Kurose’s networking performance lecture</a> separates both kinds of delay.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=hm1y4LsphQQ\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=hm1y4LsphQQ\n</div><figcaption class=\"wp-element-caption\"><em>Jim Kurose distinguishes transmission and propagation in a network-performance lecture. A transmitter’s time to launch a given amount of data does not depend on distance. The travel time of a launched bit does not depend on transmitter bit rate.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Decide what an upgrade can affect</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>For 1,500 modeled bytes, serialization is 12 µs at 1 Gb/s or 1.2 µs at 10 Gb/s. At 20 m, modeled propagation is 0.10 µs; at 20 route-km it is 100 µs. The faster port saves 10.8 µs in both cases but has a much larger proportional effect across the rack. A <a href=\"https://bitcoinversus.tech/2026/12/03/cc-communications-ribbon-nevada-data-center-interconnect-wave-dark-fiber/\">data-center interconnect example</a> shows why physical routes matter.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A real budget also includes framing, physical-layer overhead where applicable, processing and queues. <a href=\"https://bitcoinversus.tech/2026/11/21/osntc-049-microbursts-egress-buffers-packet-drops/\">Egress microbursts</a> explain why queues can change without a route change. The <a href=\"https://bitcoinversus.tech/2026/11/29/bandwidth-delay-product-tcp-window-100gbps-rtt-network-throughput-explained/\">bandwidth-delay product</a> answers how much data can be in flight, not a packet’s launch time.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":60125,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-delay-photo.webp\" alt=\"Archived optical patch panels and yellow jumpers in an equipment rack\" class=\"wp-image-60125\"/><figcaption class=\"wp-element-caption\"><em>An equipment rack terminates multiple optical links at patch panels. Visible jumper lengths are only part of the route. <a href=\"https://commons.wikimedia.org/wiki/File:Fiber-Panel-Rack.jpg\">Lijorijo, Wikimedia Commons</a>, CC BY-SA 3.0; resized and branded.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Practical exercise</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Run in a JavaScript console. The exercise sends no traffic and includes only modeled bytes and fiber travel. Rates are decimal gigabits per second, distances kilometers, and output microseconds.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>for (const [label, bytes, gbps, km] of [['rack 1G',1500,1,0.02],['rack 10G',1500,10,0.02],['metro 1G',1500,1,20],['metro 10G',1500,10,20]]) { const tx = bytes*8/(gbps*1000), prop = km*5; console.log(label + ': ' + tx.toFixed(2) + ' + ' + prop.toFixed(2) + ' = ' + (tx+prop).toFixed(2) + ' us'); }</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>Expected output:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>rack 1G: 12.00 + 0.10 = 12.10 us\nrack 10G: 1.20 + 0.10 = 1.30 us\nmetro 1G: 12.00 + 100.00 = 112.00 us\nmetro 10G: 1.20 + 100.00 = 101.20 us</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/networking/comments/y9jlww/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/networking/comments/y9jlww/\n</div><figcaption class=\"wp-element-caption\"><em>A networking discussion compares time spent launching bits with time spent traveling. The distinction applies to the one-hop exercise. The discussion is illustrative; use the cited textbook materials for formal calculations.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Questions</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\">\n<!-- wp:list-item -->\n<li>How long does 1,000 bytes take to serialize at 1 Gb/s?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>What is propagation on 3 route-km of the assumed fiber?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Does doubling the port rate halve end-to-end latency?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>What does 100 µs one way imply about round-trip time?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Why might measured delay rise under load without a route change?</li>\n<!-- /wp:list-item -->\n</ol>\n<!-- /wp:list -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Worked answers</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\">\n<!-- wp:list-item -->\n<li>Serialization delay is time to launch all the bits. 8,000 bits divided by one billion bits per second is 8 µs.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Propagation is signal travel time. At 5 µs/km, three route-kilometers contribute 15 µs. Route length includes the installed path’s detours.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>No. End-to-end latency includes all time across the path. Doubling the rate halves serialization at that port, not propagation, processing or queues.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>RTT is elapsed time for a request and response. A symmetric route would contribute 200 µs of propagation alone. Other terms increase actual RTT.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Queueing delay is time waiting for the output link. When arrivals exceed what the link can serve, waiting can grow without any change in fiber length or launch rate.</li>\n<!-- /wp:list-item -->\n</ol>\n<!-- /wp:list -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: AI-generated editorial illustration, not documentary photography.</em></p>\n<!-- /wp:paragraph -->",
+        "excerpt": "Calculate the serialization and propagation terms of fiber latency and see what a faster port can change."
+      },
+      "internal_links": [
+        "https://bitcoinversus.tech/2026/12/14/osnec-020-ospf-nssa-translator-election-type-7-to-type-5-lsa-boundaries/",
+        "https://bitcoinversus.tech/2026/12/03/cc-communications-ribbon-nevada-data-center-interconnect-wave-dark-fiber/",
+        "https://bitcoinversus.tech/2026/11/21/osntc-049-microbursts-egress-buffers-packet-drops/",
+        "https://bitcoinversus.tech/2026/11/29/bandwidth-delay-product-tcp-window-100gbps-rtt-network-throughput-explained/"
+      ],
+      "cover": {
+        "id": 60122,
+        "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-delay-cover.webp",
+        "alt_text": "Illustration of coiled yellow optical fiber beside a rack switch",
+        "title": "Illustration of coiled yellow optical fiber beside a rack switch",
+        "sha": "36c087e7a5266812a4422b60508b645b4b6a03ca12ff98ace9e6f1d77c885646",
+        "dimensions": [
+          1200,
+          630
+        ]
+      },
+      "photo": {
+        "id": 60125,
+        "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-delay-photo.webp",
+        "alt_text": "Archived optical patch panels and yellow jumpers in an equipment rack",
+        "title": "Archived optical patch panels and yellow jumpers in an equipment rack",
+        "sha": "f3233af3a6168d04f533bf7159963f69208b9e823ffafcaab0639ad219e4715a",
+        "dimensions": [
+          412,
+          760
+        ]
+      }
+    },
+    {
+      "publication": {
+        "k": "med",
+        "id": 60134,
+        "title": "OSNTC.062: BGP MED — When a Lower Route Metric Matters",
+        "url": "https://bitcoinversus.tech/2026/12/19/osntc-062-bgp-med-same-neighbor-as-route-selection/",
+        "date": "2026-12-19T09:59:51",
+        "cover": 60129,
+        "http": 200,
+        "state": "publish",
+        "publicCoverReferenced": true,
+        "ok": true
+      },
+      "wordpress": {
+        "id": 60134,
+        "slug": "osntc-062-bgp-med-same-neighbor-as-route-selection",
+        "status": "publish",
+        "date": "2026-12-19T04:59:51",
+        "date_gmt": "2026-12-19T09:59:51",
+        "modified": "2026-12-19T04:59:51",
+        "link": "https://bitcoinversus.tech/2026/12/19/osntc-062-bgp-med-same-neighbor-as-route-selection/",
+        "categories": [
+          5812,
+          2509703,
+          6
+        ],
+        "tags": [
+          38056,
+          7426
+        ],
+        "featured_media": 60129,
+        "meta": {
+          "advanced_seo_description": "Use a fictional route comparison to learn when BGP compares MED, when local preference decides, and what a route view does not prove.",
+          "jetpack_seo_html_title": "OSNTC.062: BGP MED — When a Lower Route Metric Matters",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "article",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": true,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "",
+          "jetpack_publicize_feature_enabled": false,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "_wpas_customize_per_network": false,
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "OSNTC.062: BGP MED — When a Lower Route Metric Matters",
+        "content": "<!-- wp:paragraph -->\n<p>Learn to tell whether two paths qualify for a Multi-Exit Discriminator comparison, explain why a higher local preference can win despite a higher metric, and avoid mistaking an offline comparison for an actual forwarding decision. Before starting, know what a destination prefix identifies and what makes a next hop reachable. The <a href=\"https://bitcoinversus.tech/2026/12/12/osntc-060-bgp-next-hop-tracking-recursive-reachability/\">prior next-hop lesson</a> explains both.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Which two paths can be compared?</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Border Gateway Protocol (BGP) exchanges reachability between autonomous systems, or ASes: networks under common routing policy and identified by numbers. A prefix is a block of destination addresses. The optional Multi-Exit Discriminator (MED) lets a neighboring AS express which interconnection it prefers for the same destination. <a href=\"https://www.rfc-editor.org/rfc/rfc4271.html#section-9.1.2.2\">RFC 4271</a> defines the comparison, and <a href=\"https://datatracker.ietf.org/doc/html/rfc4451\">RFC 4451</a> explains operational caveats.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Start with eligible paths toward the same prefix. An unresolved next hop, the gateway used to reach the destination, can make a route ineligible. Local preference, or LOCAL_PREF, reflects the receiving network’s policy; larger values are preferred earlier than MED. When earlier criteria tie, default MED comparison is between paths learned from the same neighboring AS, as determined from AS_PATH. Lower MED is preferred. A tie, or paths from different neighbors, does not give MED a winner. <a href=\"https://www.youtube.com/watch?v=VQjPQZt_wBU\">Ronnie’s BGP MED lesson</a> explains why two low numbers can yield different outcomes.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=VQjPQZt_wBU\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=VQjPQZt_wBU\n</div><figcaption class=\"wp-element-caption\"><em>Ronnie explains MED in the Journey to CCIE series. The lesson describes how a neighboring network expresses a path preference. Check the standard and vendor behavior rather than assuming every configuration uses the same policy.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Use observations before considering a change</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Record the prefix, source AS, next-hop validity and displayed policy attributes from the same observation window. A route view can explain path selection, but it does not establish the forwarding entry. The <a href=\"https://bitcoinversus.tech/2026/12/11/osntc-058-bgp-add-path-path-identifiers-selective-withdrawals/\">ADD-PATH lesson</a> distinguishes advertised and installed paths. <a href=\"https://bitcoinversus.tech/2026/12/06/osntc-055-bgp-route-refresh-policy-replay-capabilities-stale-routes/\">Route refresh</a> explains what replay changes, and <a href=\"https://bitcoinversus.tech/2026/12/14/osntc-061-bgp-graceful-shutdown-maintenance-drain-and-alternate-path-verification/\">graceful shutdown</a> shows how maintenance policy can affect an exit. Use fictional records or sanctioned read-only observations only; never change a live session for the exercise.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":60127,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-med-photo.webp\" alt=\"Archived core equipment in a network rack\" class=\"wp-image-60127\"/><figcaption class=\"wp-element-caption\"><em>An archived network core rack contains an ATM switch above routers. The photograph shows equipment where network paths meet, not the exercise or any currently live peer. <a href=\"https://commons.wikimedia.org/wiki/File:Network_core_(14072854771).jpg\">Patrick Finnegan, Wikimedia Commons</a>, CC BY 2.0; resized and branded.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Practical exercise</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Run in a local JavaScript console. The example contacts no devices. It uses <a href=\"https://www.rfc-editor.org/info/rfc5398/\">documentation-only AS numbers</a>, reachable synthetic gateways and explicit MEDs. Other earlier criteria are assumed to tie, apart from local preference.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>const study = [['same AS',[64496,30,100],[64496,90,100]],['different AS',[64496,5,100],[64497,90,100]],['local policy',[64496,5,100],[64496,90,200]],['tie',[64496,30,100],[64496,30,100]]]; function check(a,b){ const [asA,medA,localA]=a,[asB,medB,localB]=b; if(localA!==localB)return localA&gt;localB?'A (LOCAL_PREF)':'B (LOCAL_PREF)'; if(asA!==asB)return 'MED not compared'; if(medA!==medB)return medA&lt;medB?'A (lower MED)':'B (lower MED)'; return 'MED tie; continue'; } for (const [label,a,b] of study) console.log(label+': '+check(a,b));</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>Expected output:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>same AS: A (lower MED)\ndifferent AS: MED not compared\nlocal policy: B (LOCAL_PREF)\ntie: MED tie; continue</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/networking/comments/cm96wn/bgp_route/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/networking/comments/cm96wn/bgp_route/\n</div><figcaption class=\"wp-element-caption\"><em>A networking discussion compares routes with different displayed metrics. One reply notes that the neighboring AS affects whether MED can be compared. The thread supplies practice context, not authoritative documentation.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Questions</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\">\n<!-- wp:list-item -->\n<li>Which of MED 30 and 90 wins if earlier criteria tie and both paths came from AS64496?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Can MED 5 from AS64496 be compared with MED 90 from AS64497?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Why can a path with MED 90 and local preference 200 beat MED 5 with preference 100?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>What does an unresolved next hop do to a low-MED path?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Both MEDs are 30. Does MED explain the selection or prove forwarding?</li>\n<!-- /wp:list-item -->\n</ol>\n<!-- /wp:list -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Worked answers</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\">\n<!-- wp:list-item -->\n<li>MED, or Multi-Exit Discriminator, is a neighbor’s numeric connection hint. If the earlier criteria tie for the same neighboring AS, MED 30 wins.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>No under the default comparison. An autonomous system is a network under common routing policy. The different neighboring ASes make MED inapplicable at that step.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>LOCAL_PREF is the receiving network’s policy ranking. Larger values win before MED is reached, so 200 decides the outcome.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>The next hop is the gateway used to reach a destination. A route with an unresolved gateway is not made eligible by any MED value.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Equal MEDs do not determine the winner. Route selection chooses a path, while a forwarding entry controls the data-plane exit. Verify the approved forwarding view separately.</li>\n<!-- /wp:list-item -->\n</ol>\n<!-- /wp:list -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: AI-generated editorial illustration, not documentary photography.</em></p>\n<!-- /wp:paragraph -->",
+        "excerpt": "Use a fictional route comparison to learn when BGP compares MED, when local preference decides, and what a route view does not prove."
+      },
+      "internal_links": [
+        "https://bitcoinversus.tech/2026/12/12/osntc-060-bgp-next-hop-tracking-recursive-reachability/",
+        "https://bitcoinversus.tech/2026/12/11/osntc-058-bgp-add-path-path-identifiers-selective-withdrawals/",
+        "https://bitcoinversus.tech/2026/12/06/osntc-055-bgp-route-refresh-policy-replay-capabilities-stale-routes/",
+        "https://bitcoinversus.tech/2026/12/14/osntc-061-bgp-graceful-shutdown-maintenance-drain-and-alternate-path-verification/"
+      ],
+      "cover": {
+        "id": 60129,
+        "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-med-cover.webp",
+        "alt_text": "Illustration of rackmount network equipment and patch cables",
+        "title": "Illustration of rackmount network equipment and patch cables",
+        "sha": "6b58e95c663c7473b323088de7484b58e61084541cd723c0b01794c26d2eb26c",
+        "dimensions": [
+          1200,
+          630
+        ]
+      },
+      "photo": {
+        "id": 60127,
+        "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-med-photo.webp",
+        "alt_text": "Archived core equipment in a network rack",
+        "title": "Archived core equipment in a network rack",
+        "sha": "f47fa27f2f546059f4e82d5abbe1b27b5080334538efae0759e773b3a94c383d",
+        "dimensions": [
+          1013,
+          760
+        ]
+      }
+    },
+    {
+      "publication": {
+        "k": "lead",
+        "id": 60137,
+        "title": "OSLTC.013: Independent Checkbacks — Catch Rack and Port Mismatches Before Work Starts",
+        "url": "https://bitcoinversus.tech/2026/12/19/osltc-013-independent-checkbacks-rack-port-mismatch/",
+        "date": "2026-12-19T09:59:49",
+        "cover": 60126,
+        "http": 200,
+        "state": "publish",
+        "publicCoverReferenced": true,
+        "ok": true
+      },
+      "wordpress": {
+        "id": 60137,
+        "slug": "osltc-013-independent-checkbacks-rack-port-mismatch",
+        "status": "publish",
+        "date": "2026-12-19T04:59:49",
+        "date_gmt": "2026-12-19T09:59:49",
+        "modified": "2026-12-19T04:59:49",
+        "link": "https://bitcoinversus.tech/2026/12/19/osltc-013-independent-checkbacks-rack-port-mismatch/",
+        "categories": [
+          5812,
+          7885,
+          2509703,
+          6
+        ],
+        "tags": [],
+        "featured_media": 60126,
+        "meta": {
+          "advanced_seo_description": "Practice confirming a spoken rack and port identifier separately from checking the approved record against a simulated label.",
+          "jetpack_seo_html_title": "OSLTC.013: Independent Checkbacks — Catch Rack and Port Mismatches Before Work Starts",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "article",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": true,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "",
+          "jetpack_publicize_feature_enabled": false,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "_wpas_customize_per_network": false,
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "OSLTC.013: Independent Checkbacks — Catch Rack and Port Mismatches Before Work Starts",
+        "content": "<!-- wp:paragraph -->\n<p>A technician can repeat a rack number perfectly and still be standing at the wrong cabinet. A shift lead needs two checks: one to find out what the technician understood, and another to see whether the written record and the physical label agree. The lesson uses a paper-only data-center exercise; no equipment is touched.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>By the end, you can close a spoken readback, compare two sources without prompting the verifier, and record a hold for the next person. Review how to assign ownership in <a href=\"https://bitcoinversus.tech/2026/12/12/osltc-011-shift-handover-closed-loop-ownership/\">OSLTC.011: Shift Handover</a>. The check occurs before a task rather than during a transfer between shifts.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Two checks answer different questions</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A checkback is a spoken confirmation loop. The sender states the scope and identifier, the receiver repeats the meaningful details, and the sender confirms the match or corrects the error and asks for a new readback. ‘Got it’ acknowledges hearing someone but does not reveal which rack or port the listener understood. The <a href=\"https://www.youtube.com/watch?v=dt3j_LXB76M\">Agency for Healthcare Research and Quality demonstration</a> features health care, but the communication loop transfers to technical work.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=dt3j_LXB76M\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=dt3j_LXB76M\n</div><figcaption class=\"wp-element-caption\"><em>The Agency for Healthcare Research and Quality demonstrates a checkback in a long-term care discussion. The listener repeats the important details rather than merely signaling agreement. The sender’s final confirmation closes the loop.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Hold when two independent sources disagree</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>An independent check compares evidence without simply echoing the first answer. In the drill, the verifier reads the current approved work card and then reads the simulated physical label without being told what someone else saw. Compare room, rack and port as separate fields. The <a href=\"https://www.energy.gov/sites/default/files/2026-04/1028-2009_Volume%202.pdf\">Department of Energy handbook</a> distinguishes three-way communication from separate verification tools. The exercise adapts those principles, not facility procedures.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A hold point is a required pause. If identifiers disagree, the work card is stale, or no checker is available, leave the task on hold. Record both values and who is responsible for resolving them. <a href=\"https://bitcoinversus.tech/2026/12/06/osltc-009-leading-technical-changes-risk-deployment-gates-rollback-authority/\">Leading Technical Changes</a> treats release conditions as gates, and <a href=\"https://bitcoinversus.tech/2026/12/14/osltc-012-operational-huddles-reassessing-risk-and-coordinating-mid-shift-changes/\">Operational Huddles</a> explains what to do when a mismatch changes a team’s plan. <a href=\"https://bitcoinversus.tech/2026/10/09/what-is-psychological-safety-technical-teams/\">Psychological safety</a> helps someone say they did not hear an identifier or disagree with a result. A match in the drill never authorizes live work.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":60123,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-lead-photo.webp\" alt=\"Archived technician beside a server rack at NERSC\" class=\"wp-image-60123\"/><figcaption class=\"wp-element-caption\"><em>Derrick Coetzee photographed a technician working near racks at NERSC in 2011. The image illustrates the proximity of records and equipment, not performance of the exercise. <a href=\"https://commons.wikimedia.org/wiki/File:Technician_with_laptop_working_on_server_rack_at_NERSC.jpg\">Wikimedia Commons</a>, CC0 1.0; resized and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Practical exercise</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Use separate cards for the approved record and simulated label. Have one person state the task, a second repeat its identifiers, and a third compare the simulated label independently. The optional offline JavaScript classifier models the five paper cases only.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>const cases = [['A',true,'R08/P14','R08/P14','R08/P14',true],['B',true,'R08/P14','R08/P41','R08/P14',true],['C',true,'R08/P14','R08/P14','R08/P41',true],['D',false,'R08/P14','R08/P14','R08/P14',true],['E',true,'R08/P14','R08/P14','R08/P14',false]]; function screen([name,current,record,spoken,label,independent]){if(!current)return `${name}: HOLD stale record`;if(record!==spoken)return `${name}: HOLD readback mismatch`;if(!independent)return `${name}: HOLD no independent check`;if(record!==label)return `${name}: HOLD label mismatch`;return `${name}: MATCH in drill only`;} console.log(cases.map(screen).join('\\n'));</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>Expected output:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>A: MATCH in drill only\nB: HOLD readback mismatch\nC: HOLD label mismatch\nD: HOLD stale record\nE: HOLD no independent check</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/flying/comments/z6cpew\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/flying/comments/z6cpew\n</div><figcaption class=\"wp-element-caption\"><em>Student pilots discuss practicing readbacks away from live operations. Their conversation illustrates the challenge of listening and repeating key information. It is not an aviation instruction or a data-center procedure.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Questions</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\">\n<!-- wp:list-item -->\n<li>What has A shown, and what has it not shown?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>What should the sender do in B?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Why is C held when the spoken readback was correct?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Why does D fail even though every value matches?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>What should the lead record in E?</li>\n<!-- /wp:list-item -->\n</ol>\n<!-- /wp:list -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Worked answers</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\">\n<!-- wp:list-item -->\n<li>A checkback is a spoken confirmation; an independent check is a second person’s separate comparison. Both match in A, but they establish neither live authorization nor equipment state.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>A readback is a repeat of meaningful details. The receiver said P41 and the record says P14. Correct the value, ask for another readback and confirm the match.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>A physical label marks the simulated equipment. The approved record and speech agree but the label says P41. Preserve the differing values and hold pending reconciliation.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>A revision is a particular version of the record. A superseded revision is not authoritative, even if its values agree. Obtain the current record and repeat both checks.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>A hold point stops the task until a condition is satisfied. Record that the independent checker was unavailable, assign an owner, and keep the task on hold pending verification.</li>\n<!-- /wp:list-item -->\n</ol>\n<!-- /wp:list -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: AI-generated editorial illustration, not documentary photography.</em></p>\n<!-- /wp:paragraph -->",
+        "excerpt": "Practice confirming a spoken rack and port identifier separately from checking the approved record against a simulated label."
+      },
+      "internal_links": [
+        "https://bitcoinversus.tech/2026/12/12/osltc-011-shift-handover-closed-loop-ownership/",
+        "https://bitcoinversus.tech/2026/12/06/osltc-009-leading-technical-changes-risk-deployment-gates-rollback-authority/",
+        "https://bitcoinversus.tech/2026/12/14/osltc-012-operational-huddles-reassessing-risk-and-coordinating-mid-shift-changes/",
+        "https://bitcoinversus.tech/2026/10/09/what-is-psychological-safety-technical-teams/"
+      ],
+      "cover": {
+        "id": 60126,
+        "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-lead-cover.webp",
+        "alt_text": "Illustration of two technicians comparing an unsigned work card with an unpowered rack",
+        "title": "Illustration of two technicians comparing an unsigned work card with an unpowered rack",
+        "sha": "c1eca9e684e0fdb0c295acbd5a107e215ad8ad3efc4ed637ec9a1508ae215926",
+        "dimensions": [
+          1200,
+          630
+        ]
+      },
+      "photo": {
+        "id": 60123,
+        "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-lead-photo.webp",
+        "alt_text": "Archived technician beside a server rack at NERSC",
+        "title": "Archived technician beside a server rack at NERSC",
+        "sha": "dccbafe38f4f3fe318d4602bd6bb91c26fea370bed409ca1556ec15f49a26d04",
+        "dimensions": [
+          1144,
+          760
+        ]
+      }
+    },
+    {
+      "publication": {
+        "k": "zig",
+        "id": 60140,
+        "title": "OSZig.010: Tagged Unions — Keep Each Event’s Data With Its Label",
+        "url": "https://bitcoinversus.tech/2026/12/19/oszig-010-tagged-union-event-payloads-exhaustive-switch/",
+        "date": "2026-12-19T09:59:52",
+        "cover": 60132,
+        "http": 200,
+        "state": "publish",
+        "publicCoverReferenced": true,
+        "ok": true
+      },
+      "wordpress": {
+        "id": 60140,
+        "slug": "oszig-010-tagged-union-event-payloads-exhaustive-switch",
+        "status": "publish",
+        "date": "2026-12-19T04:59:52",
+        "date_gmt": "2026-12-19T09:59:52",
+        "modified": "2026-12-19T04:59:52",
+        "link": "https://bitcoinversus.tech/2026/12/19/oszig-010-tagged-union-event-payloads-exhaustive-switch/",
+        "categories": [
+          44329,
+          2509703,
+          6
+        ],
+        "tags": [
+          196
+        ],
+        "featured_media": 60132,
+        "meta": {
+          "advanced_seo_description": "Construct tagged Zig events, capture their typed payloads, and make a switch handle every declared alternative.",
+          "jetpack_seo_html_title": "OSZig.010: Tagged Unions — Keep Each Event’s Data With Its Label",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "article",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": true,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "",
+          "jetpack_publicize_feature_enabled": false,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "_wpas_customize_per_network": false,
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "OSZig.010: Tagged Unions — Keep Each Event’s Data With Its Label",
+        "content": "<!-- wp:paragraph -->\n<p>A local test application can emit a sample count, a text label or an idle event. Storing all three as separate fields forces callers to guess which fields are meaningful. A Zig tagged union represents one active choice and associates each choice with the data it can carry.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Learn to construct variants, capture payloads in a switch and recognize when the compiler catches an omitted branch. Review <a href=\"https://bitcoinversus.tech/2026/11/05/oszig-002-variables-types-const-var-mutability/\">Zig variables and types</a> and <a href=\"https://bitcoinversus.tech/2026/11/08/oszig-003-zig-control-flow-if-switch-optional-values/\">switch and control flow</a> first.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">A label travels with its data</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A variant is a named alternative. The tag records which alternative is active and its payload is the value carried by that alternative, if any. In <code>union(enum)</code>, Zig creates the enumeration that distinguishes alternatives. Here, <code>samples</code> holds an unsigned 16-bit integer, <code>label</code> holds a read-only view of bytes, and <code>idle</code> holds <code>void</code>, meaning no data. An empty string is still a label, not idle.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The <a href=\"https://ziglang.org/documentation/0.15.2/#Tagged-union\">Zig reference</a> shows how a switch captures the active payload. In <code>.samples =&gt; |count|</code>, the compiler knows that the count is <code>u16</code>. The label arm receives a different type. It can use the string formatter where the count arm uses decimal formatting. The <a href=\"https://www.youtube.com/watch?v=Q_ltZnZlLZA\">Zig enum and union demonstration</a> describes the related concepts.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=Q_ltZnZlLZA\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=Q_ltZnZlLZA\n</div><figcaption class=\"wp-element-caption\"><em>Dude the Builder discusses enums and unions in Zig. A tagged union combines the idea of a choice with storage for its active contents. Check the Zig 0.15.2 reference for the exact syntax used in the exercise.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Adding alternatives changes what the switch must handle</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>An exhaustive switch handles every alternative. Adding a variant therefore requires a matching arm when there is no catch-all. Use <a href=\"https://bitcoinversus.tech/2026/12/07/oszig-007-zig-unit-tests-boundary-cases-memory-leak-detection/\">boundary-case tests</a> for empty payloads and values at the edge of their type. Choosing the active event and cleaning up an associated resource are separate tasks. <a href=\"https://bitcoinversus.tech/2026/12/14/oszig-009-zig-defer-scope-exit-and-reverse-cleanup-order/\">Scope-exit cleanup with defer</a> addresses the second task.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":60131,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-zig-photo.webp\" alt=\"Programmer at a laptop with background code, not the lesson example\" class=\"wp-image-60131\"/><figcaption class=\"wp-element-caption\"><em>An archival photograph shows a programmer using a laptop. The source visible in the picture is not the Zig lab. <a href=\"https://commons.wikimedia.org/wiki/File:ComputerProgrammer.jpg\">Free-Photos from Pixabay via Wikimedia Commons</a>, CC0; resized and branded.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Practical exercise</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Save as main.zig and run zig run main.zig with Zig 0.15.2. The lab uses synthetic input and requires no external services after installation. std.debug.print writes to standard error, which normally appears in the terminal.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>const std = @import(&quot;std&quot;);\nconst Event = union(enum) {\n    samples: u16,\n    label: []const u8,\n    idle: void,\n};\nfn describe(event: Event) void {\n    switch (event) {\n        .samples =&gt; |count| std.debug.print(&quot;samples={d}\\n&quot;, .{count}),\n        .label =&gt; |name| std.debug.print(&quot;label={s}\\n&quot;, .{name}),\n        .idle =&gt; std.debug.print(&quot;idle\\n&quot;, .{}),\n    }\n}\npub fn main() void {\n    const events = [_]Event{ .{ .samples = 12 }, .{ .label = &quot;bench&quot; }, .idle };\n    for (events) |event| describe(event);\n}</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>Expected output:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>samples=12\nlabel=bench\nidle</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/Zig/comments/1i6murc\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/Zig/comments/1i6murc\n</div><figcaption class=\"wp-element-caption\"><em>A Zig community thread considers ways to represent alternatives. The discussion places language choices in context. The language reference is the authority for the syntax and checking rules.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Questions</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\">\n<!-- wp:list-item -->\n<li>What are the tag and payload in the first event?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>What happens if the text label is empty?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Why capture |name| rather than print event as text?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>What changes if a reset: void alternative is added?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Can one event carry a count and a label together?</li>\n<!-- /wp:list-item -->\n</ol>\n<!-- /wp:list -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Worked answers</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\">\n<!-- wp:list-item -->\n<li>The tag labels the active alternative: .samples. The payload is its value, 12, stored as a u16 or unsigned 16-bit integer.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>The variant, or named alternative, remains .label. A slice describes a view of bytes, and the empty slice holds zero bytes; output is label= followed by a newline. Idle is a separate variant.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>A capture binds the active payload to a local variable. In that arm, name is a byte slice. The whole union is not a string because it can hold other alternatives.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>An exhaustive switch handles every alternative. Without a catch-all else the compiler requires a .reset arm, even though void carries no data.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>A tagged union has one active variant. To carry both values, put a struct, a record type that groups named fields, inside one variant.</li>\n<!-- /wp:list-item -->\n</ol>\n<!-- /wp:list -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: AI-generated editorial illustration, not documentary photography.</em></p>\n<!-- /wp:paragraph -->",
+        "excerpt": "Construct tagged Zig events, capture their typed payloads, and make a switch handle every declared alternative."
+      },
+      "internal_links": [
+        "https://bitcoinversus.tech/2026/11/05/oszig-002-variables-types-const-var-mutability/",
+        "https://bitcoinversus.tech/2026/11/08/oszig-003-zig-control-flow-if-switch-optional-values/",
+        "https://bitcoinversus.tech/2026/12/07/oszig-007-zig-unit-tests-boundary-cases-memory-leak-detection/",
+        "https://bitcoinversus.tech/2026/12/14/oszig-009-zig-defer-scope-exit-and-reverse-cleanup-order/"
+      ],
+      "cover": {
+        "id": 60132,
+        "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-zig-cover.webp",
+        "alt_text": "Illustration of three different trays beside a laptop on a workbench",
+        "title": "Illustration of three different trays beside a laptop on a workbench",
+        "sha": "c31789f782b4bf1bc5357206a7f084ad95456edbd75b7f56a08bd5f05cd7bb4e",
+        "dimensions": [
+          1200,
+          630
+        ]
+      },
+      "photo": {
+        "id": 60131,
+        "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-zig-photo.webp",
+        "alt_text": "Programmer at a laptop with background code, not the lesson example",
+        "title": "Programmer at a laptop with background code, not the lesson example",
+        "sha": "86d138860e253ac53506ca3ebba61ccf3d7976473bb16e1c9a46163d67c19744",
+        "dimensions": [
+          1140,
+          760
+        ]
+      }
+    },
+    {
+      "publication": {
+        "k": "emoji",
+        "id": 60138,
+        "title": "OSEmojicode.010: Enumerations — Model Fixed Choices With Named Cases",
+        "url": "https://bitcoinversus.tech/2026/12/19/osemojicode-010-enumerations-named-cases-and-comparisons/",
+        "date": "2026-12-19T09:59:53",
+        "cover": 60130,
+        "http": 200,
+        "state": "publish",
+        "publicCoverReferenced": true,
+        "ok": true
+      },
+      "wordpress": {
+        "id": 60138,
+        "slug": "osemojicode-010-enumerations-named-cases-and-comparisons",
+        "status": "publish",
+        "date": "2026-12-19T04:59:53",
+        "date_gmt": "2026-12-19T09:59:53",
+        "modified": "2026-12-19T04:59:53",
+        "link": "https://bitcoinversus.tech/2026/12/19/osemojicode-010-enumerations-named-cases-and-comparisons/",
+        "categories": [
+          44329,
+          2509703,
+          6
+        ],
+        "tags": [
+          254055022,
+          196
+        ],
+        "featured_media": 60130,
+        "meta": {
+          "advanced_seo_description": "Declare fixed Emojicode enum cases, compare typed values, and distinguish an allowed case from a branch the program handles.",
+          "jetpack_seo_html_title": "OSEmojicode.010: Enumerations — Model Fixed Choices With Named Cases",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "article",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": true,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "",
+          "jetpack_publicize_feature_enabled": false,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "_wpas_customize_per_network": false,
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "OSEmojicode.010: Enumerations — Model Fixed Choices With Named Cases",
+        "content": "<!-- wp:paragraph -->\n<p>An enumeration, or enum, is a value type with a fixed set of named choices. A program can declare three indicator values once, then refer to the options by name. A string can instead represent arbitrary text. A misspelling can create a new string value; a reference to an undeclared enum case does not name an available initializer.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Learn to declare an enum, construct a case and compare same-type values. Review <a href=\"https://bitcoinversus.tech/2026/10/08/osemojicode-001-what-is-emojicode-how-emoji-become-programming-syntax/\">the syntax introduction</a> and <a href=\"https://bitcoinversus.tech/2026/11/08/osemojicode-003-conditionals-if-else-comparisons-boolean-logic/\">conditionals and Boolean comparisons</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Declare the fixed set</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Start with <code>🔘</code>, name the type, and put its cases between <code>🍇</code> and <code>🍉</code>. Each <code>🆕▶️</code> line names a case. The <a href=\"https://www.emojicode.org/docs/reference/enums\">official enum reference</a> describes the initializer automatically supplied for every case. An initializer constructs a value. Here <code>🆕🚦▶️🔴❗️</code> constructs the stop case. Unlike the constructors in <a href=\"https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/\">Classes and Initializers</a>, enum case initializers cannot be user-defined. <a href=\"https://bitcoinversus.tech/2026/12/14/osemojicode-009-protocols-method-contracts-and-class-conformance/\">Protocols</a> define behavior that a type promises to provide, not which named values exist.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The <a href=\"https://www.youtube.com/watch?v=0qhbxbXET_g\">dcode enum tutorial</a> illustrates the same design idea in TypeScript. Use the Emojicode reference and the lab here for actual Emojicode syntax.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=0qhbxbXET_g\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=0qhbxbXET_g\n</div><figcaption class=\"wp-element-caption\"><em>dcode’s TypeScript tutorial shows how a named set can express choices for a variable or parameter. Emojicode has different syntax. The comparison illustrates the shared design problem, not interchangeable code.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">A valid choice does not imply a handled branch</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The example uses <code>🙌</code> for equality and <code>↪️</code> to start a conditional. The branch runs only when the comparison is true. The stop case is <code>🔴</code>, the wait case is <code>🔔</code> and the go case is <code>🍏</code>. Waiting is allowed by the type even though there is no wait branch. In contrast, blue <code>🔵</code> is undeclared. The program models fictional states only and should not be connected to a live indicator or switch.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":60128,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-emoji-photo.webp\" alt=\"Archived photo of two rotary selector switches\" class=\"wp-image-60128\"/><figcaption class=\"wp-element-caption\"><em>A rotary selector has a finite set of physical positions. An enum similarly names a fixed set of software values. <a href=\"https://commons.wikimedia.org/wiki/File:Sab_Rotary_Switch.jpg\">Cindy CY Chen, Wikimedia Commons</a>, CC BY-SA 4.0; resized and branded under the same license.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Practical exercise</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Use a UTF-8 file named signals.emojic and the <a href=\"https://www.emojicode.org/docs/guides/install.html\">official setup guide</a>. In a temporary lab folder, run emojicodec signals.emojic and then ./signals. Change only the case assigned to current: 🍏 selects the go message, 🔔 is a valid case with no matching message, and 🔵 names no declared case. The baseline below was compiled and run with Emojicode 1.0 beta 2.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>🔘 🚦 🍇\n  🆕▶️🔴\n  🆕▶️🔔\n  🆕▶️🍏\n🍉\n\n🏁 🍇\n  🆕🚦▶️🔴❗️ ➡️ current\n  🆕🚦▶️🔴❗️ ➡️ stop\n  🆕🚦▶️🍏❗️ ➡️ go\n  ↪️ current 🙌 stop 🍇\n    😀 🔤Stop case matched🔤❗️\n  🍉\n  ↪️ current 🙌 go 🍇\n    😀 🔤Go case matched🔤❗️\n  🍉\n🍉</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>Expected output:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>Stop case matched</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/ProgrammingLanguages/comments/hywr4d/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/ProgrammingLanguages/comments/hywr4d/\n</div><figcaption class=\"wp-element-caption\"><em>Programming-language readers discussed Emojicode’s visual syntax in 2020. Some compared how opening and closing marks affect readability. The thread provides history; the official reference defines the language rules.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Questions</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\">\n<!-- wp:list-item -->\n<li>How many values are allowed, and how do you construct the wait case?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Why is blue not a valid substitute?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>What if current stays stop but the reference variable stop is assigned the go case?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Does a valid case guarantee a line prints?</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>How should a program handle a misspelled setting typed by a user?</li>\n<!-- /wp:list-item -->\n</ol>\n<!-- /wp:list -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Worked answers</h2>\n<!-- /wp:heading -->\n\n<!-- wp:list {\"ordered\":true} -->\n<ol class=\"wp-block-list\">\n<!-- wp:list-item -->\n<li>An enumeration is a type with a named set of possible values. 🚦 has three cases. Construct wait with 🆕🚦▶️🔔❗️.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>An initializer constructs a value. The compiler generates initializers only for declared cases, so 🔵 has no corresponding initializer.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Equality checks whether two values are the same. Both reference variables would contain the go case, so neither comparison to the stop case is true. Variable names do not change values.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>A case is an allowed value; a branch is the action guarded by a condition. Wait is valid but has no comparison in the lab, so it produces no message.</li>\n<!-- /wp:list-item -->\n<!-- wp:list-item -->\n<li>Input validation checks data from outside the program. Validate the text and report unknown input before constructing an enum case. The enumeration alone does not validate user text.</li>\n<!-- /wp:list-item -->\n</ol>\n<!-- /wp:list -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: AI-generated editorial illustration, not documentary photography.</em></p>\n<!-- /wp:paragraph -->",
+        "excerpt": "Declare fixed Emojicode enum cases, compare typed values, and distinguish an allowed case from a branch the program handles."
+      },
+      "internal_links": [
+        "https://bitcoinversus.tech/2026/10/08/osemojicode-001-what-is-emojicode-how-emoji-become-programming-syntax/",
+        "https://bitcoinversus.tech/2026/11/08/osemojicode-003-conditionals-if-else-comparisons-boolean-logic/",
+        "https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/",
+        "https://bitcoinversus.tech/2026/12/14/osemojicode-009-protocols-method-contracts-and-class-conformance/"
+      ],
+      "cover": {
+        "id": 60130,
+        "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-emoji-cover.webp",
+        "alt_text": "Illustration of three unmarked physical selectors mounted on a workbench plate",
+        "title": "Illustration of three unmarked physical selectors mounted on a workbench plate",
+        "sha": "f1fbe88eb917824cb5b3a436bc8385cde7960bede968e5e66a1ae76ad3616359",
+        "dimensions": [
+          1200,
+          630
+        ]
+      },
+      "photo": {
+        "id": 60128,
+        "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-lesson-emoji-photo.webp",
+        "alt_text": "Archived photo of two rotary selector switches",
+        "title": "Archived photo of two rotary selector switches",
+        "sha": "06e0546956901ece0fd652d51ea1d0c82a360628ad18ab8eee59e0fba9747b05",
+        "dimensions": [
+          1200,
+          742
+        ]
+      }
+    }
+  ]
+}
