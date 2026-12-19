@@ -1,0 +1,74 @@
+<!-- wp:paragraph --><p>A Rust API might return a result that either contains an optional measurement or reports an error. That produces <code>Result&lt;Option&lt;T&gt;, E&gt;</code>. Sometimes a caller wants to examine whether a measurement exists before working with the potential error. <code>Result::transpose()</code> changes the nesting without inventing an error or losing an absent value. It is the inverse of the preceding <a href='https://bitcoinversus.tech/2026/12/18/osrust-021-option-transpose-optional-settings-parse-errors/'>OSRust.021 lesson on Option::transpose</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define Result, Option, Ok, Err, Some and None.</li><li>Convert Result<Option<T>, E> to Option<Result<T, E>>.</li><li>Trace all three variants through transpose.</li><li>Explain the difference between absent data and a failed operation.</li><li>Avoid using unwrap when optional data is legitimately missing.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/10/osrust-013-fallible-iteration-try-fold-result-early-error/'>OSRust.013 on fallible iteration</a>, <a href='https://bitcoinversus.tech/2026/12/11/osrust-015-exact-slice-chunks-fixed-width-remainder-validation/'>OSRust.015 on records</a>, and <a href='https://bitcoinversus.tech/2026/12/17/osrust-020-rust-checked-add-overflow-option/'>OSRust.020 on Option</a>. Use recent stable Rust.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Three distinct outcomes, one structural conversion</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>Result</strong> means an operation either succeeded as <code>Ok(value)</code> or failed as <code>Err(error)</code>. <strong>Option</strong> means a value is present as <code>Some(value)</code> or absent as <code>None</code>. Nesting them as <code>Result&lt;Option&lt;T&gt;,E&gt;</code> represents three cases: successful value, successful absence, or failure. <code>transpose()</code> maps them to Some(Ok(value)), None and Some(Err(error)). The official <a href='https://doc.rust-lang.org/std/result/enum.Result.html#method.transpose'>Rust Result documentation</a> defines the mapping.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>This conversion changes the container structure, not the meaning. The error remains attached to the failed operation. A None outcome still means no measurement was supplied, not a zero value. In systems collecting telemetry, conflating missing data with success can distort later analyses. Match on the resulting enum to handle every branch explicitly.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>An <a href='https://www.youtube.com/watch?v=mhw-x5Q_-z0'>introductory Rust error-handling lesson</a> explains Result and Option, the two types this conversion combines. The implementation below focuses specifically on the transpose operation.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=mhw-x5Q_-z0","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=mhw-x5Q_-z0</div><figcaption class="wp-element-caption"><em>Tensor Programming introduces Rust's Option and Result as separate tools for absence and errors. The present exercise joins those ideas in a nested value. Result::transpose changes where the optional wrapper sits but does not erase errors. Read the match arms to see how each case is preserved.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save to <code>main.rs</code>, run <code>rustc main.rs</code>, then execute the resulting program. Each example has its type annotated to expose the same transformation.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>fn main() {
+    let values: [Result&lt;Option&lt;i32&gt;, &amp;str&gt;; 3] = [
+        Ok(Some(42)),
+        Ok(None),
+        Err("sensor offline"),
+    ];
+    for value in values {
+        match value.transpose() {
+            Some(Ok(n)) =&gt; println!("value={n}"),
+            None =&gt; println!("absent"),
+            Some(Err(e)) =&gt; println!("error={e}"),
+        }
+    }
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>The expected three lines are <code>value=42</code>, <code>absent</code>, and <code>error=sensor offline</code>. All cases are represented by a separate match arm. There is no panic, default-value substitution, file I/O or network request.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Operational precautions and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The error message is fictional. Do not log production device identifiers, credentials or private system states without proper handling. Transposing does not repair failed operations, retry them, or certify sensor health. Decide whether an absent measurement is normal in the domain before using Option in a data contract.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A compiler mismatch typically arises from confusing the direction of the two transpose methods. Result::transpose starts with Result<Option<...>, ...>; Option::transpose starts with Option<Result<...>>. If you see a nonexhaustive match error, handle Some(Err(...)) as well as successful values and absence.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises with complete explanations</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is the difference between None and Err?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> None represents an optional value that is absent. Err represents an operation that failed and carries error information.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What is produced from Ok(Some(42))?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Some(Ok(42)). The original success and its numeric value remain intact after moving the outer wrapper.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. What does Ok(None) become?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It becomes None. Successful absence remains absence; transpose does not manufacture a measurement.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. What happens to Err("sensor offline")?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It becomes Some(Err("sensor offline")). The failure remains visible as an error.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why avoid unwrap here?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Unwrap can panic on an absent or failed value. Explicit matching preserves three intentional outcomes and keeps failures understandable.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Source documentation and next steps</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use <a href='https://doc.rust-lang.org/std/result/enum.Result.html#method.transpose'>Result::transpose</a> and <a href='https://doc.rust-lang.org/std/option/enum.Option.html#method.transpose'>Option::transpose</a>. Continue with <a href='https://bitcoinversus.tech/2026/12/18/osrust-021-option-transpose-optional-settings-parse-errors/'>OSRust.021</a> for the reverse mapping.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Cover: original AI-generated editorial illustration, not a documentary photograph of the lesson's execution. The demonstration is educational; system and media checks are reported separately.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
