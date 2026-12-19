@@ -1,0 +1,76 @@
+{
+  "rotation": "supplemental editor-requested story",
+  "rotation_cursor_changed": false,
+  "content_engineer": "v16.8 FULL",
+  "date_gmt": "2026-12-19T19:44:33",
+  "wordpress_id": 60777,
+  "title": "Glibc’s realloc Change Speeds Up Small Buffer Shrinks",
+  "slug": "glibc-realloc-small-buffer-shrinks-c-memory-allocation",
+  "url": "https://bitcoinversus.tech/2026/12/19/glibc-realloc-small-buffer-shrinks-c-memory-allocation/",
+  "content": "<!-- wp:paragraph -->\n<p>A November change in the GNU C Library, or glibc, lets some calls to <code>realloc</code> return sooner when a program asks to shrink a buffer by a small amount. The change is recorded in a <a href=\"https://repo.or.cz/glibc.git/commit/df5f8d99182f2e30d8cd4cb0321a6b61ee8bcfd2\">Nov. 23 source commit</a>, following <a href=\"https://sourceware.org/pipermail/libc-alpha/2026-November/182332.html\">review on the project’s mailing list</a>. It targets a brief path through the allocator, not the cost of moving a large buffer. The commit is not a new glibc release and does not establish which distribution packages include it.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The distinction matters for software that resizes buffers repeatedly, such as a parser that reserves space before it knows the length of a record. The earlier <a href=\"https://bitcoinversus.tech/2026/12/05/osc-011-c-dynamic-memory-allocation-malloc-realloc-safe-buffer-growth/\">C dynamic memory allocation lesson</a> covered how the caller handles a resize. The patch shows where the allocator can save work without changing the caller’s responsibilities.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">A smaller request can leave the same block in place</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Allocators round requests to meet alignment and bookkeeping requirements. The block the allocator can use internally is therefore not always the same size as the number of bytes requested by the program. If the tail left by a small shrink is too short to form a useful free chunk, keeping it with the live allocation can be cheaper than taking the longer resize path.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Under the revised condition, eligible requests return the existing allocation sooner. The patch also changes an internal size calculation so that the allocator does not round a size twice on a separate path. Dijkstra reported a speedup for a narrow range of small shrinks in the patch discussion; the post does not supply a measured speedup for a database, parser or telemetry service.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The same address is not a portable assumption. A <a href=\"https://www.reddit.com/r/C_Programming/comments/1fx03h1/\">C programming discussion about realloc versus allocating and freeing</a> illustrates why developers ask when the operation can avoid a copy. The rules for preserving the original allocation if a nonzero resize fails still apply, as do the ordinary <a href=\"https://bitcoinversus.tech/2026/11/18/osc-007-c-arrays-indexing-initialization-bounds-safety-sizeof/\">bounds on array access</a> after a successful resize.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/C_Programming/comments/1fx03h1/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/C_Programming/comments/1fx03h1/\n</div><figcaption class=\"wp-element-caption\"><em>C programmers discuss when resizing an allocation may avoid copying bytes. The thread records practical questions about the behavior of realloc, not benchmark results. It predates the GNU C Library patch.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Faster calls are not the same as lower memory use</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A buffer that stays in the same block can cost less to resize without freeing physical pages. Less work per call, fewer bytes copied and a smaller resident memory footprint are separate outcomes. Software that expands and trims its buffers frequently may exercise the fast path more than software that grows a buffer and retains its capacity. How it represents <a href=\"https://bitcoinversus.tech/2026/12/01/osc-010-c-structures-records-member-access-value-copies-pointer-parameters/\">records in memory</a> and handles <a href=\"https://bitcoinversus.tech/2026/11/29/osc-009-c-strings-null-termination-buffer-capacity-safe-input/\">variable-length strings</a> can change that mix.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":60779,\"sizeSlug\":\"large\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-large\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bvt-glibc-realloc-body.webp\" alt=\"Blue DDR memory modules installed on a desktop motherboard\" class=\"wp-image-60779\"/><figcaption class=\"wp-element-caption\"><em>DDR modules seated in a desktop motherboard. An allocator manages blocks in a process’s address space, not individual hardware slots. The photograph provides hardware context and does not depict a glibc test. <a href=\"https://commons.wikimedia.org/wiki/File:Memoria_RAM.JPG\">Chrihern / Wikimedia Commons</a>, public domain; cropped and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>The GNU Tools Cauldron previously hosted an <a href=\"https://www.youtube.com/watch?v=a8VyCwQLk40\">allocator performance talk using MySQL workloads</a>. It provides a useful contrast: a workload can demonstrate how an allocator behaves under sustained use, while a patch description identifies only the code path that changed.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=a8VyCwQLk40\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=a8VyCwQLk40\n</div><figcaption class=\"wp-element-caption\"><em>The 2025 GNU Tools Cauldron presentation discusses glibc allocation behavior in multithreaded software and compares allocators under MySQL workloads. It illustrates why library-level measurements and application-level measurements answer different questions. It predates the November 2026 realloc change.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>For teams evaluating a build that includes the patch, the useful comparison is the same application workload before and after the change, with resize latency and resident memory reported separately. The November commit gives developers a specific behavior to measure. It does not give them a reason to rewrite their buffer-growth policy.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured photograph: <a href=\"https://commons.wikimedia.org/wiki/File:Four_SDRAM_DIMM_slots_on_a_computer_motherboard.jpg\">Project Kei / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>; cropped and watermarked. The photograph does not depict a test system.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+  "excerpt": "A GNU C Library change lets some small buffer reductions return sooner. It does not change C’s rules for growing a buffer or promise lower memory use.",
+  "categories": [
+    44329
+  ],
+  "tags": [],
+  "seo": {
+    "description": "A GNU C Library change lets some small buffer reductions return sooner. It does not change C’s rules for growing a buffer or promise lower memory use.",
+    "schema": "article"
+  },
+  "follow_up_to": "https://bitcoinversus.tech/2026/12/05/osc-011-c-dynamic-memory-allocation-malloc-realloc-safe-buffer-growth/",
+  "internal_links_http_200": 4,
+  "primary_sources": [
+    "https://repo.or.cz/glibc.git/commit/df5f8d99182f2e30d8cd4cb0321a6b61ee8bcfd2",
+    "https://sourceware.org/pipermail/libc-alpha/2026-November/182332.html",
+    "https://conf.gnu-tools-cauldron.org/opo25/talk/LXPUYR/"
+  ],
+  "embedded_sources": [
+    "https://www.youtube.com/watch?v=a8VyCwQLk40",
+    "https://www.reddit.com/r/C_Programming/comments/1fx03h1/"
+  ],
+  "visuals": [
+    {
+      "role": "cover",
+      "id": 60778,
+      "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/bvt-glibc-realloc-cover.webp",
+      "sha256": "5b249d3ae4a4c89edfef63390befae04f9d8e1d705e756e975747c68447b8133",
+      "watermark_id": 34354,
+      "dimensions": [
+        1200,
+        630
+      ]
+    },
+    {
+      "role": "body",
+      "id": 60779,
+      "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/bvt-glibc-realloc-body.webp",
+      "sha256": "dce897155a02e3d62fbcf06826b3b353441dd2165a3e4ebef6b4e5f35b71513a",
+      "watermark_id": 34354,
+      "dimensions": [
+        1200,
+        800
+      ]
+    }
+  ],
+  "featured_media": 60778,
+  "verification": {
+    "published": true,
+    "public_http": 200,
+    "canonical": "https://bitcoinversus.tech/2026/12/19/glibc-realloc-small-buffer-shrinks-c-memory-allocation/",
+    "exact": true,
+    "featured": true,
+    "cover_on_page": true,
+    "body_photo": true,
+    "video_markup": true,
+    "social_markup": true,
+    "newsletter_opt_out": true,
+    "auto_share_off": true
+  },
+  "authorized_exceptions": [
+    "Archival photograph rather than original artwork; full historical cover-reuse check incomplete",
+    "Contextual YouTube talk predates the patch",
+    "In-article video playback and spoken English, native Reddit interaction and desktop/mobile browser rendering unverified"
+  ],
+  "status": "PUBLISHED WITH OPEN DEFECTS",
+  "authorization": "Sentinel_aa610d3807008191b17f045aa3b00f3b"
+}
