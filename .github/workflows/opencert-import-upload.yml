@@ -1,0 +1,33 @@
+name: Upload OpenCert import file
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: Path of the WXR file in the repo
+        required: true
+      upload_url:
+        description: Upload URL from the WordPress.com grant
+        required: true
+      token:
+        description: Short-lived upload token (masked)
+        required: true
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Mask token
+        run: |
+          TOKEN=$(jq -r '.inputs.token' "$GITHUB_EVENT_PATH")
+          echo "::add-mask::$TOKEN"
+      - uses: actions/checkout@v4
+      - name: Upload
+        run: |
+          TOKEN=$(jq -r '.inputs.token' "$GITHUB_EVENT_PATH")
+          FILE=$(jq -r '.inputs.file' "$GITHUB_EVENT_PATH")
+          URL=$(jq -r '.inputs.upload_url' "$GITHUB_EVENT_PATH")
+          case "$URL" in https://public-api.wordpress.com/*) ;; *) echo "bad url"; exit 1;; esac
+          sha256sum "$FILE"
+          curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" -F "file=@$FILE" "$URL" | head -c 600

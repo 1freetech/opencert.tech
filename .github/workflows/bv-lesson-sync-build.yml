@@ -1,0 +1,27 @@
+name: Build BitcoinVersus lesson sync import
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/bv_lesson_sync.py', '.github/workflows/bv-lesson-sync-build.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bv-lesson-sync
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python scripts/bv_lesson_sync.py
+      - name: Commit import files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add migration
+          git commit -m "Build OpenCert import of missing BitcoinVersus lessons" || exit 0
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
