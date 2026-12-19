@@ -1,0 +1,68 @@
+<!-- wp:paragraph --><p>An embedded sensor may collect signed 16-bit Q15 samples rather than floating-point voltage values. To summarize the magnitude of an alternating signal, engineers use <strong>root mean square (RMS)</strong>: square each sample, average those squares, then take a square root. The prior <a href='https://bitcoinversus.tech/2026/12/18/osfec-028-adc-block-averaging-accumulator-width-rounding/'>OSFEC.028 lesson</a> analyzed plain averaging; RMS requires a different calculation and more multiplication headroom.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define Q15, RMS, accumulator and saturation.</li><li>Show why a Q15 square produces a Q30-scale intermediate.</li><li>Distinguish mean amplitude from RMS amplitude.</li><li>Calculate one exact illustrative dataset without hardware.</li><li>Identify where wide accumulation and rounding rules matter.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Prerequisites: <a href='https://bitcoinversus.tech/2026/12/12/osfec-024-q15-multiplication-product-scaling-quantization-saturation/'>Q15 multiplication</a>, <a href='https://bitcoinversus.tech/2026/12/13/osfec-025-q15-fir-accumulation-guard-bits-scaling-saturation/'>accumulator headroom</a>, and <a href='https://bitcoinversus.tech/2026/12/18/osfec-027-q15-decimation-aliasing-sample-rate-filter-state/'>sample-rate effects</a>. Use paper arithmetic or Python; no embedded controller is required.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">What the Q15 square represents</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>Q15</strong> represents signed fixed-point values with 15 fractional bits, so the integer 16,384 corresponds to 0.5. Squaring the integer gives 268,435,456, which is one quarter of 2³⁰ and represents 0.25 in Q30 scale. A <strong>wide accumulator</strong> holds a sum of many squares without overflowing a narrow integer. Arm's <a href='https://arm-software.github.io/CMSIS-DSP/main/group__RMS.html'>CMSIS-DSP RMS documentation</a> describes Q15 multiplication and a 64-bit internal accumulator.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For the alternating samples +0.5 and -0.5, the simple arithmetic mean is zero, but RMS is 0.5. That is because both squares equal 0.25. In a real implementation, a square root, fixed-point shift and rounding determine the final output code. <strong>Saturation</strong> clamps values to a permitted numeric range; it is not interchangeable with wraparound. Processing longer blocks also requires accounting for sampling and clipping. See <a href='https://bitcoinversus.tech/2026/12/11/osfec-023-q15-saturating-addition-fixed-point-overflow/'>OSFEC.023</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The <a href='https://www.youtube.com/watch?v=LiA3OJeiDg8'>firmware signal processing tutorial</a> provides broader context for the sampling and averaging decisions made in embedded systems. The lab below independently verifies the numerical example.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=LiA3OJeiDg8","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=LiA3OJeiDg8</div><figcaption class="wp-element-caption"><em>This educational signal-processing reference introduces calculations used when sensor values become digital samples. RMS differs from ordinary averaging because each input is squared before averaging. The Python reference isolates mathematical scaling without claiming equivalence to every optimized DSP implementation. Hardware-specific Q15 rounding must be checked against the selected library.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Run this Python standard-library reference. It computes the mean of squares on the raw Q15 integers and then converts back into real-world normalized scale. It does not write a file or contact a device.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>from math import sqrt
+samples = [16384, -16384]
+mean_raw = sum(samples) / len(samples)
+mean_sq = sum(x*x for x in samples) / len(samples)
+rms = sqrt(mean_sq) / 32768.0
+print('mean_q15_units=', mean_raw)
+print('mean_square_q30=', mean_sq)
+print('rms=', rms)</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected values are <code>mean_q15_units= 0.0</code>, <code>mean_square_q30= 268435456.0</code>, and <code>rms= 0.5</code>. The calculation is an illustrative reference, not an exact transcript of an MCU library's internal rounding or saturation.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Do not change production current sensing, protection logic or inverter control based on a training formula. Sensor calibration, input scaling and ADC clipping must be verified against a real measurement standard. An RMS quantity can also be misleading when signal bandwidth or a poorly selected averaging window excludes important components.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If the mean is zero but RMS is not, that is expected for balanced alternating samples. If RMS exceeds the valid input span, inspect the scaling divisor and type width. Before using an Arm implementation, check the actual library version's overflow and block-size guidance instead of assuming a Python floating-point result is bit-for-bit identical.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five questions with explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What does RMS measure?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Root mean square measures signal magnitude by taking the square root of the average squared sample; positive and negative swings contribute positively.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What is Q15?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Q15 is a signed fixed-point format with 15 fractional bits. The integer 16384 represents +0.5.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. Why does multiplying Q15 values need extra bits?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> A 16-bit value multiplied by another produces a wider intermediate. Two Q15 fractional scales combine into 30 fractional bits, commonly described as Q30.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Why is the example's mean zero but RMS 0.5?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The +0.5 and -0.5 samples cancel in a simple mean, yet both have squared magnitude 0.25. The square root of their average square is 0.5.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why does the accumulator need care?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Adding many squared readings can overflow an undersized integer. A wide accumulator, explicit limits and documented scaling avoid silent wraparound.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Sources and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The primary <a href='https://arm-software.github.io/CMSIS-DSP/main/group__RMS.html'>Arm CMSIS-DSP RMS reference</a> documents the computation; compare <a href='https://bitcoinversus.tech/2026/12/18/osfec-028-adc-block-averaging-accumulator-width-rounding/'>OSFEC.028</a> for ordinary average rounding.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Original AI-generated editorial cover; not an actual photograph of this lab. The media reference, physical lab and final image pixels require independent QA.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
