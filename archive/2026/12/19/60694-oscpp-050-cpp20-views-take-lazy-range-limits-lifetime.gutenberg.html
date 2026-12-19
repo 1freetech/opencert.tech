@@ -1,0 +1,74 @@
+<!-- wp:paragraph --><p>A network telemetry process may need the first three entries from a longer sequence. Rather than constructing a new vector, C++20 offers <code>std::views::take</code>, which creates a range view limited to a requested count. Views can be efficient, but they are not necessarily independent snapshots. This lesson follows <a href='https://bitcoinversus.tech/2026/12/18/oscpp-049-cpp20-to-array-preserve-element-count/'>OSC++.049 on std::to_array</a> and <a href='https://bitcoinversus.tech/2026/12/11/oscpp-045-span-contiguous-views-subranges-lifetime/'>OSC++.045 on non-owning span</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define range, view, adaptor, lazy iteration and source lifetime.</li><li>Use std::views::take with a vector and range-based for loop.</li><li>Show how the count is capped at available elements.</li><li>Explain why a view need not copy its input.</li><li>Avoid dangling source references in stored view objects.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/12/oscpp-047-bit-cast-object-representations-safe-bitwise-conversion/'>OSC++.047 on object representation</a>, <a href='https://bitcoinversus.tech/2026/12/15/oscpp-048-cpp23-byteswap-byte-order-binary-conversion/'>OSC++.048 on library feature versions</a>, and ordinary vector iteration. Compile with C++20 support.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">A view describes how to traverse data</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>range</strong> is a sequence accessible with beginning and ending iterators. A <strong>view</strong> is a lightweight range object suitable for composition. An <strong>adaptor</strong> modifies how a range is traversed; <code>std::views::take(n)</code> restricts iteration to at most n elements. It does not force an immediate copied collection. The <a href='https://en.cppreference.com/w/cpp/ranges/take_view'>C++ take_view reference</a> describes its C++20 form.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Lazy iteration</strong> means a sequence's elements are obtained when iterated rather than eagerly all materialized at adaptor creation. A view made from an lvalue vector can depend on that vector remaining alive. Do not return a view of an automatic local vector that is about to be destroyed. Views are not a general replacement for owned containers; storage lifetime and mutation rules remain important.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Jeff Garland's <a href='https://www.youtube.com/watch?v=QoaVRQvA6hI'>CppCon 2023 Effective Ranges tutorial</a> explains the difference between range algorithms and views and how adaptors compose in C++.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=QoaVRQvA6hI","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=QoaVRQvA6hI</div><figcaption class="wp-element-caption"><em>CppCon's Effective Ranges tutorial explains how C++20 and later range adaptors describe traversal without necessarily copying elements. Views can be composed to express filtering and sequence boundaries. A non-owning view must not outlive its underlying source. The standalone demonstration uses a persistent vector and does not rely on range lifetimes outside main.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save this code as <code>main.cpp</code>. Compile with <code>g++ -std=c++20 -Wall -Wextra -pedantic main.cpp -o demo</code>, then run the program. The original vector remains alive during all iterations.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;ranges&gt;
+int main() {
+    std::vector&lt;int&gt; readings{10, 20, 30, 40};
+    for (int n : readings | std::views::take(3)) {
+        std::cout &lt;&lt; n &lt;&lt; ' ';
+    }
+    std::cout &lt;&lt; '\n';
+    for (int n : readings | std::views::take(9)) {
+        std::cout &lt;&lt; n &lt;&lt; ' ';
+    }
+    std::cout &lt;&lt; '\n';
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>The first line contains <code>10 20 30</code>. The second contains <code>10 20 30 40</code>, since the source has only four elements despite the requested limit of nine. The values and source container are not modified by iteration.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety, troubleshooting and interpretation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The example is memory-only and makes no network requests. In production, views must not outlive borrowed buffers, especially when buffers are reused asynchronously. A dangling view can cause undefined behavior. Compiler support varies, so confirm the actual standard library and compiler rather than assuming every toolchain accepts all range adaptors.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If <code>views</code> is unknown, check the C++20 language mode and include <code>&lt;ranges&gt;</code>. If values differ after an in-place vector update, remember that a view is not an immutable data snapshot. Avoid invalidating vector iterators during traversal by changing its capacity.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five questions with explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is std::views::take?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It is a C++20 range adaptor that limits traversal to no more than a specified number of elements.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. Does take copy all elements by default?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> No. It generally creates a lightweight view over an underlying range; it does not require a separate vector of copied values.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. Why are only four values printed when requesting nine?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The source vector contains only four elements. A take view cannot yield elements that do not exist.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. What is a dangling view?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It is a view whose referenced storage has ended its lifetime or become invalid. Dereferencing it can cause undefined behavior.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why is the example safe about lifetimes?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The vector is declared in main and survives until after the two loops finish consuming the temporary views.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The official-style <a href='https://en.cppreference.com/w/cpp/ranges/take_view'>cppreference take_view entry</a> and <a href='https://en.cppreference.com/w/cpp/ranges'>ranges overview</a> provide precise semantics. Compare <a href='https://bitcoinversus.tech/2026/12/11/oscpp-045-span-contiguous-views-subranges-lifetime/'>OSC++.045 on spans</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured art: original AI-generated editorial illustration, not a photograph of a tested device. Source/video playback and cover-raster QA limitations are recorded separately.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
