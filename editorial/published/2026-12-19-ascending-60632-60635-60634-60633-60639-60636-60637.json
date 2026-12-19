@@ -1,0 +1,779 @@
+{
+  "rotation": "Primary Technology News",
+  "direction": "ascending",
+  "batch": "2026-12-19-25-ascending",
+  "editor_authorization": "25 specific drafts with disclosed QA exceptions, plus linked social distribution",
+  "entries": [
+    {
+      "category_number": 11,
+      "category": "Programming",
+      "wordpress_id": 60632,
+      "title": "Ladybird Keeps JavaScript Compiler State With the Bytecode It Describes",
+      "slug": "ladybird-libjs-rust-bytecode-segments-december-2026",
+      "url": "https://bitcoinversus.tech/2026/12/19/ladybird-libjs-rust-bytecode-segments-december-2026/",
+      "date_gmt": "2026-12-19T18:58:54",
+      "excerpt": "Ladybird changed how its Rust JavaScript compiler tracks recently produced values in a December 16 commit.",
+      "content": "<!-- wp:paragraph -->\n<p>Ladybird changed how its Rust JavaScript compiler tracks recently produced values in a December 16 commit. The compiler maintains separate instruction segments for setting up functions and executing the body of a script. The new code stores a bookkeeping record with the segment it describes instead of sharing one record across both. The change landed in the browser project’s development tree. It is not the announcement of a new stable browser release. <a href=\"https://github.com/LadybirdBrowser/ladybird/commit/f4c530d71ee545dfb7a1d52869bfd918e2f52819\">Primary source</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Why one JavaScript function can use two streams of instructions</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>JavaScript can make a function declaration available before a later statement in the source would otherwise create it. The compiler can emit setup instructions for those declarations separately from instructions that execute the body. Both pieces participate in normal JavaScript execution, but they represent different portions of work. When the compiler changes which section it is building, its records about previously written values need to describe the same section as the instructions it plans to emit next.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":60608,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ladybird-libjs-rust-bytecode-segments-december-2026-body.webp\" alt=\"Archival photo of a person working at a computer\" class=\"wp-image-60608\"/><figcaption class=\"wp-element-caption\"><em>A developer works at a laptop in an archival photograph. The code on the screen is not the Ladybird repository. The distinction matters because the fix concerns the compiler’s internal instructions, not a change to a particular website. <a href=\"https://commons.wikimedia.org/wiki/File:ComputerProgrammer.jpg\">Free-Photos / Pixabay / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">CC0 1.0</a>; resized and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>The December change places the latest destination record inside each segment. A destination identifies where an instruction puts its result. Keeping the record alongside the instructions prevents a value recorded while emitting one segment from being mistaken for the newest value in another. The commit also adds a regression test that maintainers can run again if the compiler changes.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">What the browser alpha settled</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The <a href=\"https://bitcoinversus.tech/2026/11/25/ladybird-independent-browser-engine-first-alpha-linux-macos-2026/\">November browser alpha</a> introduced the new JavaScript frontend to a broader group of testers. Earlier, the project documented parity checks between its C++ and Rust pipelines. Those comparisons establish behavior for the cases run at the time, not that every later optimization preserves the same results. A <a href=\"https://bitcoinversus.tech/2026/12/19/osrust-022-result-transpose-errors-option-nested-types/\">Rust lesson on nested results</a> illustrates a related design concern: state and interpretation should stay together rather than being reconstructed from assumptions elsewhere.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>In a <a href=\"https://www.youtube.com/watch?v=-2K4OPYI3Ho\">December 15 JetBrains interview</a>, founder Andreas Kling discusses building Ladybird and moving parts of the engine to Rust.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=-2K4OPYI3Ho\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=-2K4OPYI3Ho\n</div><figcaption class=\"wp-element-caption\"><em>Andreas Kling describes the longer effort to move parts of Ladybird to Rust. The interview predates the specific patch. It provides the project context rather than a recording of a compiler test.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Discussion following the earlier Rust announcement also shows why the language migration attracted attention separate from individual browser fixes.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/rust/comments/1rcfo7z/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/rust/comments/1rcfo7z/\n</div><figcaption class=\"wp-element-caption\"><em>The thread follows the earlier Rust announcement. It shows the questions browser and language developers raised about the migration. It does not verify the December fix.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>The change differs from <a href=\"https://bitcoinversus.tech/2026/12/19/typescript-71-stable-dynamic-import-rewrite-wasm-december-2026/\">TypeScript’s import-path rewriting</a>, which affects what a build tool emits for a module reference. Ladybird must execute JavaScript as written, whether the code was produced by another tool or typed directly. The <a href=\"https://bitcoinversus.tech/2026/12/15/osjavascript-017-promise-race-timeout-cancellation/\">lesson on Promise.race and settlement</a> describes one language rule that developers can see; the compiler has to preserve such behavior even when its internal organization changes. The practical milestone is a targeted correction with a repeatable test, not a claim that all JavaScript now runs faster.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A useful regression test expresses that intended behavior at the language level, rather than depending on where a private compiler field happens to live.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: Generated editorial illustration. It does not document the event or product.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "categories": [
+        44329
+      ],
+      "tags": [],
+      "meta": {
+        "advanced_seo_description": "Ladybird changed how its Rust JavaScript compiler tracks recently produced values in a December 16 commit.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": true,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": false,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "primary_source": "https://github.com/LadybirdBrowser/ladybird/commit/f4c530d71ee545dfb7a1d52869bfd918e2f52819",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:ComputerProgrammer.jpg",
+      "youtube": "https://www.youtube.com/watch?v=-2K4OPYI3Ho",
+      "social_embed": "https://www.reddit.com/r/rust/comments/1rcfo7z/",
+      "media": [
+        {
+          "placement": "cover",
+          "id": 60607,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/ladybird-libjs-rust-bytecode-segments-december-2026-cover.webp",
+          "sha256": "06280ee06537578069a7354bc419369a75a60fcb081d43a2dacdea1e731d0e5b",
+          "watermark_count": 1
+        },
+        {
+          "placement": "body",
+          "id": 60608,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/ladybird-libjs-rust-bytecode-segments-december-2026-body.webp",
+          "sha256": "2b14698880ebbb3c6a63cae4b2450cb6efd0d3671fdb8802a880e5615be119e3",
+          "watermark_count": 1
+        }
+      ],
+      "cover_style": "Original photorealistic editorial illustration",
+      "featured_media": 60607,
+      "smartchart_format": null,
+      "qa": {
+        "status": "publish",
+        "http": 200,
+        "canonical": "https://bitcoinversus.tech/2026/12/19/ladybird-libjs-rust-bytecode-segments-december-2026/",
+        "content_exact": true,
+        "featured": true,
+        "cover_on_page": true,
+        "body_photo": true,
+        "video": true,
+        "social_markup": true,
+        "chart": null,
+        "no_email": true,
+        "no_auto_publicize": true,
+        "hosted_visuals_exact_readback": true,
+        "internal_links_checked": 4,
+        "preview_HTTP": 404
+      },
+      "social_distribution": {
+        "queued": true,
+        "accounts": [
+          "threads",
+          "linkedin",
+          "facebook"
+        ],
+        "queue_count": 3,
+        "live_delivery_proven": false,
+        "receipt": {
+          "post_id": 60632,
+          "queued": true,
+          "connections": 3
+        }
+      },
+      "authorized_exceptions": [
+        "In-post YouTube playback and spoken-English audio not independently verified",
+        "Native social embed visibility and interaction not independently verified",
+        "Actual mobile and desktop rendering not independently inspected",
+        "Full historical cover similarity check incomplete",
+        "Contextual video where no exact-event video was used",
+        "Third-party or archival footage where official event video is unavailable"
+      ],
+      "status": "PUBLISHED WITH OPEN DEFECTS",
+      "next_eligible_position": 12
+    },
+    {
+      "category_number": 12,
+      "category": "Cybersecurity",
+      "wordpress_id": 60635,
+      "title": "NIST Proposes New Cybersecurity Workforce Roles and Skills",
+      "slug": "nist-nice-cybersecurity-workforce-framework-draft-december-2026",
+      "url": "https://bitcoinversus.tech/2026/12/19/nist-nice-cybersecurity-workforce-framework-draft-december-2026/",
+      "date_gmt": "2026-12-19T18:58:55",
+      "excerpt": "The National Institute of Standards and Technology opened public comment on December 16 on draft changes to the NICE Workforce Framework for Cybersecurity.",
+      "content": "<!-- wp:paragraph -->\n<p>The National Institute of Standards and Technology opened public comment on December 16 on draft changes to the NICE Workforce Framework for Cybersecurity. The proposal includes a work role for developing technical standards, a fundamentals competency area and revisions to how the framework describes access controls, asset management and privacy work. Comments are due January 30, 2027. The components are proposals, not current job requirements or a new certification. <a href=\"https://www.nist.gov/news-events/news/2026/12/proposed-nice-framework-components-v230-updates-open-public-comment\">Primary source</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Work roles describe responsibilities, not job titles</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The framework gives employers, educators and workers a common way to describe cybersecurity work. A work role groups responsibilities that can appear in multiple jobs. An employer might combine privacy, security operations and documentation in one position, while a larger organization might split that work across several teams. The proposed Technical Standards Development role would name a set of responsibilities that may otherwise be listed under broader engineering or policy titles.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":60609,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/nist-nice-cybersecurity-workforce-framework-draft-december-2026-body.webp\" alt=\"Aerial photo of the NIST campus in 2019\" class=\"wp-image-60609\"/><figcaption class=\"wp-element-caption\"><em>An aerial view shows the NIST campus. Staff at the agency maintain the workforce vocabulary described in the article. The archive photo does not depict the public-comment process. <a href=\"https://commons.wikimedia.org/wiki/File:NIST_campus_aerial_2019.jpg\">Antony-22 / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>; resized and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>Competency areas describe capabilities that can cut across different roles. A technician who <a href=\"https://bitcoinversus.tech/2026/12/19/ositc-027-windows-event-forwarding-collectors-sources-subscriptions/\">collects Windows event logs</a> and an engineer who evaluates <a href=\"https://bitcoinversus.tech/2026/12/09/macos-27-3-rc-granular-permissions-driverkit-memory-december-2026/\">software permissions</a> are doing different work. They may nevertheless need overlapping knowledge about identity, permissions and recordkeeping. An asset inventory is also useful for maintenance, oversight and recovery even when no one employee performs all three.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>NIST’s <a href=\"https://www.youtube.com/watch?v=bvuVJVqBVrI\">introduction to the NICE Framework</a> explains why the framework separates tasks from the knowledge and skills needed to perform them.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=bvuVJVqBVrI\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=bvuVJVqBVrI\n</div><figcaption class=\"wp-element-caption\"><em>NIST introduces the NICE Workforce Framework. The distinction between responsibilities and skills is useful for reading the proposed changes. The older overview is not the December draft itself.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">What the draft could change for employers</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>NIST also proposes a role category and competency updates under its label “Super Intelligence.” The agency’s chosen term describes a draft workforce classification; it does not establish that any system has reached a threshold. The distinction matters amid announcements about <a href=\"https://bitcoinversus.tech/2026/12/17/google-gemini-titanium-cyber-defense-evaluation-december-2026/\">AI tools for cyber defense</a> and <a href=\"https://bitcoinversus.tech/2026/12/19/botnews-bn-007-witnessai-witness-intent-agent-security-guardrails/\">oversight of agent actions</a>. Teams still need to identify who evaluates tools, who approves their use and who reviews the outcomes.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/cybersecurity/comments/ctcklk/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/cybersecurity/comments/ctcklk/\n</div><figcaption class=\"wp-element-caption\"><em>Cybersecurity practitioners discuss the existing framework. The conversation illustrates how people apply or interpret its job categories. The December proposal and deadline come from NIST, not the thread.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>The proposal offers a practical test for job descriptions and training programs: can a candidate or student tell what work they would actually perform? A course might teach terminology without learners completing a representative task. A listing might ask for a skill without indicating when an employee would use it. In each case, attaching specific duties to the relevant competency makes the expectation easier to evaluate. For training providers, the same distinction helps separate introductory material from work that requires practice and supervision. NIST says it will consider public feedback before finalizing version 2.3.0. Until then, employers can compare the draft with their existing descriptions without treating it as settled policy.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Recruiters can use the same comparison to decide whether an open role needs the ability to write a standard, apply one, or simply know when to consult it.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: Generated editorial illustration. It does not document the event or product.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "categories": [
+        965824
+      ],
+      "tags": [],
+      "meta": {
+        "advanced_seo_description": "The National Institute of Standards and Technology opened public comment on December 16 on draft changes to the NICE Workforce Framework for Cybersecurity.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": true,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": false,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "primary_source": "https://www.nist.gov/news-events/news/2026/12/proposed-nice-framework-components-v230-updates-open-public-comment",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:NIST_campus_aerial_2019.jpg",
+      "youtube": "https://www.youtube.com/watch?v=bvuVJVqBVrI",
+      "social_embed": "https://www.reddit.com/r/cybersecurity/comments/ctcklk/",
+      "media": [
+        {
+          "placement": "cover",
+          "id": 60612,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/nist-nice-cybersecurity-workforce-framework-draft-december-2026-cover.webp",
+          "sha256": "fe75a12ede5bae522404459cabe895ea9623c83de4bc24950c697dac6842e181",
+          "watermark_count": 1
+        },
+        {
+          "placement": "body",
+          "id": 60609,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/nist-nice-cybersecurity-workforce-framework-draft-december-2026-body.webp",
+          "sha256": "57e452bb96b2129f4e91ff8c29121ec540ad7834b9acea72494c490c14efec1e",
+          "watermark_count": 1
+        }
+      ],
+      "cover_style": "Original photorealistic editorial illustration",
+      "featured_media": 60612,
+      "smartchart_format": null,
+      "qa": {
+        "status": "publish",
+        "http": 200,
+        "canonical": "https://bitcoinversus.tech/2026/12/19/nist-nice-cybersecurity-workforce-framework-draft-december-2026/",
+        "content_exact": true,
+        "featured": true,
+        "cover_on_page": true,
+        "body_photo": true,
+        "video": true,
+        "social_markup": true,
+        "chart": null,
+        "no_email": true,
+        "no_auto_publicize": true,
+        "hosted_visuals_exact_readback": true,
+        "internal_links_checked": 4,
+        "preview_HTTP": 404
+      },
+      "social_distribution": {
+        "queued": true,
+        "accounts": [
+          "threads",
+          "linkedin",
+          "facebook"
+        ],
+        "queue_count": 3,
+        "live_delivery_proven": false,
+        "receipt": {
+          "post_id": 60635,
+          "queued": true,
+          "connections": 3
+        }
+      },
+      "authorized_exceptions": [
+        "In-post YouTube playback and spoken-English audio not independently verified",
+        "Native social embed visibility and interaction not independently verified",
+        "Actual mobile and desktop rendering not independently inspected",
+        "Full historical cover similarity check incomplete",
+        "Contextual video where no exact-event video was used",
+        "Third-party or archival footage where official event video is unavailable"
+      ],
+      "status": "PUBLISHED WITH OPEN DEFECTS",
+      "next_eligible_position": 13
+    },
+    {
+      "category_number": 13,
+      "category": "Robotics & Automation",
+      "wordpress_id": 60634,
+      "title": "Artly Raises $8.8 Million to Build More Barista Robots and Expand Its Training Software",
+      "slug": "artly-barista-bot-robot-training-financing-december-2026",
+      "url": "https://bitcoinversus.tech/2026/12/19/artly-barista-bot-robot-training-financing-december-2026/",
+      "date_gmt": "2026-12-19T18:58:56",
+      "excerpt": "Seattle robotics company Artly said December 17 that it closed an $8.8 million funding round, bringing its stated total investment to $23 million.",
+      "content": "<!-- wp:paragraph -->\n<p>Seattle robotics company Artly said December 17 that it closed an $8.8 million funding round, bringing its stated total investment to $23 million. The company plans to increase production of its Barista Bot and expand the software it uses to teach robots physical tasks. The proposed expansion is separate from the funding close. Artly already operates coffee-making equipment, but the announcement does not establish that its training process is ready for every workplace it targets. <a href=\"https://ces.vporoom.com/2026-12-17-Artly-Closes-8-8-Million-Funding-Round%2C-Bringing-Total-Investment-to-23-Million\">Primary source</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">What a coffee counter teaches a robot</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Coffee service gives Artly a task with a clear beginning and end: take an order, prepare a drink and hand it off. The company describes the training software as learning from human demonstration. In a café, that can mean showing how to position a cup, handle a pitcher and pour. Sensors record information about the task, and a robot must turn it into repeatable movements with the tools and space available. A recorded motion alone does not prove the robot can recover when a cup is displaced or a tool is missing.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Artly’s <a href=\"https://www.youtube.com/watch?v=-Uwt9bTBq10\">earlier Barista Bot demonstration</a> shows the format of the service at a countertop. It predates the new financing and does not test the proposed training system in another industry.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=-Uwt9bTBq10\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=-Uwt9bTBq10\n</div><figcaption class=\"wp-element-caption\"><em>Artly demonstrates its barista equipment. The clip shows a constrained work area where cups and tools have predictable positions. It predates the new financing and does not demonstrate deployment in another sector.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Artly says its installed equipment has served more than one million cups. The count represents cumulative service, not uptime, drink quality or the rate of human intervention. The difference is familiar from <a href=\"https://bitcoinversus.tech/2026/12/19/dhl-holiday-robot-assisted-picks-13-million-december-2026/\">DHL’s robot-assisted picking figures</a>: a completed-action count is useful when readers understand what was counted and the part staff still do.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":60610,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/artly-barista-bot-robot-training-financing-december-2026-body.webp\" alt=\"Cerēs coffee-making robot at Rice University, not an Artly unit\" class=\"wp-image-60610\"/><figcaption class=\"wp-element-caption\"><em>Cerēs is a different automated coffee system at Rice University. Its setup shows how a machine can isolate the work area from the customer. The image does not show Artly hardware. <a href=\"https://commons.wikimedia.org/wiki/File:Cer%C4%93s_Robo_Coffee_Rice_University.jpg\">Brendansoloughlin / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>; resized and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Moving beyond a repeatable station</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A fixed coffee station constrains where ingredients and tools appear. A new assignment in retail, logistics or healthcare support can present different objects, obstructions and safety requirements. <a href=\"https://bitcoinversus.tech/2026/12/17/physical-intelligence-pi1-robot-task-horizon-seven-minutes-december-2026/\">Physical Intelligence’s task-horizon research</a> offers a separate example of how longer sequences complicate measurement. <a href=\"https://bitcoinversus.tech/2026/12/17/agility-robotics-eight-facility-deployment-agreements-40-prospects-december-2026/\">Agility’s facility agreements</a> illustrate the gap between intended use and equipment operating at each location.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/robotics/comments/1rgcety/barista_demo_pouring_a_latte_from_ces/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/robotics/comments/1rgcety/barista_demo_pouring_a_latte_from_ces/\n</div><figcaption class=\"wp-element-caption\"><em>A robotics community post shares footage of a barista demonstration. It shows one movement within a larger service task. A successful pour says little about how often a staffed installation needs intervention.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Artly says it plans to demonstrate a humanoid system and a two-armed robot using its plain-language interface at CES 2027. A demonstration would show selected tasks. It would not establish reliability across multiple shifts. <a href=\"https://bitcoinversus.tech/2026/12/19/botnews-bn-004-mantis-reflex-engine-deterministic-robot-safety/\">Separate work on industrial robot safety</a> illustrates why a trained motion and the decision that a movement is safe are different engineering problems. For prospective customers, meaningful follow-up would identify which tasks run outside demonstrations, how often staff intervene and what retraining is required when a work area changes. Repeatable operation under those conditions would show more than another successful pour at a trade booth.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The volume of capital raised does not settle those questions, especially if the planned software reaches customers before the range of intended hardware is ready.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: Generated editorial illustration. It does not document the event or product.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "categories": [
+        13426
+      ],
+      "tags": [],
+      "meta": {
+        "advanced_seo_description": "Seattle robotics company Artly said December 17 that it closed an $8.8 million funding round, bringing its stated total investment to $23 million.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": true,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": false,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "primary_source": "https://ces.vporoom.com/2026-12-17-Artly-Closes-8-8-Million-Funding-Round%2C-Bringing-Total-Investment-to-23-Million",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Cer%C4%93s_Robo_Coffee_Rice_University.jpg",
+      "youtube": "https://www.youtube.com/watch?v=-Uwt9bTBq10",
+      "social_embed": "https://www.reddit.com/r/robotics/comments/1rgcety/barista_demo_pouring_a_latte_from_ces/",
+      "media": [
+        {
+          "placement": "cover",
+          "id": 60614,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/artly-barista-bot-robot-training-financing-december-2026-cover.webp",
+          "sha256": "879fc6a967b76bbc4e3a8503d6282d10b1e74c81a20c8bede0638257f4918698",
+          "watermark_count": 1
+        },
+        {
+          "placement": "body",
+          "id": 60610,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/artly-barista-bot-robot-training-financing-december-2026-body.webp",
+          "sha256": "0ba37805be7989dd9120351e2cee6b619c814dc637c56e290313a41ba7d4c7dc",
+          "watermark_count": 1
+        }
+      ],
+      "cover_style": "Original photorealistic editorial illustration",
+      "featured_media": 60614,
+      "smartchart_format": null,
+      "qa": {
+        "status": "publish",
+        "http": 200,
+        "canonical": "https://bitcoinversus.tech/2026/12/19/artly-barista-bot-robot-training-financing-december-2026/",
+        "content_exact": true,
+        "featured": true,
+        "cover_on_page": true,
+        "body_photo": true,
+        "video": true,
+        "social_markup": true,
+        "chart": null,
+        "no_email": true,
+        "no_auto_publicize": true,
+        "hosted_visuals_exact_readback": true,
+        "internal_links_checked": 4,
+        "preview_HTTP": 404
+      },
+      "social_distribution": {
+        "queued": true,
+        "accounts": [
+          "threads",
+          "linkedin",
+          "facebook"
+        ],
+        "queue_count": 3,
+        "live_delivery_proven": false,
+        "receipt": {
+          "post_id": 60634,
+          "queued": true,
+          "connections": 3
+        }
+      },
+      "authorized_exceptions": [
+        "In-post YouTube playback and spoken-English audio not independently verified",
+        "Native social embed visibility and interaction not independently verified",
+        "Actual mobile and desktop rendering not independently inspected",
+        "Full historical cover similarity check incomplete",
+        "Contextual video where no exact-event video was used",
+        "Third-party or archival footage where official event video is unavailable"
+      ],
+      "status": "PUBLISHED WITH OPEN DEFECTS",
+      "next_eligible_position": 14
+    },
+    {
+      "category_number": 14,
+      "category": "Energy & Power",
+      "wordpress_id": 60633,
+      "title": "FERC Approves a 60 Hz Retrofit for West Virginia’s Hawks Nest Hydro Plant",
+      "slug": "ferc-hawks-nest-hydro-60-hertz-grid-retrofit-december-2026",
+      "url": "https://bitcoinversus.tech/2026/12/19/ferc-hawks-nest-hydro-60-hertz-grid-retrofit-december-2026/",
+      "date_gmt": "2026-12-19T18:58:57",
+      "excerpt": "The Federal Energy Regulatory Commission on December 17 approved a license amendment allowing West Virginia’s Hawks Nest hydroelectric project to convert its generation and transmi",
+      "content": "<!-- wp:paragraph -->\n<p>The Federal Energy Regulatory Commission on December 17 approved a license amendment allowing West Virginia’s Hawks Nest hydroelectric project to convert its generation and transmission equipment from 25 hertz to 60 hertz. FERC says the change would allow the plant to sell power into the PJM regional grid instead of serving a single purchaser. The order authorizes a change in project facilities. It does not say that new equipment is running or that the plant has started selling power through PJM. <a href=\"https://www.ferc.gov/sites/default/files/2026-12/P-2512-089.pdf\">Primary source</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Why generator frequency matters</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Hertz describes how often alternating current completes a cycle in one second. The plant’s historic equipment was configured for a different frequency from the one used by the regional grid. The equipment cannot simply be connected on the premise that a line or transformer will handle the mismatch. Transformers change voltage and are designed for their operating conditions, as covered in the <a href=\"https://bitcoinversus.tech/2026/12/19/oseec-041-transformer-reflected-impedance-turns-ratio-squared/\">transformer turns-ratio lesson</a>. Changing the plant’s generation frequency is a distinct engineering problem.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":60613,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ferc-hawks-nest-hydro-60-hertz-grid-retrofit-december-2026-body.webp\" alt=\"Hawks Nest Dam photographed in 2022\" class=\"wp-image-60613\"/><figcaption class=\"wp-element-caption\"><em>Hawks Nest Dam is shown in 2022. The dam and the power equipment do different jobs in a hydroelectric system. The image is not a record of installation or commissioning work. <a href=\"https://commons.wikimedia.org/wiki/File:Hawks_Nest_Dam_2022a.jpg\">Antony-22 / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>; resized and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>At a hydro plant moving water turns a turbine, which drives a generator. A synchronous machine’s electrical frequency depends on rotor speed and the number of magnetic poles. How an operator implements a retrofit depends on its machinery, project design and connection requirements. The <a href=\"https://bitcoinversus.tech/2026/12/18/segredo-hydropower-francis-turbine-model-testing-final-report-december-2026/\">Francis turbine model tests at Segredo</a> illustrate a related point: checking one part of a hydro system does not establish that the overall plant is ready to connect.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>An <a href=\"https://www.youtube.com/watch?v=ocJgFyrevew\">archival view of Hawks Nest Dam</a> shows the river and civil infrastructure that predate the proposed conversion.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=ocJgFyrevew\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=ocJgFyrevew\n</div><figcaption class=\"wp-element-caption\"><em>A video shows the existing Hawks Nest dam and river. The structure predates the electrical retrofit. The footage cannot establish whether work under the new license amendment has begun.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">The river remains part of the decision</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The commission also accepted a modified West Virginia water-quality certification. Hawks Nest diverts water for generation, so conditions covering the river are separate from the equipment decision. The order discusses minimum flows and scheduled whitewater releases. Those measures affect conditions in the river reach bypassed for generation, regardless of the frequency of the electricity the turbines help produce.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/WestVirginia/comments/1x9mpwi/hidden_gems_near_new_river/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/WestVirginia/comments/1x9mpwi/hidden_gems_near_new_river/\n</div><figcaption class=\"wp-element-caption\"><em>A West Virginia community thread discusses places near the New River. It illustrates one way visitors use the area beyond its generating facilities. The commission order remains the source for regulatory conditions.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>A comparable distinction appears in <a href=\"https://bitcoinversus.tech/2026/12/19/norway-statkraft-nore-500-mw-hydropower-license-grid-december-2026/\">Norway’s Nore hydropower licensing</a>, where authorization for generating facilities did not itself establish grid approval. <a href=\"https://bitcoinversus.tech/2026/12/18/nerc-capacity-credit-grid-resource-adequacy-technical-report-december-2026/\">NERC’s work on power-plant reliability contributions</a> illustrates another step beyond equipment approval: determining what a resource can reliably deliver under system conditions. At Hawks Nest, the milestones to watch are installation, commissioning and confirmation of commercial deliveries. A frequency retrofit can change where plant output goes without in itself increasing how much power the river and turbines can produce. The order provides a path to a different market, not evidence that power is already flowing there.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The river still governs the plant’s water resource. A different electrical outlet can change commercial use without making more water available in a dry period.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: Generated editorial illustration. It does not document the event or product.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "categories": [
+        1212
+      ],
+      "tags": [],
+      "meta": {
+        "advanced_seo_description": "The Federal Energy Regulatory Commission on December 17 approved a license amendment allowing West Virginia’s Hawks Nest hydroelectric project to convert its generation and transmi",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": true,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": false,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "primary_source": "https://www.ferc.gov/sites/default/files/2026-12/P-2512-089.pdf",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Hawks_Nest_Dam_2022a.jpg",
+      "youtube": "https://www.youtube.com/watch?v=ocJgFyrevew",
+      "social_embed": "https://www.reddit.com/r/WestVirginia/comments/1x9mpwi/hidden_gems_near_new_river/",
+      "media": [
+        {
+          "placement": "cover",
+          "id": 60618,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/ferc-hawks-nest-hydro-60-hertz-grid-retrofit-december-2026-cover.webp",
+          "sha256": "507e90a61471d0790d47478bdd80f3103f22f87f557270836a55c4341e7a7309",
+          "watermark_count": 1
+        },
+        {
+          "placement": "body",
+          "id": 60613,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/ferc-hawks-nest-hydro-60-hertz-grid-retrofit-december-2026-body.webp",
+          "sha256": "b2e7573e718a132334219b61f73ccff4290b799dbbac1a5e00fe83483ec5fd27",
+          "watermark_count": 1
+        }
+      ],
+      "cover_style": "Original photorealistic editorial illustration",
+      "featured_media": 60618,
+      "smartchart_format": null,
+      "qa": {
+        "status": "publish",
+        "http": 200,
+        "canonical": "https://bitcoinversus.tech/2026/12/19/ferc-hawks-nest-hydro-60-hertz-grid-retrofit-december-2026/",
+        "content_exact": true,
+        "featured": true,
+        "cover_on_page": true,
+        "body_photo": true,
+        "video": true,
+        "social_markup": true,
+        "chart": null,
+        "no_email": true,
+        "no_auto_publicize": true,
+        "hosted_visuals_exact_readback": true,
+        "internal_links_checked": 4,
+        "preview_HTTP": 404
+      },
+      "social_distribution": {
+        "queued": true,
+        "accounts": [
+          "threads",
+          "linkedin",
+          "facebook"
+        ],
+        "queue_count": 3,
+        "live_delivery_proven": false,
+        "receipt": {
+          "post_id": 60633,
+          "queued": true,
+          "connections": 3
+        }
+      },
+      "authorized_exceptions": [
+        "In-post YouTube playback and spoken-English audio not independently verified",
+        "Native social embed visibility and interaction not independently verified",
+        "Actual mobile and desktop rendering not independently inspected",
+        "Full historical cover similarity check incomplete",
+        "Contextual video where no exact-event video was used",
+        "Third-party or archival footage where official event video is unavailable"
+      ],
+      "status": "PUBLISHED WITH OPEN DEFECTS",
+      "next_eligible_position": 15
+    },
+    {
+      "category_number": 15,
+      "category": "Renewable Energy",
+      "wordpress_id": 60639,
+      "title": "Uniper’s Totmonslow Solar Farm Enters Commercial Operation in Staffordshire",
+      "slug": "uniper-totmonslow-solar-commercial-operation-staffordshire-december-2026",
+      "url": "https://bitcoinversus.tech/2026/12/19/uniper-totmonslow-solar-commercial-operation-staffordshire-december-2026/",
+      "date_gmt": "2026-12-19T18:58:58",
+      "excerpt": "Uniper said December 17 that its Totmonslow solar farm in Staffordshire had entered commercial operation.",
+      "content": "<!-- wp:paragraph -->\n<p>Uniper said December 17 that its Totmonslow solar farm in Staffordshire had entered commercial operation. Construction began in 2025, following planning consent in 2023. The developer says construction and commissioning are complete and the facility can export its full available output to the distribution network. The development is in Draycott in the Moors and has a panel nameplate rating of 21.33 megawatts peak. <a href=\"https://www.uniper.energy/news/unipers-totmonslow-solar-farm-has-entered-commercial-operation\">Primary source</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Commercial operation follows commissioning</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A solar project can produce electricity before it is fully commissioned. First export usually means that some generating equipment has delivered power through the grid connection. Commercial operation is a separate milestone. It comes after the project completes work and tests needed to operate on the agreed terms. <a href=\"https://bitcoinversus.tech/2026/12/19/hornsea-3-offshore-wind-first-power-britain-grid-december-2026/\">Hornsea 3’s first offshore wind power</a> marked the earlier milestone on a different British project. Uniper says Totmonslow can now send its available output to the grid. It did not give the maximum export in megawatts at the meter or identify intervals when the network could curtail output.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Uniper’s <a href=\"https://www.youtube.com/watch?v=0pe0dZA0T0o\">overview of its renewable development work</a> explains the company’s role in building projects like Totmonslow.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=0pe0dZA0T0o\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=0pe0dZA0T0o\n</div><figcaption class=\"wp-element-caption\"><em>Uniper describes development of renewable projects. The clip gives context for the company’s role before commercial operation. It is not a metering record from Totmonslow.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Peak power and annual production answer different questions</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The 21.33 MWp figure measures panel capacity under standard test conditions, not a promise of around-the-clock output. Panels produce varying amounts of direct current as sunlight and temperature change. Inverters convert that output to alternating current. Wiring losses, inverter limits and grid conditions can all affect what reaches the meter. <a href=\"https://bitcoinversus.tech/2026/12/15/geronimo-power-bee-hollow-solar-150mw-illinois-december-2026/\">Bee Hollow’s commissioning in Illinois</a> offers another case where installed capacity and electricity delivered through the year answer different questions.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":60617,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/uniper-totmonslow-solar-commercial-operation-staffordshire-december-2026-body.webp\" alt=\"Solar panels at Babworth in 2015, not Totmonslow\" class=\"wp-image-60617\"/><figcaption class=\"wp-element-caption\"><em>A 2015 photograph shows panels at Babworth, not Totmonslow. Rows and surrounding space give a visual example of ground-mounted solar. A photograph does not measure DC nameplate capacity or export. <a href=\"https://commons.wikimedia.org/wiki/File:Solar_Farm_-_geograph.org.uk_-_4697901.jpg\">Alan Murray-Rust / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/2.0/\">CC BY-SA 2.0</a>; resized and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>Uniper expects around 20 gigawatt-hours a year. Dividing the estimate by 8,760 hours gives an average of approximately 2.28 MW across a non-leap year. The average smooths sunny afternoons and nights into one number. It should not be treated as continuously available power. The company’s estimate equates to about 7,400 households at Ofgem’s 2,700 kilowatt-hours per year benchmark. That comparison does not mean the farm serves any particular homes or covers their usage every hour.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/SolarUK/comments/1n4q60k/solar_farm_in_the_uk_costs_output_and_grid/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/SolarUK/comments/1n4q60k/solar_farm_in_the_uk_costs_output_and_grid/\n</div><figcaption class=\"wp-element-caption\"><em>UK solar users discuss the difference between forecast output and electricity reaching the network. The community example is not a test of Totmonslow. The developer’s figures should still be read as forecasts until metered results are published.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Meter data will show the first operating year</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Uniper did not announce a storage system at Totmonslow. A separately sized battery could shift when some energy reaches the grid, as the <a href=\"https://bitcoinversus.tech/2026/12/16/octopus-energy-250mw-solar-california-illinois-december-2026/\">California project in Octopus’s solar acquisition</a> demonstrates. The <a href=\"https://bitcoinversus.tech/2026/12/16/standard-solar-land-of-promise-6-7-mwdc-community-solar-virginia-december-2026/\">Land of Promise community solar project</a> shows a different development model in which customers receive value through a separate arrangement. At Totmonslow, annual exports and any published curtailment data will show how the first full operating year compares with Uniper’s forecast.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A report of the first year also lets readers separate a low production figure caused by weather from a reduction caused by site outages or restrictions on export.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: Generated editorial illustration. It does not document the event or product.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "categories": [
+        1212,
+        332154
+      ],
+      "tags": [],
+      "meta": {
+        "advanced_seo_description": "Uniper said December 17 that its Totmonslow solar farm in Staffordshire had entered commercial operation.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": true,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": false,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "primary_source": "https://www.uniper.energy/news/unipers-totmonslow-solar-farm-has-entered-commercial-operation",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Solar_Farm_-_geograph.org.uk_-_4697901.jpg",
+      "youtube": "https://www.youtube.com/watch?v=0pe0dZA0T0o",
+      "social_embed": "https://www.reddit.com/r/SolarUK/comments/1n4q60k/solar_farm_in_the_uk_costs_output_and_grid/",
+      "media": [
+        {
+          "placement": "cover",
+          "id": 60615,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/uniper-totmonslow-solar-commercial-operation-staffordshire-december-2026-cover.webp",
+          "sha256": "1a6c38af8d22ee99c02de9fc4116cd93928f12533a896b0dde6091b3dfc71783",
+          "watermark_count": 1
+        },
+        {
+          "placement": "body",
+          "id": 60617,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/uniper-totmonslow-solar-commercial-operation-staffordshire-december-2026-body.webp",
+          "sha256": "621bd863b716dbef0ad52abe642e590b7a7788dc67e525b1d8cef717d14582f0",
+          "watermark_count": 1
+        }
+      ],
+      "cover_style": "Original photorealistic editorial illustration",
+      "featured_media": 60615,
+      "smartchart_format": null,
+      "qa": {
+        "status": "publish",
+        "http": 200,
+        "canonical": "https://bitcoinversus.tech/2026/12/19/uniper-totmonslow-solar-commercial-operation-staffordshire-december-2026/",
+        "content_exact": true,
+        "featured": true,
+        "cover_on_page": true,
+        "body_photo": true,
+        "video": true,
+        "social_markup": true,
+        "chart": null,
+        "no_email": true,
+        "no_auto_publicize": true,
+        "hosted_visuals_exact_readback": true,
+        "internal_links_checked": 4,
+        "preview_HTTP": 404
+      },
+      "social_distribution": {
+        "queued": true,
+        "accounts": [
+          "threads",
+          "linkedin",
+          "facebook"
+        ],
+        "queue_count": 3,
+        "live_delivery_proven": false,
+        "receipt": {
+          "post_id": 60639,
+          "queued": true,
+          "connections": 3
+        }
+      },
+      "authorized_exceptions": [
+        "In-post YouTube playback and spoken-English audio not independently verified",
+        "Native social embed visibility and interaction not independently verified",
+        "Actual mobile and desktop rendering not independently inspected",
+        "Full historical cover similarity check incomplete",
+        "Contextual video where no exact-event video was used",
+        "Third-party or archival footage where official event video is unavailable"
+      ],
+      "status": "PUBLISHED WITH OPEN DEFECTS",
+      "next_eligible_position": 16
+    },
+    {
+      "category_number": 16,
+      "category": "Electrical Engineering",
+      "wordpress_id": 60636,
+      "title": "Eaton Launches a 15 kV Solid-State Transformer Certified by UL Solutions",
+      "slug": "eaton-neocore-15kv-solid-state-transformer-ul-2877-december-2026",
+      "url": "https://bitcoinversus.tech/2026/12/19/eaton-neocore-15kv-solid-state-transformer-ul-2877-december-2026/",
+      "date_gmt": "2026-12-19T18:59:00",
+      "excerpt": "Eaton announced December 16 that its 15-kilovolt NeoCore medium-voltage solid-state transformer is commercially available. [UL Solutions](https://www.ul.com/news/new-safety-milesto",
+      "content": "<!-- wp:paragraph -->\n<p>Eaton announced December 16 that its 15-kilovolt NeoCore medium-voltage solid-state transformer is commercially available. <a href=\"https://www.ul.com/news/new-safety-milestone-ai-data-center-power-technology\">UL Solutions</a> separately confirmed that it certified the platform under the sixth edition of UL 2877, an engineering safety framework for medium-voltage power supplies. The announcement covers the 15 kV unit, not the 35 kV version Eaton says it is developing. Eaton also says it is advancing customer pilots. Those projects do not establish widespread operation or measured facility-wide savings. <a href=\"https://www.eaton.com/us/en-us/company/news-insights/news-releases/2026/eaton-ul-certified-solid-state-transformer-launch.html\">Primary source</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Moving conversion closer to the incoming supply</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A conventional magnetic transformer changes alternating voltage through its windings. It does not, on its own, deliver direct current. A solid-state transformer combines magnetic components with actively controlled semiconductor switching. The modules can change voltage and support a different output arrangement from a line-frequency transformer plus separate downstream equipment. Eaton says NeoCore supports emerging 800 V DC distribution, a direction discussed in our <a href=\"https://bitcoinversus.tech/2026/10/14/54v-vs-800v-for-ai-racks/\">comparison of 54 V and 800 V rack architectures</a>. The goal is to move part of the conversion upstream, closer to medium-voltage distribution.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":60620,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/eaton-neocore-15kv-solid-state-transformer-ul-2877-december-2026-body.webp\" alt=\"Conventional transformer at a substation, not the NeoCore\" class=\"wp-image-60620\"/><figcaption class=\"wp-element-caption\"><em>A conventional transformer sits within a substation. Its job is to change AC voltage, while downstream equipment performs other conversions. The photograph does not show the Eaton NeoCore. <a href=\"https://commons.wikimedia.org/wiki/File:Transformer_at_substation.jpg\">Wikideas1 / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">CC0 1.0</a>; resized and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>Eaton’s <a href=\"https://www.youtube.com/watch?v=2BOqjbtya54\">earlier demonstration of the medium-voltage platform</a> shows the product family and where it would sit between incoming electrical service and computing loads. The December announcement concerns certification and sale of a specific voltage class. <a href=\"https://bitcoinversus.tech/2026/09/29/infineon-and-eaton-push-silicon-carbide-into-800-vdc-ai-power/\">Eaton and Infineon’s previous collaboration</a> describes the semiconductor side of the same transition. Individual components and a complete facility still have different acceptance requirements.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=2BOqjbtya54\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=2BOqjbtya54\n</div><figcaption class=\"wp-element-caption\"><em>Eaton shows its medium-voltage platform in context. The clip explains where it sits between incoming electrical service and the loads downstream. It predates the commercial certification announcement.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Safety certification does not determine site efficiency</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>UL’s assessment gives engineers a defined basis for reviewing safety properties. It does not certify that a particular data hall will consume less electricity than a competing design. The site still needs an analysis of protection coordination, maintenance and cooling. In an existing facility, changing the conversion path might require replacing downstream equipment designed around alternating current. An operator still needs to know how to isolate faults, keep critical loads available during repairs and qualify replacement parts over time.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/ElectricalEngineering/comments/1rjyouj/solidstate_transformers_are_moving_toward_real/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/ElectricalEngineering/comments/1rjyouj/solidstate_transformers_are_moving_toward_real/\n</div><figcaption class=\"wp-element-caption\"><em>Electrical engineers discuss solid-state transformer designs. The thread provides historical industry context for the shift in power conversion architecture. It does not verify the certified voltage class or efficiency of an installation.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p><a href=\"https://bitcoinversus.tech/2026/11/05/vertiv-infineon-three-year-sic-silicon-ai-power-chip-supply-2026/\">Vertiv’s separate power-chip supply deal</a> illustrates how the shift depends on electrical design and the supply of suitable conversion components. Changes in computing demand are another question: <a href=\"https://bitcoinversus.tech/2026/10/03/infineon-skeleton-supercapacitors-ai-load-spikes/\">supercapacitor buffering</a> can be evaluated separately from the choice of incoming converter. Eaton names load smoothing and fault response among NeoCore’s intended capabilities, but has not published site results for each customer configuration. Useful evidence would compare designs under similar loads, including losses at partial capacity, availability during maintenance and what happens when the computing load changes quickly.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>For a procurement team, the certification is useful input to that work. It cannot replace measured losses at the application’s actual loading, losses elsewhere in the electrical system, or a maintenance plan that accounts for how the rest of the site is designed to operate.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: Generated editorial illustration. It does not document the event or product.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "categories": [
+        233999
+      ],
+      "tags": [],
+      "meta": {
+        "advanced_seo_description": "Eaton announced December 16 that its 15-kilovolt NeoCore medium-voltage solid-state transformer is commercially available. [UL Solutions](https://www.ul.com/news/new-safety-milesto",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": true,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": false,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "primary_source": "https://www.eaton.com/us/en-us/company/news-insights/news-releases/2026/eaton-ul-certified-solid-state-transformer-launch.html",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Transformer_at_substation.jpg",
+      "youtube": "https://www.youtube.com/watch?v=2BOqjbtya54",
+      "social_embed": "https://www.reddit.com/r/ElectricalEngineering/comments/1rjyouj/solidstate_transformers_are_moving_toward_real/",
+      "media": [
+        {
+          "placement": "cover",
+          "id": 60619,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/eaton-neocore-15kv-solid-state-transformer-ul-2877-december-2026-cover.webp",
+          "sha256": "fe74de00354852d763a53c4daa4744363e7e3f778b66f1e177342e06ced187c0",
+          "watermark_count": 1
+        },
+        {
+          "placement": "body",
+          "id": 60620,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/eaton-neocore-15kv-solid-state-transformer-ul-2877-december-2026-body.webp",
+          "sha256": "29d52a4226fa2478ead7c2094974836f3265b1e73020c99bd8287ba00a4824ce",
+          "watermark_count": 1
+        }
+      ],
+      "cover_style": "Original photorealistic editorial illustration",
+      "featured_media": 60619,
+      "smartchart_format": null,
+      "qa": {
+        "status": "publish",
+        "http": 200,
+        "canonical": "https://bitcoinversus.tech/2026/12/19/eaton-neocore-15kv-solid-state-transformer-ul-2877-december-2026/",
+        "content_exact": true,
+        "featured": true,
+        "cover_on_page": true,
+        "body_photo": true,
+        "video": true,
+        "social_markup": true,
+        "chart": null,
+        "no_email": true,
+        "no_auto_publicize": true,
+        "hosted_visuals_exact_readback": true,
+        "internal_links_checked": 4,
+        "preview_HTTP": 404
+      },
+      "social_distribution": {
+        "queued": true,
+        "accounts": [
+          "threads",
+          "linkedin",
+          "facebook"
+        ],
+        "queue_count": 3,
+        "live_delivery_proven": false,
+        "receipt": {
+          "post_id": 60636,
+          "queued": true,
+          "connections": 3
+        }
+      },
+      "authorized_exceptions": [
+        "In-post YouTube playback and spoken-English audio not independently verified",
+        "Native social embed visibility and interaction not independently verified",
+        "Actual mobile and desktop rendering not independently inspected",
+        "Full historical cover similarity check incomplete",
+        "Contextual video where no exact-event video was used",
+        "Third-party or archival footage where official event video is unavailable"
+      ],
+      "status": "PUBLISHED WITH OPEN DEFECTS",
+      "next_eligible_position": 17
+    },
+    {
+      "category_number": 17,
+      "category": "Mechanical & Industrial Engineering",
+      "wordpress_id": 60637,
+      "title": "České dráhy Orders Five Siemens Mireo Trains for South Bohemia",
+      "slug": "ceske-drahy-siemens-mireo-five-south-bohemia-trains-december-2026",
+      "url": "https://bitcoinversus.tech/2026/12/19/ceske-drahy-siemens-mireo-five-south-bohemia-trains-december-2026/",
+      "date_gmt": "2026-12-19T18:59:01",
+      "excerpt": "České dráhy signed an order with Siemens Mobility on December 18 for five three-car Mireo electric trains for South Bohemia.",
+      "content": "<!-- wp:paragraph -->\n<p>České dráhy signed an order with Siemens Mobility on December 18 for five three-car Mireo electric trains for South Bohemia. The passenger operator put the value at 1.365 billion Czech koruna. The trains are expected to enter service in 2029 and primarily serve the route between Veselí nad Lužnicí and České Velenice after electrification. The contract renews part of the regional fleet and prepares for possible services toward Austria rather than opening a cross-border route immediately. <a href=\"https://press.siemens.com/global/cs/node/7518\">Siemens</a> says the agreement includes an option for five additional units. <a href=\"https://ceskedrahy.cz/tiskove-centrum/tiskove-zpravy/pohodlnejsi-cestovani-po-jiznich-cechach-i-do-rakouska-kraj-bude-mit\">Primary source</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">New trains depend on power and signaling on the line</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A trainset combines linked cars that operate together. On an electrified route the vehicle draws power from fixed infrastructure and converts it into the form needed by traction motors. Procurement and electrification are two parts of the same service plan. Delivery of a train does not make an unfinished electrical corridor usable. Conversely, an electrified line still needs vehicles authorized for its equipment and operating rules. The distinction between vehicles and civil works appears in the <a href=\"https://bitcoinversus.tech/2026/12/19/oshe-018-brunel-thames-tunnel-shield-river-excavation/\">history of the Thames Tunnel</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":60616,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ceske-drahy-siemens-mireo-five-south-bohemia-trains-december-2026-body.webp\" alt=\"Siemens Mireo at Hausach, Germany, in 2020\" class=\"wp-image-60616\"/><figcaption class=\"wp-element-caption\"><em>A Mireo train passes through Hausach in Germany. The image shows a train in the same family, not one selected for the Czech order. Interior layout and operating authorizations vary by deployment. <a href=\"https://commons.wikimedia.org/wiki/File:Siemens_Mireo_in_Hausach_04.jpg\">Ys2003 / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>; resized and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>České dráhy says the units will use the European Train Control System and be prepared for operation on the Austrian network. ETCS provides signaling and speed supervision where compatible equipment and operating rules are in use. Manufacturer and operator still need to complete approval and integration before service. The <a href=\"https://www.youtube.com/watch?v=roo307CdhoM\">Siemens factory walkthrough</a> follows a separate Austrian Mireo build from assembly through testing.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=roo307CdhoM\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=roo307CdhoM\n</div><figcaption class=\"wp-element-caption\"><em>Siemens follows the manufacture of a separate Mireo train. Assembly and testing appear before any passenger trip. The clip concerns an Austrian build, not the Czech order.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Seating, bicycles and everyday operation</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>České dráhy says each train will have 220 seats and room for up to 31 bicycles. Step-free access, air conditioning, outlets and Wi-Fi appear in the planned fit-out. Space dedicated to bicycles or accessible boarding cannot simultaneously be assigned to seats. Connectivity is another system passengers encounter separately from the train’s traction hardware, as <a href=\"https://bitcoinversus.tech/2026/12/19/uk-great-western-railway-93-trains-satellite-wifi-december-2026/\">Great Western Railway’s Wi-Fi rollout</a> illustrates.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/trains/comments/wzqi00/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/trains/comments/wzqi00/\n</div><figcaption class=\"wp-element-caption\"><em>A rail community discussion documents an existing Mireo in Basel. It illustrates why a vehicle can operate across a border only with suitable equipment and approvals. It is not evidence about the future Czech timetable.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>The contract prioritizes regional capacity and access rather than maximum speed, the metric featured in the <a href=\"https://bitcoinversus.tech/2026/12/18/three-high-speed-rail-services-tokaido-tgv-est-fuxing-operating-speed/\">high-speed rail comparison</a>. It also differs from <a href=\"https://bitcoinversus.tech/2026/12/19/wabtec-grupo-mexico-transportes-370-million-locomotive-renewal-december-2026/\">Wabtec’s Mexican freight fleet renewal</a>, where locomotives pull freight consists rather than carrying passengers in fixed trainsets. For South Bohemian riders, the next milestones are route electrification, vehicle testing and approval, and publication of the timetable. The agreement sets out the intended trains and equipment. Those milestones will determine when and where the added capacity actually reaches passengers.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Preparations for Austria will also require operators to coordinate access to infrastructure, usable service times and staffing. Those decisions can shape the number of trains riders actually see in service. A technically capable train is only one of the requirements for a reliable regional timetable that continues across the border.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: Generated editorial illustration. It does not document the event or product.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "categories": [
+        300924421
+      ],
+      "tags": [],
+      "meta": {
+        "advanced_seo_description": "České dráhy signed an order with Siemens Mobility on December 18 for five three-car Mireo electric trains for South Bohemia.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": true,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": false,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "primary_source": "https://ceskedrahy.cz/tiskove-centrum/tiskove-zpravy/pohodlnejsi-cestovani-po-jiznich-cechach-i-do-rakouska-kraj-bude-mit",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Siemens_Mireo_in_Hausach_04.jpg",
+      "youtube": "https://www.youtube.com/watch?v=roo307CdhoM",
+      "social_embed": "https://www.reddit.com/r/trains/comments/wzqi00/",
+      "media": [
+        {
+          "placement": "cover",
+          "id": 60622,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/ceske-drahy-siemens-mireo-five-south-bohemia-trains-december-2026-cover.webp",
+          "sha256": "c29c32cd6baf1ecf0183fed59fa6adcf62848ab89fcda7d86dbc25d725199515",
+          "watermark_count": 1
+        },
+        {
+          "placement": "body",
+          "id": 60616,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/ceske-drahy-siemens-mireo-five-south-bohemia-trains-december-2026-body.webp",
+          "sha256": "82e72b1bfdcafdb9c012534667c70dd1b9b09b97079cc4cf8e3883db0308f8f0",
+          "watermark_count": 1
+        }
+      ],
+      "cover_style": "Original photorealistic editorial illustration",
+      "featured_media": 60622,
+      "smartchart_format": null,
+      "qa": {
+        "status": "publish",
+        "http": 200,
+        "canonical": "https://bitcoinversus.tech/2026/12/19/ceske-drahy-siemens-mireo-five-south-bohemia-trains-december-2026/",
+        "content_exact": true,
+        "featured": true,
+        "cover_on_page": true,
+        "body_photo": true,
+        "video": true,
+        "social_markup": true,
+        "chart": null,
+        "no_email": true,
+        "no_auto_publicize": true,
+        "hosted_visuals_exact_readback": true,
+        "internal_links_checked": 4,
+        "preview_HTTP": 404
+      },
+      "social_distribution": {
+        "queued": true,
+        "accounts": [
+          "threads",
+          "linkedin",
+          "facebook"
+        ],
+        "queue_count": 3,
+        "live_delivery_proven": false,
+        "receipt": {
+          "post_id": 60637,
+          "queued": true,
+          "connections": 3
+        }
+      },
+      "authorized_exceptions": [
+        "In-post YouTube playback and spoken-English audio not independently verified",
+        "Native social embed visibility and interaction not independently verified",
+        "Actual mobile and desktop rendering not independently inspected",
+        "Full historical cover similarity check incomplete",
+        "Contextual video where no exact-event video was used",
+        "Third-party or archival footage where official event video is unavailable"
+      ],
+      "status": "PUBLISHED WITH OPEN DEFECTS",
+      "next_eligible_position": 18
+    }
+  ]
+}
