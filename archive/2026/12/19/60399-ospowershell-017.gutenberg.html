@@ -1,0 +1,54 @@
+<!-- wp:paragraph --><p>A rack inventory can contain hundreds of ports, but a technician may need only ports on rack A drawing at least 400 watts. PowerShell's <code>Where-Object</code> filters objects by a condition and sends matching objects onward. Unlike a plain-text search, it can compare typed properties such as numbers. This lesson follows <a href='https://bitcoinversus.tech/2026/12/18/ospowershell-016-sort-object-stable-ties-secondary-keys-top/'>OSPowerShell.016 on sorting</a>, <a href='https://bitcoinversus.tech/2026/12/13/ospowershell-015-select-object-calculated-properties-derived-fields-and-pipeline-records/'>OSPowerShell.015 on calculated properties</a>, and <a href='https://bitcoinversus.tech/2026/12/12/ospowershell-014-group-object-pipeline-records/'>OSPowerShell.014 on grouping</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define a pipeline, object, property, script block and comparison operator.</li><li>Write a Where-Object predicate using $_ for the current object.</li><li>Combine numeric and string conditions without accidental text comparisons.</li><li>Preserve the filtered objects so later sorting and reporting can inspect their properties.</li><li>Troubleshoot missing properties and distinguish filtering from mutation.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Prerequisites: a PowerShell 7 shell or a compatible modern Windows PowerShell environment, basic variables and arrays from <a href='https://bitcoinversus.tech/2026/11/08/ospowershell-005-arrays-hashtables-collections-indexing-key-value/'>OSPowerShell.005</a>, and familiarity with pipeline output. The lab uses invented port readings, not real equipment measurements.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">How the filter evaluates each object</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>pipeline</strong> passes command output to the next command, usually with <code>|</code>. In PowerShell that output is normally an <strong>object</strong>, a value with named <strong>properties</strong>, rather than just a line of text. A <strong>script block</strong>, written between braces, contains PowerShell statements to evaluate. Inside <code>Where-Object { ... }</code>, <code>$_</code> (also available as <code>$PSItem</code>) is the object currently being tested.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><code>-ge</code> means greater than or equal to. <code>-eq</code> means equal to, and <code>-and</code> requires both conditions to be true. A condition that returns Boolean <code>$true</code> keeps the object; <code>$false</code> drops it from the output of that filter. The <a href='https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/where-object'>Microsoft Where-Object reference</a> covers script blocks and simplified property syntax.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The <a href='https://www.youtube.com/watch?v=QKmyf6c83Rs'>PowerShell pipeline lesson from TechThoughts</a> includes a practical demonstration of <code>Where-Object</code> and comparison operators.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=QKmyf6c83Rs","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=QKmyf6c83Rs</div><figcaption class="wp-element-caption"><em>This English-language PowerShell tutorial introduces how objects travel between pipeline commands. It demonstrates Where-Object filtering and explains the comparison operators used in the lab. The example inventory in this article is fictional, not an equipment test.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Lab: keep only selected rack ports</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The sample creates three typed custom objects. <code>[pscustomobject]</code> gives each record named properties, and the integer values of <code>Watts</code> permit numeric comparison. Copy the following into an interactive PowerShell session.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>$ports = @(
+  [pscustomobject]@{ Rack = 'A'; Port = 1; Watts = 420 }
+  [pscustomobject]@{ Rack = 'B'; Port = 2; Watts = 510 }
+  [pscustomobject]@{ Rack = 'A'; Port = 3; Watts = 460 }
+)
+
+$selected = $ports |
+  Where-Object { $_.Rack -eq 'A' -and $_.Watts -ge 400 } |
+  Sort-Object Port
+
+$selected | ForEach-Object { "$($_.Rack)-$($_.Port)" }</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output is two lines: <code>A-1</code> then <code>A-3</code>. The B rack record meets the wattage threshold but fails the rack condition. The <code>Sort-Object</code> stage orders the matching records by <code>Port</code>; it does not modify the underlying <code>$ports</code> array. The exact code was <strong>not executed in a PowerShell runtime</strong> during this authoring session.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe usage</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>If nothing matches, print harmless properties or inspect <code>Get-Member</code> output to confirm the property names and types. Comparing <code>'420'</code> as a string can behave differently from comparing numeric 420, especially when text must be converted. For a list of objects, prefer a pipeline over sending the complete collection to <code>-InputObject</code> when you expect individual records to be tested. Microsoft's <a href='https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pipelines'>pipeline reference</a> explains object flow; <a href='https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_comparison_operators'>comparison operator guidance</a> covers operator behavior.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Where-Object filters output; it does not delete inventory entries or disable physical ports. Still, never pipe an unreviewed selection directly into a destructive cmdlet such as one that changes services, files or access permissions. First inspect the selected records, restrict the target scope and apply the <a href='https://bitcoinversus.tech/2026/12/11/ospowershell-012-shouldprocess-whatif-confirm-state-changes/'>ShouldProcess/WhatIf controls</a> when a downstream command supports them.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Exercises and explained answers</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>1. What does $_ mean inside Where-Object?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> It denotes the current pipeline object being evaluated by the script block. Each object's properties are tested against the predicate before a result is passed onward.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>2. Why is the B rack record excluded even though its Watts value is 510?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> The condition requires Rack to equal A and Watts to be at least 400. Boolean -and keeps an object only when both comparisons are true.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>3. Does filtering remove records from the original $ports variable?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> No. Where-Object creates a filtered output stream; it does not modify the array stored in $ports. The selected objects can still refer to the original records.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>4. What does -ge mean and why do types matter?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> -ge means greater than or equal to. A numeric property is compared numerically, whereas strings can follow string comparison or conversion rules; check types when results look wrong.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>5. Why inspect a filter before using it in a change command?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> A correct filter is the boundary for later actions. Displaying selected objects first helps catch mistakes before another command changes files, services or production resources.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Read <a href='https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/where-object'>Microsoft's Where-Object documentation</a> and <a href='https://learn.microsoft.com/en-us/powershell/scripting/samples/removing-objects-from-the-pipeline--where-object-?view=powershell-7.6'>filtering examples</a>. For finding literal text within log files rather than typed properties, review <a href='https://bitcoinversus.tech/2026/12/11/ospowershell-013-select-string-literal-log-search-context/'>OSPowerShell.013 on Select-String</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured illustration: AI-generated editor workspace, not a photograph of the sample's rack. The three port records are fabricated lab inputs, and the PowerShell example has not been run in this authoring environment.</em></p><!-- /wp:paragraph -->
+<!-- wp:block {"ref":33935} /-->
