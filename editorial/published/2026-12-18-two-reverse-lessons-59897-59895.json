@@ -1,0 +1,171 @@
+{
+  "policy": "Content Engineer v16.7 FULL",
+  "requested": "Sentinel_f4b0fbdb68f08191980a9182ee3c38f0",
+  "disclosed": "Sentinel_5916cf0319ac8191a81970d02d6335a0",
+  "verified_at": "2026-12-19T03:09:57.464Z",
+  "lessons": [
+    {
+      "post": {
+        "id": 59897,
+        "slug": "osstc-030-wafer-map-edge-exclusion-yield-denominator",
+        "status": "publish",
+        "date": "2026-12-18T22:09:33",
+        "date_gmt": "2026-12-19T03:09:33",
+        "modified": "2026-12-18T22:09:33",
+        "link": "https://bitcoinversus.tech/2026/12/18/osstc-030-wafer-map-edge-exclusion-yield-denominator/",
+        "categories": [
+          2509703
+        ],
+        "tags": [],
+        "featured_media": 59888,
+        "meta": {
+          "advanced_seo_description": "Learn to distinguish excluded and untested wafer sites from failures, then calculate measured yield and coverage using a tested example.",
+          "jetpack_seo_html_title": "OSSTC.030: Wafer Maps — Why Edge Exclusion Changes the Yield Denominator",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "article",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": true,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "",
+          "jetpack_publicize_feature_enabled": false,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "_wpas_customize_per_network": false,
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "OSSTC.030: Wafer Maps — Why Edge Exclusion Changes the Yield Denominator",
+        "content": "<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Distinguish eligible pass, eligible fail, excluded and untested sites. Calculate measured yield and test coverage from the same map. Explain why a change to the eligible region can change reported yield even if the underlying process does not change. You should already be comfortable reading a coordinate and calculating a ratio.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Start with the map, not the result</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A die is an individual chip site on a wafer. A wafer map records the position and outcome of each site. The notch is a physical orientation feature: confirm map orientation, origin and signed axes before comparing maps. An edge exclusion is a band left outside a defined measurement region, not a single universal tolerance. An approved mask identifies which sites are eligible and can also mark partial die. A die whose center fits may still cross the boundary, so use the authorized mask rather than applying a center-point rule on your own.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":59880,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bvt-dec18-1843-wafer-photo.webp\" alt=\"Patterned silicon wafer containing Pentium die\" class=\"wp-image-59880\"/><figcaption class=\"wp-element-caption\"><em>The photograph shows a patterned Pentium wafer. Individual sites repeat across the surface while some positions approach the perimeter. The photographed wafer is not the synthetic map used in the lab. Photo by <a href=\"https://commons.wikimedia.org/wiki/File:Wafer_with_Pentium_chips.jpg\">Naotake Murayama</a>, <a href=\"https://creativecommons.org/licenses/by/2.0/\">CC BY 2.0</a>; cropped, resized and watermarked.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:paragraph --><p>A blank is not automatically a failure. An eligible site without a result is untested. An excluded site stays outside the reported cohort even if its raw record contains a value. Preserve that raw evidence so a later reviewer can explain differences between reports. The <a href=\"https://www.youtube.com/watch?v=7e1yzsjgi_8\">wafer-edge inspection demonstration</a> shows a related inspection context without establishing a production acceptance rule.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=7e1yzsjgi_8\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=7e1yzsjgi_8\n</div><figcaption class=\"wp-element-caption\"><em>The video provides context for inspecting a flat wafer near its edge. It illustrates an equipment view, not a statistical definition of yield. A production line’s released mask controls which sites are eligible.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Lab: Check the denominator before comparing lots</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Measured yield is the number of passes divided by the number of tested eligible sites. Coverage is the number of tested eligible sites divided by all eligible sites. A lot with no tests has no measured yield; reporting zero would incorrectly imply completed failures. Reconcile pass, fail, excluded and untested to the number of input rows. Compare like masks or report both masks and denominators. Use synthetic data only; do not operate equipment, edit inspection recipes or handle a wafer for the exercise.</p><!-- /wp:paragraph -->\n\n<!-- wp:code --><pre class=\"wp-block-code\"><code>const classify = (inside, result) =&gt; !inside ? &#39;excluded&#39; : result == null ? &#39;untested&#39; : result ? &#39;pass&#39; : &#39;fail&#39;;\nfor (const row of [[true,true],[true,false],[false,false],[false,null],[true,null]]) console.log(classify(...row));</code></pre><!-- /wp:code -->\n\n<!-- wp:paragraph --><p>Expected output, one per line: pass, fail, excluded, excluded, untested. Each row contains an eligibility flag and a test result. The flag represents a released mask; the lab does not generate one.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and worked answers</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. How do you classify an eligible site with a passing result?</strong> Pass. An eligible site is inside the authorized reporting mask, and a recorded passing result meets the stated test criterion.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. What makes a site an eligible failure?</strong> An eligible site must have a completed test and a result that fails its criterion. A blank record alone does not establish failure.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. An excluded site has a saved failing result. What goes into the report?</strong> Count it as excluded from the cohort. Preserve the raw result separately so the classification and original observation remain traceable.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Do blank eligible sites go into measured yield?</strong> No. They are untested, so they lower coverage without entering the measured-yield denominator.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Calculate both ratios for the five rows.</strong> One pass and one fail give two tested eligible sites and 1 ÷ 2 = 50% measured yield. Add one eligible untested site and coverage is 2 ÷ 3, about 66.7%. The other two sites are excluded.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/compsci/comments/ibjaq7/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/compsci/comments/ibjaq7/\n</div><figcaption class=\"wp-element-caption\"><em>Readers discuss partly patterned sites near the edge. Their comments illustrate why a partial die differs from a completed electrical failure. Use the fabrication line’s approved records as the authority.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:paragraph --><p>Continue with <a href=\"https://bitcoinversus.tech/2026/11/22/osstc-021-plasma-etch-focus-rings-wafer-edge-uniformity-erosion/\">wafer-edge uniformity</a>, <a href=\"https://bitcoinversus.tech/2026/10/12/osstc-008-semiconductor-metrology-inspection-basics/\">metrology and inspection basics</a>, <a href=\"https://bitcoinversus.tech/2026/03/15/ellipsometry/\">ellipsometry</a> and <a href=\"https://bitcoinversus.tech/2026/12/15/ossec-027-mosfet-charge-pumping-interface-traps-pulse-frequency/\">MOSFET charge pumping</a>.</p><!-- /wp:paragraph -->",
+        "excerpt": "Learn to distinguish excluded and untested wafer sites from failures, then calculate measured yield and coverage using a tested example."
+      },
+      "signed_out": {
+        "http": 200,
+        "canonical": "https://bitcoinversus.tech/2026/12/18/osstc-030-wafer-map-edge-exclusion-yield-denominator/"
+      },
+      "lab": {
+        "command": "node",
+        "exact_output": [
+          "pass",
+          "fail",
+          "excluded",
+          "excluded",
+          "untested"
+        ]
+      }
+    },
+    {
+      "post": {
+        "id": 59895,
+        "slug": "oscpp-049-cpp20-to-array-preserve-element-count",
+        "status": "publish",
+        "date": "2026-12-18T22:09:34",
+        "date_gmt": "2026-12-19T03:09:34",
+        "modified": "2026-12-18T22:09:34",
+        "link": "https://bitcoinversus.tech/2026/12/18/oscpp-049-cpp20-to-array-preserve-element-count/",
+        "categories": [
+          2509703
+        ],
+        "tags": [],
+        "featured_media": 59889,
+        "meta": {
+          "advanced_seo_description": "Copy a built-in array into an owning std::array without losing its bound, then verify element types and string literal length with compile-time checks.",
+          "jetpack_seo_html_title": "OSC++.049: C++20 std::to_array — Preserve the Element Count When Copying a Built-In Array",
+          "jetpack_seo_noindex": false,
+          "jetpack_seo_schema_type": "article",
+          "jetpack_seo_llms_txt_always_include": false,
+          "_jetpack_newsletter_access": "",
+          "_jetpack_dont_email_post_to_subs": true,
+          "_jetpack_newsletter_tier_id": 0,
+          "_jetpack_memberships_contains_paywalled_content": false,
+          "_wpcom_ai_launchpad_first_post": false,
+          "_jetpack_hide_featured_image": false,
+          "_jetpack_featured_image_duplicate_dismissed": 0,
+          "_jetpack_memberships_contains_paid_content": false,
+          "footnotes": "",
+          "jetpack_publicize_message": "",
+          "jetpack_publicize_feature_enabled": false,
+          "jetpack_social_post_already_shared": true,
+          "jetpack_social_options": {
+            "image_generator_settings": {
+              "template": "highway",
+              "default_image_id": 0,
+              "font": "",
+              "enabled": false
+            },
+            "version": 2
+          },
+          "_wpas_customize_per_network": false,
+          "jetpack_post_was_ever_published": false
+        },
+        "title": "OSC++.049: C++20 std::to_array — Preserve the Element Count When Copying a Built-In Array",
+        "content": "<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Explain when a built-in array converts to a pointer. Use C++20 std::to_array to preserve the element count while creating an owning object. Predict how string literals and explicit element types affect the result. You’ll need a C++20 compiler and basic familiarity with arrays and zero-based indexing.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">An array and a pointer carry different information</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A built-in T[N] stores N elements. In many expressions it converts to a pointer to the first element, but a pointer holds an address, not the number of elements. The <a href=\"https://eel.is/c++draft/array.creation\">C++ working-draft wording</a> specifies an array reference for std::to_array, so the compiler can infer the bound. An lvalue is an expression referring to an object with an identity; when passed as an lvalue array, the conversion copies its elements into an owning std::array. When passed an rvalue array whose elements can be moved, the alternate overload can move them.</p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":59891,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/bvt-dec18-1843-span-photo.webp\" alt=\"Close-up of computer code displayed on a monitor\" class=\"wp-image-59891\"/><figcaption class=\"wp-element-caption\"><em>The screen shows a programming workspace. The visible languages are not C++. The lab supplies the exact C++ source needed for the conversion. Photo by <a href=\"https://commons.wikimedia.org/wiki/File:Programming_code.jpg\">Martin Vorel</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>; cropped, resized and watermarked.</em></figcaption></figure><!-- /wp:image -->\n\n<!-- wp:paragraph --><p>The copy is element-wise. An array of pointers owns its pointer elements, not the objects they point to. Unlike a <a href=\"https://bitcoinversus.tech/2026/12/11/oscpp-045-span-contiguous-views-subranges-lifetime/\">borrowed contiguous view</a>, an owning array stores the elements itself. Passing only T* makes the original bound unavailable. For container context, the <a href=\"https://www.youtube.com/watch?v=ZMUKa2kWtTk\">CppCon discussion of standard containers</a> is a useful supplement to the draft wording.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=ZMUKa2kWtTk\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=ZMUKa2kWtTk\n</div><figcaption class=\"wp-element-caption\"><em>CppCon’s presentation discusses standard containers. It supplies context for choosing owning storage rather than relying on pointer conventions. The lab and working draft establish the details of std::to_array.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">A literal’s terminator is an element</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The literal &quot;ok&quot; has type const char[3]; the third element holds a null character. std::to_array copies all three elements. You may also specify an explicit element type, as in std::to_array&lt;long&gt;({3,5,8}); the bound still comes from the three supplied elements. The standard does not allow the array element type itself to be an array, so do not apply the conversion directly to a multidimensional array.</p><!-- /wp:paragraph -->\n\n<!-- wp:code --><pre class=\"wp-block-code\"><code>#include &lt;array&gt;\n#include &lt;type_traits&gt;\nint main() {\n    constexpr int source[]{3,5,8};\n    auto a = std::to_array(source);\n    auto b = std::to_array&lt;long&gt;({3,5,8});\n    constexpr auto word = std::to_array(&quot;ok&quot;);\n    static_assert(std::is_same_v&lt;decltype(a),std::array&lt;int,3&gt;&gt;);\n    static_assert(std::is_same_v&lt;decltype(b),std::array&lt;long,3&gt;&gt;);\n    static_assert(word.size() == 3);\n    static_assert(word[2] == &#39;\\0&#39;);\n    constexpr auto copy = std::to_array(source);\n    static_assert(copy[1] == 5);\n}</code></pre><!-- /wp:code -->\n\n<!-- wp:paragraph --><p>Compile in C++20 mode with warnings enabled. All five static assertions should pass, and the program produces no console output. A static assertion instructs the compiler to reject the program if the expression is false.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and worked answers</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. What is a’s type?</strong> std::array&lt;int,3&gt;. The array reference preserves the bound, and the lvalue conversion removes top-level const from the copied int elements.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. What is b’s type?</strong> std::array&lt;long,3&gt;. The explicit template argument selects long, while the three initialized elements determine the bound.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. Why is the literal’s array size three?</strong> The built-in literal stores two visible characters and a terminal zero character. The conversion retains all three.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Is word[2] the character &#39;0&#39;?</strong> No. It is the null character, which stores zero rather than the character encoding of the digit zero.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. What is copy[1]?</strong> It is 5. Indexing starts at zero, so index one selects the second element in the owning copy.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/cpp_questions/comments/p0b8iq/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/cpp_questions/comments/p0b8iq/\n</div><figcaption class=\"wp-element-caption\"><em>The discussion is about std::to_array in practice. The answers reflect community experience. Use the draft wording and compiler checks to settle questions about the required types.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:paragraph --><p>Continue with <a href=\"https://bitcoinversus.tech/2026/12/15/oscpp-048-cpp23-byteswap-byte-order-binary-conversion/\">byte swapping</a>, <a href=\"https://bitcoinversus.tech/2026/12/12/oscpp-047-bit-cast-object-representations-safe-bitwise-conversion/\">object representations and bit_cast</a> and <a href=\"https://bitcoinversus.tech/2026/12/11/oscpp-046-source-location-call-site-diagnostics/\">capturing call-site information</a>.</p><!-- /wp:paragraph -->",
+        "excerpt": "Copy a built-in array into an owning std::array without losing its bound, then verify element types and string literal length with compile-time checks."
+      },
+      "signed_out": {
+        "http": 200,
+        "canonical": "https://bitcoinversus.tech/2026/12/18/oscpp-049-cpp20-to-array-preserve-element-count/"
+      },
+      "lab": {
+        "command": "g++ -std=c++20 -Wall -Wextra -pedantic",
+        "exit": 0,
+        "result": "Five static assertions enforced. No stdout."
+      }
+    }
+  ],
+  "social_sent": false,
+  "newsletter": false,
+  "asset_checks": [
+    [
+      "wafer-cover",
+      1200,
+      630,
+      true,
+      4.14,
+      "d0318c0c203a6c348e5aa329732c14eae44460b8e637493abf9ac749ced1790a"
+    ],
+    [
+      "wafer-photo",
+      1100,
+      670,
+      true,
+      4.11,
+      "753758ed17230d72d64e24328159da98eeaa1acdf9028e07a5c22498b25f9f52"
+    ],
+    [
+      "span-cover",
+      1200,
+      630,
+      true,
+      4.13,
+      "c5d55c4fa76aeda45e7eee19647ae567d73ba2d327fa36171aa3c6bfa835b255"
+    ],
+    [
+      "span-photo",
+      1100,
+      670,
+      true,
+      4.19,
+      "ac69d8a8f89c603b74dd8661d839a8da53a43212e59377cd607a816d597b9e0b"
+    ]
+  ],
+  "open_checks": [
+    "Video playback, spoken English",
+    "Social rendering and interaction",
+    "Responsive desktop/mobile and visible template rows",
+    "Historical full cover similarity"
+  ]
+}
