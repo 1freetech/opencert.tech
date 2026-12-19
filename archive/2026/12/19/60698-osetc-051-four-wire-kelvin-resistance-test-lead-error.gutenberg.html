@@ -1,0 +1,69 @@
+<!-- wp:paragraph --><p>A technician checking a low-resistance shunt or conductor joint may read a resistance much larger than the component's real value when the meter includes test-lead and contact resistance. <strong>Four-wire Kelvin measurement</strong> separates current injection from voltage sensing, reducing that error. It extends <a href='https://bitcoinversus.tech/2026/12/19/osetc-050-voltage-drop-feed-return-fault-isolation/'>OSETC.050 on voltage drop across feed and return paths</a> into instrument selection.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define current-force leads, voltage-sense leads, contact resistance and Kelvin connection.</li><li>Explain why two-wire measurement includes the leads in the measured voltage.</li><li>Apply Ohm's law to find a small shunt resistance from current and voltage.</li><li>Calculate a synthetic two-wire overstatement.</li><li>Recognize when calibration and de-energization still govern accuracy and safety.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/12/osetc-048-control-transformer-fuse-faults-safe-isolation/'>OSETC.048 on safe isolation</a>, <a href='https://bitcoinversus.tech/2026/12/15/osetc-049-ac-contactor-chatter-shading-ring/'>contactor conditions</a>, and <a href='https://bitcoinversus.tech/2026/12/07/osetc-047-phase-monitoring-relay-permissives/'>relay permissives</a>. This is an arithmetic exercise; no live electrical measurements are required.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Force current on one pair; sense voltage on another</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>two-wire resistance measurement</strong> sends current and senses voltage through the same leads. The observed value may include resistance from both test leads and contact interfaces. In <strong>four-wire</strong> or <strong>Kelvin</strong> measurement, one pair supplies the known test current and a separate high-impedance pair senses voltage directly across the device under test (DUT). Because negligible sense current flows, its lead voltage drops are much smaller. <a href='https://www.tek.com/en/documents/technical-article/two-wire-vs-four-wire-resistance-measurements-which-configuration-makes-s'>Tektronix's technical article</a> explains this configuration.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Ohm's law</strong> for an ohmic test device is <code>R = V / I</code>. If a DUT is 0.05 Ω but test leads collectively add 0.04 Ω, a simplified two-wire reading could be 0.09 Ω. At 0.1 A of known current, a Kelvin sense pair across only the DUT reads 0.005 V, which returns 0.05 Ω. This reduces lead-error contribution but does not remove instrument offset, thermoelectric voltage, heating or poor contact placement.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The electronics educator w2aew demonstrates a <a href='https://www.youtube.com/watch?v=kqkluABmJhQ'>four-wire Kelvin resistance measurement</a>, showing the purpose of separate force and sense connections.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=kqkluABmJhQ","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=kqkluABmJhQ</div><figcaption class="wp-element-caption"><em>W2aew demonstrates the Kelvin connection for small resistance measurements and explains how two-wire leads can contribute significant error. The force leads carry test current, while a separate pair senses voltage across the device. The technique helps distinguish DUT resistance from lead-path resistance. The article's numerical example is fictional and does not require an energized circuit.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Calculate the nominal two-wire reading and the four-wire result for an invented low-ohm device. This program performs arithmetic only and does not interface with an electrical instrument.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>dut_ohm = 0.05
+lead_path_ohm = 0.04
+test_current_a = 0.1
+two_wire_ohm = dut_ohm + lead_path_ohm
+sense_volts = dut_ohm * test_current_a
+kelvin_ohm = sense_volts / test_current_a
+print('two_wire_ohm=', round(two_wire_ohm, 3))
+print('sense_mV=', round(sense_volts*1000, 1))
+print('kelvin_ohm=', round(kelvin_ohm, 3))</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output is <code>two_wire_ohm= 0.09</code>, <code>sense_mV= 5.0</code>, and <code>kelvin_ohm= 0.05</code>. In this illustration, lead resistance accounts for 0.04 Ω of the two-wire result.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety, troubleshooting and interpretation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Never attach resistance-test leads to an energized power circuit. De-energize, lock out and verify absence of voltage using approved procedures before setting up a real measurement. Select a suitable meter, category rating, lead quality and test current. Low-ohm testing still requires competent electrical work and does not replace a protective earth continuity standard.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If a Kelvin reading fluctuates, inspect contact placement, meter resolution, test current and thermal stability. If a two-wire result differs sharply, the lead and connector resistance may be a large fraction of the DUT. Confirm the instrument truly uses independent sense terminals rather than merely displaying a mode label.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five questions with explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is a Kelvin connection?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It is a four-terminal resistance measurement arrangement separating current-force leads from voltage-sense leads to reduce lead-resistance error.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. Why can two-wire resistance read too high?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The same leads both conduct current and sense voltage, so their voltage drops and contact resistance contribute to the calculated resistance.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. What is measured by the separate sense pair?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The sense terminals ideally measure voltage directly across the DUT with negligible sense current, minimizing lead-path voltage errors.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Why is the example DUT 0.05 Ω?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The calculated sense voltage is 5 mV and test current is 0.1 A; dividing 0.005 V by 0.1 A gives 0.05 Ω.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Does four-wire measurement eliminate every uncertainty?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> No. Instrument accuracy, thermal effects, placement and contact quality still affect the result, and safe electrical isolation remains mandatory.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The <a href='https://www.tek.com/en/documents/technical-article/two-wire-vs-four-wire-resistance-measurements-which-configuration-makes-s'>Tektronix four-wire guide</a> and <a href='https://bitcoinversus.tech/2026/12/19/osetc-050-voltage-drop-feed-return-fault-isolation/'>OSETC.050</a> provide related background. Cross-compare the logic with <a href='https://bitcoinversus.tech/2026/12/10/ospcb-017-kelvin-current-sensing-shunt-layout-error/'>Kelvin PCB layout</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured art: original AI-generated editorial illustration, not a photograph of a tested device. Source/video playback and cover-raster QA limitations are recorded separately.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
