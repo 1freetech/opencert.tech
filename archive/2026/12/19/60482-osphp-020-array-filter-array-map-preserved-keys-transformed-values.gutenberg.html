@@ -1,0 +1,49 @@
+<!-- wp:paragraph --><p>A PHP monitoring report may need to remove zero-watt records before transforming the remaining measurements. Two common array functions solve different tasks: <code>array_filter()</code> decides which entries survive, while <code>array_map()</code> changes their values. Misunderstanding preserved keys can change how the result is represented in JSON. This lesson builds on <a href='https://bitcoinversus.tech/2026/12/17/osphp-019-array-reduce-initial-state-running-totals-empty-inputs/'>OSPHP.019 on reductions</a> and <a href='https://bitcoinversus.tech/2026/12/13/osphp-017-php-array_find-predicate-searches-nullable-results-and-matching-keys/'>OSPHP.017 on searches</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define callback, predicate, associative key and value transformation.</li><li>Filter numeric records with an explicit strict condition instead of relying on truthiness.</li><li>Map filtered values while retaining string keys.</li><li>Explain why JSON can represent a keyed result as an object.</li><li>Inspect filtered results without mutating the original array.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Prerequisites: associative arrays from <a href='https://bitcoinversus.tech/2026/10/15/osphp-004-arrays-indexed-associative-nested-access-update-iteration/'>OSPHP.004</a>, callable functions from <a href='https://bitcoinversus.tech/2026/11/01/osphp-005-functions-parameters-return-values-scope-type-declarations/'>OSPHP.005</a>, and basic JSON serialization from <a href='https://bitcoinversus.tech/2026/12/12/osphp-015-array-is-list-sequential-keys-json-shape/'>OSPHP.015</a>. Use a recent PHP 8 installation with the command-line interpreter.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Filtering selects records; mapping transforms values</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>callback</strong> is a function passed to another function to be invoked for each item. A <strong>predicate</strong> is a callback that returns a truth value deciding whether an item should be kept. <code>array_filter($data, $predicate)</code> retains values whose predicate result is true and preserves their original keys. The <a href='https://www.php.net/manual/en/function.array-filter.php'>PHP array_filter reference</a> documents key preservation and the special behavior when the callback is omitted.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><code>array_map($transform, $data)</code> returns the transformed values. When exactly one array is passed, the resulting array preserves its keys. With multiple arrays, numeric index behavior is different; don't assume that keys are preserved in every call. The <a href='https://www.php.net/manual/en/function.array-map.php'>PHP array_map reference</a> describes the rule. In the example, string keys describe rack names, so preserving them allows the result to remain an associative mapping rather than an unlabelled list.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The <a href='https://www.youtube.com/watch?v=E4FUeWa3WQk'>PHP array functions tutorial</a> demonstrates both filtering and mapping in an English-language walkthrough. The lab uses a smaller purpose-built dataset so key behavior is easy to verify.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=E4FUeWa3WQk","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=E4FUeWa3WQk</div><figcaption class="wp-element-caption"><em>This PHP tutorial demonstrates array functions including array_filter and array_map. These functions address selection and transformation respectively. Preserved associative keys can change how a PHP result appears when encoded as JSON. The lesson's lab isolates that behavior without requiring a database or network connection.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save the following as <code>lesson.php</code> and run <code>php lesson.php</code>. The first function filters out zero watts; the second doubles each remaining wattage. The keys remain the rack identifiers.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>&lt;?php
+$readings = ['rack-a' =&gt; 0, 'rack-b' =&gt; 350, 'rack-c' =&gt; 500];
+$positive = array_filter($readings, fn($w) =&gt; $w &gt; 0);
+$doubled = array_map(fn($w) =&gt; $w * 2, $positive);
+echo json_encode($doubled, JSON_THROW_ON_ERROR), PHP_EOL;</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>Expected output: <code>{"rack-b":700,"rack-c":1000}</code>. The zero-watt rack is removed because its predicate is false. The other values are doubled while their string keys are retained. The JSON encoder emits an object because the output is an associative mapping rather than a zero-based sequential list.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Treat the readings as fictional training values. These transformations do not authenticate data, establish sensor accuracy or validate external input. When parsing real JSON, check types and enforce range limits before arithmetic. Do not silently discard zero readings if zero represents a meaningful offline device or an outage in the operational reporting model.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If a key disappears, check whether the filter predicate returned false for that value. If a JSON array unexpectedly becomes an object, inspect the PHP array's keys. <code>array_values()</code> can reindex a numeric sequence, but doing so intentionally discards original indexing. Do not use it if rack labels are required for attribution.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises and fully explained answers</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>1. What is a predicate?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> A predicate is a function that evaluates a condition and returns a true or false result. In array_filter, its result determines whether each entry survives.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>2. Why is rack-a removed?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> Its measured value is zero, and the callback expression 0 > 0 evaluates to false. The filter excludes it without changing the original input array.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>3. Does array_map necessarily renumber the remaining keys?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> No. With one input array, PHP preserves the input keys while transforming values. The remaining string keys are rack-b and rack-c.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>4. Why does json_encode produce braces rather than a JSON list?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> String-keyed PHP associative arrays encode as JSON objects, which use property names inside braces. A sequential zero-based numeric list normally encodes as a JSON array.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>5. Why should zero readings not always be filtered in production?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> Zero can be operational evidence that a sensor or device was idle or offline. Filtering is a reporting choice, not proof the record was invalid.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Read the <a href='https://www.php.net/manual/en/function.array-filter.php'>official PHP array_filter guide</a> and <a href='https://www.php.net/manual/en/function.array-map.php'>array_map guide</a>. Compare the distinction between absent and present values with <a href='https://bitcoinversus.tech/2026/12/12/osphp-016-array-key-first-last-ordered-keys-empty-arrays/'>OSPHP.016 on array keys</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured image: AI-generated editorial illustration, not a photograph of the example's actual execution. The sample uses invented device readings; PHP execution is checked independently of the publication status.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
