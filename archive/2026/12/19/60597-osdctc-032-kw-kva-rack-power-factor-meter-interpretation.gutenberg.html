@@ -1,0 +1,66 @@
+<!-- wp:paragraph --><p>A rack or uninterruptible power supply can report kilowatts and kilovolt-amperes side by side. Those values are related but they are not interchangeable: one describes <strong>real power</strong> delivered to loads, while the other is <strong>apparent power</strong> associated with RMS voltage and current. This lesson extends <a href='https://bitcoinversus.tech/2026/12/18/osdctc-031-reading-energy-counters-kwh-meter-reset/'>OSDCTC.031 on energy counters</a>, where kilowatt-hours were carefully separated from instantaneous power.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define kW, kVA, power factor and kWh.</li><li>Apply P = S times PF to an illustrative rack-meter display.</li><li>Explain why unity power factor makes kW and kVA equal.</li><li>Recognize the limits of a one-number load estimate.</li><li>Describe safe read-only operational review without touching live conductors.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/15/osdctc-030-rack-bonding-inspection-continuity-records/'>bonding inspection</a>, <a href='https://bitcoinversus.tech/2026/12/13/osdctc-029-ups-maintenance-bypass-closeout-power-protection/'>UPS restoration</a>, and <a href='https://bitcoinversus.tech/2026/12/12/osdctc-028-first-out-alarms-reconstructing-incident-sequences-from-event-logs/'>first-out alarms</a>. The example is numerical; no meter probe is required.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Real power is not the same as apparent power</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>kilowatt (kW)</strong> is 1,000 watts of real power, the rate of energy transfer for useful work and heat. A <strong>kilovolt-ampere (kVA)</strong> is 1,000 volt-amperes of apparent power. The dimensionless <strong>power factor (PF)</strong> equals real power divided by apparent power for the same measurement interval. In a conventional real-power measurement, <code>P (kW) = S (kVA) × PF</code>. Schneider Electric explains the relationship in its <a href='https://www.se.com/us/en/faqs/FA157434/'>UPS power-factor reference</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Suppose a read-only dashboard shows 100 kVA and PF 0.90. The corresponding real power is 90 kW. If PF were 1.00 at the same apparent power, real power would be 100 kW. In modern nonlinear electronic loads, power factor can include waveform distortion effects, so it is not always equal simply to cos φ. A <strong>kilowatt-hour (kWh)</strong> is energy, not instantaneous power: 90 kW sustained for one hour represents 90 kWh before considering changes in load.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The <a href='https://www.youtube.com/watch?v=mrncznCgKPk'>facility energy-meter interpretation lesson</a> demonstrates reading electrical monitoring values as records rather than silently treating every number as a power measurement.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=mrncznCgKPk","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=mrncznCgKPk</div><figcaption class="wp-element-caption"><em>The electrical monitoring reference discusses what facility measurements represent. Real power and apparent power have different units and practical meanings. The relationship also depends on the measured power factor and comparable sampling periods. This exercise uses a mock dashboard, not direct energized electrical work.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical exercise</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use the following Python calculation on fictional reported values. Do not infer that an actual UPS or power distribution unit is operating at these values.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>apparent_kva = 100.0
+power_factor = 0.90
+real_kw = apparent_kva * power_factor
+energy_kwh = real_kw * 1.0
+print('real_kW=', real_kw)
+print('energy_after_1h_kWh=', energy_kwh)</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>The output is <code>real_kW= 90.0</code> and <code>energy_after_1h_kWh= 90.0</code>. Identical numbers here have different units and meanings. This does not imply that a UPS has 90 kW of available headroom, because capacity is a separate nameplate and operating condition.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety and troubleshooting</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Only authorized personnel should inspect or alter data-center electrical distribution equipment. Never remove covers or connect probes to an energized panel for this exercise. A dashboard measurement can be stale or wrong; verify its timestamp, phase configuration, sensor calibration and upstream/downstream metering boundaries. Do not assume power factor establishes harmonics compliance or safe circuit loading.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If kVA is smaller than kW on ostensibly matching samples, check units, timestamps and instrument definitions. If apparent and real power are equal, PF may be near unity or the dashboard may simply present redundant values. For three-phase systems, look up the meter's wiring mode and summation method instead of applying a single-phase assumption.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five questions and self-contained explanations</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is a kW?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> A kilowatt is 1,000 watts of real electrical power, representing the instantaneous rate of energy conversion or delivery.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What is a kVA?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> A kilovolt-ampere is 1,000 volt-amperes of apparent power, a quantity related to RMS voltage and current.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. How do kW and kVA relate?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Real power in kW equals apparent power in kVA multiplied by power factor for properly matched measurements.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Why is 100 kVA at PF 0.90 equal to 90 kW?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The calculation is 100 × 0.90 = 90. The missing 10 kVA is not an energy-loss figure; apparent and real power are distinct quantities.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why isn't kWh the same as kW?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> A kilowatt is a rate; a kilowatt-hour is energy accumulated over time. Constant 90-kW operation for one hour amounts to 90 kWh.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and next steps</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Consult <a href='https://www.se.com/us/en/faqs/FA157434/'>Schneider Electric</a> for power factor and <a href='https://bitcoinversus.tech/2026/12/18/osdctc-031-reading-energy-counters-kwh-meter-reset/'>OSDCTC.031</a> for energy counters. See the <a href='https://bitcoinversus.tech/2026/12/12/osdctc-027-alarm-deadband-persistence-chatter/'>alarm stability lesson</a> when reporting readings.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Original AI-generated editorial cover, not a photo taken during this demonstration. Physical device and video-playback checks are separately documented.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
