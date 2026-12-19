@@ -1,0 +1,57 @@
+<!-- wp:paragraph --><p>A sensor database should reject a negative power reading before it enters permanent records. Structured Query Language (SQL) defines constraints to enforce these rules at the database boundary. In SQLite, a <code>CHECK</code> constraint rejects a row when its expression evaluates to zero—but not when it evaluates to <code>NULL</code>. This distinction matters for telemetry and configuration records. The preceding <a href='https://bitcoinversus.tech/2026/12/18/ossql-019-sqlite-strict-tables-lossless-conversion-any/'>OSSQL.019 on STRICT tables</a> addressed type conversion; this lesson focuses on accepted values.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:list --><ul class="wp-block-list"><li>Define CHECK, NOT NULL, three-valued logic and constraint failure.</li><li>Create a table with a nonnegative numeric rule.</li><li>Explain why UNKNOWN/NULL does not make a CHECK fail in SQLite.</li><li>Insert valid rows, inspect accepted records and intentionally try a rejected row.</li><li>Separate database constraints from application authorization and unit validation.</li></ul><!-- /wp:list -->
+
+<!-- wp:paragraph --><p>Prerequisites: table creation and queries from the introductory SQL curriculum, <a href='https://bitcoinversus.tech/2026/10/10/ossql-003-where-filtering-rows-conditions-and-or-not/'>OSSQL.003 on WHERE</a> and <a href='https://bitcoinversus.tech/2026/12/08/ossql-013-deferred-foreign-keys-referential-integrity-commit/'>OSSQL.013 on integrity at commit</a>. Use the sqlite3 command-line program or Python's built-in sqlite3 module with a disposable in-memory database.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">CHECK and NOT NULL enforce different properties</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>CHECK constraint</strong> attaches a Boolean-like expression to a table or column. SQLite rejects inserts and updates that evaluate the condition to zero. SQL's <strong>NULL</strong> represents missing or unknown data. An expression such as <code>length(note) &lt;= 12</code> returns NULL for a NULL note; SQLite permits that case through CHECK. To forbid missing values, add an explicit <code>NOT NULL</code> constraint. The primary <a href='https://www.sqlite.org/lang_createtable.html#ckconst'>SQLite CREATE TABLE reference</a> documents the rule.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Three-valued logic</strong> distinguishes true, false and unknown when NULL participates in comparisons. A table with <code>watts INTEGER NOT NULL CHECK(watts &gt;= 0)</code> needs both parts: the first rejects an absent watt value and the second rejects a negative watt value. This does not prove that the measured device actually consumed the specified power; the source, timestamp and unit still require validation.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>A short <a href='https://www.youtube.com/watch?v=D2qU29YNgr4'>SQL constraints video</a> provides a general overview of CHECK, NOT NULL, UNIQUE and related rules. SQLite's particular NULL behavior is established by its own published documentation and tested explicitly in the lab.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=D2qU29YNgr4","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=D2qU29YNgr4</div><figcaption class="wp-element-caption"><em>This SQL teaching video introduces several kinds of constraints used to protect table contents. A CHECK predicate describes a condition for stored values, while NOT NULL forbids missing values. Database implementations can differ in details, so the accompanying lesson relies on SQLite's own reference. The local tests isolate SQLite's NULL handling.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical laboratory</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>In a disposable SQLite database, execute the following statements. The first two rows should be accepted. The negative watt value in the last statement should fail with a CHECK constraint error and should not become a third row.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>CREATE TABLE reading (
+  id INTEGER PRIMARY KEY,
+  watts INTEGER NOT NULL CHECK (watts &gt;= 0),
+  note TEXT CHECK (length(note) &lt;= 12)
+);
+INSERT INTO reading (id, watts, note)
+VALUES (1, 350, 'rack-a');
+INSERT INTO reading (id, watts, note)
+VALUES (2, 0, NULL);
+SELECT id, watts, note FROM reading ORDER BY id;
+-- Run separately to observe rejection:
+INSERT INTO reading (id, watts, note)
+VALUES (3, -5, 'rack-b');</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p>The SELECT returns rows <code>(1, 350, rack-a)</code> and <code>(2, 0, NULL)</code>. The last INSERT raises a CHECK constraint error because -5 is not nonnegative. A NULL note passes the length CHECK because its expression is unknown, while <code>watts</code> cannot be NULL. Confirm the accepted row count with <code>SELECT COUNT(*) FROM reading;</code>; it should remain 2.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Safety, troubleshooting and interpretation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Practice in memory or in a dedicated disposable database. Never change a production schema merely to test a constraint. Existing data may prevent schema migration, and table reconstruction can affect indexes and foreign keys. Check backups and transaction boundaries; <a href='https://bitcoinversus.tech/2026/12/07/ossql-011-sql-transactions-savepoints-rollback-commit/'>OSSQL.011 on transactions</a> shows how to coordinate related changes.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>If a negative value is accepted, inspect whether your actual table has the CHECK constraint. If a NULL note is accepted, that is expected here—not a failure of the engine. If NULL watts are accepted, you may have omitted NOT NULL or may be inspecting another table. Avoid conflating a rejected INSERT with a rollback of previous successful statements.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises with explained answers</h2><!-- /wp:heading --><!-- wp:paragraph --><p><strong>1. What does a CHECK constraint enforce?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> It evaluates a stored-value condition whenever an affected row is inserted or updated. SQLite rejects the row if the result is zero, providing database-level integrity for that condition.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>2. Why does NULL note pass the length rule?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> NULL means the note is unknown or absent. The expression length(NULL) <= 12 is NULL rather than false, and SQLite's CHECK rule accepts NULL results.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>3. Which rule prevents a NULL watt reading?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> NOT NULL explicitly prohibits an absent value. The CHECK(watts >= 0) expression alone would not reject NULL in SQLite.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>4. What happens after the negative INSERT fails?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> The attempted row is rejected with a constraint error. Previously successful rows remain unless an enclosing transaction or error-handling policy rolls them back.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p><strong>5. Does a nonnegative watt number prove the sensor was correct?</strong></p><!-- /wp:paragraph --><!-- wp:paragraph --><p><strong>Answer:</strong> No. Data integrity constraints validate values against stored rules, not the physical accuracy or calibration of the measuring instrument.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Consult the <a href='https://www.sqlite.org/lang_createtable.html'>SQLite table-constraint reference</a> and <a href='https://www.sqlite.org/lang_conflict.html'>SQLite conflict-resolution rules</a>. Compare changing existing rows with <a href='https://bitcoinversus.tech/2026/12/12/ossql-016-sqlite-returning-modified-rows-commit/'>OSSQL.016 on RETURNING</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured illustration: original AI-generated editorial artwork, not documentary photography. The SQL uses an in-memory practice schema; execution evidence is checked separately from publication.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
