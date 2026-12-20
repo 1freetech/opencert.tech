@@ -1,0 +1,145 @@
+<!-- wp:paragraph -->
+<p>When telemetry arrives faster than a background consumer can handle it, a bounded .NET channel will eventually reach capacity. The previous lesson introduced bounded channels and backpressure. Here the focus is the choice of full-channel policy: wait for space, remove an existing item, or intentionally discard the new item. Choosing incorrectly can silently eliminate information that the application requires. Continue from <a href="https://bitcoinversus.tech/2026/12/19/osdotnet-013-bounded-channels-backpressure-completion-draining/">OSDotNet.013: Bounded Channels, Backpressure and Draining</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: original generated editorial illustration, not a documentary photograph. It represents the lesson topic conceptually. The canonical BitcoinVersus.tech mark identifies the publisher.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Define bounded channel, capacity and full mode; distinguish Wait, DropOldest, DropNewest and DropWrite; predict the retained items; distinguish a successful write call from guaranteed retention; select an appropriate loss policy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Prerequisite reading: <a href="https://bitcoinversus.tech/2026/12/14/osdotnet-012-task-waitasync-timeouts-without-canceling-underlying-work/">OSDotNet.012: Task.WaitAsync — Timeouts Without Canceling Underlying Work</a>; <a href="https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/">OSDotNet.011: PeriodicTimer — Async Tick Loops, Cancellation and Coalescing</a>; <a href="https://bitcoinversus.tech/2026/12/11/osdotnet-010-linked-cancellation-tokens-caller-deadlines/">OSDotNet.010: Linked Cancellation Tokens — Caller Requests, Deadlines and Resource Lifetime</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Capacity and retention are separate decisions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A channel is a concurrent communication structure for passing items from producers to consumers. A bounded channel limits the number of items that can wait in its internal buffer. Backpressure is feedback that slows producers when consumers cannot keep up. The Wait mode can provide backpressure through asynchronous WriteAsync, and TryWrite returns false when a waiting-mode channel is full and cannot accept the item immediately.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For a related explanation, see <a href="https://www.youtube.com/watch?v=FgVtymrL8aU">Introduction to System.Threading.Channels in .NET</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=FgVtymrL8aU","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=FgVtymrL8aU
+</div><figcaption class="wp-element-caption"><em>This educational introduction describes channel-based communication between producers and consumers. The bounded-capacity exercise below focuses on the policy used once a buffer becomes full. Its invented integer items make retention easy to distinguish from scheduling.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>DropOldest removes the oldest buffered item to admit a new one. DropNewest removes the newest item currently buffered, then adds the arriving item. DropWrite discards the arriving item instead. These are separate policies: the name DropNewest refers to an already buffered item, whereas DropWrite refers to the incoming one. A drop-mode TryWrite may report success even if an item is discarded. As a result, the return value alone is not a reliable measure of how many records will eventually reach a reader. Where supported, a dropped-item callback can count loss independently from the data channel.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Technical reference: <a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/channels">Microsoft documentation on channels and full modes</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use a .NET console application with the System.Threading.Channels namespace. Build a capacity-two channel with no reader running while three invented integer samples are written. The code drains each channel only after the third attempted write, making the model independent of scheduling.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:preformatted -->
+<pre class="wp-block-preformatted">using System.Threading.Channels;
+
+foreach (var mode in Enum.GetValues&lt;BoundedChannelFullMode&gt;())
+{
+    var c = Channel.CreateBounded&lt;int&gt;(
+        new BoundedChannelOptions(2) { FullMode = mode });
+    c.Writer.TryWrite(1);
+    c.Writer.TryWrite(2);
+    bool accepted = c.Writer.TryWrite(3);
+    var retained = new List&lt;int&gt;();
+    while (c.Reader.TryRead(out int item)) retained.Add(item);
+    Console.WriteLine($&quot;{mode}: {accepted} [{string.Join(&quot;,&quot;, retained)}]&quot;);
+}</pre>
+<!-- /wp:preformatted -->
+
+<!-- wp:paragraph -->
+<p>Run in the isolated local environment:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:preformatted -->
+<pre class="wp-block-preformatted">dotnet run</pre>
+<!-- /wp:preformatted -->
+
+<!-- wp:paragraph -->
+<p>Verified with the .NET 8 SDK: Wait: False [1,2]; DropNewest: True [1,3]; DropOldest: True [2,3]; DropWrite: True [1,2]. The observed results match the documented admission and eviction policies.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For a related explanation, see <a href="https://www.youtube.com/watch?v=NWRGEz-P2PU">Channel-based producer and consumer design</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=NWRGEz-P2PU","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=NWRGEz-P2PU
+</div><figcaption class="wp-element-caption"><em>This tutorial demonstrates use of the channel abstraction in an application design. It provides context for exchanging data between asynchronous components. The specific retention semantics for this lesson are defined in Microsoft's API reference.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and safe practice</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Treat drop modes as explicit data-loss policies, not performance switches. Audit events and financial or safety records normally need durable and accountable handling. A channel is an in-memory queue, not a persistent transaction log. In critical workflows, monitor lost items, completion and downstream storage, and design backpressure or retention before deploying.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and explained answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. What does bounded mean?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A bounded channel has finite buffer capacity: once its configured limit is reached, the selected full mode controls subsequent writes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. What is backpressure?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Backpressure is a mechanism for slowing production when consumption cannot keep pace. Wait mode can delay asynchronous writes until space is available.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Which items survive DropOldest in the example?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> DropOldest removes the earliest stored item, 1, to insert 3. The retained order is 2, then 3.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. How does DropNewest differ from DropWrite?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> DropNewest removes the newest already-buffered item, 2, and accepts 3; DropWrite leaves 1 and 2 buffered and discards the arriving 3.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. Does a successful TryWrite guarantee consumption?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> No. In a dropping channel, an item can be discarded as part of a successful policy operation. Consumption and durable storage require separate evidence.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
