@@ -1,0 +1,131 @@
+<!-- wp:paragraph -->
+<p>An infrastructure administrator often needs to turn a collection of measurements into a compact summary: number of records, total reported bytes, average temperature or the range of a numeric field. PowerShell Measure-Object works with pipeline objects, offering a repeatable alternative to manually counting or parsing formatted output. Continue from <a href="https://bitcoinversus.tech/2026/12/19/ospowershell-017-where-object-filter-pipeline-records-properties/">OSPowerShell.017: Where-Object — Filter Pipeline Records by Properties</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: original generated editorial illustration, not a documentary photograph. It represents the lesson topic conceptually. The canonical BitcoinVersus.tech mark identifies the publisher.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Define pipeline object and numeric property; calculate count, sum, arithmetic mean and extrema; choose -Property for structured records; inspect the result object; handle missing or incompatible values.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Prerequisite reading: <a href="https://bitcoinversus.tech/2026/12/18/ospowershell-016-sort-object-stable-ties-secondary-keys-top/">OSPowerShell.016: Sort-Object — Stable Ties, Secondary Keys and Top Results</a>; <a href="https://bitcoinversus.tech/2026/12/13/ospowershell-015-select-object-calculated-properties-derived-fields-and-pipeline-records/">OSPowerShell.015: Select-Object Calculated Properties — Derived Fields and Pipeline Records</a>; <a href="https://bitcoinversus.tech/2026/12/12/ospowershell-014-group-object-pipeline-records/">OSPowerShell.014: Group-Object — Grouping Pipeline Records by Property</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Measure values, not formatted text</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A pipeline passes objects from one command to the next. A property is a named field on an object, such as Bytes in a synthetic device inventory. Measure-Object can compute numerical summaries of a selected property and count inputs. Count is a number of items measured; sum adds the numeric values; average divides the sum by the count for the measured data. Minimum and maximum identify the lowest and highest values.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For a related explanation, see <a href="https://www.youtube.com/watch?v=8QqRUkQKOSo">Info Tech Zone's Measure-Object tutorial</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=8QqRUkQKOSo","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=8QqRUkQKOSo
+</div><figcaption class="wp-element-caption"><em>This lesson demonstrates counting and summing pipeline inputs and discusses measuring numeric data. It shows why requesting a statistic is different from merely formatting the objects. The worked inventory below uses only invented values.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The cmdlet emits a measurement object rather than several unrelated console strings. Select the property to measure and the requested statistical options. This avoids trying to interpret the output of Format-Table, which produces formatting instructions rather than ordinary inventory records. The measurement does not tell you whether a set of records is representative, whether its units are consistent or whether missing values were handled correctly. Validate the source schema and convert numeric input using the correct type before aggregating. Count distinct device identities separately if there may be duplicate records.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Technical reference: <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/measure-object">Microsoft Measure-Object cmdlet documentation</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Create three synthetic device objects with individually recorded wattage samples, then calculate the count, sum, mean and extrema of the selected Watts field. This example assumes comparable measurements of the same unit from distinct devices, not a claim about real electrical consumption.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:preformatted -->
+<pre class="wp-block-preformatted">$samples = @(
+    [pscustomobject]@{ Device = 'A'; Watts = 120 }
+    [pscustomobject]@{ Device = 'B'; Watts = 180 }
+    [pscustomobject]@{ Device = 'C'; Watts = 300 }
+)
+$stats = $samples | Measure-Object -Property Watts -Sum -Average -Minimum -Maximum
+$stats | Select-Object Count, Sum, Average, Minimum, Maximum</pre>
+<!-- /wp:preformatted -->
+
+<!-- wp:paragraph -->
+<p>Verified using PowerShell 7.4.13: Count 3, Sum 600, Average 200, Minimum 120, Maximum 300.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For a related explanation, see <a href="https://www.youtube.com/watch?v=v1q_YFfLwIw">Measure-Object practical examples</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=v1q_YFfLwIw","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=v1q_YFfLwIw
+</div><figcaption class="wp-element-caption"><em>The demonstration presents measurements on real system objects and properties. It provides context for numeric selection and aggregation. Our independent exercise uses in-memory records to avoid accessing system processes or files.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and safe practice</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Do not mix units (watts and kilowatts, for example) in the same aggregation without conversion. If a measurement looks wrong, inspect property types and null values, and confirm the records actually represent the intended devices. Avoid changing system configuration for this exercise. A sum of device power readings has different meaning from electrical energy in watt-hours over a period.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and explained answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. What is a pipeline object?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A pipeline object is structured data passed between PowerShell commands; its properties can be accessed without parsing formatted console text.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. What does -Property Watts select?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> The property parameter identifies the named field used for the numeric measurement, here the per-record power value in watts.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. How is the average 200 obtained?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> The arithmetic mean is total divided by the number of values: (120 + 180 + 300)/3 = 200 watts.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. What is an extremum?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> An extremum is a minimum or maximum within the data. Here the smallest value is 120 and the greatest is 300.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. Why validate units first?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Units describe what the numeric values measure. Summing watts and kilowatts without conversion produces an invalid result even if the arithmetic is performed correctly.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
