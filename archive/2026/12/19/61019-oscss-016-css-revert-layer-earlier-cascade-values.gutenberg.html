@@ -1,0 +1,140 @@
+<!-- wp:paragraph -->
+<p>A web component may need to opt out of a later theme override while preserving the baseline rules from the same style origin. Cascading Style Sheets (CSS) provides the revert-layer keyword for that task. Instead of duplicating a baseline value, the rule asks the cascade to recalculate a property without the winning layer's contribution. Continue from <a href="https://bitcoinversus.tech/2026/12/19/oscss-015-css-scope-component-boundaries-scoping-proximity/">OSCSS.015: CSS @scope — Component Boundaries and Scoping Proximity</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: original generated editorial illustration, not a documentary photograph. It represents the lesson topic conceptually. The canonical BitcoinVersus.tech mark identifies the publisher.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Define a cascade layer and computed value; distinguish revert-layer from revert, initial and inherit; predict the winning declaration; inspect an isolated document using browser developer tools; preserve accessible styling.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Prerequisite reading: <a href="https://bitcoinversus.tech/2026/12/13/oscss-014-css-has-relational-selectors-and-state-aware-components/">OSCSS.014: CSS :has() — Relational Selectors and State-Aware Components</a>; <a href="https://bitcoinversus.tech/2026/12/12/oscss-013-accent-color-native-controls-accessible-themes/">OSCSS.013: CSS Accent Color — Native Form Controls and Accessible Brand Themes</a>; <a href="https://bitcoinversus.tech/2026/12/12/oscss-012-color-scheme-native-controls-theme-tokens/">OSCSS.012: CSS Color Schemes — Native Controls, System Preferences and Theme Tokens</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Rollback within the cascade</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The cascade is the process by which the browser resolves competing CSS declarations. A cascade layer is a named priority grouping within an origin, allowing style authors to set order explicitly. For ordinary author declarations, later layers take precedence over earlier layers, while normal unlayered declarations outrank layered ones. Important declarations reverse the layer precedence. Specificity determines priority only among declarations that are still competing at the relevant cascade stage.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For a related explanation, see <a href="https://www.youtube.com/watch?v=2wSckPwaC_A">Una Kravets on revert and revert-layer</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=2wSckPwaC_A","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=2wSckPwaC_A
+</div><figcaption class="wp-element-caption"><em>The educator contrasts reverting a cascade origin with reverting a layer. The distinction explains why a local theme opt-out can preserve earlier author rules. In the exercise below, the overridden value is intentionally confined to one property.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The CSS-wide keyword revert-layer makes the winning layer's contribution to that property fall away so the cascade can find the appropriate previous contribution. Revert operates at the style-origin boundary, rather than just the layer boundary. Initial selects the property's defined initial value; inherit selects the parent's computed value. None should be assumed to equal a site's intended base style. In a simple two-layer stylesheet, reverting the theme layer's color can restore the base layer's chosen color while leaving the theme layer's other properties untouched.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Technical reference: <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/revert-layer">MDN revert-layer reference</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the following HTML in an isolated local file and open it in a current browser. The first paragraph picks the theme color and the second returns to the base layer. Browser developer tools can inspect the computed color of each paragraph.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:preformatted -->
+<pre class="wp-block-preformatted">&lt;!doctype html&gt;
+&lt;style&gt;
+@layer base, theme;
+@layer base { p { color: navy; } }
+@layer theme {
+  p { color: darkred; }
+  .restore { color: revert-layer; }
+}
+&lt;/style&gt;
+&lt;p id=&quot;normal&quot;&gt;Theme color&lt;/p&gt;
+&lt;p id=&quot;restored&quot; class=&quot;restore&quot;&gt;Base color&lt;/p&gt;
+&lt;script&gt;
+for (const id of ['normal', 'restored']) {
+  document.body.append(getComputedStyle(document.getElementById(id)).color + ' ');
+}
+&lt;/script&gt;</pre>
+<!-- /wp:preformatted -->
+
+<!-- wp:paragraph -->
+<p>Verified using Chrome Headless Shell: normal rgb(139, 0, 0); restored rgb(0, 0, 128). The theme layer's color declaration is bypassed only for the opted-out property. Other properties remain subject to the normal cascade.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For a related explanation, see <a href="https://www.youtube.com/watch?v=NDNRGW-_1EE">Kevin Powell's CSS cascade layers walkthrough</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=NDNRGW-_1EE","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=NDNRGW-_1EE
+</div><figcaption class="wp-element-caption"><em>This lesson explains layer ordering and its relationship to specificity. It gives the background needed to predict which declaration wins before the revert-layer keyword is applied. Our small example isolates ordinary author declarations without important rules.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and safe practice</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Inspect actual computed styles instead of relying only on stylesheet order. Check whether an unlayered declaration or important flag outranks your intended rule. If no applicable earlier layer exists, rollback can reach a different contribution and may not look like the example. Preserve readable contrast, focus indicators and user accessibility settings when changing a theme.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and explained answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. What is a cascade layer?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A layer is a priority grouping for declarations within a CSS origin. Layer order is evaluated before specificity for competing rules in separate layers.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. What does revert-layer do?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> It rolls back the contribution of the winning layer for a property, allowing the cascade to recalculate that property's value from other eligible rules.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Why is normal dark red?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> The later theme layer normally wins over the earlier base layer for these ordinary author declarations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. Why does restored become navy?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> The winning revert-layer declaration removes the theme layer's color contribution for that paragraph, revealing the navy color in the base layer.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. How is initial different?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Initial specifies the property's initial value defined by CSS. It is not a request to restore the earlier named layer's author-defined value.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
