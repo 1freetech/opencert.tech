@@ -1,0 +1,62 @@
+<!-- wp:paragraph --><p>High-capacity links can perform poorly for long-distance Transmission Control Protocol (TCP) transfers when too little data is outstanding. The <strong>bandwidth-delay product</strong>, or BDP, estimates the data that can be in flight on a path at a given transmission rate and round-trip time. Begin with <a href="https://bitcoinversus.tech/2026/12/19/osnec-021-serialization-propagation-delay-link-rate-fiber-distance/">OSNEC.021: Serialization Versus Propagation Delay — Compare Link Rate and Fiber Distance</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Define bandwidth, RTT, BDP and flight size; convert bits to bytes; calculate window-limited throughput; explain receive and congestion windows; distinguish an engineering estimate from observed performance.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p>Related material: <a href="https://bitcoinversus.tech/2026/12/14/osnec-020-ospf-nssa-translator-election-type-7-to-type-5-lsa-boundaries/">OSNEC.020: OSPF NSSA Translator Election — Type-7 to Type-5 LSA Boundaries</a>; <a href="https://bitcoinversus.tech/2026/12/12/osnec-019-ospf-external-forwarding-address-asbr-resolution/">OSNEC.019: OSPF External Forwarding Address — ASBR Resolution and Type 5 Route Eligibility</a>; <a href="https://bitcoinversus.tech/2026/12/12/osnec-018-ospf-lsa-recency-sequence-checksum-age-comparisons/">OSNEC.018: OSPF LSA Recency — Sequence Numbers, Checksums and Age Comparisons</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Time, rate and the amount in flight</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Bandwidth is a transmission capacity expressed in bits per second. Round-trip time (RTT) is the elapsed time for a signal or packet exchange and its response to return. Multiplying a bottleneck rate by RTT produces the estimated amount of data that can be outstanding to sustain that rate. BDP in bytes equals rate in bits per second times RTT in seconds divided by eight.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>TCP controls the outstanding unacknowledged data using sender congestion control and the receiver's advertised flow-control window. The smaller applicable limit can constrain flight size. With a fixed 65,535-byte receive window and 20 ms RTT, the idealized ceiling is about 26.2 Mb/s, before other losses and protocol overhead. The TCP Window Scale option from RFC 7323 permits a larger advertised receive window if negotiated in the connection handshake. It does not eliminate congestion control or losses. Consult <a href="https://www.rfc-editor.org/rfc/rfc7323.html">RFC 7323 on TCP extensions</a> for the governing reference.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Continue the topic with <a href="https://www.youtube.com/watch?v=2PJVHvthrNU">Chris Greer's TCP window scaling lesson</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=2PJVHvthrNU","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=2PJVHvthrNU</div><figcaption class="wp-element-caption"><em>The packet-analysis lesson explains that the negotiated scale factor determines how the receiver window is interpreted. The distinction between raw and scaled window fields is important when reading captures. Our calculations use a hypothetical bottleneck and RTT rather than a real capture.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use a fictional 1 Gb/s path with a 20 ms RTT. Compare the BDP and the maximum idealized throughput for a 64 KiB flight-size cap. Then double the RTT without changing capacity. Assume decimal Mb/s and MB, with KiB meaning 1,024 bytes.</p><!-- /wp:paragraph -->
+
+<!-- wp:preformatted --><pre class="wp-block-preformatted">rate = 1_000_000_000
+rtt = .020
+bdp_bytes = rate*rtt/8
+cap_bytes = 64*1024
+print(bdp_bytes, cap_bytes*8/rtt/1_000_000)
+print(rate*(2*rtt)/8)</pre><!-- /wp:preformatted -->
+
+<!-- wp:paragraph --><p>Expected: 2,500,000 bytes (2.5 MB); approximately 26.2144 Mb/s with 64 KiB outstanding; 5,000,000 bytes when RTT doubles. Actual throughput also reflects overhead, loss, congestion, application behavior and pacing.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe application</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Use read-only observations before proposing changes on production networks. Avoid indiscriminately increasing buffers, which can amplify queueing delay. Identify bottlenecks, examine RTT under load, compare negotiated window scale and available flight size, then test changes in a controlled environment.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises with explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is BDP?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Bandwidth-delay product is the bottleneck transmission rate multiplied by RTT, representing a quantity of outstanding data required for ideal link utilization.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. How many bytes are in the example BDP?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> 1,000,000,000 bits/s times 0.020 seconds equals 20,000,000 bits; dividing by eight gives 2,500,000 bytes.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. What is the receive window?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The receiver's advertised flow-control window indicates how much additional data it can accept relative to its acknowledgment; congestion control may impose a smaller sender limit.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. What does TCP window scaling do?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It negotiates a multiplier for the advertised 16-bit window field, permitting representation of larger receive windows.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why is BDP not a throughput guarantee?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It is a modeled quantity of data in flight. Packet loss, congestion, protocol overhead, receiver behavior and application limits can reduce observed throughput.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Revisit <a href="https://www.rfc-editor.org/rfc/rfc7323.html">RFC 7323 on TCP extensions</a> and <a href="https://bitcoinversus.tech/2026/12/19/osnec-021-serialization-propagation-delay-link-rate-fiber-distance/">OSNEC.021: Serialization Versus Propagation Delay — Compare Link Rate and Fiber Distance</a> before moving to a more advanced exercise.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured art: original AI-generated editorial illustration, not documentary photography.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
