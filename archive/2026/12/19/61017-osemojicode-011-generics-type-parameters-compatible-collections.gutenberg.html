@@ -1,0 +1,140 @@
+<!-- wp:paragraph -->
+<p>A list of device labels and a list of integer counts perform similar collection operations, but the values have different types. Emojicode generics let a programmer describe the shared operations once while preserving the element type. The idea matters far beyond unusual syntax: it is a way to express a reusable, compile-time checked contract. Continue from <a href="https://bitcoinversus.tech/2026/12/19/osemojicode-010-enumerations-named-cases-and-comparisons/">OSEmojicode.010: Enumerations — Model Fixed Choices With Named Cases</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: original generated editorial illustration, not a documentary photograph. It represents the lesson topic conceptually. The canonical BitcoinVersus.tech mark identifies the publisher.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Define a generic type, type parameter, argument and constraint; identify the delimiters for generic parameters; compare instantiated type compatibility; distinguish explicit arguments from inference; reason through a type check.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Prerequisite reading: <a href="https://bitcoinversus.tech/2026/12/14/osemojicode-009-protocols-method-contracts-and-class-conformance/">OSEmojicode.009: Protocols — Method Contracts and Class Conformance</a>; <a href="https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/">OSEmojicode.008: Classes and Initializers — Instance State and Method Calls</a>; <a href="https://bitcoinversus.tech/2026/12/07/osemojicode-007-typed-errors-success-recovery-propagation/">OSEmojicode.007: Typed Errors — Success Branches, Recovery and Propagation</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Parameterize the type, not the data</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A generic type contains one or more type variables representing types supplied later. A type parameter names one of those placeholders, whereas a type argument is the concrete type chosen at use. Emojicode 1.0 beta 2 uses 🐚 and 🍆 as the generic-parameter and argument delimiters. A definition includes a name and constraint for each generic parameter. A constraint specifies which types the placeholder can accept and what operations can be justified by the constraint.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For a related explanation, see <a href="https://www.youtube.com/watch?v=tJcZx8mz7lo">Alfredo Sequeida's introductory Emojicode walkthrough</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=tJcZx8mz7lo","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=tJcZx8mz7lo
+</div><figcaption class="wp-element-caption"><em>The video introduces real Emojicode source syntax and the process of creating a program. It supplies language background rather than a dedicated generics lecture. Use the official generics reference for the precise type rules taught here.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The standard list type 🍨 is parameterized by its element type. For instance, 🍨🐚🔡🍆 describes a list of strings, and 🍨🐚🔢🍆 describes a list of integers. Both use the same generic list definition, yet the resulting types are different. The reference explains that generic instances require matching type arguments for compatibility; a list of strings is not interchangeable with a list of an arbitrary broader type. Type inference is the compiler's process of choosing an argument from contextual information where the language supports it. It does not remove type checking. Generic methods can use a separate parameter for the returned or accepted data type.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Technical reference: <a href="https://www.emojicode.org/docs/reference/generics">Emojicode 1.0 beta 2 generics reference</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Create generics.emojic with the following program. It assigns a list of device labels to a second variable with the same parameterized type. Compile it, then replace only the copy variable's string parameter with 🔢 (integer) and compile again. Predict whether each version is accepted.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:preformatted -->
+<pre class="wp-block-preformatted">🏁 🍇
+  🖍🆕 labels 🍨🐚🔡🍆
+  🍿 🔤edge🔤 🔤core🔤 🍆 ➡️ 🖍labels
+  🖍🆕 copy 🍨🐚🔡🍆
+  labels ➡️ 🖍copy
+  😀 🔤Compatible lists🔤 ❗️
+🍉</pre>
+<!-- /wp:preformatted -->
+
+<!-- wp:paragraph -->
+<p>Run in the isolated local environment:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:preformatted -->
+<pre class="wp-block-preformatted">emojicodec generics.emojic
+./generics</pre>
+<!-- /wp:preformatted -->
+
+<!-- wp:paragraph -->
+<p>Verified with Emojicode 1.0 beta 2: the matching string-list program compiled and printed Compatible lists. Changing only the copy declaration to 🍨🐚🔢🍆 caused the compiler to reject the assignment with exit code 1: the string-list type is not compatible with the integer-list type.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For a related explanation, see <a href="https://www.youtube.com/watch?v=LYgppW2Wf-I">Codecademy's Emojicode introduction</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=LYgppW2Wf-I","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=LYgppW2Wf-I
+</div><figcaption class="wp-element-caption"><em>The short introduction shows the language's emoji-based syntax. It is context for learners encountering the syntax for the first time. Generic type parameters are explained in the accompanying text and reference rather than assumed to be covered in this clip.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and safe practice</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Copy emoji syntax carefully in UTF-8 text, retaining the correct Unicode tokens and delimiters. Confusing a parameter's name with its argument or omitting a constraint causes type-checking problems. Avoid replacing type checks with unsafe casts. When compiler versions differ, check the matching reference and diagnose a minimal isolated file before changing a larger program.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and explained answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. What is a type parameter?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A type parameter is a named placeholder in a generic definition. A concrete type argument supplies its meaning when the definition is used.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. What is a type constraint?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A constraint restricts the allowable types for a placeholder and establishes what the generic implementation may safely assume.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Why is the assignment to copy compatible?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Generic compatibility requires matching type arguments for the same generic type, and both declarations instantiate the list with the string type 🔡.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. Why does the integer-list version fail to compile?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> The integer argument 🔢 forms a different instantiated generic type from the string argument. Shared collection operations do not make the types interchangeable.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. Does type inference remove type checking?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> No. Inference determines concrete type arguments from context. Once determined, those types must still satisfy the declared constraints and compatibility rules.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
