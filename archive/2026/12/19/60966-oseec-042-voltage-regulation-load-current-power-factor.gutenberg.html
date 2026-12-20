@@ -1,0 +1,57 @@
+<!-- wp:paragraph --><p>Transformer secondary voltage depends on load current and power factor even when primary voltage remains constant. Engineers call the change between unloaded and loaded secondary voltage <strong>voltage regulation</strong>. This lesson extends reflected impedance into a model that explains why an inductive load can cause more voltage drop than a resistive one, and why a sufficiently capacitive load may produce a voltage rise. Begin with <a href="https://bitcoinversus.tech/2026/12/19/oseec-041-transformer-reflected-impedance-turns-ratio-squared/">OSEEC.041: Transformer Reflected Impedance — Why the Turns Ratio Is Squared</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Calculate regulation from measured voltage; distinguish lagging and leading power factor; approximate the effect of equivalent resistance and reactance; interpret a negative result; explain the limitations of the model.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p>Related material: <a href="https://bitcoinversus.tech/2026/12/14/oseec-040-transformer-overexcitation-volts-per-hertz-magnetic-flux/">OSEEC.040: Transformer Overexcitation — Volts per Hertz and Magnetic Flux</a>; <a href="https://bitcoinversus.tech/2026/12/12/oseec-039-restricted-earth-fault-transformer-zones-residual-current/">OSEEC.039: Restricted Earth-Fault Protection — Transformer Zones and Residual Current Balance</a>; <a href="https://bitcoinversus.tech/2026/12/11/oseec-038-transformer-differential-current-compensation-ct-ratios/">OSEEC.038: Transformer Differential Current Compensation — CT Ratios, Common Bases and Through-Current Checks</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Voltage regulation and the equivalent circuit</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>The conventional percent regulation is 100 × (V_no-load − V_full-load) / V_full-load, with primary voltage, frequency and tap position held constant. No-load means the secondary delivers essentially no load current; full-load refers to the specified rated load. <strong>Power factor</strong> is the ratio of real power to apparent power. For sinusoidal conditions, it equals cos φ, where φ is the voltage-current phase difference. Inductive loads have lagging current; capacitive loads have leading current.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The transformer equivalent circuit represents winding losses by series resistance R and leakage magnetic flux by series reactance X, both referred to the same winding. For a lagging load the approximate voltage drop is I(R cos φ + X sin φ); for a leading load, subtract the reactance term instead. This approximation assumes small drops and omits excitation current. At unity power factor, sin φ = 0, so the resistive term dominates. Use the complete complex model for more precise results. Consult <a href="https://nptel.ac.in/courses/108102146/lesson/42401">NPTEL electrical machines lecture</a> for the governing reference.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Continue the topic with <a href="https://www.youtube.com/watch?v=uJP_rFndPtU">Electrical Engineering Academy's English equivalent-circuit example</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=uJP_rFndPtU","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=uJP_rFndPtU</div><figcaption class="wp-element-caption"><em>The instructor relates the equivalent circuit to transformer parameter calculations and voltage regulation at multiple power factors. Note that impedance values must refer to the same side of the transformer. Our exercise below uses invented values for arithmetic practice rather than the lecturer's test data.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A simulated transformer delivers 240 V at no load and 230 V at its specified full load. Compute percent regulation. Then compare a 10 A load at 0.8 power factor on an equivalent resistance of 0.2 Ω and reactance of 0.5 Ω. Because sin φ = 0.6, the lagging approximation is 10 × (0.2 × 0.8 + 0.5 × 0.6) = 4.6 V. The leading approximation is 10 × (0.2 × 0.8 − 0.5 × 0.6) = −1.4 V.</p><!-- /wp:paragraph -->
+
+<!-- wp:preformatted --><pre class="wp-block-preformatted">print(round((240-230)/230*100, 2)); print(round(10*(.2*.8+.5*.6),1)); print(round(10*(.2*.8-.5*.6),1))</pre><!-- /wp:preformatted -->
+
+<!-- wp:paragraph --><p>Expected values: 4.35%, 4.6 V, and −1.4 V. Negative approximate drop indicates voltage rise rather than a reversal of energy flow. The measured 4.35% regulation example is separate from the equivalent-circuit exercise.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe application</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Do not connect to, probe, open or energize a real power transformer for this lesson. Actual transformer work requires qualified personnel, suitable instrumentation and approved electrical safety procedures. In a study model, inconsistent results often come from mixing primary-referred impedance with secondary current, using percent power factor as a whole number or changing the primary supply during comparison.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises with explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is voltage regulation?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Voltage regulation is the change in terminal voltage between no-load and specified load conditions relative to loaded voltage, normally expressed as a percent.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What does a lagging power factor mean?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Lagging power factor means alternating current lags voltage in phase, as happens with many inductive loads. The reactive voltage-drop component adds to the resistive component in this approximation.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. What is the 240/230 V example's regulation?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Percent regulation is normalized to the loaded voltage: 10 V divided by 230 V times 100, giving 4.35%.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Why can a leading load produce negative regulation?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Leading power factor describes current leading voltage; the equivalent leakage reactance term can oppose resistive drop strongly enough that the loaded voltage exceeds the no-load voltage.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why must equivalent impedance use a common winding reference?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Referred impedance is an equivalent value transformed by the square of the turns ratio. Mixing reference sides gives an inconsistent voltage drop.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Revisit <a href="https://nptel.ac.in/courses/108102146/lesson/42401">NPTEL electrical machines lecture</a> and <a href="https://bitcoinversus.tech/2026/12/19/oseec-041-transformer-reflected-impedance-turns-ratio-squared/">OSEEC.041: Transformer Reflected Impedance — Why the Turns Ratio Is Squared</a> before moving to a more advanced exercise.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured art: original AI-generated editorial illustration, not documentary photography.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
