@@ -1,0 +1,59 @@
+<!-- wp:paragraph --><p>Unexpected wake events can result from a device, a scheduled wake timer, or another system mechanism. Before changing a power-management setting, distinguish devices that Windows can configure to wake the computer from those already enabled to do so. The read-only <strong>powercfg /devicequery wake_programmable</strong> command enumerates the configurable devices. Begin with <a href="https://bitcoinversus.tech/2026/12/19/windows-command-062-powercfg-devicequery-wake-armed/">Windows Command.062: powercfg /devicequery wake_armed — List Devices Allowed to Wake Windows</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Describe a sleep state; distinguish wake_programmable and wake_armed; compare read-only command outputs; explain why capability is not evidence of causation; record a diagnosis without changing policy.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p>Related material: <a href="https://bitcoinversus.tech/2026/12/14/windows-command-061-powercfg-lastwake-most-recent-wake-source/">Windows Command.061: powercfg /lastwake — Investigate the Most Recent Wake Source</a>; <a href="https://bitcoinversus.tech/2026/12/12/windows-command-060-powercfg-waketimers-scheduled-wake-events/">Windows Command.060: powercfg /waketimers — Diagnose Scheduled Wake Events</a>; <a href="https://bitcoinversus.tech/2026/12/07/windows-command-059-powercfg-requests-diagnose-sleep-display/">Windows Command.059: powercfg /requests — Diagnose Sleep and Display Power Requests</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Wake capability versus active configuration</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>sleep state</strong> is a low-power system state that retains or stores enough context to resume work later. A wake-capable device can signal the system to resume under supported hardware and firmware conditions. The wake_programmable flag queries devices with user-configurable wake behavior. It does not say that every listed device is currently permitted to wake the machine.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The wake_armed query reports devices currently configured for wake. Compare both lists with /lastwake, which reports information about the preceding wake transition, and /waketimers, which reports active scheduled wake timers. Device names depend on drivers and platforms. Some devices appear with identical names, so exact device identity may require additional inventory evidence. A blank list does not prove that no other wake mechanism exists. Consult <a href="https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options">Microsoft's command-line documentation</a> for the governing reference.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Continue the topic with <a href="https://www.youtube.com/watch?v=5l7E3jmezV4">a contextual demonstration of powercfg wake settings</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=5l7E3jmezV4","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=5l7E3jmezV4</div><figcaption class="wp-element-caption"><em>The demonstration discusses enumerating permitted wake devices as well as changing device permissions. This lesson uses only the read-only queries; do not follow bulk-disable examples on managed systems. The comparison identifies differences in configuration, not the verified cause of a wake event.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>On an authorized Windows test workstation, run the two queries independently, without changing configuration. Compare the two lists and note time, host identifier and operating system version. Assume a simulated programmable list contains Keyboard A, Mouse B and Network Adapter C, while the armed list contains Keyboard A and Adapter C.</p><!-- /wp:paragraph -->
+
+<!-- wp:preformatted --><pre class="wp-block-preformatted">powercfg /devicequery wake_programmable</pre><!-- /wp:preformatted -->
+<!-- wp:preformatted --><pre class="wp-block-preformatted">powercfg /devicequery wake_armed</pre><!-- /wp:preformatted -->
+<!-- wp:preformatted --><pre class="wp-block-preformatted">powercfg /lastwake</pre><!-- /wp:preformatted -->
+
+<!-- wp:paragraph --><p>Illustrative comparison: Mouse B is configurable but not shown as armed; Keyboard A and Adapter C are currently armed. Your hardware output will differ. These commands were reviewed against Microsoft documentation, not executed on a Windows host for this article.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe application</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>If a query reports an error, check syntax and applicable access policy; consult the Windows reference rather than bypassing restrictions. On a managed workstation, do not disable wake devices or timers without approval, since remote management, maintenance and accessibility features may depend on them. Record exact output, not only your interpretation.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises with explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is a wake-programmable device?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It is a device for which Windows exposes user-configurable wake behavior. Listing it does not mean it is enabled.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What does wake_armed mean?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> An armed wake device is currently configured to be able to wake the system, subject to the supported sleep state and platform behavior.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. What does Mouse B's omission from the illustrative armed list indicate?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The difference between configurable and active configuration suggests Mouse B is not currently armed. It does not establish whether it caused any earlier wake.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Which command provides evidence about the previous wake transition?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The /lastwake option queries recorded information about the last wake transition; it is historical evidence rather than a capability inventory.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why not disable every armed device?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Wake policy controls permitted resume sources and may be necessary for remote operations or accessibility. Changing it without approval can disrupt legitimate functions.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Revisit <a href="https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options">Microsoft's command-line documentation</a> and <a href="https://bitcoinversus.tech/2026/12/19/windows-command-062-powercfg-devicequery-wake-armed/">Windows Command.062: powercfg /devicequery wake_armed — List Devices Allowed to Wake Windows</a> before moving to a more advanced exercise.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured art: original AI-generated editorial illustration, not documentary photography.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
