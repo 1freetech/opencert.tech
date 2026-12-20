@@ -1,0 +1,69 @@
+<!-- wp:paragraph --><p>A background log consumer can reduce time spent writing logs in an application's main thread. But a <strong>bounded queue</strong> can fill when producers emit records faster than the consumer processes them. Python's standard QueueHandler normally enqueues without waiting. This lesson makes queue overflow observable using an isolated deterministic test. Begin with <a href="https://bitcoinversus.tech/2026/12/19/ospython-059-queuelistener-shutdown-drain-pending-logs/">OSPython.059: QueueListener Shutdown — Drain Pending Logs Before Exit</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Define producer, consumer and bounded queue; explain nonblocking enqueue; distinguish queue.Full from handler error handling; test overflow with reproducible data; choose an explicit production policy.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p>Related material: <a href="https://bitcoinversus.tech/2026/12/14/ospython-058-queuelistener-respect_handler_level-destination-specific-log-thresholds/">OSPython.058: QueueListener respect_handler_level — Destination-Specific Log Thresholds</a>; <a href="https://bitcoinversus.tech/2026/12/12/ospython-057-queuehandler-prepare-message-serialization/">OSPython.057: QueueHandler.prepare — Message Formatting and Serialization Boundaries</a>; <a href="https://bitcoinversus.tech/2026/12/11/ospython-056-logging-filter-handler-local-record-replacement/">OSPython.056: Python Logging Filters — Handler-Local LogRecord Replacement</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Logging queue capacity and overflow</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A producer creates a LogRecord, an object holding the message, severity and contextual fields. A consumer receives records from the queue and dispatches them to destinations. A bounded queue imposes a maximum number of queued records. When capacity has been reached, the default QueueHandler.enqueue uses put_nowait, which raises queue.Full instead of waiting for space.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>QueueHandler.emit catches enqueue/prepare exceptions and invokes handleError for the original record. Whether the default behavior prints diagnostics depends on logging.raiseExceptions; it does not guarantee the record is retained. A production system may choose controlled dropping, bounded waiting or an independent fallback channel. Never report queue overload by logging back into the same overloaded handler; that can cause recursive failure. Avoid claiming that asynchronous logging cannot lose data. Consult <a href="https://docs.python.org/3/library/logging.handlers.html#queuehandler">Python's QueueHandler documentation</a> for the governing reference.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Continue the topic with <a href="https://www.youtube.com/watch?v=rcfmITJ2E7c">the logging tutorial covering handlers and queues</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=rcfmITJ2E7c","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=rcfmITJ2E7c</div><figcaption class="wp-element-caption"><em>This longer logging course includes a QueueHandler and QueueListener example. It places the producer-to-handler relationship in the standard logging architecture. The isolated exercise below intentionally omits a listener so a full queue is guaranteed rather than timing-dependent.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Create a one-record queue and a QueueHandler subclass that counts handler errors. The example does not use a background listener, external destination or network service. Submit two records. The first fits and the second reaches the full-queue error path.</p><!-- /wp:paragraph -->
+
+<!-- wp:preformatted --><pre class="wp-block-preformatted">import logging, queue
+from logging.handlers import QueueHandler
+class CountingHandler(QueueHandler):
+    def __init__(self, q):
+        super().__init__(q)
+        self.errors = 0
+    def handleError(self, record):
+        self.errors += 1
+q = queue.Queue(maxsize=1)
+h = CountingHandler(q)
+for text in ('first', 'second'):
+    h.handle(logging.LogRecord('demo', 20, '', 0, text, (), None))
+print(q.get_nowait().getMessage(), h.errors)</pre><!-- /wp:preformatted -->
+
+<!-- wp:paragraph --><p>Expected output: first 1. The first message survives; the second triggers the overridden error handler. A production metrics implementation needs concurrency-safe counters and must distinguish overflow from other errors.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe application</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Never assume that queue size alone proves data durability. Monitor dropped records, consumer lag, destination failures and shutdown behavior. Preserve sensitive data restrictions and test any blocking policy using realistic workload limits; an indefinitely blocked producer can stall the application.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises with explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is a bounded queue?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> A bounded queue stores a limited number of records. Once capacity is exhausted, adding more records requires space, waiting or failure.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What is nonblocking enqueue?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Nonblocking enqueue attempts to add a record immediately without waiting; the standard handler uses put_nowait, which raises queue.Full when the queue is full.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. What happens to the second test record?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Because the bounded queue already holds one record, enqueue raises an exception and QueueHandler calls the subclass's handleError; the record is not added.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Why count errors outside the same logger?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Error handling should avoid recursive logging into the same congested handler. An independent counter gives evidence without adding another record to that queue.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Does increasing queue capacity guarantee delivery?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> No. Capacity is the number of buffered records, not persistent storage. Sustained overload, consumer failure and process termination can still lose records.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Revisit <a href="https://docs.python.org/3/library/logging.handlers.html#queuehandler">Python's QueueHandler documentation</a> and <a href="https://bitcoinversus.tech/2026/12/19/ospython-059-queuelistener-shutdown-drain-pending-logs/">OSPython.059: QueueListener Shutdown — Drain Pending Logs Before Exit</a> before moving to a more advanced exercise.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured art: original AI-generated editorial illustration, not documentary photography.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
