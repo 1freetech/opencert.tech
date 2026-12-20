@@ -1,0 +1,60 @@
+<!-- wp:paragraph --><p>An organization with multiple external network exits may prefer one path for its outgoing traffic without eliminating the other. The Border Gateway Protocol (BGP) LOCAL_PREF attribute describes local preference inside an autonomous system (AS). This lesson compares that attribute with the Multi-Exit Discriminator (MED) covered previously. Begin with <a href="https://bitcoinversus.tech/2026/12/19/osntc-062-bgp-med-same-neighbor-as-route-selection/">OSNTC.062: BGP MED — When a Lower Route Metric Matters</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Define BGP, AS and LOCAL_PREF; distinguish internal from external advertisements; explain higher preference; compare MED with local policy; diagnose eligibility before preference.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p>Related material: <a href="https://bitcoinversus.tech/2026/12/14/osntc-061-bgp-graceful-shutdown-maintenance-drain-and-alternate-path-verification/">OSNTC.061: BGP Graceful Shutdown — Maintenance Drain and Alternate Path Verification</a>; <a href="https://bitcoinversus.tech/2026/12/12/osntc-060-bgp-next-hop-tracking-recursive-reachability/">OSNTC.060: BGP Next-Hop Tracking — Recursive Reachability and Route Eligibility</a>; <a href="https://bitcoinversus.tech/2026/12/11/osntc-059-bgp-route-targets-extended-communities-vrf-import-policy/">OSNTC.059: BGP Route Targets — Extended Communities, VRF Import Policy and Route Isolation</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Preference and eligible paths</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>An autonomous system is a collection of networks under a coherent routing policy identified by an AS number. Internal BGP (iBGP) distributes routing information among speakers within an AS. External BGP (eBGP) exchanges reachability between different ASes. LOCAL_PREF expresses the local degree of preference for a candidate route, with the higher value preferred. It is advertised to internal BGP peers, not normal external BGP peers, except the specification's confederation case.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>The attribute is policy-controlled and commonly defaults to 100 on many platforms, but the standard does not mandate that default. MED is different: it conveys an external neighbor's relative entry preference, and a lower MED can be preferred under appropriate comparison rules. Do not compare a route's local preference with another route's MED as though they were one score. Vendor-specific rules, route eligibility and policy must also be considered. Consult <a href="https://www.rfc-editor.org/rfc/rfc4271.html#section-5.1.5">RFC 4271 Section 5.1.5</a> for the governing reference.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Continue the topic with <a href="https://www.youtube.com/watch?v=n-CYvVm8aUI">telecomTech's explanation of local preference</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=n-CYvVm8aUI","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=n-CYvVm8aUI</div><figcaption class="wp-element-caption"><em>The educator explains why local preference steers the preferred exit for a destination. It shows that an operator can apply preference to particular routes. Our example uses fictional candidate routes to separate policy preference from route validity.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Assume two eligible accepted paths for documentation prefix 203.0.113.0/24. Path A has LOCAL_PREF 150; Path B has 100. All relevant earlier vendor-specific conditions are equal. In a second scenario, Path A's next hop is unreachable, so it is ineligible. Evaluate both cases using the arithmetic selection model.</p><!-- /wp:paragraph -->
+
+<!-- wp:preformatted --><pre class="wp-block-preformatted">paths = [('A',150,True), ('B',100,True)]
+print(max((p for p in paths if p[2]), key=lambda p:p[1])[0])
+paths[0] = ('A',150,False)
+print(max((p for p in paths if p[2]), key=lambda p:p[1])[0])</pre><!-- /wp:preformatted -->
+
+<!-- wp:paragraph --><p>Expected A, then B. Local preference favors A when both are eligible, but a high preference cannot make an unreachable next hop usable. This model is not a complete BGP decision process.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe application</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Read received and accepted route details, current next-hop resolution, local policy and selected paths. Do not change route policies on a production router without a peer-reviewed change, impact assessment and rollback. The example is intentionally vendor-neutral and does not access a router.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises with explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is LOCAL_PREF?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> It is a BGP attribute expressing a locally assigned route preference across internal peers; a higher degree of preference is favored among otherwise eligible candidates.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What is an AS?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> An autonomous system is a collection of routed networks managed under a shared routing policy, identified by an autonomous system number.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. What is iBGP?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Internal BGP exchanges route information between BGP speakers within an AS, allowing the local preference decision to be communicated internally.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Why does A win the first case?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Both routes are eligible and earlier criteria are equal. LOCAL_PREF 150 is greater than 100, so A is preferred.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why does B win the second scenario?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> Route eligibility requires usable forwarding conditions, including reachable next hops. When A cannot resolve its next hop, its higher local preference does not make it eligible.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Revisit <a href="https://www.rfc-editor.org/rfc/rfc4271.html#section-5.1.5">RFC 4271 Section 5.1.5</a> and <a href="https://bitcoinversus.tech/2026/12/19/osntc-062-bgp-med-same-neighbor-as-route-selection/">OSNTC.062: BGP MED — When a Lower Route Metric Matters</a> before moving to a more advanced exercise.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured art: original AI-generated editorial illustration, not documentary photography.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
