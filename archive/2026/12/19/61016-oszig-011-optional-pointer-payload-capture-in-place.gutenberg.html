@@ -1,0 +1,146 @@
+<!-- wp:paragraph -->
+<p>A systems program often tracks information that might not exist yet: a sampled temperature, a pending event or a cached count. Zig represents that state with an optional value. Once a value exists, a program may need to change it without replacing the entire optional. This lesson distinguishes ordinary payload capture from pointer capture and demonstrates why the distinction matters for mutation. Continue from <a href="https://bitcoinversus.tech/2026/12/19/oszig-010-tagged-union-event-payloads-exhaustive-switch/">OSZig.010: Tagged Unions — Keep Each Event’s Data With Its Label</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: original generated editorial illustration, not a documentary photograph. It represents the lesson topic conceptually. The canonical BitcoinVersus.tech mark identifies the publisher.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Define optional, payload, pointer and dereference; distinguish value capture from pointer capture; trace mutation through an address; test both present and absent values; recognize a pointer lifetime boundary.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Prerequisite reading: <a href="https://bitcoinversus.tech/2026/12/14/oszig-009-zig-defer-scope-exit-and-reverse-cleanup-order/">OSZig.009: Zig defer — Scope Exit and Reverse Cleanup Order</a>; <a href="https://bitcoinversus.tech/2026/12/12/oszig-008-comptime-types-generic-functions-specialization/">OSZig.008: Comptime Types — Generic Functions and Compile-Time Specialization</a>; <a href="https://bitcoinversus.tech/2026/12/07/oszig-007-zig-unit-tests-boundary-cases-memory-leak-detection/">OSZig.007: Zig Unit Tests, Boundary Cases and Memory-Leak Detection</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Capture a value or capture its address</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An optional type, written ?T, describes either a value of type T or null. A payload is the contained value, rather than the optional's absent state. An if expression can test the optional and bind the present payload using |value|. The result is a value binding, not a writable reference to the source storage. For integer data, changing a separate copy cannot change the original optional.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For a related explanation, see <a href="https://www.youtube.com/watch?v=c4YN-RrefZE">Beginner's Guide to Zig on pointers and optionals</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=c4YN-RrefZE","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=c4YN-RrefZE
+</div><figcaption class="wp-element-caption"><em>The instructor introduces pointers and optional values in Zig. These are distinct features that can be combined safely by checking the optional state. The exercise below focuses on mutation through a captured address, not allocation or manual memory management.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>A pointer is a value that identifies a storage location. Zig allows the payload to be captured by pointer with |*payload| when the stored value is addressable. Dereferencing with payload.* accesses the pointed-to value, and assignment through a mutable pointer updates that location. This differs from an optional pointer (a ?*T), which contains either a pointer or null. Pointer capture is about how the payload is obtained, not the declared optional type. An optional may be absent, so execute the mutation only in the present-value branch. Keep the pointer inside the lifetime of its source storage.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Technical reference: <a href="https://ziglang.org/documentation/0.15.2/#if-with-Optionals">Zig language reference on optional branches</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Create a file named capture.zig. Use the standard library testing helper to assert the value before and after pointer mutation. The test sets null afterward and verifies that the capture branch cannot run. This is an independent, invented value with no hardware I/O.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:preformatted -->
+<pre class="wp-block-preformatted">const std = @import(&quot;std&quot;);
+
+test &quot;mutate optional payload&quot; {
+    var reading: ?u32 = 12;
+    if (reading) |*p| {
+        p.* += 3;
+    }
+    try std.testing.expectEqual(@as(u32, 15), reading.?);
+    reading = null;
+    if (reading) |_| {
+        unreachable;
+    }
+    try std.testing.expect(reading == null);
+}</pre>
+<!-- /wp:preformatted -->
+
+<!-- wp:paragraph -->
+<p>Run in the isolated local environment:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:preformatted -->
+<pre class="wp-block-preformatted">zig test capture.zig</pre>
+<!-- /wp:preformatted -->
+
+<!-- wp:paragraph -->
+<p>Verified with Zig 0.15.2: all 1 tests passed. The assertions confirm the present value becomes 15 before it is cleared, and that the branch is skipped afterward.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For a related explanation, see <a href="https://www.youtube.com/watch?v=EPBG2rxFw3E">Optional Pointer Types tutorial</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=EPBG2rxFw3E","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=EPBG2rxFw3E
+</div><figcaption class="wp-element-caption"><em>This tutorial addresses pointers that may be absent. Compare that concept with capturing the address of a present optional integer. Both involve null checks, but their type and storage implications are different.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and safe practice</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A pointer cannot outlive the storage it references. Avoid retaining a pointer after the optional is reassigned, or after a local variable leaves scope. If you encounter a const qualification error, determine whether mutation is truly intended. Do not force away the const protection. Prefer the value-capture form when you only need to inspect data.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and explained answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. What is an optional?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> An optional is a type that can contain a T value or null. Branching on it separates the present case from the absent case.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. What is the payload?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A payload is the actual stored T value inside a present optional, excluding the null state.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. What does |*p| bind?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Pointer capture binds the address of the optional's payload, so p identifies the stored value rather than becoming an independent integer copy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. Why does p.* += 3 yield 15?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Dereferencing a mutable pointer accesses its referenced storage. Adding three to the original 12 updates that stored integer to 15.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. Why avoid using p after clearing the optional?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A pointer's validity depends on the storage and object lifetime. Clearing the optional removes its valid payload; using a previous captured address is not a safe way to access a present value.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
