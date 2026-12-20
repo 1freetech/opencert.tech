@@ -1,0 +1,59 @@
+<!-- wp:paragraph --><p>Text files sometimes contain runs of spaces used to align fields or indent source. GNU Coreutils provides <strong>unexpand</strong>, a text filter that replaces eligible blanks with tab characters while preserving alignment under specified tab stops. It complements expand, which converts tabs to spaces. Begin with <a href="https://bitcoinversus.tech/2026/12/19/linux-command-83-expand-tabs-spaces-tab-stops/">Linux Command #83: expand — Convert Tabs to Spaces at Defined Stops</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Objectives and prerequisites</h2><!-- /wp:heading -->
+<!-- wp:paragraph --><p>Define tab stops and leading blanks; compare default and --all behavior; select explicit tab stops; inspect invisible characters; preview transformations without overwriting files.</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p>Related material: <a href="https://bitcoinversus.tech/2026/12/14/linux-command-82-fold-wrap-long-lines-display-width-bytes/">Linux Command #82: fold — Wrap Long Lines by Display Width and Bytes</a>; <a href="https://bitcoinversus.tech/2026/12/12/linux-command-81-paste-combine-corresponding-lines/">Linux Command #81: paste — Combine Corresponding Lines Without Matching Keys</a>; <a href="https://bitcoinversus.tech/2026/12/12/linux-command-80-join-match-sorted-records-by-key/">Linux Command #80: join — Match Sorted Records by Key</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Tab stops, blanks and conversion</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A <strong>tab stop</strong> is a column to which a tab character advances. With the default eight-column interval, eight leading spaces can be represented by one tab. The tab is one byte in ordinary ASCII text, but its visible width depends on column position and display settings. Leading blanks are spaces or tabs before a line's first nonblank character.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>By default, GNU unexpand targets initial blanks. The --all option also converts eligible interior runs; --first-only confines conversion to initial blanks even when tab width options have implied all-mode conversion. The --tabs option sets explicit stop positions or a repeated interval. A tabbed file can retain apparent alignment in one viewer but look different in another using different stops. Some formats, particularly code and fixed-width data, depend on exact whitespace. Consult <a href="https://www.gnu.org/software/coreutils/manual/html_node/unexpand-invocation.html">GNU Coreutils unexpand manual</a> for the governing reference.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Continue the topic with <a href="https://www.youtube.com/watch?v=GeJbfP-D2BM">The Urban Penguin's expand and unexpand lesson</a>.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=GeJbfP-D2BM","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">https://www.youtube.com/watch?v=GeJbfP-D2BM</div><figcaption class="wp-element-caption"><em>This training video presents the related text-processing commands in a Linux certification context. It illustrates that tabs and spaces may represent the same displayed columns under a consistent stop interval. This exercise uses a short synthetic line so the conversion can be inspected without modifying files.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Run the following pipeline in a GNU/Linux shell. printf creates an invented row with eight leading spaces and seven spaces between A and B. cat -T makes tabs visible as caret-I. Repeat with -a and then with explicit four-column tab stops. Use a separate output path for real test files.</p><!-- /wp:paragraph -->
+
+<!-- wp:preformatted --><pre class="wp-block-preformatted">printf '        A       B\n' | unexpand | cat -T</pre><!-- /wp:preformatted -->
+<!-- wp:preformatted --><pre class="wp-block-preformatted">printf '        A       B\n' | unexpand -a | cat -T</pre><!-- /wp:preformatted -->
+<!-- wp:preformatted --><pre class="wp-block-preformatted">printf '        A       B\n' | unexpand -t 4 --first-only | cat -T</pre><!-- /wp:preformatted -->
+
+<!-- wp:paragraph --><p>Expected output: ^IA       B; ^IA^IB; and ^I^IA       B respectively. The first conversion preserves interior spaces. The second compresses the eligible gap to a tab stop; the third uses two four-column tabs for indentation.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe application</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Never use a redirection that overwrites your input file while it is still being read. Preview with a pipeline, compare the output against the original, and preserve a recoverable copy of source text. Do not alter whitespace-sensitive configuration or Python indentation merely to reduce file size.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Five exercises with explained answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What is a tab stop?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> A tab stop is a display column position. A tab advances to the next stop, so its rendered width is dependent on the starting column.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What is a leading blank?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> A leading blank is a space or tab preceding the first nonblank character on a line. Default unexpand processes initial blank sequences.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. What does -a change?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The all option permits eligible interior blank sequences to be converted, not just leading indentation.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Why use --first-only with -t 4?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> The tabs option sets stop spacing and implies converting interior blanks; first-only restricts conversion to leading sequences while keeping four-column stops.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why inspect with cat -T?</strong></p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>Answer:</strong> cat -T renders each tab as ^I, making invisible whitespace distinguishable from spaces so you can verify the transformation.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">References and continuation</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Revisit <a href="https://www.gnu.org/software/coreutils/manual/html_node/unexpand-invocation.html">GNU Coreutils unexpand manual</a> and <a href="https://bitcoinversus.tech/2026/12/19/linux-command-83-expand-tabs-spaces-tab-stops/">Linux Command #83: expand — Convert Tabs to Spaces at Defined Stops</a> before moving to a more advanced exercise.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><em>Featured art: original AI-generated editorial illustration, not documentary photography.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
