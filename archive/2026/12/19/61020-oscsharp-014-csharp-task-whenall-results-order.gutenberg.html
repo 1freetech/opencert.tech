@@ -1,0 +1,130 @@
+<!-- wp:paragraph -->
+<p>A C# application may need to gather multiple results before completing one operation, such as retrieving independent device inventory records. Sequential awaits introduce a dependency even when none exists. Task.WhenAll creates a single completion task representing the whole collection, without requiring callers to block a thread while waiting. Continue from <a href="https://bitcoinversus.tech/2026/12/19/oscsharp-013-csharp-async-await-tasks-suspension-results/">OSC#.013: C# async and await — Tasks, Suspension and Results</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: original generated editorial illustration, not a documentary photograph. It represents the lesson topic conceptually. The canonical BitcoinVersus.tech mark identifies the publisher.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Define Task, concurrency and completion; use Task.WhenAll with typed tasks; distinguish completion order from output order; explain faulting and cancellation; identify when bounded concurrency is needed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Prerequisite reading: <a href="https://bitcoinversus.tech/2026/12/13/osc-012-c-dictionary-trygetvalue-safe-key-lookup-and-missing-values/">OSC#.012: C# Dictionary TryGetValue — Safe Key Lookup and Missing Values</a>; <a href="https://bitcoinversus.tech/2026/12/12/oscsharp-011-linq-deferred-execution-enumeration-snapshots/">OSC#.011: C# LINQ Deferred Execution — Queries, Enumeration and Snapshots</a>; <a href="https://bitcoinversus.tech/2026/12/07/oscsharp-010-csharp-generics-collections-interface-constraints/">OSC#.010: C# Generics — Type-Safe Collections, Generic Methods and Interface Constraints</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">One completion task for multiple operations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A Task represents the eventual completion of an operation; Task&lt;T&gt; also produces a result of type T on success. Concurrency means multiple operations can make progress during overlapping time intervals. It does not guarantee parallel execution on separate processor cores. Calling independent asynchronous methods before awaiting their combined completion allows their work to overlap when their implementations yield or begin nonblocking operations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For a related explanation, see <a href="https://www.youtube.com/watch?v=MjzkkcUXZj4">C# Dev for Beginners on tasks and WhenAll</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=MjzkkcUXZj4","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=MjzkkcUXZj4
+</div><figcaption class="wp-element-caption"><em>The lesson introduces Task-based work, Task.Run and WhenAll. It provides context for composing separate tasks into a single completion boundary. The practice lab isolates result ordering without inferring execution order from timing.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Task.WhenAll returns a task representing completion of every supplied task. For typed tasks, a successful await yields an array ordered according to the order in which the tasks were supplied, not their completion order. If any supplied task faults, the combined task faults and holds the collected exceptions. If none fault but one or more are canceled, the combined task is canceled. WhenAll itself does not automatically cancel the other operations merely because one fails. Its input is already-created tasks, so it is not a scheduler or a concurrency limiter.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Technical reference: <a href="https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.whenall">Microsoft Task.WhenAll reference</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Create a console application using a recent SDK and implicit standard usings. For deterministic completion order, use two TaskCompletionSource instances, which permit the test to explicitly complete their respective tasks. Complete the second before the first, then await the combined task. This is an isolated example and does not connect to any external service.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:preformatted -->
+<pre class="wp-block-preformatted">var first = new TaskCompletionSource&lt;string&gt;();
+var second = new TaskCompletionSource&lt;string&gt;();
+Task&lt;string[]&gt; combined = Task.WhenAll(first.Task, second.Task);
+second.SetResult(&quot;second&quot;);
+Console.WriteLine(combined.IsCompleted);
+first.SetResult(&quot;first&quot;);
+string[] result = await combined;
+Console.WriteLine(string.Join(&quot;, &quot;, result));</pre>
+<!-- /wp:preformatted -->
+
+<!-- wp:paragraph -->
+<p>Run in the isolated local environment:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:preformatted -->
+<pre class="wp-block-preformatted">dotnet run</pre>
+<!-- /wp:preformatted -->
+
+<!-- wp:paragraph -->
+<p>Verified with the .NET 8 SDK: False followed by first, second. The second task completed first, but the result array follows input order. The combined task is not complete until both are done.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and safe practice</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Do not introduce Task.Run around every naturally asynchronous I/O method. When sending many requests, limit concurrency using a design appropriate to service capacity. Supply cancellation tokens to operations that support them, inspect failures, and account for partial work already completed. Avoid synchronously blocking on .Result in asynchronous code where await is available.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and explained answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. What does Task&lt;T&gt; represent?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Task&lt;T&gt; is a task that represents eventual completion and holds a value of type T if it completes successfully.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. What does WhenAll return?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> It returns a completion task that finishes when every input task finishes. With typed tasks, successful completion yields an array of their results.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Why is the output first, second?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> The result order is the original input order, not the order of task completion. The second task finishing first does not rearrange the array.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. What happens if one input fails?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A faulted task ended with an exception. When any supplied task faults, the combined task faults after the input tasks complete; other tasks are not automatically canceled by WhenAll.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. Is WhenAll a concurrency limiter?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> No. A concurrency limiter controls how many operations may run at once. WhenAll observes completion of the tasks supplied, without bounding the number started.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
