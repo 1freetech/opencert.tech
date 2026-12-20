@@ -1,0 +1,130 @@
+<!-- wp:paragraph -->
+<p>A shell command that reads standard input does not always need a file or a pipeline. Bash here strings send a single expanded string directly to a command's input stream. They are convenient for short data values, but the added newline and the distinction between literal text and shell expansion are important when byte-for-byte input matters. Continue from <a href="https://bitcoinversus.tech/2026/12/19/osbash-020-here-documents-quoted-delimiters-expansion-multiline-input/">OSBash.020: Here-Documents — Quoted Delimiters, Expansion and Safe Multiline Input</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: original generated editorial illustration, not a documentary photograph. It represents the lesson topic conceptually. The canonical BitcoinVersus.tech mark identifies the publisher.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Define standard input and here string; explain the &lt;&lt;&lt; operator; understand expansion and newline behavior; compare with here-documents and printf pipelines; verify exact output and choose portable alternatives.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Prerequisite reading: <a href="https://bitcoinversus.tech/2026/12/18/osbash-019-bash-redirection-stdout-stderr-descriptor-order/">OSBash.019: Bash Redirection — Standard Output, Standard Error and Why Order Matters</a>; <a href="https://bitcoinversus.tech/2026/12/13/osbash-018-bash-wait-tracking-background-jobs-and-exit-status/">OSBash.018: Bash wait — Tracking Background Jobs and Exit Status</a>; <a href="https://bitcoinversus.tech/2026/12/12/osbash-017-default-expansion-unset-empty-variables/">OSBash.017: Bash Default Expansion — Distinguishing Unset and Empty Variables</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Input redirection from a string</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Standard input is the conventional input stream, file descriptor zero, from which a command can read. A here string is Bash input redirection written &lt;&lt;&lt; word. The shell expands the word, does not perform ordinary word splitting or filename expansion on that result, then provides the resulting text and an added newline to the command. With a quoted variable such as &quot;$message&quot;, its contents are sent as one input string rather than interpreted as a collection of command arguments.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For a related explanation, see <a href="https://www.youtube.com/watch?v=0cWuZvw8lXc">Here Strings in Bash instructional demonstration</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=0cWuZvw8lXc","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=0cWuZvw8lXc
+</div><figcaption class="wp-element-caption"><em>The demonstration introduces the Bash syntax for redirecting a string to standard input. It provides a practical context for the difference between command arguments and standard input. The lab below examines the exact extra newline using a byte count.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Here-documents use a delimiter to provide multiline input from the shell's source. A here string can be short or contain embedded line breaks, but adds its own final newline. A pipeline using printf '%s' can produce text without a trailing newline and is a portable approach when the shell does not support here strings. The syntax is a Bash feature rather than a portable POSIX shell requirement. Input redirection itself does not execute characters stored in a variable; however, command substitutions explicitly written in the shell expression are executed during expansion. Avoid eval and keep untrusted values as data.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Technical reference: <a href="https://www.gnu.org/software/bash/manual/html_node/Redirections.html">GNU Bash reference manual on redirections</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use a local Bash shell and the fictional data value rack A. Compare the byte count from a here string with printf's output. Then use read to retrieve a complete line without stripping surrounding whitespace or treating backslashes as escapes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:preformatted -->
+<pre class="wp-block-preformatted">message='rack A'
+wc -c &lt;&lt;&lt; &quot;$message&quot;
+printf '%s' &quot;$message&quot; | wc -c
+IFS= read -r line &lt;&lt;&lt; &quot;$message&quot;
+printf '[%s]\n' &quot;$line&quot;
+wc -c &lt;&lt;&lt; ''</pre>
+<!-- /wp:preformatted -->
+
+<!-- wp:paragraph -->
+<p>Verified in Bash: 7; 6; [rack A]; 1 (on separate lines). The stored string has six ASCII bytes; the here string adds one newline. Even the empty value generates one newline. This lab has no network or file writes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For a related explanation, see <a href="https://www.youtube.com/watch?v=bTDBf3gjD3Q">Logic Lambda's here-document lesson</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=bTDBf3gjD3Q","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=bTDBf3gjD3Q
+</div><figcaption class="wp-element-caption"><em>The video explains multiline input and how quoting affects here-document expansion. It provides background for comparing here-document syntax with a here string. The present lesson focuses on single-word expansion and the final newline.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and safe practice</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use a quoted variable for clarity and avoid embedding commands in input expressions unless execution is deliberate. Bash here strings cannot carry NUL bytes inside ordinary shell variables. Do not use them for binary transfers where byte fidelity matters. If a script runs with /bin/sh or another shell, confirm shell compatibility or choose a correctly quoted printf pipeline.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and explained answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. What is standard input?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Standard input is the stream a command normally reads as file descriptor zero. It can come from an interactive terminal, a file, a pipe or a redirection.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. What does &lt;&lt;&lt; do?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A here string supplies the expanded word followed by a newline to the selected input descriptor, normally standard input.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Why are the counts 7 and 6?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> The ASCII text has six bytes. The here string appends one newline; printf '%s' emits only the value, producing six bytes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. What does read -r protect?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> The -r option treats backslashes literally rather than using them to escape or continue input. IFS= avoids trimming or splitting the input line based on field separators.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. Why might a script use printf instead?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> printf permits explicit control of its format and whether a newline is appended. A pipeline can work in portable shells that lack Bash here strings.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
