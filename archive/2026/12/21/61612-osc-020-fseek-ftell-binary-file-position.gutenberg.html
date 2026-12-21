@@ -1,0 +1,70 @@
+<!-- wp:paragraph --><p>A binary log with fixed-width records does not always need to be read from the first byte. A program may want to revisit a specific record or inspect the current location in the stream. C’s standard input/output library provides fseek and ftell, but correct use depends on stream type, offset range, and explicit error checks.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Define file position indicator and byte offset, perform a checked seek in a binary stream, explain the different origin constants, and verify results after a read. Prerequisites: FILE pointers, fopen/fclose, and fread.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">How the operation works</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A file stream represents buffered input or output associated with a file. Its file position indicator tracks where the next operation occurs. fseek requests a position relative to SEEK_SET (beginning), SEEK_CUR (current position), or SEEK_END (end); it returns zero on success and nonzero on failure. ftell retrieves the indicator as a long, returning -1L on failure. Binary streams support byte offsets from the beginning. For text streams, portable positioning is restricted; values from ftell can be passed back to fseek with SEEK_SET, but are not generally byte counts. SEEK_END need not be meaningfully supported for all binary streams.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Consult the <a href="https://en.cppreference.com/c/io/fseek">technical reference</a> for the operation's contract. Review <a href="https://bitcoinversus.tech/2026/12/19/osc-019-feof-ferror-end-of-file-read-failures/">OSC.019: C feof and ferror — Clean End-of-File Versus Read Failures</a> and <a href="https://bitcoinversus.tech/2026/12/18/osc-018-fread-complete-records-clean-eof-truncated-reads/">OSC.018: C fread — Complete Records, Clean EOF and Truncated Reads</a> to connect the new concept with prior exercises.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For additional context, <a href="https://www.youtube.com/watch?v=odtAH0yHUpo">C file operations: fseek and ftell</a> provides a relevant technical walkthrough.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=odtAH0yHUpo","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=odtAH0yHUpo
+</div><figcaption class="wp-element-caption"><em>This C file tutorial introduces fseek and ftell as operations for navigating a stream. The lesson's local fixture independently checks a position after consuming a byte. Compare binary-file offsets with the positioning rules in the reference.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical application</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Suppose a test logger saves four-byte records in a documented format. To read the second record, seek to byte offset four from the beginning. Do not assume arbitrarily large offsets fit into long; check multiplication and range before seeking. A pipe may not be seekable. Also remember that direct interpretation of a C struct as a portable disk format risks padding and endianness problems.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Worked example and practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Compile as C11 and execute in a scratch directory. The example uses tmpfile instead of touching an operational log. Expected output: byte=30 position=3, demonstrating a read of the third byte and the new indicator immediately afterward.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main(void) {
+    unsigned char data[] = {10,20,30,40};
+    FILE *f = tmpfile();
+    if (!f) return EXIT_FAILURE;
+    if (fwrite(data, 1, sizeof data, f) != sizeof data ||
+        fseek(f, 2L, SEEK_SET) != 0) {
+        fclose(f); return EXIT_FAILURE;
+    }
+    int value = fgetc(f);
+    long pos = ftell(f);
+    if (value == EOF || pos == -1L) {
+        fclose(f); return EXIT_FAILURE;
+    }
+    printf(&quot;byte=%d position=%ld\n&quot;, value, pos);
+    return fclose(f) == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p><em>Lab verified with GCC 14.2.0 in C11 mode: byte=30 position=3.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe practice</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>If fseek fails, do not use an assumed target position. Check whether the stream supports seeking and whether the offset is representable. A successful seek clears the end-of-file indicator, so a stream can be reread after reaching EOF if repositioning succeeds. Distinguish fgetc returning EOF because of end-of-file from an actual read error using feof and ferror when that detail matters.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For related principles, see <a href="https://bitcoinversus.tech/2026/12/15/osc-017-c-snprintf-bounded-string-formatting/">OSC.017: C snprintf — Bounded String Formatting and Truncation Detection</a> and <a href="https://bitcoinversus.tech/2026/12/13/osc-016-c-strtol-validating-decimal-input-range-and-trailing-characters/">OSC.016: C strtol — Validating Decimal Input, Range and Trailing Characters</a>. The <a href="https://www.youtube.com/watch?v=gLJOOhk6V10">second tutorial</a> provides additional context before attempting the questions.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=gLJOOhk6V10","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=gLJOOhk6V10
+</div><figcaption class="wp-element-caption"><em>The file-handling tutorial covers fseek, ftell and rewind as related operations. Consider how repositioning a stream differs from reading it sequentially. The lesson uses a temporary binary file so the exercise does not modify production logs.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice and worked answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. Why is the byte 30?</strong> A byte offset measures distance from the beginning in bytes. Offset 2 points at the third item because indexing starts at zero.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. Why is position 3 after fgetc?</strong> The file position indicator designates the next read. fgetc consumes one byte, so the next location moves from 2 to 3.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. What is SEEK_SET?</strong> A seek origin specifies the reference point for an offset. SEEK_SET is the beginning of the file, so an offset of 2 identifies the third byte.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Can a text-stream ftell result be used as a byte count?</strong> A text stream may translate representations such as line endings. Its ftell value is a positioning token, not necessarily a byte count; use it with fseek and SEEK_SET.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why check fseek’s return before reading?</strong> An error status indicates an operation did not succeed. A failed seek cannot justify assuming the requested position, so the program should stop or recover safely.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
