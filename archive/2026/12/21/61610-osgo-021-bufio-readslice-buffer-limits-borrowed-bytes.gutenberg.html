@@ -1,0 +1,71 @@
+<!-- wp:paragraph --><p>A log processor can receive long records even when its ordinary records fit into a small read buffer. Go’s buffered reader can expose bytes through ReadSlice without allocating a separate result for every call. That speed comes with two obligations: distinguish a fragment from a complete record, and account for the lifetime of the returned bytes.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Explain buffering, delimiter bytes and borrowed slices; identify ErrBufferFull versus EOF; copy fragments before another read; and cap accumulation in production. Prerequisites: Go slices, errors, and io.Reader.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">How the operation works</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A buffer is temporary memory used to reduce repeated underlying read operations. ReadSlice looks for a delimiter and returns bytes through it, including the delimiter when found. If the internal buffer fills first it returns the available fragment with bufio.ErrBufferFull. If input ends first, it returns remaining bytes with an error, commonly io.EOF. The slice refers to the reader’s own buffer and stops being valid after the next read. Copy data that must outlive the call.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Consult the <a href="https://pkg.go.dev/bufio#Reader.ReadSlice">technical reference</a> for the operation's contract. Review <a href="https://bitcoinversus.tech/2026/12/19/osgo-020-bufio-reader-readstring-delimiters-final-records-io-eof/">OSGo.020: bufio.Reader.ReadString — Delimiters, Final Records and io.EOF</a> and <a href="https://bitcoinversus.tech/2026/12/18/osgo-019-bufio-scanner-line-limits-clean-eof-errors/">OSGo.019: bufio.Scanner — Line Limits, Clean EOF and Scan Errors</a> to connect the new concept with prior exercises.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For additional context, <a href="https://www.youtube.com/watch?v=9BGfjOMeLEc">Go buffered file I/O</a> provides a relevant technical walkthrough.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=9BGfjOMeLEc","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=9BGfjOMeLEc
+</div><figcaption class="wp-element-caption"><em>The buffered file I/O tutorial covers readers and writers and illustrates working with intermediate buffers. The example in this lesson narrows the concept to a delimiter-based read with a borrowed byte slice. Consider the differences between a read from buffered storage and a permanently owned copy.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical application</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A telemetry logger can assemble newline-separated records from bounded fragments, preserving a final record without a newline when the application permits that format. A caller should enforce a maximum record size before accumulating arbitrary bytes; otherwise a stream containing no delimiter could cause uncontrolled allocation. The small example uses only an in-memory fixed-length string.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Worked example and practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Run this as a local Go file. The reader uses a 16-byte minimum-sized buffer; the first record has more than sixteen bytes before the delimiter. Expect a buffer-full fragment followed by the remaining newline-terminated bytes, then a final record with io.EOF.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>package main
+import (
+    &quot;bufio&quot;
+    &quot;fmt&quot;
+    &quot;io&quot;
+    &quot;strings&quot;
+)
+func main() {
+    r := bufio.NewReaderSize(
+        strings.NewReader(&quot;abcdefghijklmnopqrst\nlast&quot;), 16)
+    for {
+        b, err := r.ReadSlice('\n')
+        fmt.Printf(&quot;%q : %v\n&quot;, b, err)
+        if err == io.EOF { break }
+        if err != nil &amp;&amp; err != bufio.ErrBufferFull {
+            break
+        }
+    }
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p><em>The output above is the expected result; the example has not been executed in this environment.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe practice</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Do not discard returned bytes merely because err is non-nil. ErrBufferFull reports an incomplete fragment and the next read can continue the record. A true I/O error deserves separate handling from EOF. If retaining or appending a fragment, copy it with append([]byte(nil), b...) or append its bytes directly into separately owned storage before the next read.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For related principles, see <a href="https://bitcoinversus.tech/2026/12/15/osgo-018-go-io-limitreader-bounded-input/">OSGo.018: Go io.LimitReader — Bounded Input and Oversized Payload Detection</a> and <a href="https://bitcoinversus.tech/2026/12/13/osgo-017-go-io-readfull-fixed-length-records-and-partial-reads/">OSGo.017: Go io.ReadFull — Fixed-Length Records and Partial Reads</a>. The <a href="https://www.youtube.com/watch?v=wx9lOuF6UrI">second tutorial</a> provides additional context before attempting the questions.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=wx9lOuF6UrI","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=wx9lOuF6UrI
+</div><figcaption class="wp-element-caption"><em>This Go tutorial introduces the io.Reader interface, which provides the input contract used by buffered readers. It is relevant because ReadSlice wraps an underlying reader and must communicate bytes and read errors. The lesson's fixed in-memory example avoids connecting to a live input stream.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice and worked answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. Why does the first call return an error and data?</strong> A buffered fragment is the portion available before a complete delimiter-terminated record. ErrBufferFull means the buffer filled before finding the newline, but its available bytes are still meaningful.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. Does ReadSlice include a matching newline?</strong> A delimiter is the byte used to identify a boundary. On a successful delimiter match, ReadSlice includes that byte in its returned slice.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. Why might stored bytes later change?</strong> A borrowed slice points into storage owned by the reader. Subsequent reads may reuse that buffer, so old slice contents are no longer valid.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. What does io.EOF mean here?</strong> EOF means end of input. It may accompany the final nonempty bytes if no delimiter follows them; check the bytes before stopping.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why cap record assembly?</strong> A size limit controls the maximum memory devoted to one record. An input with no newline could otherwise keep producing fragments and grow an accumulator without bound.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
