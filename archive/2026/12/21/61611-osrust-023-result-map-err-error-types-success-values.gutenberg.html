@@ -1,0 +1,63 @@
+<!-- wp:paragraph --><p>Software often receives an error from a low-level operation that lacks the context a higher-level application needs. A parser can say that a string is not an integer, but a configuration reader may need to identify which named field failed. Rust’s Result::map_err transforms that failure while preserving a successful result.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Distinguish Ok from Err, transform errors through a closure, preserve context, and use a mapped Result in an ordinary error-propagation workflow. Prerequisites: enums, Result, closures, and parsing strings.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">How the operation works</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Result&lt;T,E&gt; is an enumeration with two variants: Ok(T) carries success and Err(E) carries failure. A closure is a callable expression that can capture surrounding values. map_err calls its closure only for an Err, producing a new error type while leaving Ok unchanged. The complementary map method operates on the success branch. Neither operation automatically recovers from the failure. The question-mark operator propagates a failure according to the function’s return type and conversion rules.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Consult the <a href="https://doc.rust-lang.org/std/result/enum.Result.html#method.map_err">technical reference</a> for the operation's contract. Review <a href="https://bitcoinversus.tech/2026/12/19/osrust-022-result-transpose-errors-option-nested-types/">OSRust.022: Result::transpose — Errors, Optional Values and Nested Types</a> and <a href="https://bitcoinversus.tech/2026/12/18/osrust-021-option-transpose-optional-settings-parse-errors/">OSRust.021: Option::transpose — Optional Settings and Parse Errors</a> to connect the new concept with prior exercises.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For additional context, <a href="https://www.youtube.com/watch?v=kHxjiTv8r18">Four levels of Rust error handling</a> provides a relevant technical walkthrough.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=kHxjiTv8r18","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=kHxjiTv8r18
+</div><figcaption class="wp-element-caption"><em>This Rust error-handling lesson covers Result and translating errors with map_err. Its broader examples provide background for choosing between propagation, mapping and recovery. The rack-count fixture focuses on preserving a successful parse while adding context only to failures.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical application</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A server configuration loader can map a ParseIntError into an error containing the name of the rack-count setting before returning it. Preserve the original error or a meaningful diagnostic rather than replacing everything with an ambiguous message. In production, a structured custom error implementing Error is often preferable to a string; sensitive input values should not be exposed in messages.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Worked example and practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Compile this example locally with a stable Rust compiler and execute it. The expected results are Ok(12) and Err(&quot;rack_count: invalid digit found in string&quot;) on common stable implementations; the diagnostic text is not a stable interface. The key invariant is that one parse succeeds and the other names rack_count.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>fn rack_count(text: &amp;str) -&gt; Result&lt;u32, String&gt; {
+    text.parse::&lt;u32&gt;()
+        .map_err(|err| format!(&quot;rack_count: {err}&quot;))
+}
+fn main() {
+    assert_eq!(rack_count(&quot;12&quot;), Ok(12));
+    assert!(rack_count(&quot;x&quot;).unwrap_err()
+        .starts_with(&quot;rack_count:&quot;));
+    println!(&quot;{:?}&quot;, rack_count(&quot;12&quot;));
+    println!(&quot;{:?}&quot;, rack_count(&quot;x&quot;));
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p><em>The output above is the expected result; the example has not been executed in this environment.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe practice</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>If the closure parameter type is ambiguous, specify the parse target using a turbofish such as parse::&lt;u32&gt;(). Avoid unwrap on untrusted input: it can panic when parsing fails. The demonstration uses unwrap_err only after intentionally supplying a known invalid fixture. Use a match or propagate errors for ordinary application inputs.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For related principles, see <a href="https://bitcoinversus.tech/2026/12/17/osrust-020-rust-checked-add-overflow-option/">OSRust.020: Rust checked_add — Integer Overflow and Explicit Optional Results</a> and <a href="https://bitcoinversus.tech/2026/12/13/osrust-019-rust-split_at_checked-safe-slice-boundaries-and-optional-results/">OSRust.019: Rust split_at_checked — Safe Slice Boundaries and Optional Results</a>. The <a href="https://www.youtube.com/watch?v=NBFH3BnCIvU">second tutorial</a> provides additional context before attempting the questions.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=NBFH3BnCIvU","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=NBFH3BnCIvU
+</div><figcaption class="wp-element-caption"><em>This tutorial introduces recoverable errors, Result, pattern matching and the question-mark operator. It is useful for seeing how the mapped failure remains a recoverable result. The example in this lesson adds a named configuration field before a caller propagates or handles that error.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice and worked answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. What value flows through for input 12?</strong> Ok is the successful Result variant. map_err does not call the error closure on Ok, so the parsed unsigned integer 12 is preserved.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. What happens for x?</strong> Err is the failure variant. A closure is called with the parse error and constructs a String that includes the field name.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. Would map accomplish the same thing?</strong> map transforms the success value of a Result rather than its error. map_err changes the error branch, so it is the appropriate operation here.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Does adding context turn the failure into success?</strong> Error mapping is a transformation of the failure payload and type. The resulting variant remains Err, allowing a caller to propagate or handle it.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why prefer a structured error in production?</strong> A structured error carries machine-readable fields and may preserve the underlying source error. It lets callers distinguish failure categories reliably without parsing human-oriented messages.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
