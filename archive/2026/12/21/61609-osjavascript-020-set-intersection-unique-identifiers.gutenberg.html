@@ -1,0 +1,57 @@
+<!-- wp:paragraph --><p>An engineer may have one list of expected network ports and another list discovered by an inventory scan. Comparing every entry manually can accidentally count a duplicate port more than once. JavaScript’s Set provides a collection of unique values and its intersection method extracts the members both collections share.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Create sets from device identifiers, find shared members, explain equality for objects and strings, and understand the result’s insertion order. Prerequisites: arrays, iterables, and JavaScript variables.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">How the operation works</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A set stores unique values using SameValueZero equality, which treats NaN as equal to NaN and positive and negative zero as equal. Objects compare by identity rather than structural content. An intersection is the set of values common to two collections. Set.prototype.intersection returns a new Set; neither input is modified. The result uses the order of the smaller collection, with the receiver’s order used when sizes are equal. Consequently, reversing operands can affect order in equal-size cases even though the membership remains the same.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Consult the <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/intersection">technical reference</a> for the operation's contract. Review <a href="https://bitcoinversus.tech/2026/12/19/osjavascript-019-weakmap-object-keys-private-metadata-garbage-collection/">OSJavaScript.019: WeakMap — Object Keys, Private Metadata and Garbage Collection</a> and <a href="https://bitcoinversus.tech/2026/12/18/osjavascript-018-javascript-map-object-identity-missing-keys/">OSJavaScript.018: JavaScript Map — Object Identity and Missing Keys</a> to connect the new concept with prior exercises.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For additional context, <a href="https://www.youtube.com/watch?v=MGFO4PQmDPk">Set methods in JavaScript (Chrome for Developers)</a> provides a relevant technical walkthrough.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=MGFO4PQmDPk","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=MGFO4PQmDPk
+</div><figcaption class="wp-element-caption"><em>Chrome for Developers presents standardized set operations including the intersection method. Use it to connect shared membership with the related union and difference operations. The port-audit fixture focuses on the nonmutating intersection and its ordering rule.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical application</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>In an inventory audit, comparison of stable string identifiers provides a clearer result than comparing entire device objects. Normalize identifier case only if the underlying naming contract permits it. The method is useful for overlap detection, while a separate difference operation identifies missing ports. Never interpret the overlap alone as proof of complete inventory coverage.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Worked example and practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Run this in a recent browser console or a JavaScript runtime supporting the standardized Set methods. Expected output: [ 'p3', 'p1' ] followed by 4, showing the shared values follow the smaller set's order and that the original array of unique values is still present.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>const expected = new Set([&quot;p1&quot;, &quot;p2&quot;, &quot;p3&quot;, &quot;p4&quot;]);
+const observed = new Set([&quot;p3&quot;, &quot;p1&quot;]);
+const common = expected.intersection(observed);
+console.log([...common]);
+console.log(expected.size);</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p><em>Lab verified using Node.js 24.24.0: the result was [ 'p3', 'p1' ] and the original size was 4.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe practice</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>If intersection is not a function, the runtime may predate the standardized methods. In that environment use a clear membership loop, such as Array.from(observed).filter(x =&gt; expected.has(x)), then construct a new Set. This fallback reproduces the order here because observed is smaller; a general fallback must choose the smaller set deliberately. Check identifiers using strict data contracts, not assumptions about case or objects.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For related principles, see <a href="https://bitcoinversus.tech/2026/12/15/osjavascript-017-promise-race-timeout-cancellation/">OSJavaScript.017: JavaScript Promise.race — First Settlement and Timeout Boundaries</a> and <a href="https://bitcoinversus.tech/2026/12/13/osjavascript-016-promise-withresolvers-explicit-settlement-and-one-shot-events/">OSJavaScript.016: Promise.withResolvers — Explicit Settlement and One-Shot Events</a>. The <a href="https://www.youtube.com/watch?v=O3eYXe_AMfk">second tutorial</a> provides additional context before attempting the questions.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=O3eYXe_AMfk","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=O3eYXe_AMfk
+</div><figcaption class="wp-element-caption"><em>This tutorial introduces unique-value storage in sets and basic methods for adding, removing and traversing entries. Those primitives explain why converting lists to sets avoids duplicate counts. The newer intersection method builds on that foundation.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice and worked answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. Why is p2 absent?</strong> Intersection is shared membership. p2 exists only in expected, so it cannot appear in the resulting set.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. Why does p3 appear before p1?</strong> Insertion order is the traversal order of items added to a Set. The smaller observed set provides result order for this intersection, and it lists p3 first.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. Does the method change expected?</strong> A nonmutating method returns a separate collection instead of modifying its inputs. Consequently expected retains its four values.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Would new Set([{id:1}]).intersection(new Set([{id:1}])) contain one member?</strong> Object identity identifies the same object instance, not equivalent fields. Two independent object literals are different references, so the intersection is empty.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. How can the audit identify missing ports?</strong> Set difference retains members from the first set that the second does not contain. expected.difference(observed), in a supporting runtime, isolates p2 and p4.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
