@@ -1,0 +1,457 @@
+{
+  "schema": "bitcoinversus-seven-lesson-publication-release-qa",
+  "date_pacific": "2026-12-21",
+  "standard": "Content Engineer v16.8 FULL",
+  "status": "PUBLISHED WITH EDITOR-AUTHORIZED QA EXCEPTIONS",
+  "scope": "Seven reverse educational lessons #61607–61613",
+  "rotation": {
+    "direction": "reverse",
+    "previous": "OSSolidity.017",
+    "previous_post_id": 61435,
+    "subjects": [
+      "OSPHP.021",
+      "OSHTML.017",
+      "OSJavaScript.020",
+      "OSJava.025",
+      "OSGo.021",
+      "OSRust.023",
+      "OSC.020"
+    ],
+    "last": "OSC.020",
+    "last_post_id": 61612,
+    "next_candidate": "OSITC.028",
+    "next_subject": "information_technology",
+    "note": "Live WordPress confirms OSITC.027 already published #60538 on December 19; next candidate .028. Preserve unrelated and forward cursors."
+  },
+  "authorization": {
+    "editor": "Matthan Burton",
+    "exact_request": "Authorize all disclosed QA exceptions for drafts #61607–61613. Publish all seven immediately, keep subscriber emails disabled, independently verify publication and synchronize all three repositories.",
+    "scope": [
+      61607,
+      61608,
+      61609,
+      61613,
+      61610,
+      61611,
+      61612
+    ]
+  },
+  "posts": [
+    {
+      "id": 61607,
+      "title": "OSPHP.021: array_intersect_key — Filter Records by an Approved Key Set",
+      "slug": "osphp-021-array-intersect-key-approved-key-set",
+      "status": "publish",
+      "preview": "https://bitcoinversus.tech/?p=61607&preview=true",
+      "featured_media": 61598,
+      "cover_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/osphp-021-array-intersect-key-approved-key-set-cover.webp",
+      "cover_sha256": "33fe927f44472019a13b8a3598b8ccbcfca87dd5fb21ec52aa196e4f18d83d5b",
+      "cover_dimensions": [
+        1200,
+        630
+      ],
+      "cover_single_watermark_verified_local": true,
+      "hosted_byte_match": true,
+      "exact_saved_body": true,
+      "subscriber_email_opt_out": true,
+      "automatic_social": false,
+      "internal_links": [
+        "https://bitcoinversus.tech/2026/12/19/osphp-020-array-filter-array-map-preserved-keys-transformed-values/",
+        "https://bitcoinversus.tech/2026/12/17/osphp-019-array-reduce-initial-state-running-totals-empty-inputs/",
+        "https://bitcoinversus.tech/2026/12/17/osphp-018-php-array-any-array-all-short-circuit-empty-inputs/",
+        "https://bitcoinversus.tech/2026/12/13/osphp-017-php-array_find-predicate-searches-nullable-results-and-matching-keys/"
+      ],
+      "videos": [
+        "https://www.youtube.com/watch?v=0DP7mkvisik",
+        "https://www.youtube.com/watch?v=C8ZFLq24g_A"
+      ],
+      "source": "https://www.php.net/manual/en/function.array-intersect-key.php",
+      "answer_count": 5,
+      "lab": "Expected output supplied; runtime verification outstanding",
+      "wordpress_raw": "<!-- wp:paragraph --><p>A request received by a PHP application may carry a dozen fields even though its downstream service needs only three. Filtering by the values of those fields would be the wrong operation. The useful question is whether each field name belongs to the approved set. PHP offers a key-based intersection for that exact task.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Identify associative-array keys and values, construct a key allowlist, predict which entries survive an intersection, and understand why filtering alone does not validate data. Prerequisites: PHP arrays, foreach, and basic JSON familiarity.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">How the operation works</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>An associative array maps a key, such as a device identifier or field name, to a value. An intersection selects common members of sets. array_intersect_key compares the keys of its first array with keys present in every subsequent array, retaining the first array’s original values and keys. The values in the other arrays are irrelevant: false, true, or null all work as membership markers. This makes the operation an explicit allowlist, a list of names that a system permits. Applying it does not mutate the original array.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Consult the <a href=\"https://www.php.net/manual/en/function.array-intersect-key.php\">technical reference</a> for the operation's contract. Review <a href=\"https://bitcoinversus.tech/2026/12/19/osphp-020-array-filter-array-map-preserved-keys-transformed-values/\">OSPHP.020: array_filter and array_map — Preserved Keys and Transformed Values</a> and <a href=\"https://bitcoinversus.tech/2026/12/17/osphp-019-array-reduce-initial-state-running-totals-empty-inputs/\">OSPHP.019: PHP array_reduce — Initial State, Running Totals and Empty Inputs</a> to connect the new concept with prior exercises.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For additional context, <a href=\"https://www.youtube.com/watch?v=0DP7mkvisik\">PHP Array Functions — array_intersect_key()</a> provides a relevant technical walkthrough.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=0DP7mkvisik\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=0DP7mkvisik\n</div><figcaption class=\"wp-element-caption\"><em>The tutorial introduces PHP's key-based intersection operation. Compare its input arrays and the key comparison with the inventory record in this lesson. The master array retains its own values, a distinction important when restricting data to permitted fields.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical application</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Imagine an inventory service receiving a record with a serial, rack, firmware version and a private technician note. A collector only needs the serial and rack. Build the allowed keys independently of the record, then intersect them. This is a cleaner boundary than manually unsetting a list of forbidden names, because unexpected new fields are excluded automatically. Still validate the approved values and apply authorization separately before storage or transmission.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Worked example and practice lab</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Save this example as inventory.php and run php inventory.php under PHP 8 or later. The expected JSON is {&quot;rack&quot;:&quot;R12&quot;,&quot;serial&quot;:&quot;SN-704&quot;}. No actual service or credentials are used.</p><!-- /wp:paragraph -->\n\n<!-- wp:code --><pre class=\"wp-block-code\"><code>&lt;?php\n$incoming = [\n    &quot;rack&quot; =&gt; &quot;R12&quot;,\n    &quot;serial&quot; =&gt; &quot;SN-704&quot;,\n    &quot;note&quot; =&gt; &quot;internal&quot;,\n    &quot;firmware&quot; =&gt; &quot;v2&quot;\n];\n$allowed = array_fill_keys([&quot;rack&quot;, &quot;serial&quot;], true);\n$filtered = array_intersect_key($incoming, $allowed);\necho json_encode($filtered), PHP_EOL;</code></pre><!-- /wp:code -->\n\n<!-- wp:paragraph --><p><em>The output above is the expected result; the example has not been executed in this environment.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Troubleshooting and safe practice</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>If a permitted field disappears, inspect key spelling and PHP’s conversion of integer-like array keys. If no fields match, the result is empty. If a required field is absent, check it explicitly with array_key_exists rather than silently treating the filtered result as valid. Do not log rejected sensitive fields during debugging.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For related principles, see <a href=\"https://bitcoinversus.tech/2026/12/17/osphp-018-php-array-any-array-all-short-circuit-empty-inputs/\">OSPHP.018: PHP array_any() and array_all() for Short-Circuit Checks</a> and <a href=\"https://bitcoinversus.tech/2026/12/13/osphp-017-php-array_find-predicate-searches-nullable-results-and-matching-keys/\">OSPHP.017: PHP array_find — Predicate Searches, Nullable Results and Matching Keys</a>. The <a href=\"https://www.youtube.com/watch?v=C8ZFLq24g_A\">second tutorial</a> provides additional context before attempting the questions.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=C8ZFLq24g_A\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=C8ZFLq24g_A\n</div><figcaption class=\"wp-element-caption\"><em>The PHP array tutorial covers indexed and associative collections as well as key-existence checks. Its foundational material helps explain why a key present with a null value remains different from an absent key. Apply that distinction when checking for required fields after filtering.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practice and worked answers</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. Why is note excluded?</strong> An allowlist is a set of permitted field names. The note key is not present in the allowlist, so the key intersection drops it.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. Why does rack retain R12 rather than true?</strong> An associative-array value is the data attached to a key. The intersection compares membership but returns the first array’s values, not values from the membership map.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. What if serial’s allowlist marker is null?</strong> A key is present independently of its corresponding value. A null marker still has a key, so serial survives.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. What if the request omits rack entirely?</strong> The intersection is a common-key selection, not a record constructor. It cannot create a missing key; the application must reject or deliberately default the missing field.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Does this operation validate a serial number?</strong> Validation checks whether data meets requirements. Key filtering controls permitted names, but an invalid serial value can still survive. Perform separate type and format checks.</p><!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "url": "https://bitcoinversus.tech/2026/12/21/osphp-021-array-intersect-key-approved-key-set/",
+      "date": "2026-12-21T09:11:32",
+      "date_gmt": "2026-12-21T14:11:32",
+      "excerpt": "A request received by a PHP application may carry a dozen fields even though its downstream service needs only three. Filtering by the values of those fields would be the wrong operation. The useful question is whether each field name belongs to the approved set. PHP offers a key-based intersection for that exact task.",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "tags": [],
+      "seo_title": "OSPHP.021: array_intersect_key — Filter Records by an Approved Key Set",
+      "seo_description": "A request received by a PHP application may carry a dozen fields even though its downstream service needs only three. Filtering by the values of those",
+      "archive_path": "archive/2026/12/21/61607-osphp-021-array-intersect-key-approved-key-set.gutenberg.html",
+      "provenance": "Original AI-generated editorial illustrations; individually cropped and branded using canonical watermark media #34354; not documentary photography.",
+      "verification": {
+        "authenticated_exact_raw": true,
+        "public_http": 200,
+        "public_canonical": "https://bitcoinversus.tech/2026/12/21/osphp-021-array-intersect-key-approved-key-set/",
+        "public_title": "OSPHP.021: array_intersect_key — Filter Records by an Approved Key Set",
+        "public_cover_src_present": true,
+        "hosted_post_publish_sha256_match": true,
+        "subscriber_email_opt_out": true,
+        "automatic_social": false
+      }
+    },
+    {
+      "id": 61608,
+      "title": "OSHTML.017: requestSubmit() — Preserve Form Validation and Submitter Intent",
+      "slug": "oshtml-017-requestsubmit-form-validation-submitter",
+      "status": "publish",
+      "preview": "https://bitcoinversus.tech/?p=61608&preview=true",
+      "featured_media": 61594,
+      "cover_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/oshtml-017-requestsubmit-form-validation-submitter-cover.webp",
+      "cover_sha256": "d20c323056f3e669411de715f6d499f3324bcae98a99721c3b5936372a141e6a",
+      "cover_dimensions": [
+        1200,
+        630
+      ],
+      "cover_single_watermark_verified_local": true,
+      "hosted_byte_match": true,
+      "exact_saved_body": true,
+      "subscriber_email_opt_out": true,
+      "automatic_social": false,
+      "internal_links": [
+        "https://bitcoinversus.tech/2026/12/19/oshtml-016-constraint-validation-required-pattern-validitystate/",
+        "https://bitcoinversus.tech/2026/12/18/oshtml-015-select-optgroup-multiple-formdata-getall/",
+        "https://bitcoinversus.tech/2026/12/17/oshtml-014-fieldset-disabled-legend-form-data/",
+        "https://bitcoinversus.tech/2026/12/13/oshtml-013-html-output-semantic-calculation-results-and-form-associations/"
+      ],
+      "videos": [
+        "https://www.youtube.com/watch?v=TLkds5BJ-vA",
+        "https://www.youtube.com/watch?v=h5qqmE83Tes"
+      ],
+      "source": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit",
+      "answer_count": 5,
+      "lab": "Expected output supplied; runtime verification outstanding",
+      "wordpress_raw": "<!-- wp:paragraph --><p>A dashboard often offers more than one way to submit a form. A keyboard shortcut or external control may need to behave exactly like a particular submit button. Calling the old submit() method directly can bypass the browser’s validation and normal submit-event pathway. requestSubmit() is designed to preserve that pathway.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Explain constraint validation, distinguish submit() from requestSubmit(), identify the submitter in a submit event, and inspect button-specific data. Prerequisites: HTML forms, named inputs, DOM element selection, and event listeners.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">How the operation works</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A form is an HTML element that groups controls into a submission. Constraint validation is the browser’s check of requirements such as required input, length, type or pattern. A submitter is the button or input responsible for initiating submission; named submitters can supply their own name and value. requestSubmit(button) invokes the submission algorithm as if that button had been activated, including validation unless disabled and the submit event. In contrast, submit() directly initiates submission without firing that event or applying ordinary constraint validation.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Consult the <a href=\"https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit\">technical reference</a> for the operation's contract. Review <a href=\"https://bitcoinversus.tech/2026/12/19/oshtml-016-constraint-validation-required-pattern-validitystate/\">OSHTML.016: Constraint Validation — required, pattern and ValidityState</a> and <a href=\"https://bitcoinversus.tech/2026/12/18/oshtml-015-select-optgroup-multiple-formdata-getall/\">OSHTML.015: HTML Select and Optgroup — Labels, Multiple Choices and FormData</a> to connect the new concept with prior exercises.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For additional context, <a href=\"https://www.youtube.com/watch?v=TLkds5BJ-vA\">Submitting an HTML form with JavaScript</a> provides a relevant technical walkthrough.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=TLkds5BJ-vA\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=TLkds5BJ-vA\n</div><figcaption class=\"wp-element-caption\"><em>This JavaScript and HTML form tutorial introduces submission without ordinary page navigation. Use its discussion as background for the distinction between initiating submission and intercepting the submit event. The practice fixture in this lesson uses a local-only output rather than sending data.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical application</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Consider a service-ticket form with separate Save Draft and Send buttons. If a dashboard toolbar requests Send, pass the actual Send button to requestSubmit. This preserves its form-related overrides and makes its identity available to the event handler. Server validation remains essential, because users can alter or bypass browser checks.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Worked example and practice lab</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Save this as form.html, open it in a recent browser and click the external Request Send button. With the input blank expect the browser’s required-field feedback and no output. Enter R12, then click again: the output should read send: R12. The listener prevents navigation, so this lab never sends a real request.</p><!-- /wp:paragraph -->\n\n<!-- wp:code --><pre class=\"wp-block-code\"><code>&lt;form id=&quot;ticket&quot;&gt;\n  &lt;label&gt;Rack &lt;input name=&quot;rack&quot; required&gt;&lt;/label&gt;\n  &lt;button name=&quot;action&quot; value=&quot;send&quot; id=&quot;send&quot;&gt;Send&lt;/button&gt;\n&lt;/form&gt;\n&lt;button id=&quot;toolbar&quot;&gt;Request Send&lt;/button&gt;\n&lt;output id=&quot;result&quot;&gt;&lt;/output&gt;\n&lt;script&gt;\nconst form = document.querySelector(&quot;#ticket&quot;);\nconst send = document.querySelector(&quot;#send&quot;);\ndocument.querySelector(&quot;#toolbar&quot;).onclick =\n  () =&gt; form.requestSubmit(send);\nform.addEventListener(&quot;submit&quot;, event =&gt; {\n  event.preventDefault();\n  const data = new FormData(form, event.submitter);\n  document.querySelector(&quot;#result&quot;).value =\n    data.get(&quot;action&quot;) + &quot;: &quot; + data.get(&quot;rack&quot;);\n});\n&lt;/script&gt;</code></pre><!-- /wp:code -->\n\n<!-- wp:paragraph --><p><em>The output above is the expected result; the example has not been executed in this environment.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Troubleshooting and safe practice</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>If nothing appears, check the browser validation message and whether the specified submitter belongs to this form; a non-submit control is invalid and an unrelated button is not a member. Avoid naming fields submit or requestSubmit because form properties can be shadowed. Keep accessible labels and use real buttons instead of clickable generic containers.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For related principles, see <a href=\"https://bitcoinversus.tech/2026/12/17/oshtml-014-fieldset-disabled-legend-form-data/\">OSHTML.014: HTML Fieldset — Disabled Groups, Legend Exceptions and Form Data</a> and <a href=\"https://bitcoinversus.tech/2026/12/13/oshtml-013-html-output-semantic-calculation-results-and-form-associations/\">OSHTML.013: HTML output — Semantic Calculation Results and Form Associations</a>. The <a href=\"https://www.youtube.com/watch?v=h5qqmE83Tes\">second tutorial</a> provides additional context before attempting the questions.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=h5qqmE83Tes\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=h5qqmE83Tes\n</div><figcaption class=\"wp-element-caption\"><em>This tutorial discusses custom validation messages and handling invalid form controls. It provides context for the visible feedback a browser can provide before a request proceeds. The lesson's own example relies on the native required constraint rather than replacing it.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practice and worked answers</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. Why does a blank rack prevent output?</strong> Constraint validation enforces the required attribute before ordinary submission. Since the input is empty, the submit event is not dispatched.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. Why use requestSubmit rather than form.submit()?</strong> A submit event is the normal notification that a valid form is being submitted. requestSubmit preserves validation and that event; submit() skips both.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. What is event.submitter?</strong> The submitter is the control responsible for submission. Here it is the Send button passed explicitly, so its action value can be included.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Why pass event.submitter to FormData?</strong> FormData represents named form controls as key/value pairs. Providing the submitter includes that named button, which otherwise is not generally included by constructing FormData from the form alone.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Is this enough to secure a ticket API?</strong> Client-side validation is feedback before a request. It is not an authorization boundary, and a server must independently validate and authorize all submitted fields.</p><!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "url": "https://bitcoinversus.tech/2026/12/21/oshtml-017-requestsubmit-form-validation-submitter/",
+      "date": "2026-12-21T09:11:33",
+      "date_gmt": "2026-12-21T14:11:33",
+      "excerpt": "A dashboard often offers more than one way to submit a form. A keyboard shortcut or external control may need to behave exactly like a particular submit button. Calling the old submit() method directly can bypass the browser’s validation and normal submit-event pathway. requestSubmit() is designed to preserve that pathway.",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "tags": [],
+      "seo_title": "OSHTML.017: requestSubmit() — Preserve Form Validation and Submitter Intent",
+      "seo_description": "A dashboard often offers more than one way to submit a form. A keyboard shortcut or external control may need to behave exactly like a particular subm",
+      "archive_path": "archive/2026/12/21/61608-oshtml-017-requestsubmit-form-validation-submitter.gutenberg.html",
+      "provenance": "Original AI-generated editorial illustrations; individually cropped and branded using canonical watermark media #34354; not documentary photography.",
+      "verification": {
+        "authenticated_exact_raw": true,
+        "public_http": 200,
+        "public_canonical": "https://bitcoinversus.tech/2026/12/21/oshtml-017-requestsubmit-form-validation-submitter/",
+        "public_title": "OSHTML.017: requestSubmit() — Preserve Form Validation and Submitter Intent",
+        "public_cover_src_present": true,
+        "hosted_post_publish_sha256_match": true,
+        "subscriber_email_opt_out": true,
+        "automatic_social": false
+      }
+    },
+    {
+      "id": 61609,
+      "title": "OSJavaScript.020: Set.intersection() — Compare Unique Identifiers and Result Order",
+      "slug": "osjavascript-020-set-intersection-unique-identifiers",
+      "status": "publish",
+      "preview": "https://bitcoinversus.tech/?p=61609&preview=true",
+      "featured_media": 61596,
+      "cover_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/osjavascript-020-set-intersection-unique-identifiers-cover.webp",
+      "cover_sha256": "c4e118d55490bcf0122518f96871130502da981c65948d66910e82fd1870ef93",
+      "cover_dimensions": [
+        1200,
+        630
+      ],
+      "cover_single_watermark_verified_local": true,
+      "hosted_byte_match": true,
+      "exact_saved_body": true,
+      "subscriber_email_opt_out": true,
+      "automatic_social": false,
+      "internal_links": [
+        "https://bitcoinversus.tech/2026/12/19/osjavascript-019-weakmap-object-keys-private-metadata-garbage-collection/",
+        "https://bitcoinversus.tech/2026/12/18/osjavascript-018-javascript-map-object-identity-missing-keys/",
+        "https://bitcoinversus.tech/2026/12/15/osjavascript-017-promise-race-timeout-cancellation/",
+        "https://bitcoinversus.tech/2026/12/13/osjavascript-016-promise-withresolvers-explicit-settlement-and-one-shot-events/"
+      ],
+      "videos": [
+        "https://www.youtube.com/watch?v=MGFO4PQmDPk",
+        "https://www.youtube.com/watch?v=O3eYXe_AMfk"
+      ],
+      "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/intersection",
+      "answer_count": 5,
+      "lab": "Node v24.24.0: [ 'p3', 'p1' ], 4",
+      "wordpress_raw": "<!-- wp:paragraph --><p>An engineer may have one list of expected network ports and another list discovered by an inventory scan. Comparing every entry manually can accidentally count a duplicate port more than once. JavaScript’s Set provides a collection of unique values and its intersection method extracts the members both collections share.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Create sets from device identifiers, find shared members, explain equality for objects and strings, and understand the result’s insertion order. Prerequisites: arrays, iterables, and JavaScript variables.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">How the operation works</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A set stores unique values using SameValueZero equality, which treats NaN as equal to NaN and positive and negative zero as equal. Objects compare by identity rather than structural content. An intersection is the set of values common to two collections. Set.prototype.intersection returns a new Set; neither input is modified. The result uses the order of the smaller collection, with the receiver’s order used when sizes are equal. Consequently, reversing operands can affect order in equal-size cases even though the membership remains the same.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Consult the <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/intersection\">technical reference</a> for the operation's contract. Review <a href=\"https://bitcoinversus.tech/2026/12/19/osjavascript-019-weakmap-object-keys-private-metadata-garbage-collection/\">OSJavaScript.019: WeakMap — Object Keys, Private Metadata and Garbage Collection</a> and <a href=\"https://bitcoinversus.tech/2026/12/18/osjavascript-018-javascript-map-object-identity-missing-keys/\">OSJavaScript.018: JavaScript Map — Object Identity and Missing Keys</a> to connect the new concept with prior exercises.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For additional context, <a href=\"https://www.youtube.com/watch?v=MGFO4PQmDPk\">Set methods in JavaScript (Chrome for Developers)</a> provides a relevant technical walkthrough.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=MGFO4PQmDPk\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=MGFO4PQmDPk\n</div><figcaption class=\"wp-element-caption\"><em>Chrome for Developers presents standardized set operations including the intersection method. Use it to connect shared membership with the related union and difference operations. The port-audit fixture focuses on the nonmutating intersection and its ordering rule.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical application</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>In an inventory audit, comparison of stable string identifiers provides a clearer result than comparing entire device objects. Normalize identifier case only if the underlying naming contract permits it. The method is useful for overlap detection, while a separate difference operation identifies missing ports. Never interpret the overlap alone as proof of complete inventory coverage.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Worked example and practice lab</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Run this in a recent browser console or a JavaScript runtime supporting the standardized Set methods. Expected output: [ 'p3', 'p1' ] followed by 4, showing the shared values follow the smaller set's order and that the original array of unique values is still present.</p><!-- /wp:paragraph -->\n\n<!-- wp:code --><pre class=\"wp-block-code\"><code>const expected = new Set([&quot;p1&quot;, &quot;p2&quot;, &quot;p3&quot;, &quot;p4&quot;]);\nconst observed = new Set([&quot;p3&quot;, &quot;p1&quot;]);\nconst common = expected.intersection(observed);\nconsole.log([...common]);\nconsole.log(expected.size);</code></pre><!-- /wp:code -->\n\n<!-- wp:paragraph --><p><em>Lab verified using Node.js 24.24.0: the result was [ 'p3', 'p1' ] and the original size was 4.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Troubleshooting and safe practice</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>If intersection is not a function, the runtime may predate the standardized methods. In that environment use a clear membership loop, such as Array.from(observed).filter(x =&gt; expected.has(x)), then construct a new Set. This fallback reproduces the order here because observed is smaller; a general fallback must choose the smaller set deliberately. Check identifiers using strict data contracts, not assumptions about case or objects.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For related principles, see <a href=\"https://bitcoinversus.tech/2026/12/15/osjavascript-017-promise-race-timeout-cancellation/\">OSJavaScript.017: JavaScript Promise.race — First Settlement and Timeout Boundaries</a> and <a href=\"https://bitcoinversus.tech/2026/12/13/osjavascript-016-promise-withresolvers-explicit-settlement-and-one-shot-events/\">OSJavaScript.016: Promise.withResolvers — Explicit Settlement and One-Shot Events</a>. The <a href=\"https://www.youtube.com/watch?v=O3eYXe_AMfk\">second tutorial</a> provides additional context before attempting the questions.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=O3eYXe_AMfk\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=O3eYXe_AMfk\n</div><figcaption class=\"wp-element-caption\"><em>This tutorial introduces unique-value storage in sets and basic methods for adding, removing and traversing entries. Those primitives explain why converting lists to sets avoids duplicate counts. The newer intersection method builds on that foundation.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practice and worked answers</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. Why is p2 absent?</strong> Intersection is shared membership. p2 exists only in expected, so it cannot appear in the resulting set.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. Why does p3 appear before p1?</strong> Insertion order is the traversal order of items added to a Set. The smaller observed set provides result order for this intersection, and it lists p3 first.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. Does the method change expected?</strong> A nonmutating method returns a separate collection instead of modifying its inputs. Consequently expected retains its four values.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Would new Set([{id:1}]).intersection(new Set([{id:1}])) contain one member?</strong> Object identity identifies the same object instance, not equivalent fields. Two independent object literals are different references, so the intersection is empty.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. How can the audit identify missing ports?</strong> Set difference retains members from the first set that the second does not contain. expected.difference(observed), in a supporting runtime, isolates p2 and p4.</p><!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "url": "https://bitcoinversus.tech/2026/12/21/osjavascript-020-set-intersection-unique-identifiers/",
+      "date": "2026-12-21T09:11:34",
+      "date_gmt": "2026-12-21T14:11:34",
+      "excerpt": "An engineer may have one list of expected network ports and another list discovered by an inventory scan. Comparing every entry manually can accidentally count a duplicate port more than once. JavaScript’s Set provides a collection of unique values and its intersection method extracts the members both collections share.",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "tags": [],
+      "seo_title": "OSJavaScript.020: Set.intersection() — Compare Unique Identifiers and Result Order",
+      "seo_description": "An engineer may have one list of expected network ports and another list discovered by an inventory scan. Comparing every entry manually can accidenta",
+      "archive_path": "archive/2026/12/21/61609-osjavascript-020-set-intersection-unique-identifiers.gutenberg.html",
+      "provenance": "Original AI-generated editorial illustrations; individually cropped and branded using canonical watermark media #34354; not documentary photography.",
+      "verification": {
+        "authenticated_exact_raw": true,
+        "public_http": 200,
+        "public_canonical": "https://bitcoinversus.tech/2026/12/21/osjavascript-020-set-intersection-unique-identifiers/",
+        "public_title": "OSJavaScript.020: Set.intersection() — Compare Unique Identifiers and Result Order",
+        "public_cover_src_present": true,
+        "hosted_post_publish_sha256_match": true,
+        "subscriber_email_opt_out": true,
+        "automatic_social": false
+      }
+    },
+    {
+      "id": 61613,
+      "title": "OSJava.025: ExecutorCompletionService — Process Tasks in Completion Order",
+      "slug": "osjava-025-executorcompletionservice-completed-task-order",
+      "status": "publish",
+      "preview": "https://bitcoinversus.tech/?p=61613&preview=true",
+      "featured_media": 61600,
+      "cover_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/osjava-025-executorcompletionservice-completed-task-order-cover.webp",
+      "cover_sha256": "e834ef6cfdcf633e8e10d3e1b2c5d0ffa111db6ec737ae7317b70b38ee73a497",
+      "cover_dimensions": [
+        1200,
+        630
+      ],
+      "cover_single_watermark_verified_local": true,
+      "hosted_byte_match": true,
+      "exact_saved_body": true,
+      "subscriber_email_opt_out": true,
+      "automatic_social": false,
+      "internal_links": [
+        "https://bitcoinversus.tech/2026/12/19/osjava-024-completablefuture-cancellation-state-join-late-completion/",
+        "https://bitcoinversus.tech/2026/12/18/osjava-023-completablefuture-timeouts-fallbacks-isolated-copies/",
+        "https://bitcoinversus.tech/2026/12/15/osjava-022-completablefuture-exceptionally-error-recovery/",
+        "https://bitcoinversus.tech/2026/12/13/osjava-021-completablefuture-thencompose-chaining-dependent-asynchronous-operations/"
+      ],
+      "videos": [
+        "https://www.youtube.com/watch?v=YMF2mxTZBag",
+        "https://www.youtube.com/watch?v=4tkHG74tmeg"
+      ],
+      "source": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorCompletionService.html",
+      "answer_count": 5,
+      "lab": "Expected output supplied; runtime verification outstanding",
+      "wordpress_raw": "<!-- wp:paragraph --><p>A monitoring program may send several independent requests to equipment at once. If the code waits for each Future in submission order, a slow first request can delay handling already-finished jobs. ExecutorCompletionService provides a completion queue so the consumer can process results as tasks finish.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Define executor, Future, completion queue and blocking take; distinguish submission order from completion order; handle results and failures; shut down a local executor. Prerequisites: Java classes, exceptions, callable tasks, and basic concurrency.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">How the operation works</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>An executor manages task scheduling and worker threads. A Callable is a task returning a result or throwing an exception; a Future represents the eventual outcome. ExecutorCompletionService wraps an executor and arranges for completed task Futures to enter a completion queue. take() blocks until a completed Future is available; poll() checks without waiting or for a bounded timeout. A future that has finished can contain an exception, so get() may report a failure rather than return a value.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Consult the <a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorCompletionService.html\">technical reference</a> for the operation's contract. Review <a href=\"https://bitcoinversus.tech/2026/12/19/osjava-024-completablefuture-cancellation-state-join-late-completion/\">OSJava.024: CompletableFuture Cancellation — State, Join and Late Completion</a> and <a href=\"https://bitcoinversus.tech/2026/12/18/osjava-023-completablefuture-timeouts-fallbacks-isolated-copies/\">OSJava.023: CompletableFuture Deadlines — Timeout Errors, Fallbacks and Isolated Copies</a> to connect the new concept with prior exercises.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For additional context, <a href=\"https://www.youtube.com/watch?v=YMF2mxTZBag\">Introduction to the Java ExecutorCompletionService</a> provides a relevant technical walkthrough.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=YMF2mxTZBag\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=YMF2mxTZBag\n</div><figcaption class=\"wp-element-caption\"><em>Douglas Schmidt presents Java's completion-service framework and the handling of asynchronous task results. The lesson's local lab illustrates its distinction between task submission and consumption. Interpret the labels as simulated equipment probes rather than measurements of a real deployment.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical application</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A deployment verifier could probe many endpoints and log each completed result without blocking behind a slow endpoint. A caller must count submitted jobs, establish bounded timeouts when network operations could hang, handle interruptions correctly, and close down the executor it owns. Avoid creating an unbounded collection of live tasks in a long-running service.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Worked example and practice lab</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Compile and run this example on Java 21. The expected labels are rack-A and rack-B, once each, with ordering determined by actual scheduling. Both tasks may complete in either order; do not infer deterministic order from one execution.</p><!-- /wp:paragraph -->\n\n<!-- wp:code --><pre class=\"wp-block-code\"><code>import java.util.concurrent.Executors;\nimport java.util.concurrent.ExecutorCompletionService;\n\nclass CompletionLab {\n  public static void main(String[] args) throws Exception {\n    var pool = Executors.newFixedThreadPool(2);\n    try {\n      var jobs = new ExecutorCompletionService&lt;String&gt;(pool);\n      jobs.submit(() -&gt; \"rack-A\");\n      jobs.submit(() -&gt; \"rack-B\");\n      System.out.println(jobs.take().get());\n      System.out.println(jobs.take().get());\n    } finally {\n      pool.shutdown();\n    }\n  }\n}</code></pre><!-- /wp:code -->\n\n<!-- wp:paragraph --><p><em>The output above is the expected result; the example has not been executed in this environment.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Troubleshooting and safe practice</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>If take never returns, check whether every submitted task can finish; the queue does not impose a deadline. Use timed poll and task-level deadlines where required. If get throws ExecutionException, inspect the cause and record failure rather than treating the job as missing. Respect InterruptedException rather than swallowing it. A real server should bound concurrency and queue size according to capacity.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For related principles, see <a href=\"https://bitcoinversus.tech/2026/12/15/osjava-022-completablefuture-exceptionally-error-recovery/\">OSJava.022: CompletableFuture exceptionally — Typed Fallbacks and Error Recovery</a> and <a href=\"https://bitcoinversus.tech/2026/12/13/osjava-021-completablefuture-thencompose-chaining-dependent-asynchronous-operations/\">OSJava.021: CompletableFuture thenCompose — Chaining Dependent Asynchronous Operations</a>. The <a href=\"https://www.youtube.com/watch?v=4tkHG74tmeg\">second tutorial</a> provides additional context before attempting the questions.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=4tkHG74tmeg\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=4tkHG74tmeg\n</div><figcaption class=\"wp-element-caption\"><em>This presentation introduces the CompletionService interface within Java's executor framework. It explains the design relationship between task execution and completed outputs. That separation helps a consumer handle finished jobs without waiting for a specified submission-order handle.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practice and worked answers</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. Why can rack-B print first?</strong> Completion order means processing tasks when they finish, not in the sequence they were submitted. Either of the two independently scheduled tasks may enter the queue first.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. Does take return a String?</strong> A Future is a handle to a task outcome. take returns a completed Future&lt;String&gt;; get retrieves its result or reports failure.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. Could a failed task enter the completion queue?</strong> Task completion includes both normal return and exceptional completion. A failed Callable still produces a completed Future, whose get throws ExecutionException.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. What does timed poll provide?</strong> Poll with a timeout bounds waiting for the next queue element. It may return null if nothing completes in that interval; this does not automatically cancel the running jobs.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Why call shutdown in finally?</strong> Executor shutdown initiates orderly termination of owned worker resources. The finally block runs even when exceptions occur, preventing the application from accidentally leaving its thread pool active.</p><!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "url": "https://bitcoinversus.tech/2026/12/21/osjava-025-executorcompletionservice-completed-task-order/",
+      "date": "2026-12-21T09:11:36",
+      "date_gmt": "2026-12-21T14:11:36",
+      "excerpt": "Use Java's completion service to retrieve finished tasks and inspect successes and failures.",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "tags": [],
+      "seo_title": "OSJava.025: ExecutorCompletionService — Process Tasks in Completion Order",
+      "seo_description": "Use Java's completion service to retrieve finished tasks and inspect successes and failures.",
+      "archive_path": "archive/2026/12/21/61613-osjava-025-executorcompletionservice-completed-task-order.gutenberg.html",
+      "provenance": "Original AI-generated editorial illustrations; individually cropped and branded using canonical watermark media #34354; not documentary photography.",
+      "verification": {
+        "authenticated_exact_raw": true,
+        "public_http": 200,
+        "public_canonical": "https://bitcoinversus.tech/2026/12/21/osjava-025-executorcompletionservice-completed-task-order/",
+        "public_title": "OSJava.025: ExecutorCompletionService — Process Tasks in Completion Order",
+        "public_cover_src_present": true,
+        "hosted_post_publish_sha256_match": true,
+        "subscriber_email_opt_out": true,
+        "automatic_social": false
+      }
+    },
+    {
+      "id": 61610,
+      "title": "OSGo.021: bufio.Reader.ReadSlice — Buffer Limits and Borrowed Bytes",
+      "slug": "osgo-021-bufio-readslice-buffer-limits-borrowed-bytes",
+      "status": "publish",
+      "preview": "https://bitcoinversus.tech/?p=61610&preview=true",
+      "featured_media": 61599,
+      "cover_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/osgo-021-bufio-readslice-buffer-limits-borrowed-bytes-cover.webp",
+      "cover_sha256": "89e38fe2ecb43f3794ac171fbb027eb7866c07c43a44024bbbe583f1d202334c",
+      "cover_dimensions": [
+        1200,
+        630
+      ],
+      "cover_single_watermark_verified_local": true,
+      "hosted_byte_match": true,
+      "exact_saved_body": true,
+      "subscriber_email_opt_out": true,
+      "automatic_social": false,
+      "internal_links": [
+        "https://bitcoinversus.tech/2026/12/19/osgo-020-bufio-reader-readstring-delimiters-final-records-io-eof/",
+        "https://bitcoinversus.tech/2026/12/18/osgo-019-bufio-scanner-line-limits-clean-eof-errors/",
+        "https://bitcoinversus.tech/2026/12/15/osgo-018-go-io-limitreader-bounded-input/",
+        "https://bitcoinversus.tech/2026/12/13/osgo-017-go-io-readfull-fixed-length-records-and-partial-reads/"
+      ],
+      "videos": [
+        "https://www.youtube.com/watch?v=9BGfjOMeLEc",
+        "https://www.youtube.com/watch?v=wx9lOuF6UrI"
+      ],
+      "source": "https://pkg.go.dev/bufio#Reader.ReadSlice",
+      "answer_count": 5,
+      "lab": "Expected output supplied; runtime verification outstanding",
+      "wordpress_raw": "<!-- wp:paragraph --><p>A log processor can receive long records even when its ordinary records fit into a small read buffer. Go’s buffered reader can expose bytes through ReadSlice without allocating a separate result for every call. That speed comes with two obligations: distinguish a fragment from a complete record, and account for the lifetime of the returned bytes.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Explain buffering, delimiter bytes and borrowed slices; identify ErrBufferFull versus EOF; copy fragments before another read; and cap accumulation in production. Prerequisites: Go slices, errors, and io.Reader.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">How the operation works</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A buffer is temporary memory used to reduce repeated underlying read operations. ReadSlice looks for a delimiter and returns bytes through it, including the delimiter when found. If the internal buffer fills first it returns the available fragment with bufio.ErrBufferFull. If input ends first, it returns remaining bytes with an error, commonly io.EOF. The slice refers to the reader’s own buffer and stops being valid after the next read. Copy data that must outlive the call.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Consult the <a href=\"https://pkg.go.dev/bufio#Reader.ReadSlice\">technical reference</a> for the operation's contract. Review <a href=\"https://bitcoinversus.tech/2026/12/19/osgo-020-bufio-reader-readstring-delimiters-final-records-io-eof/\">OSGo.020: bufio.Reader.ReadString — Delimiters, Final Records and io.EOF</a> and <a href=\"https://bitcoinversus.tech/2026/12/18/osgo-019-bufio-scanner-line-limits-clean-eof-errors/\">OSGo.019: bufio.Scanner — Line Limits, Clean EOF and Scan Errors</a> to connect the new concept with prior exercises.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For additional context, <a href=\"https://www.youtube.com/watch?v=9BGfjOMeLEc\">Go buffered file I/O</a> provides a relevant technical walkthrough.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=9BGfjOMeLEc\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=9BGfjOMeLEc\n</div><figcaption class=\"wp-element-caption\"><em>The buffered file I/O tutorial covers readers and writers and illustrates working with intermediate buffers. The example in this lesson narrows the concept to a delimiter-based read with a borrowed byte slice. Consider the differences between a read from buffered storage and a permanently owned copy.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical application</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A telemetry logger can assemble newline-separated records from bounded fragments, preserving a final record without a newline when the application permits that format. A caller should enforce a maximum record size before accumulating arbitrary bytes; otherwise a stream containing no delimiter could cause uncontrolled allocation. The small example uses only an in-memory fixed-length string.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Worked example and practice lab</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Run this as a local Go file. The reader uses a 16-byte minimum-sized buffer; the first record has more than sixteen bytes before the delimiter. Expect a buffer-full fragment followed by the remaining newline-terminated bytes, then a final record with io.EOF.</p><!-- /wp:paragraph -->\n\n<!-- wp:code --><pre class=\"wp-block-code\"><code>package main\nimport (\n    &quot;bufio&quot;\n    &quot;fmt&quot;\n    &quot;io&quot;\n    &quot;strings&quot;\n)\nfunc main() {\n    r := bufio.NewReaderSize(\n        strings.NewReader(&quot;abcdefghijklmnopqrst\\nlast&quot;), 16)\n    for {\n        b, err := r.ReadSlice('\\n')\n        fmt.Printf(&quot;%q : %v\\n&quot;, b, err)\n        if err == io.EOF { break }\n        if err != nil &amp;&amp; err != bufio.ErrBufferFull {\n            break\n        }\n    }\n}</code></pre><!-- /wp:code -->\n\n<!-- wp:paragraph --><p><em>The output above is the expected result; the example has not been executed in this environment.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Troubleshooting and safe practice</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Do not discard returned bytes merely because err is non-nil. ErrBufferFull reports an incomplete fragment and the next read can continue the record. A true I/O error deserves separate handling from EOF. If retaining or appending a fragment, copy it with append([]byte(nil), b...) or append its bytes directly into separately owned storage before the next read.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For related principles, see <a href=\"https://bitcoinversus.tech/2026/12/15/osgo-018-go-io-limitreader-bounded-input/\">OSGo.018: Go io.LimitReader — Bounded Input and Oversized Payload Detection</a> and <a href=\"https://bitcoinversus.tech/2026/12/13/osgo-017-go-io-readfull-fixed-length-records-and-partial-reads/\">OSGo.017: Go io.ReadFull — Fixed-Length Records and Partial Reads</a>. The <a href=\"https://www.youtube.com/watch?v=wx9lOuF6UrI\">second tutorial</a> provides additional context before attempting the questions.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=wx9lOuF6UrI\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=wx9lOuF6UrI\n</div><figcaption class=\"wp-element-caption\"><em>This Go tutorial introduces the io.Reader interface, which provides the input contract used by buffered readers. It is relevant because ReadSlice wraps an underlying reader and must communicate bytes and read errors. The lesson's fixed in-memory example avoids connecting to a live input stream.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practice and worked answers</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. Why does the first call return an error and data?</strong> A buffered fragment is the portion available before a complete delimiter-terminated record. ErrBufferFull means the buffer filled before finding the newline, but its available bytes are still meaningful.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. Does ReadSlice include a matching newline?</strong> A delimiter is the byte used to identify a boundary. On a successful delimiter match, ReadSlice includes that byte in its returned slice.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. Why might stored bytes later change?</strong> A borrowed slice points into storage owned by the reader. Subsequent reads may reuse that buffer, so old slice contents are no longer valid.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. What does io.EOF mean here?</strong> EOF means end of input. It may accompany the final nonempty bytes if no delimiter follows them; check the bytes before stopping.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Why cap record assembly?</strong> A size limit controls the maximum memory devoted to one record. An input with no newline could otherwise keep producing fragments and grow an accumulator without bound.</p><!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "url": "https://bitcoinversus.tech/2026/12/21/osgo-021-bufio-readslice-buffer-limits-borrowed-bytes/",
+      "date": "2026-12-21T09:11:37",
+      "date_gmt": "2026-12-21T14:11:37",
+      "excerpt": "A log processor can receive long records even when its ordinary records fit into a small read buffer. Go’s buffered reader can expose bytes through ReadSlice without allocating a separate result for every call. That speed comes with two obligations: distinguish a fragment from a complete record, and account for the lifetime of the returned bytes.",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "tags": [],
+      "seo_title": "OSGo.021: bufio.Reader.ReadSlice — Buffer Limits and Borrowed Bytes",
+      "seo_description": "A log processor can receive long records even when its ordinary records fit into a small read buffer. Go’s buffered reader can expose bytes through Re",
+      "archive_path": "archive/2026/12/21/61610-osgo-021-bufio-readslice-buffer-limits-borrowed-bytes.gutenberg.html",
+      "provenance": "Original AI-generated editorial illustrations; individually cropped and branded using canonical watermark media #34354; not documentary photography.",
+      "verification": {
+        "authenticated_exact_raw": true,
+        "public_http": 200,
+        "public_canonical": "https://bitcoinversus.tech/2026/12/21/osgo-021-bufio-readslice-buffer-limits-borrowed-bytes/",
+        "public_title": "OSGo.021: bufio.Reader.ReadSlice — Buffer Limits and Borrowed Bytes",
+        "public_cover_src_present": true,
+        "hosted_post_publish_sha256_match": true,
+        "subscriber_email_opt_out": true,
+        "automatic_social": false
+      }
+    },
+    {
+      "id": 61611,
+      "title": "OSRust.023: Result::map_err — Translate Error Types Without Losing Success Values",
+      "slug": "osrust-023-result-map-err-error-types-success-values",
+      "status": "publish",
+      "preview": "https://bitcoinversus.tech/?p=61611&preview=true",
+      "featured_media": 61597,
+      "cover_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/osrust-023-result-map-err-error-types-success-values-cover.webp",
+      "cover_sha256": "b59c624e246cbd4e16eebeacb20035b35e05a003f2b296773b3206270e15995b",
+      "cover_dimensions": [
+        1200,
+        630
+      ],
+      "cover_single_watermark_verified_local": true,
+      "hosted_byte_match": true,
+      "exact_saved_body": true,
+      "subscriber_email_opt_out": true,
+      "automatic_social": false,
+      "internal_links": [
+        "https://bitcoinversus.tech/2026/12/19/osrust-022-result-transpose-errors-option-nested-types/",
+        "https://bitcoinversus.tech/2026/12/18/osrust-021-option-transpose-optional-settings-parse-errors/",
+        "https://bitcoinversus.tech/2026/12/17/osrust-020-rust-checked-add-overflow-option/",
+        "https://bitcoinversus.tech/2026/12/13/osrust-019-rust-split_at_checked-safe-slice-boundaries-and-optional-results/"
+      ],
+      "videos": [
+        "https://www.youtube.com/watch?v=kHxjiTv8r18",
+        "https://www.youtube.com/watch?v=NBFH3BnCIvU"
+      ],
+      "source": "https://doc.rust-lang.org/std/result/enum.Result.html#method.map_err",
+      "answer_count": 5,
+      "lab": "Expected output supplied; runtime verification outstanding",
+      "wordpress_raw": "<!-- wp:paragraph --><p>Software often receives an error from a low-level operation that lacks the context a higher-level application needs. A parser can say that a string is not an integer, but a configuration reader may need to identify which named field failed. Rust’s Result::map_err transforms that failure while preserving a successful result.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Distinguish Ok from Err, transform errors through a closure, preserve context, and use a mapped Result in an ordinary error-propagation workflow. Prerequisites: enums, Result, closures, and parsing strings.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">How the operation works</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Result&lt;T,E&gt; is an enumeration with two variants: Ok(T) carries success and Err(E) carries failure. A closure is a callable expression that can capture surrounding values. map_err calls its closure only for an Err, producing a new error type while leaving Ok unchanged. The complementary map method operates on the success branch. Neither operation automatically recovers from the failure. The question-mark operator propagates a failure according to the function’s return type and conversion rules.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Consult the <a href=\"https://doc.rust-lang.org/std/result/enum.Result.html#method.map_err\">technical reference</a> for the operation's contract. Review <a href=\"https://bitcoinversus.tech/2026/12/19/osrust-022-result-transpose-errors-option-nested-types/\">OSRust.022: Result::transpose — Errors, Optional Values and Nested Types</a> and <a href=\"https://bitcoinversus.tech/2026/12/18/osrust-021-option-transpose-optional-settings-parse-errors/\">OSRust.021: Option::transpose — Optional Settings and Parse Errors</a> to connect the new concept with prior exercises.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For additional context, <a href=\"https://www.youtube.com/watch?v=kHxjiTv8r18\">Four levels of Rust error handling</a> provides a relevant technical walkthrough.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=kHxjiTv8r18\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=kHxjiTv8r18\n</div><figcaption class=\"wp-element-caption\"><em>This Rust error-handling lesson covers Result and translating errors with map_err. Its broader examples provide background for choosing between propagation, mapping and recovery. The rack-count fixture focuses on preserving a successful parse while adding context only to failures.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical application</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A server configuration loader can map a ParseIntError into an error containing the name of the rack-count setting before returning it. Preserve the original error or a meaningful diagnostic rather than replacing everything with an ambiguous message. In production, a structured custom error implementing Error is often preferable to a string; sensitive input values should not be exposed in messages.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Worked example and practice lab</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Compile this example locally with a stable Rust compiler and execute it. The expected results are Ok(12) and Err(&quot;rack_count: invalid digit found in string&quot;) on common stable implementations; the diagnostic text is not a stable interface. The key invariant is that one parse succeeds and the other names rack_count.</p><!-- /wp:paragraph -->\n\n<!-- wp:code --><pre class=\"wp-block-code\"><code>fn rack_count(text: &amp;str) -&gt; Result&lt;u32, String&gt; {\n    text.parse::&lt;u32&gt;()\n        .map_err(|err| format!(&quot;rack_count: {err}&quot;))\n}\nfn main() {\n    assert_eq!(rack_count(&quot;12&quot;), Ok(12));\n    assert!(rack_count(&quot;x&quot;).unwrap_err()\n        .starts_with(&quot;rack_count:&quot;));\n    println!(&quot;{:?}&quot;, rack_count(&quot;12&quot;));\n    println!(&quot;{:?}&quot;, rack_count(&quot;x&quot;));\n}</code></pre><!-- /wp:code -->\n\n<!-- wp:paragraph --><p><em>The output above is the expected result; the example has not been executed in this environment.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Troubleshooting and safe practice</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>If the closure parameter type is ambiguous, specify the parse target using a turbofish such as parse::&lt;u32&gt;(). Avoid unwrap on untrusted input: it can panic when parsing fails. The demonstration uses unwrap_err only after intentionally supplying a known invalid fixture. Use a match or propagate errors for ordinary application inputs.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For related principles, see <a href=\"https://bitcoinversus.tech/2026/12/17/osrust-020-rust-checked-add-overflow-option/\">OSRust.020: Rust checked_add — Integer Overflow and Explicit Optional Results</a> and <a href=\"https://bitcoinversus.tech/2026/12/13/osrust-019-rust-split_at_checked-safe-slice-boundaries-and-optional-results/\">OSRust.019: Rust split_at_checked — Safe Slice Boundaries and Optional Results</a>. The <a href=\"https://www.youtube.com/watch?v=NBFH3BnCIvU\">second tutorial</a> provides additional context before attempting the questions.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=NBFH3BnCIvU\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=NBFH3BnCIvU\n</div><figcaption class=\"wp-element-caption\"><em>This tutorial introduces recoverable errors, Result, pattern matching and the question-mark operator. It is useful for seeing how the mapped failure remains a recoverable result. The example in this lesson adds a named configuration field before a caller propagates or handles that error.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practice and worked answers</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. What value flows through for input 12?</strong> Ok is the successful Result variant. map_err does not call the error closure on Ok, so the parsed unsigned integer 12 is preserved.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. What happens for x?</strong> Err is the failure variant. A closure is called with the parse error and constructs a String that includes the field name.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. Would map accomplish the same thing?</strong> map transforms the success value of a Result rather than its error. map_err changes the error branch, so it is the appropriate operation here.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Does adding context turn the failure into success?</strong> Error mapping is a transformation of the failure payload and type. The resulting variant remains Err, allowing a caller to propagate or handle it.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Why prefer a structured error in production?</strong> A structured error carries machine-readable fields and may preserve the underlying source error. It lets callers distinguish failure categories reliably without parsing human-oriented messages.</p><!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "url": "https://bitcoinversus.tech/2026/12/21/osrust-023-result-map-err-error-types-success-values/",
+      "date": "2026-12-21T09:11:38",
+      "date_gmt": "2026-12-21T14:11:38",
+      "excerpt": "Software often receives an error from a low-level operation that lacks the context a higher-level application needs. A parser can say that a string is not an integer, but a configuration reader may need to identify which named field failed. Rust’s Result::map_err transforms that failure while preserving a successful result.",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "tags": [],
+      "seo_title": "OSRust.023: Result::map_err — Translate Error Types Without Losing Success Values",
+      "seo_description": "Software often receives an error from a low-level operation that lacks the context a higher-level application needs. A parser can say that a string is",
+      "archive_path": "archive/2026/12/21/61611-osrust-023-result-map-err-error-types-success-values.gutenberg.html",
+      "provenance": "Original AI-generated editorial illustrations; individually cropped and branded using canonical watermark media #34354; not documentary photography.",
+      "verification": {
+        "authenticated_exact_raw": true,
+        "public_http": 200,
+        "public_canonical": "https://bitcoinversus.tech/2026/12/21/osrust-023-result-map-err-error-types-success-values/",
+        "public_title": "OSRust.023: Result::map_err — Translate Error Types Without Losing Success Values",
+        "public_cover_src_present": true,
+        "hosted_post_publish_sha256_match": true,
+        "subscriber_email_opt_out": true,
+        "automatic_social": false
+      }
+    },
+    {
+      "id": 61612,
+      "title": "OSC.020: C fseek and ftell — Reposition a Binary File Stream",
+      "slug": "osc-020-fseek-ftell-binary-file-position",
+      "status": "publish",
+      "preview": "https://bitcoinversus.tech/?p=61612&preview=true",
+      "featured_media": 61595,
+      "cover_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/osc-020-fseek-ftell-binary-file-position-cover.webp",
+      "cover_sha256": "210d6e9b70e06001b4b921675387c9697f9b9607e41016980d0a9387ade362b4",
+      "cover_dimensions": [
+        1200,
+        630
+      ],
+      "cover_single_watermark_verified_local": true,
+      "hosted_byte_match": true,
+      "exact_saved_body": true,
+      "subscriber_email_opt_out": true,
+      "automatic_social": false,
+      "internal_links": [
+        "https://bitcoinversus.tech/2026/12/19/osc-019-feof-ferror-end-of-file-read-failures/",
+        "https://bitcoinversus.tech/2026/12/18/osc-018-fread-complete-records-clean-eof-truncated-reads/",
+        "https://bitcoinversus.tech/2026/12/15/osc-017-c-snprintf-bounded-string-formatting/",
+        "https://bitcoinversus.tech/2026/12/13/osc-016-c-strtol-validating-decimal-input-range-and-trailing-characters/"
+      ],
+      "videos": [
+        "https://www.youtube.com/watch?v=odtAH0yHUpo",
+        "https://www.youtube.com/watch?v=gLJOOhk6V10"
+      ],
+      "source": "https://en.cppreference.com/c/io/fseek",
+      "answer_count": 5,
+      "lab": "GCC 14.2.0 C11: byte=30 position=3",
+      "wordpress_raw": "<!-- wp:paragraph --><p>A binary log with fixed-width records does not always need to be read from the first byte. A program may want to revisit a specific record or inspect the current location in the stream. C’s standard input/output library provides fseek and ftell, but correct use depends on stream type, offset range, and explicit error checks.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Define file position indicator and byte offset, perform a checked seek in a binary stream, explain the different origin constants, and verify results after a read. Prerequisites: FILE pointers, fopen/fclose, and fread.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">How the operation works</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A file stream represents buffered input or output associated with a file. Its file position indicator tracks where the next operation occurs. fseek requests a position relative to SEEK_SET (beginning), SEEK_CUR (current position), or SEEK_END (end); it returns zero on success and nonzero on failure. ftell retrieves the indicator as a long, returning -1L on failure. Binary streams support byte offsets from the beginning. For text streams, portable positioning is restricted; values from ftell can be passed back to fseek with SEEK_SET, but are not generally byte counts. SEEK_END need not be meaningfully supported for all binary streams.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Consult the <a href=\"https://en.cppreference.com/c/io/fseek\">technical reference</a> for the operation's contract. Review <a href=\"https://bitcoinversus.tech/2026/12/19/osc-019-feof-ferror-end-of-file-read-failures/\">OSC.019: C feof and ferror — Clean End-of-File Versus Read Failures</a> and <a href=\"https://bitcoinversus.tech/2026/12/18/osc-018-fread-complete-records-clean-eof-truncated-reads/\">OSC.018: C fread — Complete Records, Clean EOF and Truncated Reads</a> to connect the new concept with prior exercises.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For additional context, <a href=\"https://www.youtube.com/watch?v=odtAH0yHUpo\">C file operations: fseek and ftell</a> provides a relevant technical walkthrough.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=odtAH0yHUpo\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=odtAH0yHUpo\n</div><figcaption class=\"wp-element-caption\"><em>This C file tutorial introduces fseek and ftell as operations for navigating a stream. The lesson's local fixture independently checks a position after consuming a byte. Compare binary-file offsets with the positioning rules in the reference.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practical application</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Suppose a test logger saves four-byte records in a documented format. To read the second record, seek to byte offset four from the beginning. Do not assume arbitrarily large offsets fit into long; check multiplication and range before seeking. A pipe may not be seekable. Also remember that direct interpretation of a C struct as a portable disk format risks padding and endianness problems.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Worked example and practice lab</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Compile as C11 and execute in a scratch directory. The example uses tmpfile instead of touching an operational log. Expected output: byte=30 position=3, demonstrating a read of the third byte and the new indicator immediately afterward.</p><!-- /wp:paragraph -->\n\n<!-- wp:code --><pre class=\"wp-block-code\"><code>#include &lt;stdio.h&gt;\n#include &lt;stdlib.h&gt;\nint main(void) {\n    unsigned char data[] = {10,20,30,40};\n    FILE *f = tmpfile();\n    if (!f) return EXIT_FAILURE;\n    if (fwrite(data, 1, sizeof data, f) != sizeof data ||\n        fseek(f, 2L, SEEK_SET) != 0) {\n        fclose(f); return EXIT_FAILURE;\n    }\n    int value = fgetc(f);\n    long pos = ftell(f);\n    if (value == EOF || pos == -1L) {\n        fclose(f); return EXIT_FAILURE;\n    }\n    printf(&quot;byte=%d position=%ld\\n&quot;, value, pos);\n    return fclose(f) == 0 ? EXIT_SUCCESS : EXIT_FAILURE;\n}</code></pre><!-- /wp:code -->\n\n<!-- wp:paragraph --><p><em>Lab verified with GCC 14.2.0 in C11 mode: byte=30 position=3.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Troubleshooting and safe practice</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>If fseek fails, do not use an assumed target position. Check whether the stream supports seeking and whether the offset is representable. A successful seek clears the end-of-file indicator, so a stream can be reread after reaching EOF if repositioning succeeds. Distinguish fgetc returning EOF because of end-of-file from an actual read error using feof and ferror when that detail matters.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>For related principles, see <a href=\"https://bitcoinversus.tech/2026/12/15/osc-017-c-snprintf-bounded-string-formatting/\">OSC.017: C snprintf — Bounded String Formatting and Truncation Detection</a> and <a href=\"https://bitcoinversus.tech/2026/12/13/osc-016-c-strtol-validating-decimal-input-range-and-trailing-characters/\">OSC.016: C strtol — Validating Decimal Input, Range and Trailing Characters</a>. The <a href=\"https://www.youtube.com/watch?v=gLJOOhk6V10\">second tutorial</a> provides additional context before attempting the questions.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=gLJOOhk6V10\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=gLJOOhk6V10\n</div><figcaption class=\"wp-element-caption\"><em>The file-handling tutorial covers fseek, ftell and rewind as related operations. Consider how repositioning a stream differs from reading it sequentially. The lesson uses a temporary binary file so the exercise does not modify production logs.</em></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practice and worked answers</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. Why is the byte 30?</strong> A byte offset measures distance from the beginning in bytes. Offset 2 points at the third item because indexing starts at zero.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. Why is position 3 after fgetc?</strong> The file position indicator designates the next read. fgetc consumes one byte, so the next location moves from 2 to 3.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. What is SEEK_SET?</strong> A seek origin specifies the reference point for an offset. SEEK_SET is the beginning of the file, so an offset of 2 identifies the third byte.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Can a text-stream ftell result be used as a byte count?</strong> A text stream may translate representations such as line endings. Its ftell value is a positioning token, not necessarily a byte count; use it with fseek and SEEK_SET.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Why check fseek’s return before reading?</strong> An error status indicates an operation did not succeed. A failed seek cannot justify assuming the requested position, so the program should stop or recover safely.</p><!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "url": "https://bitcoinversus.tech/2026/12/21/osc-020-fseek-ftell-binary-file-position/",
+      "date": "2026-12-21T09:11:39",
+      "date_gmt": "2026-12-21T14:11:39",
+      "excerpt": "A binary log with fixed-width records does not always need to be read from the first byte. A program may want to revisit a specific record or inspect the current location in the stream. C’s standard input/output library provides fseek and ftell, but correct use depends on stream type, offset range, and explicit error checks.",
+      "categories": [
+        44329,
+        2509703,
+        6
+      ],
+      "tags": [],
+      "seo_title": "OSC.020: C fseek and ftell — Reposition a Binary File Stream",
+      "seo_description": "A binary log with fixed-width records does not always need to be read from the first byte. A program may want to revisit a specific record or inspect ",
+      "archive_path": "archive/2026/12/21/61612-osc-020-fseek-ftell-binary-file-position.gutenberg.html",
+      "provenance": "Original AI-generated editorial illustrations; individually cropped and branded using canonical watermark media #34354; not documentary photography.",
+      "verification": {
+        "authenticated_exact_raw": true,
+        "public_http": 200,
+        "public_canonical": "https://bitcoinversus.tech/2026/12/21/osc-020-fseek-ftell-binary-file-position/",
+        "public_title": "OSC.020: C fseek and ftell — Reposition a Binary File Stream",
+        "public_cover_src_present": true,
+        "hosted_post_publish_sha256_match": true,
+        "subscriber_email_opt_out": true,
+        "automatic_social": false
+      }
+    }
+  ],
+  "qa": {
+    "exceptions": [
+      "Two distinct contextual videos per lesson rather than three; no separate native social embed or genuine body photograph.",
+      "Actual video playback and spoken-English verification outstanding.",
+      "Desktop/mobile responsiveness and wrapped code visual QA outstanding.",
+      "Five labs not runtime-tested; expected outputs accurately described as not executed.",
+      "Exhaustive historical cover perceptual comparison and prior-ten-source creator repetition audit incomplete."
+    ],
+    "cover": "All seven unique covers at 1200×630 WebP. Pre- and post-publication hosted bytes match previously visually inspected local exports with one canonical watermark each.",
+    "media": "Two contextual educational videos per lesson; no separate social share requested; no video playback or spoken audio certification.",
+    "publication": "7/7 WordPress edit readback publish, identical approved draft body, signed-out public HTTP 200 with canonical and exact H1, actual HTML includes the cover image URL. Signed-out checks used curl and HTML parsing; no responsive visual/playback certification.",
+    "subscriber_email": "All seven metadata settings true before and after publish; automatic social false.",
+    "runtime": "JavaScript Node 24.24.0 and C GCC 14.2.0 labs executed. PHP, HTML, Java, Go, Rust expected outputs not runtime verified.",
+    "draft_checkpoint": "qa/2026/12/21/61607-61613-seven-reverse-lessons-draft-checkpoint.json",
+    "draft_checkpoint_blob": "e0b750b478bae8882edd45c86697b6e8ba9cd3fe",
+    "observed_recovered_issue": "JAVA original code submission HTTP 406; revised simpler lab accepted, exact save verified."
+  }
+}
