@@ -1,0 +1,62 @@
+<!-- wp:paragraph --><p>A request received by a PHP application may carry a dozen fields even though its downstream service needs only three. Filtering by the values of those fields would be the wrong operation. The useful question is whether each field name belongs to the approved set. PHP offers a key-based intersection for that exact task.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Identify associative-array keys and values, construct a key allowlist, predict which entries survive an intersection, and understand why filtering alone does not validate data. Prerequisites: PHP arrays, foreach, and basic JSON familiarity.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">How the operation works</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>An associative array maps a key, such as a device identifier or field name, to a value. An intersection selects common members of sets. array_intersect_key compares the keys of its first array with keys present in every subsequent array, retaining the first array’s original values and keys. The values in the other arrays are irrelevant: false, true, or null all work as membership markers. This makes the operation an explicit allowlist, a list of names that a system permits. Applying it does not mutate the original array.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Consult the <a href="https://www.php.net/manual/en/function.array-intersect-key.php">technical reference</a> for the operation's contract. Review <a href="https://bitcoinversus.tech/2026/12/19/osphp-020-array-filter-array-map-preserved-keys-transformed-values/">OSPHP.020: array_filter and array_map — Preserved Keys and Transformed Values</a> and <a href="https://bitcoinversus.tech/2026/12/17/osphp-019-array-reduce-initial-state-running-totals-empty-inputs/">OSPHP.019: PHP array_reduce — Initial State, Running Totals and Empty Inputs</a> to connect the new concept with prior exercises.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For additional context, <a href="https://www.youtube.com/watch?v=0DP7mkvisik">PHP Array Functions — array_intersect_key()</a> provides a relevant technical walkthrough.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=0DP7mkvisik","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=0DP7mkvisik
+</div><figcaption class="wp-element-caption"><em>The tutorial introduces PHP's key-based intersection operation. Compare its input arrays and the key comparison with the inventory record in this lesson. The master array retains its own values, a distinction important when restricting data to permitted fields.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical application</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Imagine an inventory service receiving a record with a serial, rack, firmware version and a private technician note. A collector only needs the serial and rack. Build the allowed keys independently of the record, then intersect them. This is a cleaner boundary than manually unsetting a list of forbidden names, because unexpected new fields are excluded automatically. Still validate the approved values and apply authorization separately before storage or transmission.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Worked example and practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save this example as inventory.php and run php inventory.php under PHP 8 or later. The expected JSON is {&quot;rack&quot;:&quot;R12&quot;,&quot;serial&quot;:&quot;SN-704&quot;}. No actual service or credentials are used.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>&lt;?php
+$incoming = [
+    &quot;rack&quot; =&gt; &quot;R12&quot;,
+    &quot;serial&quot; =&gt; &quot;SN-704&quot;,
+    &quot;note&quot; =&gt; &quot;internal&quot;,
+    &quot;firmware&quot; =&gt; &quot;v2&quot;
+];
+$allowed = array_fill_keys([&quot;rack&quot;, &quot;serial&quot;], true);
+$filtered = array_intersect_key($incoming, $allowed);
+echo json_encode($filtered), PHP_EOL;</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p><em>The output above is the expected result; the example has not been executed in this environment.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe practice</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>If a permitted field disappears, inspect key spelling and PHP’s conversion of integer-like array keys. If no fields match, the result is empty. If a required field is absent, check it explicitly with array_key_exists rather than silently treating the filtered result as valid. Do not log rejected sensitive fields during debugging.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For related principles, see <a href="https://bitcoinversus.tech/2026/12/17/osphp-018-php-array-any-array-all-short-circuit-empty-inputs/">OSPHP.018: PHP array_any() and array_all() for Short-Circuit Checks</a> and <a href="https://bitcoinversus.tech/2026/12/13/osphp-017-php-array_find-predicate-searches-nullable-results-and-matching-keys/">OSPHP.017: PHP array_find — Predicate Searches, Nullable Results and Matching Keys</a>. The <a href="https://www.youtube.com/watch?v=C8ZFLq24g_A">second tutorial</a> provides additional context before attempting the questions.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=C8ZFLq24g_A","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=C8ZFLq24g_A
+</div><figcaption class="wp-element-caption"><em>The PHP array tutorial covers indexed and associative collections as well as key-existence checks. Its foundational material helps explain why a key present with a null value remains different from an absent key. Apply that distinction when checking for required fields after filtering.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice and worked answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. Why is note excluded?</strong> An allowlist is a set of permitted field names. The note key is not present in the allowlist, so the key intersection drops it.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. Why does rack retain R12 rather than true?</strong> An associative-array value is the data attached to a key. The intersection compares membership but returns the first array’s values, not values from the membership map.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. What if serial’s allowlist marker is null?</strong> A key is present independently of its corresponding value. A null marker still has a key, so serial survives.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. What if the request omits rack entirely?</strong> The intersection is a common-key selection, not a record constructor. It cannot create a missing key; the application must reject or deliberately default the missing field.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Does this operation validate a serial number?</strong> Validation checks whether data meets requirements. Key filtering controls permitted names, but an invalid serial value can still survive. Perform separate type and format checks.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
