@@ -1,0 +1,69 @@
+<!-- wp:paragraph --><p>A monitoring program may send several independent requests to equipment at once. If the code waits for each Future in submission order, a slow first request can delay handling already-finished jobs. ExecutorCompletionService provides a completion queue so the consumer can process results as tasks finish.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Define executor, Future, completion queue and blocking take; distinguish submission order from completion order; handle results and failures; shut down a local executor. Prerequisites: Java classes, exceptions, callable tasks, and basic concurrency.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">How the operation works</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>An executor manages task scheduling and worker threads. A Callable is a task returning a result or throwing an exception; a Future represents the eventual outcome. ExecutorCompletionService wraps an executor and arranges for completed task Futures to enter a completion queue. take() blocks until a completed Future is available; poll() checks without waiting or for a bounded timeout. A future that has finished can contain an exception, so get() may report a failure rather than return a value.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Consult the <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorCompletionService.html">technical reference</a> for the operation's contract. Review <a href="https://bitcoinversus.tech/2026/12/19/osjava-024-completablefuture-cancellation-state-join-late-completion/">OSJava.024: CompletableFuture Cancellation — State, Join and Late Completion</a> and <a href="https://bitcoinversus.tech/2026/12/18/osjava-023-completablefuture-timeouts-fallbacks-isolated-copies/">OSJava.023: CompletableFuture Deadlines — Timeout Errors, Fallbacks and Isolated Copies</a> to connect the new concept with prior exercises.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For additional context, <a href="https://www.youtube.com/watch?v=YMF2mxTZBag">Introduction to the Java ExecutorCompletionService</a> provides a relevant technical walkthrough.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=YMF2mxTZBag","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=YMF2mxTZBag
+</div><figcaption class="wp-element-caption"><em>Douglas Schmidt presents Java's completion-service framework and the handling of asynchronous task results. The lesson's local lab illustrates its distinction between task submission and consumption. Interpret the labels as simulated equipment probes rather than measurements of a real deployment.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical application</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A deployment verifier could probe many endpoints and log each completed result without blocking behind a slow endpoint. A caller must count submitted jobs, establish bounded timeouts when network operations could hang, handle interruptions correctly, and close down the executor it owns. Avoid creating an unbounded collection of live tasks in a long-running service.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Worked example and practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Compile and run this example on Java 21. The expected labels are rack-A and rack-B, once each, with ordering determined by actual scheduling. Both tasks may complete in either order; do not infer deterministic order from one execution.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorCompletionService;
+
+class CompletionLab {
+  public static void main(String[] args) throws Exception {
+    var pool = Executors.newFixedThreadPool(2);
+    try {
+      var jobs = new ExecutorCompletionService&lt;String&gt;(pool);
+      jobs.submit(() -&gt; "rack-A");
+      jobs.submit(() -&gt; "rack-B");
+      System.out.println(jobs.take().get());
+      System.out.println(jobs.take().get());
+    } finally {
+      pool.shutdown();
+    }
+  }
+}</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p><em>The output above is the expected result; the example has not been executed in this environment.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe practice</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>If take never returns, check whether every submitted task can finish; the queue does not impose a deadline. Use timed poll and task-level deadlines where required. If get throws ExecutionException, inspect the cause and record failure rather than treating the job as missing. Respect InterruptedException rather than swallowing it. A real server should bound concurrency and queue size according to capacity.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For related principles, see <a href="https://bitcoinversus.tech/2026/12/15/osjava-022-completablefuture-exceptionally-error-recovery/">OSJava.022: CompletableFuture exceptionally — Typed Fallbacks and Error Recovery</a> and <a href="https://bitcoinversus.tech/2026/12/13/osjava-021-completablefuture-thencompose-chaining-dependent-asynchronous-operations/">OSJava.021: CompletableFuture thenCompose — Chaining Dependent Asynchronous Operations</a>. The <a href="https://www.youtube.com/watch?v=4tkHG74tmeg">second tutorial</a> provides additional context before attempting the questions.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=4tkHG74tmeg","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=4tkHG74tmeg
+</div><figcaption class="wp-element-caption"><em>This presentation introduces the CompletionService interface within Java's executor framework. It explains the design relationship between task execution and completed outputs. That separation helps a consumer handle finished jobs without waiting for a specified submission-order handle.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice and worked answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. Why can rack-B print first?</strong> Completion order means processing tasks when they finish, not in the sequence they were submitted. Either of the two independently scheduled tasks may enter the queue first.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. Does take return a String?</strong> A Future is a handle to a task outcome. take returns a completed Future&lt;String&gt;; get retrieves its result or reports failure.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. Could a failed task enter the completion queue?</strong> Task completion includes both normal return and exceptional completion. A failed Callable still produces a completed Future, whose get throws ExecutionException.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. What does timed poll provide?</strong> Poll with a timeout bounds waiting for the next queue element. It may return null if nothing completes in that interval; this does not automatically cancel the running jobs.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Why call shutdown in finally?</strong> Executor shutdown initiates orderly termination of owned worker resources. The finally block runs even when exceptions occur, preventing the application from accidentally leaving its thread pool active.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
