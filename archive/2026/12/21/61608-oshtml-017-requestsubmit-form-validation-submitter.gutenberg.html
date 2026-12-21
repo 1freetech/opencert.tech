@@ -1,0 +1,70 @@
+<!-- wp:paragraph --><p>A dashboard often offers more than one way to submit a form. A keyboard shortcut or external control may need to behave exactly like a particular submit button. Calling the old submit() method directly can bypass the browser’s validation and normal submit-event pathway. requestSubmit() is designed to preserve that pathway.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Learning objectives and prerequisites</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Explain constraint validation, distinguish submit() from requestSubmit(), identify the submitter in a submit event, and inspect button-specific data. Prerequisites: HTML forms, named inputs, DOM element selection, and event listeners.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">How the operation works</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>A form is an HTML element that groups controls into a submission. Constraint validation is the browser’s check of requirements such as required input, length, type or pattern. A submitter is the button or input responsible for initiating submission; named submitters can supply their own name and value. requestSubmit(button) invokes the submission algorithm as if that button had been activated, including validation unless disabled and the submit event. In contrast, submit() directly initiates submission without firing that event or applying ordinary constraint validation.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>Consult the <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit">technical reference</a> for the operation's contract. Review <a href="https://bitcoinversus.tech/2026/12/19/oshtml-016-constraint-validation-required-pattern-validitystate/">OSHTML.016: Constraint Validation — required, pattern and ValidityState</a> and <a href="https://bitcoinversus.tech/2026/12/18/oshtml-015-select-optgroup-multiple-formdata-getall/">OSHTML.015: HTML Select and Optgroup — Labels, Multiple Choices and FormData</a> to connect the new concept with prior exercises.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For additional context, <a href="https://www.youtube.com/watch?v=TLkds5BJ-vA">Submitting an HTML form with JavaScript</a> provides a relevant technical walkthrough.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=TLkds5BJ-vA","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=TLkds5BJ-vA
+</div><figcaption class="wp-element-caption"><em>This JavaScript and HTML form tutorial introduces submission without ordinary page navigation. Use its discussion as background for the distinction between initiating submission and intercepting the submit event. The practice fixture in this lesson uses a local-only output rather than sending data.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practical application</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Consider a service-ticket form with separate Save Draft and Send buttons. If a dashboard toolbar requests Send, pass the actual Send button to requestSubmit. This preserves its form-related overrides and makes its identity available to the event handler. Server validation remains essential, because users can alter or bypass browser checks.</p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Worked example and practice lab</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>Save this as form.html, open it in a recent browser and click the external Request Send button. With the input blank expect the browser’s required-field feedback and no output. Enter R12, then click again: the output should read send: R12. The listener prevents navigation, so this lab never sends a real request.</p><!-- /wp:paragraph -->
+
+<!-- wp:code --><pre class="wp-block-code"><code>&lt;form id=&quot;ticket&quot;&gt;
+  &lt;label&gt;Rack &lt;input name=&quot;rack&quot; required&gt;&lt;/label&gt;
+  &lt;button name=&quot;action&quot; value=&quot;send&quot; id=&quot;send&quot;&gt;Send&lt;/button&gt;
+&lt;/form&gt;
+&lt;button id=&quot;toolbar&quot;&gt;Request Send&lt;/button&gt;
+&lt;output id=&quot;result&quot;&gt;&lt;/output&gt;
+&lt;script&gt;
+const form = document.querySelector(&quot;#ticket&quot;);
+const send = document.querySelector(&quot;#send&quot;);
+document.querySelector(&quot;#toolbar&quot;).onclick =
+  () =&gt; form.requestSubmit(send);
+form.addEventListener(&quot;submit&quot;, event =&gt; {
+  event.preventDefault();
+  const data = new FormData(form, event.submitter);
+  document.querySelector(&quot;#result&quot;).value =
+    data.get(&quot;action&quot;) + &quot;: &quot; + data.get(&quot;rack&quot;);
+});
+&lt;/script&gt;</code></pre><!-- /wp:code -->
+
+<!-- wp:paragraph --><p><em>The output above is the expected result; the example has not been executed in this environment.</em></p><!-- /wp:paragraph -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Troubleshooting and safe practice</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p>If nothing appears, check the browser validation message and whether the specified submitter belongs to this form; a non-submit control is invalid and an unrelated button is not a member. Avoid naming fields submit or requestSubmit because form properties can be shadowed. Keep accessible labels and use real buttons instead of clickable generic containers.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p>For related principles, see <a href="https://bitcoinversus.tech/2026/12/17/oshtml-014-fieldset-disabled-legend-form-data/">OSHTML.014: HTML Fieldset — Disabled Groups, Legend Exceptions and Form Data</a> and <a href="https://bitcoinversus.tech/2026/12/13/oshtml-013-html-output-semantic-calculation-results-and-form-associations/">OSHTML.013: HTML output — Semantic Calculation Results and Form Associations</a>. The <a href="https://www.youtube.com/watch?v=h5qqmE83Tes">second tutorial</a> provides additional context before attempting the questions.</p><!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=h5qqmE83Tes","type":"video","providerNameSlug":"youtube","responsive":true} --><figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=h5qqmE83Tes
+</div><figcaption class="wp-element-caption"><em>This tutorial discusses custom validation messages and handling invalid form controls. It provides context for the visible feedback a browser can provide before a request proceeds. The lesson's own example relies on the native required constraint rather than replacing it.</em></figcaption></figure><!-- /wp:embed -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">Practice and worked answers</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph --><p><strong>1. Why does a blank rack prevent output?</strong> Constraint validation enforces the required attribute before ordinary submission. Since the input is empty, the submit event is not dispatched.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>2. Why use requestSubmit rather than form.submit()?</strong> A submit event is the normal notification that a valid form is being submitted. requestSubmit preserves validation and that event; submit() skips both.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>3. What is event.submitter?</strong> The submitter is the control responsible for submission. Here it is the Send button passed explicitly, so its action value can be included.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>4. Why pass event.submitter to FormData?</strong> FormData represents named form controls as key/value pairs. Providing the submitter includes that named button, which otherwise is not generally included by constructing FormData from the form alone.</p><!-- /wp:paragraph -->
+
+<!-- wp:paragraph --><p><strong>5. Is this enough to secure a ticket API?</strong> Client-side validation is feedback before a request. It is not an authorization boundary, and a server must independently validate and authorize all submitted fields.</p><!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
