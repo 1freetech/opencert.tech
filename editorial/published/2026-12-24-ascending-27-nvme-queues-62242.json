@@ -1,0 +1,85 @@
+{
+  "rotation": "primary-news-ascending",
+  "status": "PUBLISHED WITH OPEN DEFECTS",
+  "editor_authorization": "Sentinel_5916f180c17081918182bcec002de5ea",
+  "posts": [
+    {
+      "wordpress_id": 62242,
+      "title": "Why NVMe Separates Storage Commands From Their Completion",
+      "slug": "nvme-submission-completion-queues-storage-command-architecture",
+      "url": "https://bitcoinversus.tech/2026/12/24/nvme-submission-completion-queues-storage-command-architecture/",
+      "date": "2026-12-24T14:34:57",
+      "modified": "2026-12-24T14:34:57",
+      "featured_media": 62240,
+      "categories": [
+        793675377
+      ],
+      "tags": [],
+      "content": "<!-- wp:paragraph -->\n<p>When an application asks a solid-state drive to read data, the operating system can issue the request and continue working before the drive finishes. Non-Volatile Memory Express (NVMe) makes that separation explicit. Its interface uses submission queues for commands and completion queues for their results, enabling storage controllers and host processors to work concurrently without requiring the CPU to wait for every operation.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Cover photograph: <a href=\"https://commons.wikimedia.org/wiki/File:Intel_P3608_NVMe_flash_SSD,_PCI-E_add-in_card.jpg\">Dmitry Nosachev, Wikimedia Commons</a>, Intel P3608 NVMe add-in card, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\">CC BY-SA 4.0</a>; cropped, resized and watermarked, licensed under the same terms.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The arrangement is particularly important for databases, virtual machines and AI servers. Rather than treating storage as a single stream of commands, NVMe lets software maintain multiple streams of pending work. The <a href=\"https://nvmexpress.org/base-nvm-express-part-one/\">NVM Express architecture overview</a> describes how queue pairs in host memory cooperate with a controller through memory-mapped registers.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">How the Host Submits a Command</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A PCIe-attached NVMe controller receives commands through a ring-shaped submission queue, usually allocated in host memory. Each ordinary command entry is 64 bytes. The entry identifies the operation, the target namespace (a logical storage address space), relevant addresses and a command identifier. The host places a new entry in an available slot and advances the tail index.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A doorbell register is the notification mechanism. Writing the updated tail index informs the controller that additional commands are ready for processing. It does not mean the requested flash operation succeeded, nor does it transfer the data by itself. The controller accesses command entries and data buffers using direct memory access (DMA), which avoids requiring the CPU to copy every byte. The <a href=\"https://spdk.io/doc/nvme_spec.html\">Storage Performance Development Kit's command-flow explanation</a> details the relationship between the queue entry and doorbell operation.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":62241,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/nvme-queue-ssd-body.webp\" alt=\"Unlabelled 1 TB M.2 NVMe SSD circuit board\" class=\"wp-image-62241\"/><figcaption class=\"wp-element-caption\"><em>An unlabelled M.2 NVMe SSD exposes the controller and memory packages on its circuit board. The software queues communicate with the controller rather than communicating directly with every flash cell. Photograph: <a href=\"https://commons.wikimedia.org/wiki/File:1TB_2280_NVME_SSD.jpg\">User5515, Wikimedia Commons</a>, <a href=\"http://creativecommons.org/publicdomain/zero/1.0/deed.en\">CC0</a>; resized and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">How Completion Differs From Submission</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Once a controller finishes processing a command, it posts a completion entry containing the command's identifier, submission queue identifier and status. A phase tag distinguishes newly written completion entries from older entries after the circular queue wraps. Software recognizes the result and eventually advances the completion queue head doorbell, telling the controller which slots can be reused.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Multiple commands can be in flight simultaneously, and completions need not follow submission order. The identifier lets software associate a result with its original request. Completion status also matters: a completed request may report an error rather than success. A successful write completion is not necessarily a guarantee of persistence across power loss when volatile caching is enabled; applications must follow the storage stack's durability and flush semantics.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/hardware/comments/iq3st5/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/hardware/comments/iq3st5/\n</div><figcaption class=\"wp-element-caption\"><em>A hardware community discussion examines the difference between outstanding I/O requests and parallel hardware queues. The questions illustrate why an application's queue depth cannot be equated directly with a controller's queue count. The NVM Express specification and SPDK documentation establish the actual interface behavior.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Why More Queues Can Improve CPU Scalability</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A conventional single shared queue can require synchronization when multiple processor cores submit operations. Multiple queue pairs allow software to distribute the work and reduce contention, subject to the controller's resources and operating system design. Some implementations also map multiple submission queues to a shared completion queue.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The <a href=\"https://bitcoinversus.tech/2026/12/09/linux-nvme-multipath-asymmetric-namespace-access-path-selection-explained/\">Linux NVMe multipathing architecture</a> addresses a different layer: choosing suitable paths to a namespace. Queue design governs how commands travel along a selected path, whereas multipathing manages redundant access.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Interrupts, Polling and Real Workloads</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A completion can trigger an interrupt, allowing a processor to attend to other work until notified. Polling checks completion entries repeatedly instead. Under heavy workloads, polling can reduce notification overhead and timing variation, but it consumes processor resources while idle. <a href=\"https://www.youtube.com/watch?v=zegxYAHKu9I\">Intel's technical overview of NVMe storage</a> places the low-latency architecture in the context of PCIe SSD performance.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=zegxYAHKu9I\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=zegxYAHKu9I\n</div><figcaption class=\"wp-element-caption\"><em>Intel Fellow Amber Huffman discusses the NVMe specification and PCIe SSD performance in an earlier Intel Business technical presentation. The interview provides architectural context for low-latency storage across client and enterprise systems. It is not a benchmark of a particular modern SSD or queue configuration.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Queue depth is the amount of outstanding work, not a direct measure of drive speed. As explained by <a href=\"https://bitcoinversus.tech/2026/11/29/littles-law-latency-throughput-concurrency-computer-performance/\">Little's Law</a>, average concurrency, throughput and response time are related. Larger queues can keep flash channels busy, but excessive outstanding requests may increase waiting time. <a href=\"https://bitcoinversus.tech/2026/11/07/ositc-013-windows-disk-performance-latency-iops-queue-depth/\">Disk performance diagnostics</a> therefore examine latency and operations per second alongside queue depth. The appropriate configuration also depends on the <a href=\"https://bitcoinversus.tech/2026/12/16/top-7-raid-design-tradeoffs-storage-arrays/\">storage array's architecture</a>, application requirements and hardware limits.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "verification": {
+        "wp_status": "publish",
+        "exact_body": true,
+        "public_http": 200,
+        "canonical_h1_og": true,
+        "internal_links_200": 4,
+        "official_YT_oembed_200": true,
+        "actual_YT_iframe": true,
+        "reddit_source_indexed": true,
+        "reddit_native_iframe_and_actual_text_visible": true,
+        "reddit_direct_403": true,
+        "desktop_visual": true,
+        "viewport_width": 1363,
+        "document_width": 1348,
+        "social_rows": [
+          5,
+          5
+        ],
+        "single_cover_mark": true,
+        "distinct_body_photo": true,
+        "hosted_exact_sha": true,
+        "prior_eligible_media_inspected": 8,
+        "manual_playback": "Not applicable under editor suspension",
+        "subscriber_emails_disabled": true,
+        "social_shares_queued": 3
+      },
+      "sources": [
+        "https://nvmexpress.org/base-nvm-express-part-one/",
+        "https://spdk.io/doc/nvme_spec.html",
+        "https://nvmexpress.org/wp-content/uploads/NVM-Express-Base-Specification-Revision-2.3-2025.08.01-Ratified.pdf",
+        "https://www.youtube.com/watch?v=zegxYAHKu9I",
+        "https://www.reddit.com/r/hardware/comments/iq3st5/"
+      ],
+      "assets": [
+        {
+          "id": 62240,
+          "source": "https://bitcoinversus.tech/wp-content/uploads/2026/12/nvme-queue-ssd-cover.webp",
+          "source_page": "https://commons.wikimedia.org/wiki/File:Intel_P3608_NVMe_flash_SSD,_PCI-E_add-in_card.jpg",
+          "license": "CC BY-SA 4.0",
+          "sha": "bb3c58cbb96a23f4916c653338a03b3aa9125215c1a4132a07955d29bcf49ae9",
+          "dimensions": [
+            1200,
+            630
+          ],
+          "original_sha": "c2305c8bf3ca67419f252fade5427eaa3ae9416bc90045164990503852b87861"
+        },
+        {
+          "id": 62241,
+          "source": "https://bitcoinversus.tech/wp-content/uploads/2026/12/nvme-queue-ssd-body.webp",
+          "source_page": "https://commons.wikimedia.org/wiki/File:1TB_2280_NVME_SSD.jpg",
+          "license": "CC0",
+          "sha": "ef0edf6bf93a4dd878f26f440753deff08b46695bc6c435121b02528a5005029",
+          "dimensions": [
+            534,
+            1100
+          ],
+          "original_sha": "7b645b8878de7b878d58119e5a88f9eb7f1640ac253d02596e728064c0f375fb"
+        }
+      ],
+      "smartchart": "120 catalog formats reviewed, no necessary analytical dataset; no table or chart.",
+      "exceptions": [
+        "Appropriate authentic licensed photography used in place of original generated cover under section 18; not representing a new event.",
+        "Actual mobile viewport and exhaustive historical perceptual duplicate comparison were not independently signed off; native social embed rendered but interactive navigation not tested."
+      ]
+    }
+  ]
+}
