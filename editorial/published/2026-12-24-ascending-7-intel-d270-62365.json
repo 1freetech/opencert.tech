@@ -1,0 +1,140 @@
+{
+  "rotation": "primary-news-ascending",
+  "status": "PUBLISHED WITH OPEN DEFECTS",
+  "editor_authorization": "Dec24 standing autonomous permission; automation 6b2d45d42e1c81919e7d9af61474e6cd current context independently confirmed",
+  "posts": [
+    {
+      "id": 62365,
+      "slug": "intel-d270-qwen4-inference-throughput-2119-tokens-december-2026",
+      "status": "publish",
+      "date": "2026-12-24T20:32:12",
+      "date_gmt": "2026-12-25T01:32:12",
+      "modified": "2026-12-24T20:32:12",
+      "link": "https://bitcoinversus.tech/2026/12/24/intel-d270-qwen4-inference-throughput-2119-tokens-december-2026/",
+      "categories": [
+        12374,
+        792826578
+      ],
+      "tags": [],
+      "featured_media": 62364,
+      "meta": {
+        "advanced_seo_description": "Intel reports Qwen4 inference at 2,119.5 output tokens per second on one pre-production D270 GPU; compare SGLang and vLLM draft-token acceptance.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": true,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": false,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "Intel Reports 2,119.5 Output Tokens per Second on One Pre-Production D270 GPU",
+      "content": "<!-- wp:paragraph -->\n<p>Intel published new inference measurements for its upcoming D270 data-center GPU on December 23, reporting aggregate generation of 2,119.5 output tokens per second in a Qwen4 high-throughput test. The <a href=\"https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/gpu-d270-frontier-ai-models.html\">company’s engineering report</a> describes the results of December 12 trials using two inference-serving frameworks, SGLang and vLLM, on a pre-production accelerator. The new measurements extend Intel's earlier <a href=\"https://bitcoinversus.tech/2026/11/26/intel-d270-160gb-rtx-pro-6000-fp64-hpc-benchmarks-sc26-2026/\">D270 high-performance computing assessment</a> into contemporary language-model inference.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">One GPU, two serving frameworks</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The published setup used one D270 card with 160 GiB of LPDDR5X memory, even though Intel’s wider <a href=\"https://bitcoinversus.tech/2026/10/12/intels-new-ai-gpu-supports-up-to-480gb-of-memory/\">accelerator design supports configurations up to 480 GB</a>. The test operated within a 350-watt GPU power cap and used the Qwen4-35B-A3B mixture-of-experts model in MXFP4 low precision. A mixture-of-experts architecture activates a subset of its learned computational components for each token, rather than requiring the entire model to execute densely.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Intel tested inputs of 8,192 tokens and outputs of 1,024 tokens at different concurrency levels. Concurrency specifies how many requests a system is processing at the same time. The report distinguishes a low-latency serving mode, with roughly 1,000 generated tokens per second in aggregate, from a higher-concurrency mode exceeding 2,000 tokens per second.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The specific vLLM result at concurrency 64 reached 2,119.5 output tokens per second, with a mean time to first token of 2.137 seconds. First-token latency reflects the wait before a response begins; output-token latency measures the time between subsequent generated tokens. Aggregate throughput therefore does not describe the experience of an individual user. The distinction is also important in <a href=\"https://bitcoinversus.tech/2026/12/19/tokenspeed-glm-53-flash-amd-mi355x-agentx-benchmark-december-2026/\">earlier multi-GPU inference benchmarks</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Speculative decoding and token acceptance</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Multi-token prediction (MTP) allows a model to propose several future tokens and then verify them. If the draft is accepted, the system avoids some sequential generation work. Intel reports approximately 60.5% draft-token acceptance in SGLang and 53.3% in vLLM under the demonstrated conditions. The difference is 7.2 percentage points, not a 7.2% performance increase.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":62362,\"sizeSlug\":\"large\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-large\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/intel-d270-draft-token-acceptance-smartchart.webp\" alt=\"Intel D270 Qwen4 draft token acceptance: SGLang 60.5 percent, vLLM 53.3 percent\" class=\"wp-image-62362\"/><figcaption class=\"wp-element-caption\"><em>Intel reports the proportion of proposed tokens accepted under two Qwen4-35B-A3B serving implementations. SGLang accepted approximately 60.5%, compared with about 53.3% for vLLM. The orange segments are calculated complements to 100%, not separate measurements of error or system reliability. Acceptance alone does not establish overall speed or cost superiority.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>The software approach differs from <a href=\"https://bitcoinversus.tech/2026/12/24/nvidia-dory2-4b-looped-language-model-inference-benchmark-december-2026/\">NVIDIA’s Dory2.0 shared-block looping</a>, which changes the computation performed within the model for each token. Both demonstrate how inference optimization increasingly depends on software architecture and model design alongside silicon performance.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Intel's earlier <a href=\"https://www.youtube.com/watch?v=STze4AbNCRY\">disaggregated inference demonstration</a> shows another deployment approach: assigning different stages of inference to hardware selected for their respective resource requirements. Large model processing is not necessarily a single uniform workload.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=STze4AbNCRY\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=STze4AbNCRY\n</div><figcaption class=\"wp-element-caption\"><em>Intel Business demonstrates D270 and SambaNova working together in a disaggregated inference setup. Separating stages permits independent scaling of processing resources. The earlier demonstration offers architectural context, rather than reproducing Intel’s December Qwen4 test.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">From engineering hardware to deployment</h2>\n<!-- /wp:heading -->\n\n<!-- wp:image {\"id\":62363,\"sizeSlug\":\"large\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-large\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/intel-d270-context-a770-photo.webp\" alt=\"Archival Intel Arc A770 graphics card with cooling fans\" class=\"wp-image-62363\"/><figcaption class=\"wp-element-caption\"><em>An archival consumer Intel Arc A770 card illustrates an air-cooled PCIe graphics device. The D270 is a separate data-center accelerator, with different capabilities and cooling requirements. The photo shows neither a D270 nor the reported benchmark configuration. Photograph: <a href=\"https://commons.wikimedia.org/wiki/File:Intel_Arc_A770_front.jpg\">Telaneo / Wikimedia Commons</a>, CC0; cropped and branded.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>The D270 is intended for AI serving, while existing Intel Arc GPUs also provide a platform for experimentation. A December 23 <a href=\"https://www.reddit.com/r/IntelArc/comments/1yrl4tp/intel_arc_pro_b60_qwen4_35ba3b_1333_ts_prefill_50/\">community report</a> describes running Qwen4 on a distinct Arc Pro B60 workstation. That report concerns different hardware and a different runtime, so its timings are not directly comparable to Intel's D270 results.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/IntelArc/comments/1yrl4tp/intel_arc_pro_b60_qwen4_35ba3b_1333_ts_prefill_50/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/IntelArc/comments/1yrl4tp/intel_arc_pro_b60_qwen4_35ba3b_1333_ts_prefill_50/\n</div><figcaption class=\"wp-element-caption\"><em>An Intel Arc community member describes a Qwen4 workstation experiment on an Arc Pro B60. The discussion complements the D270 report by showing how the same model can be explored on a different platform. The self-reported performance is not an independently verified D270 benchmark.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Intel also demonstrated additional models, including Muse Glimmer 1.5, but says D270-specific software support will arrive with the accelerator’s software stack. Independent measurements on released hardware will be needed to establish real deployment costs and sustained serving performance.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured photograph: archival consumer Intel Arc Battlemage B580, not the D270. <a href=\"https://commons.wikimedia.org/wiki/File:Intel_Arc_Battlemage_B580_Limited_Edition.jpg\">Jiahwang / Wikimedia Commons</a>, CC0; cropped and branded.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "excerpt": "Intel's December D270 test reports 2,119.5 aggregate output tokens per second for Qwen4 using vLLM on one pre-production GPU.",
+      "category_number": 7,
+      "category": "AI Hardware & GPUs",
+      "wordpress_id": 62365,
+      "url": "https://bitcoinversus.tech/2026/12/24/intel-d270-qwen4-inference-throughput-2119-tokens-december-2026/",
+      "verification": {
+        "wordpress": "exact raw readback, status publish",
+        "public_desktop": "1363×936 signed-out browser verified canonical link, exact title, visible cover and chart, correct native YouTube player and Reddit embed; body photo lazy loading, hosted original verified",
+        "internal_links": "4 HTTP 200 verified",
+        "assets": "exact hosted originals HTTP 200, SHA and dimensions verified, single approved watermark visually confirmed",
+        "subscriber_emails": "disabled",
+        "social": "three Jetpack shares queued once; delivery not yet confirmed",
+        "routine_playback": "suspended by owner",
+        "deduplication": "WP D270 stories and GitHub search checked; distinct Dec23 first-party report",
+        "word_count": 669,
+        "chart": "all 120 types reviewed; vertically stacked 100% columns; complementary percentages independently recalculated",
+        "previous_media": "9 existing #7 ledger records plus two related published D270 articles reviewed"
+      },
+      "sources": [
+        "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/gpu-d270-frontier-ai-models.html",
+        "https://www.youtube.com/watch?v=STze4AbNCRY",
+        "https://www.reddit.com/r/IntelArc/comments/1yrl4tp/intel_arc_pro_b60_qwen4_35ba3b_1333_ts_prefill_50/"
+      ],
+      "assets": [
+        {
+          "id": 62364,
+          "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/intel-d270-context-b580-cover.webp",
+          "dimensions": [
+            1200,
+            630
+          ],
+          "sha256": "00d641e38dcee048f94819ebce13f57697eeaccf832b87fcc8337b2e130ba51b",
+          "watermark_count": 1,
+          "license": "CC0",
+          "creator": "Jiahwang",
+          "caption": "Jiahwang, Wikimedia Commons, CC0 1.0; cropped and branded, contextual photograph, not D270. https://commons.wikimedia.org/wiki/File:Intel_Arc_Battlemage_B580_Limited_Edition.jpg"
+        },
+        {
+          "id": 62363,
+          "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/intel-d270-context-a770-photo.webp",
+          "dimensions": [
+            1200,
+            800
+          ],
+          "sha256": "52d3e2881a9cf26bfd6a679613b8de5f384013d91f34d891f7b6b8c379878e09",
+          "watermark_count": 1,
+          "license": "CC0",
+          "creator": "Telaneo",
+          "caption": "Telaneo, Wikimedia Commons, CC0 1.0; cropped and branded, contextual photograph, not D270. https://commons.wikimedia.org/wiki/File:Intel_Arc_A770_front.jpg"
+        },
+        {
+          "id": 62362,
+          "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/intel-d270-draft-token-acceptance-smartchart.webp",
+          "dimensions": [
+            1600,
+            1000
+          ],
+          "sha256": "44e2ae82c7867b02c8c56a2471889cddb8d6ef184132e8b87bf992d50a95f748",
+          "watermark_count": 1,
+          "license": "BitcoinVersus.tech original chart",
+          "creator": "BitcoinVersus.tech",
+          "caption": "BitcoinVersus.tech SmartChart, 100% stacked vertical columns, Intel December 23 research release; nonaccepted calculated as complement. https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/gpu-d270-frontier-ai-models.html"
+        }
+      ],
+      "smartchart": {
+        "format": "100%-stacked vertical columns (legacy #12, display #89)",
+        "data": [
+          {
+            "framework": "SGLang",
+            "accepted_percent": 60.5,
+            "not_accepted_percent": 39.5
+          },
+          {
+            "framework": "vLLM",
+            "accepted_percent": 53.3,
+            "not_accepted_percent": 46.7
+          }
+        ],
+        "difference_percentage_points": 7.2
+      },
+      "exceptions": [
+        "Original generated cover unavailable (ImageGen hard 429); distinct contextually relevant licensed archival photographs instead, accurately labeled not D270.",
+        "Complete historical perceptual cover comparison not verified.",
+        "Phone viewport and full scroll-based desktop body-photo rendering not independently verified. Hosted image itself independently verified.",
+        "Actual platform social delivery remains queued, not verified."
+      ]
+    }
+  ]
+}
