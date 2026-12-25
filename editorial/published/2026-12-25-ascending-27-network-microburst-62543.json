@@ -1,0 +1,851 @@
+{
+  "rotation": "primary-news-ascending",
+  "status": "PUBLISHED WITH OPEN DEFECTS",
+  "editor_authorization": "Dec23 standing WordPress permission through Dec31; Dec24 hourly news automation 6b2d45d42e1c81919e7d9af61474e6cd",
+  "posts": [
+    {
+      "id": 62543,
+      "slug": "why-network-switch-drops-packets-low-average-utilization-microbursts",
+      "status": "publish",
+      "date": "2026-12-25T16:31:59",
+      "date_gmt": "2026-12-25T21:31:59",
+      "link": "https://bitcoinversus.tech/2026/12/25/why-network-switch-drops-packets-low-average-utilization-microbursts/",
+      "categories": [
+        793675377
+      ],
+      "tags": [],
+      "featured_media": 62536,
+      "meta": {
+        "advanced_seo_description": "Microbursts can fill Ethernet switch queues in microseconds despite low average link utilization. A mathematical example explains queue growth, packet loss and high-resolution telemetry.",
+        "jetpack_seo_html_title": "Why a Network Switch Drops Packets Even When Average Utilization Is Low",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": true,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": false,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "Why a Network Switch Drops Packets Even When Average Utilization Is Low",
+      "content": "<!-- wp:paragraph -->\n<p>A network monitoring dashboard can report modest average bandwidth utilization while a switch records output drops and applications experience retransmissions. The apparent contradiction arises because traffic reaches switch ports in bursts, not as a perfectly uniform stream. A <a href=\"https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9300-series-switches/225791-frequently-asked-questions-output.html\">Cisco engineering note on output drops</a> identifies brief traffic spikes and exhausted buffers as a common reason for congestion despite a low average interface load.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>A microburst is a rapid increase in offered traffic over a short interval. The outgoing interface cannot transmit faster than its negotiated line rate. When several ingress ports simultaneously forward traffic toward the same egress port, the switch must temporarily store the excess or discard frames. A healthy link can therefore drop packets without a failed optical transceiver or a continuously overloaded uplink.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">How a queue fills in microseconds</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Consider four 25 Gb/s ingress streams converging on a single 50 Gb/s egress port for 100 microseconds. The combined 100 Gb/s ingress rate exceeds the outgoing service rate by 50 Gb/s. Multiplying 50 billion bits per second by 0.0001 seconds and dividing by eight gives 625,000 bytes, or 625 decimal kilobytes of excess data.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":62537,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/microburst-egress-queue-chart-bvt.webp\" alt=\"Illustrative network microburst queue occupancy SmartChart\" class=\"wp-image-62537\"/><figcaption class=\"wp-element-caption\"><em>The modeled orange curve represents queue occupancy without a capacity limit, and the green curve shows stored bytes in an illustrative 400 kB queue. The capacity limit is reached after 64 microseconds; 225 kB of offered traffic cannot fit by the end of the burst. The queue drains over another 64 microseconds after ingress ceases. Values follow a simplified continuous-rate calculation, not a measured switch buffer specification or packet-level simulation.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>With an empty, dedicated 400 kB queue, the excess arrival rate of 6.25 kB per microsecond fills the buffer in 64 microseconds. The remaining 36 microseconds yield 225 kB of theoretical overflow. Real hardware allocates buffers differently, may share memory across ports, and drops whole frames rather than fractional bytes. Congestion behavior also depends on packet scheduling and configured thresholds.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Even if such a burst occurred only once every 10 milliseconds, the mean offered load would be just 1 Gb/s over the interval. The average is only 2% of the nominal 50 Gb/s egress capacity. Faster <a href=\"https://bitcoinversus.tech/2026/12/16/top-7-data-center-ethernet-speeds-10g-800g/\">Ethernet interfaces</a> can reduce certain bottlenecks, but the ratio between simultaneous arrivals and outgoing capacity matters at every speed.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Why conventional monitoring misses short bursts</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Traditional polling retrieves cumulative byte and packet counters periodically. Dividing their difference by elapsed time produces an average that cannot reveal precisely when traffic arrived. <a href=\"https://www.arista.com/en/solutions/network-visibility\">Arista’s LANZ documentation</a> describes monitoring queue occupancy at microsecond resolution, while <a href=\"https://blogs.cisco.com/datacenter/nanosecond-buffer-visibility-with-hardware-based-microburst-detection\">Cisco’s hardware-based detection documentation</a> describes correlating queue events with network flows. A <a href=\"https://www.youtube.com/watch?v=TR-jp7vXZ8c\">technical explanation from Accedian</a> explains the performance impact of microbursts.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=TR-jp7vXZ8c\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=TR-jp7vXZ8c\n</div><figcaption class=\"wp-element-caption\"><em>Accedian senior solutions architect Greg Spear explains microbursts and their effect on network and application performance. The technical discussion connects short traffic spikes with problems that ordinary monitoring can overlook. It provides conceptual context for the illustrative queue calculation.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Separating congestion from physical-link problems</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A useful operational distinction is between transmit-queue discards, receive errors and frame integrity faults. Output drops may point toward oversubscribed queues, whereas increasing CRC errors can indicate corruption on a link. A network engineer can correlate counter changes, queue occupancy and application timestamps before replacing components or changing capacity. Switch-specific documentation is needed to interpret counters accurately.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":62535,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/microburst-egress-queue-body-bvt.webp\" alt=\"Dell Powerconnect Ethernet switch contextual photo\" class=\"wp-image-62535\"/><figcaption class=\"wp-element-caption\"><em>The Dell PowerConnect 2816 illustrates a rack-mounted Ethernet switch with physical ports and cabling. Link lights establish connectivity, not the absence of congestion inside the switch. The photographed device is contextual and was not used for the theoretical 50 Gb/s model. <a href=\"https://commons.wikimedia.org/wiki/File:Dell_Powerconnect_2816.jpg\">Xpx64lover / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">CC0</a>, cropped, converted and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>A <a href=\"https://www.reddit.com/r/networking/comments/13fe01x\">networking discussion</a> highlights the tradeoff between buffering and delay during bursts. More buffer memory can absorb temporary excess data but cannot solve sustained oversubscription by itself. In a <a href=\"https://bitcoinversus.tech/2026/10/11/osdcec-009-data-center-network-fabrics/\">data-center fabric</a>, multiple servers can converge on a storage or compute destination. A transport such as <a href=\"https://bitcoinversus.tech/2026/11/20/osntc-045-rocev2-congestion-pfc-ecn-dcqcn-troubleshooting/\">RoCEv2</a> introduces additional congestion-control considerations.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/networking/comments/13fe01x\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/networking/comments/13fe01x\n</div><figcaption class=\"wp-element-caption\"><em>Network practitioners discuss deep and shallow switch buffers and the relationship between congestion, latency and lost packets. The comments describe operational tradeoffs rather than a formal benchmark. Their observations illustrate why more memory may improve short bursts yet add queueing delay.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Modern fabric platforms increasingly incorporate <a href=\"https://bitcoinversus.tech/2026/12/08/ip-infusion-ocnos-7-1-evpn-stitching-800g-ai-networking-december-2026/\">traffic-management and congestion-control features</a>. The appropriate response to packet loss depends on whether bursts are brief, frequent or persistent. High-resolution queue telemetry complements average utilization by revealing the short intervals during which the switch actually ran out of room.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Cover: <a href=\"https://commons.wikimedia.org/wiki/File:Network_switches_arranged_in_a_server_rack_with_visible_LED_lights_indicating_connection_status_and_power_levels.jpg\">Shixart1985 / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by/2.0/\">CC BY 2.0</a>; archival contextual switches, cropped, converted to WebP and watermarked. Not the modeled hardware.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "excerpt": "Microbursts can fill Ethernet switch queues in microseconds despite low average link utilization. A mathematical example explains queue growth, packet loss and high-resolution telemetry.",
+      "category_number": 27,
+      "category": "Evergreen Technical Explainers",
+      "wordpress_id": 62543,
+      "url": "https://bitcoinversus.tech/2026/12/25/why-network-switch-drops-packets-low-average-utilization-microbursts/",
+      "sources": [
+        "https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9300-series-switches/225791-frequently-asked-questions-output.html",
+        "https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9600-series-switches/220491-understand-output-drops-on-high-speed-in.html",
+        "https://www.arista.com/en/solutions/network-visibility",
+        "https://blogs.cisco.com/datacenter/nanosecond-buffer-visibility-with-hardware-based-microburst-detection",
+        "https://www.youtube.com/watch?v=TR-jp7vXZ8c",
+        "https://www.reddit.com/r/networking/comments/13fe01x",
+        "https://commons.wikimedia.org/wiki/File:Network_switches_arranged_in_a_server_rack_with_visible_LED_lights_indicating_connection_status_and_power_levels.jpg",
+        "https://commons.wikimedia.org/wiki/File:Dell_Powerconnect_2816.jpg"
+      ],
+      "assets": [
+        {
+          "id": 62536,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/microburst-egress-queue-cover-bvt.webp",
+          "title": "Network switches archival photo for microburst queue explainer",
+          "alt_text": "Network switches archival photo for microburst queue explainer",
+          "caption": "Shixart1985, Wikimedia Commons, CC BY 2.0, cropped, resized, WebP and one approved mark; illustrative hardware, not measured switch.",
+          "dimensions": [
+            1200,
+            630
+          ]
+        },
+        {
+          "id": 62535,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/microburst-egress-queue-body-bvt.webp",
+          "title": "Dell Powerconnect Ethernet switch contextual photo",
+          "alt_text": "Dell Powerconnect Ethernet switch contextual photo",
+          "caption": "Xpx64lover, Wikimedia Commons, CC0, cropped, resized, WebP and one mark; contextual hardware, not measured switch.",
+          "dimensions": [
+            1000,
+            750
+          ]
+        },
+        {
+          "id": 62537,
+          "source_url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/microburst-egress-queue-chart-bvt.webp",
+          "title": "Illustrative network microburst queue occupancy SmartChart",
+          "alt_text": "Illustrative network microburst queue occupancy SmartChart",
+          "caption": "Illustrative deterministic calculation, 100 Gb/s offered to 50 Gb/s output for 100 μs, fixed theoretical 400 kB queue; line SmartChart #100, not measured data.",
+          "dimensions": [
+            1920,
+            1185
+          ]
+        }
+      ],
+      "verification": {
+        "wordpress_exact_readback": true,
+        "public_browser_h1_canonical": true,
+        "og_image": "correct cover 1200×630 CDN",
+        "desktop_render": "cover 676×355, chart 676×417, body photo 676×507 (lazy loaded verified); native video 676×380 and Reddit 640×316",
+        "cover": "62536; 1200×630 exact hosted SHA256 aa7f4b1c000fbcf1da6cf72e80483a26329c93c6b8442b921a6020558040e86e; genuine contextual licensed Shixart1985 CC BY 2.0; single approved mark inspected",
+        "body_photo": "62535; 1000×750 exact hosted SHA256 f8efae14c76d732da182c2693e4f5cef9d07e7c1bf12a6a2a4d42f4b8b9c05ed; Xpx64lover CC0 contextual, one mark",
+        "chart": "62537; 1920×1185 exact hosted SHA256 c0f9e43d7f8a0201b22a24f5fe3027077b626ff6595d6a9e71ecb774e4fd5d52; line #100; 50e9 b/s x 100e-6 s /8=625000 B; 400kB fills in 64μs, overflow225kB, drains 64μs; no measured claim, correct axis/units and one approved wordmark",
+        "smartchart_manifest_blob": "05e42bf424a60e4074a7b581d7561a6461947b0e",
+        "smartchart_review": [
+          {
+            "number": 1,
+            "id": "dendrogram",
+            "name": "Dendrogram",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 2,
+            "id": "efficientfrontier",
+            "name": "Efficient frontier",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 3,
+            "id": "lorenz",
+            "name": "Lorenz curve",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 4,
+            "id": "pressureenthalpy",
+            "name": "Pressure–enthalpy diagram",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 5,
+            "id": "moody",
+            "name": "Moody diagram",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 6,
+            "id": "psychrometric",
+            "name": "Psychrometric chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 7,
+            "id": "constellation",
+            "name": "Constellation diagram",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 8,
+            "id": "eye",
+            "name": "Eye diagram",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 9,
+            "id": "ewma",
+            "name": "EWMA control chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 10,
+            "id": "cusum",
+            "name": "CUSUM chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 11,
+            "id": "blandaltman",
+            "name": "Bland–Altman plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 12,
+            "id": "hazard",
+            "name": "Hazard rate curve",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 13,
+            "id": "weibull",
+            "name": "Weibull probability plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 14,
+            "id": "kaplanmeier",
+            "name": "Kaplan–Meier survival curve",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 15,
+            "id": "silhouette",
+            "name": "Silhouette plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 16,
+            "id": "shap",
+            "name": "SHAP beeswarm plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 17,
+            "id": "calibration",
+            "name": "Calibration curve",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 18,
+            "id": "confusion",
+            "name": "Confusion matrix",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 19,
+            "id": "precisionrecall",
+            "name": "Precision-recall curve",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 20,
+            "id": "roc",
+            "name": "ROC curve",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 21,
+            "id": "network",
+            "name": "Network graph",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 22,
+            "id": "paretofrontier",
+            "name": "Pareto frontier",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 23,
+            "id": "learning",
+            "name": "Learning curve",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 24,
+            "id": "loadduration",
+            "name": "Load duration curve",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 25,
+            "id": "orderbook",
+            "name": "Order-book depth chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 26,
+            "id": "drawdown",
+            "name": "Drawdown chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 27,
+            "id": "streamgraph",
+            "name": "Streamgraph",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 28,
+            "id": "horizon",
+            "name": "Horizon chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 29,
+            "id": "fan",
+            "name": "Fan chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 30,
+            "id": "ohlc",
+            "name": "OHLC bar chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 31,
+            "id": "icicle",
+            "name": "Icicle chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 32,
+            "id": "polar",
+            "name": "Polar plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 33,
+            "id": "carpet",
+            "name": "Carpet plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 34,
+            "id": "scattermatrix",
+            "name": "Scatterplot matrix",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 35,
+            "id": "parallel",
+            "name": "Parallel coordinates",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 36,
+            "id": "ternary",
+            "name": "Ternary plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 37,
+            "id": "isosurface",
+            "name": "Isosurface plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 38,
+            "id": "mesh3d",
+            "name": "3D mesh plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 39,
+            "id": "surface3d",
+            "name": "3D surface plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 40,
+            "id": "scatter3d",
+            "name": "3D scatter plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 41,
+            "id": "contour",
+            "name": "Contour plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 42,
+            "id": "streamline",
+            "name": "Streamline plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 43,
+            "id": "quiver",
+            "name": "Quiver plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 44,
+            "id": "psd",
+            "name": "Power spectral density",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 45,
+            "id": "spectrogram",
+            "name": "Spectrogram",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 46,
+            "id": "rootlocus",
+            "name": "Root locus plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 47,
+            "id": "nichols",
+            "name": "Nichols chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 48,
+            "id": "smith",
+            "name": "Smith chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 49,
+            "id": "nyquist",
+            "name": "Nyquist plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 50,
+            "id": "bode",
+            "name": "Bode plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 51,
+            "id": "lag",
+            "name": "Lag plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 52,
+            "id": "pacf",
+            "name": "Partial autocorrelation plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 53,
+            "id": "acf",
+            "name": "Autocorrelation plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 54,
+            "id": "residual",
+            "name": "Residual plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 55,
+            "id": "errorbar",
+            "name": "Error-bar plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 56,
+            "id": "forest",
+            "name": "Forest plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 57,
+            "id": "ecdf",
+            "name": "ECDF plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 58,
+            "id": "pp",
+            "name": "P–P plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 59,
+            "id": "qq",
+            "name": "Q–Q plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 60,
+            "id": "ridgeline",
+            "name": "Ridgeline plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 61,
+            "id": "symbolMap",
+            "name": "Proportional-symbol map",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 62,
+            "id": "choropleth",
+            "name": "Choropleth map",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 63,
+            "id": "radar",
+            "name": "Radar",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 64,
+            "id": "gauge",
+            "name": "Gauge",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 65,
+            "id": "control",
+            "name": "Control chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 66,
+            "id": "calendar",
+            "name": "Calendar heatmap",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 67,
+            "id": "gantt",
+            "name": "Gantt",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 68,
+            "id": "funnel",
+            "name": "Funnel",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 69,
+            "id": "sankey",
+            "name": "Sankey",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 70,
+            "id": "sunburst",
+            "name": "Sunburst",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 71,
+            "id": "waffle",
+            "name": "Waffle",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 72,
+            "id": "treemap",
+            "name": "Treemap",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 73,
+            "id": "donut",
+            "name": "Donut",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 74,
+            "id": "hexbin",
+            "name": "Hexbin",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 75,
+            "id": "heatmap",
+            "name": "Heatmap",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 76,
+            "id": "bubble",
+            "name": "Bubble",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 77,
+            "id": "scatter",
+            "name": "Scatter",
+            "rationale": "Time or relationship representation possible; line offers precise piecewise-linear occupancy and queue drain with labeled threshold, without conflating categories."
+          },
+          {
+            "number": 78,
+            "id": "density",
+            "name": "Density curve",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 79,
+            "id": "dot",
+            "name": "Dot plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 80,
+            "id": "violin",
+            "name": "Violin",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 81,
+            "id": "boxplot",
+            "name": "Box plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 82,
+            "id": "histogram",
+            "name": "Histogram",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 83,
+            "id": "tornado",
+            "name": "Tornado",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 84,
+            "id": "pareto",
+            "name": "Pareto",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 85,
+            "id": "waterfall",
+            "name": "Waterfall",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 86,
+            "id": "bullet",
+            "name": "Bullet",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 87,
+            "id": "dumbbell",
+            "name": "Dumbbell",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 88,
+            "id": "lollipop",
+            "name": "Lollipop",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 89,
+            "id": "percentBars",
+            "name": "100% stacked bars",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 90,
+            "id": "stackedBars",
+            "name": "Stacked bars",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 91,
+            "id": "groupedBars",
+            "name": "Grouped bars",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 92,
+            "id": "bars",
+            "name": "Bar",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 93,
+            "id": "bump",
+            "name": "Bump chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 94,
+            "id": "slope",
+            "name": "Slopegraph",
+            "rationale": "Time or relationship representation possible; line offers precise piecewise-linear occupancy and queue drain with labeled threshold, without conflating categories."
+          },
+          {
+            "number": 95,
+            "id": "spark",
+            "name": "Sparkline",
+            "rationale": "Time or relationship representation possible; line offers precise piecewise-linear occupancy and queue drain with labeled threshold, without conflating categories."
+          },
+          {
+            "number": 96,
+            "id": "candlestick",
+            "name": "Candlestick",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 97,
+            "id": "step",
+            "name": "Step",
+            "rationale": "Time or relationship representation possible; line offers precise piecewise-linear occupancy and queue drain with labeled threshold, without conflating categories."
+          },
+          {
+            "number": 98,
+            "id": "stackedArea",
+            "name": "Stacked area",
+            "rationale": "Time or relationship representation possible; line offers precise piecewise-linear occupancy and queue drain with labeled threshold, without conflating categories."
+          },
+          {
+            "number": 99,
+            "id": "area",
+            "name": "Area",
+            "rationale": "Time or relationship representation possible; line offers precise piecewise-linear occupancy and queue drain with labeled threshold, without conflating categories."
+          },
+          {
+            "number": 100,
+            "id": "line",
+            "name": "Line",
+            "rationale": "Selected for continuous queue occupancy through time; explicit buffer capacity and unconstrained queue demand compare trajectories and overflow."
+          },
+          {
+            "number": 101,
+            "id": "rangebar",
+            "name": "Floating range bars",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 102,
+            "id": "populationpyramid",
+            "name": "Population pyramid",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 103,
+            "id": "marimekko",
+            "name": "Marimekko chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 104,
+            "id": "upset",
+            "name": "UpSet plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 105,
+            "id": "connectedscatter",
+            "name": "Connected scatterplot",
+            "rationale": "Time or relationship representation possible; line offers precise piecewise-linear occupancy and queue drain with labeled threshold, without conflating categories."
+          },
+          {
+            "number": 106,
+            "id": "windrose",
+            "name": "Wind rose",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 107,
+            "id": "taylor",
+            "name": "Taylor diagram",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 108,
+            "id": "targetdiagram",
+            "name": "Bias–centered RMSE diagram",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 109,
+            "id": "optionpayoff",
+            "name": "Option payoff diagram",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 110,
+            "id": "yieldcurve",
+            "name": "Yield curve",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 111,
+            "id": "volatilitysmile",
+            "name": "Volatility smile",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 112,
+            "id": "breakeven",
+            "name": "Break-even chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 113,
+            "id": "earnedvalue",
+            "name": "Earned value chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 114,
+            "id": "pchart",
+            "name": "p control chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 115,
+            "id": "cchart",
+            "name": "c control chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 116,
+            "id": "uchart",
+            "name": "u control chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 117,
+            "id": "movingrange",
+            "name": "Moving range chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 118,
+            "id": "proportionfunnel",
+            "name": "Proportion funnel plot",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 119,
+            "id": "hovmoller",
+            "name": "Hovmöller diagram",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          },
+          {
+            "number": 120,
+            "id": "renko",
+            "name": "Renko chart",
+            "rationale": "Not selected: a two-scenario deterministic temporal queue trajectory lacks the distribution, hierarchy, topology, geospatial, finance, frequency, multivariate, categorical composition or other specific input/analysis required; magnitude categories would obscure fill/drain dynamics."
+          }
+        ],
+        "youtube": "Accedian/Cisco official technical explainer TR-jp7vXZ8c oEmbed HTTP200, correct native play button",
+        "social": "native Reddit r/networking discussion 13fe01x correct title and rendered frame",
+        "internal_links": "4 relevant internal links independently HTTP200",
+        "word_count": 748,
+        "dedup": "WP multiple subject searches across published/draft/pending; related lessons/news retained as links, distinct microburst queue explainer, canonical git grep no title or chart matches",
+        "table": false,
+        "horizontal_bars": false,
+        "manual_playback": "suspended by editor",
+        "subscriber_emails": false,
+        "jetpack_social_queue": 3
+      },
+      "exceptions": [
+        "Prior ImageGen quota; genuine licensed distinct contextual photos used, not measured switch hardware.",
+        "Complete historical perceptual cover comparison not available.",
+        "Mobile viewport not independently tested.",
+        "Reddit repeated because relevant discussion verified.",
+        "Three external social shares queued; actual delivery not yet verified."
+      ]
+    }
+  ]
+}
