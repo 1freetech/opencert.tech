@@ -1,0 +1,197 @@
+{
+  "rotation": "primary-news-ascending",
+  "status": "PUBLISHED WITH OPEN DEFECTS",
+  "editor_authorization": "Sentinel_5916f180c17081918182bcec002de5ea; Dec23 standing autonomous permission; automation 6b2d45d42e1c81919e7d9af61474e6cd current context independently confirmed",
+  "posts": [
+    {
+      "id": 62341,
+      "slug": "nvidia-dory2-4b-looped-language-model-inference-benchmark-december-2026",
+      "status": "publish",
+      "date": "2026-12-24T19:30:30",
+      "date_gmt": "2026-12-25T00:30:30",
+      "modified": "2026-12-24T19:30:30",
+      "link": "https://bitcoinversus.tech/2026/12/24/nvidia-dory2-4b-looped-language-model-inference-benchmark-december-2026/",
+      "categories": [
+        12374
+      ],
+      "tags": [],
+      "featured_media": 62340,
+      "meta": {
+        "advanced_seo_description": "NVIDIA Dory2.0 4B uses repeated shared layers to increase inference computation. SmartChart compares reported scores across four loop settings.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": true,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": false,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "NVIDIA Dory2.0 4B Raises Benchmark Scores by Repeating Shared Model Layers",
+      "content": "<!-- wp:paragraph -->\n<p>NVIDIA Nemotron Labs released Dory2.0 4B on December 22, an open-weight language model that increases the amount of computation used for each token without increasing its parameter count. The <a href=\"https://research.nvidia.com/labs/nemotron/dory2.0/\">research announcement</a> reports an improvement in its 13-benchmark composite score as the model repeats a shared processing block. Rather than maintaining several independently trained models for different accuracy requirements, the architecture allows a single checkpoint to operate at different inference budgets.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Repeated computation with fixed model weights</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A language model processes numerical representations of tokens through a sequence of layers. The model’s learned parameters determine the transformations carried out by those layers. Dory2.0 instead reuses a central block of layers repeatedly, allowing the same weights to contribute multiple times before the model selects its next token.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The architecture consists of input and output blocks of 14 layers each and a reusable block containing 24 layers. One pass through the central block gives 52 layer executions per token; four passes give 124 without increasing the four-billion-parameter checkpoint. The additional executions consume compute, but they do not require four copies of those model weights.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The distinction between adding parameters and repeating computation parallels broader research into <a href=\"https://bitcoinversus.tech/2026/12/24/artificial-neurons-vs-biological-neurons-ai-brain-spiking-computation/\">artificial neuron computation</a> and <a href=\"https://bitcoinversus.tech/2026/12/24/minimax-m4-eda-custom-sparse-attention-accelerator-fpga-december-2026/\">specialized attention accelerators</a>. NVIDIA’s earlier <a href=\"https://www.youtube.com/watch?v=Mw9hZK7Pmf4\">Nemotron reasoning demonstration</a> provides additional context for adjustable inference computation.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=Mw9hZK7Pmf4\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=Mw9hZK7Pmf4\n</div><figcaption class=\"wp-element-caption\"><em>NVIDIA demonstrates an earlier Nemotron reasoning model with adjustable inference behavior. The presentation illustrates why varying how much computation is allocated to a request can matter for deployment. It predates Dory2.0 and does not measure the newly released model.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Accuracy increases as the loop count rises</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>NVIDIA measured composite benchmark scores of 43.3, 55.0, 57.8 and 58.6 for one through four loops. The largest improvement occurs between the first and second passes, with a gain of 11.7 score points. The successive gains are smaller at 2.8 and 0.8 points.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":62338,\"sizeSlug\":\"large\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-large\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/dory20-average-benchmark-smartchart.webp\" alt=\"Dory2.0 4B mean benchmark score 43.3 55.0 57.8 58.6 at one through four loops\" class=\"wp-image-62338\"/><figcaption class=\"wp-element-caption\"><em>NVIDIA’s 13-benchmark composite score increases across all four tested loop settings. The total difference from one loop to four equals 15.3 points, with most improvement coming from the second pass. The mean includes a transformed GDPval Elo result and should not be read as a percentage of correct answers.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>The research team also reports AIME25 mathematics results of 74.8 to 94.6 and SWE-bench Verified software-engineering results of 47.1 to 65.5 when moving from one to four loops. Benchmark improvements accompany recent advances in <a href=\"https://bitcoinversus.tech/2026/12/23/anthropic-claude-opus-sonnet-5-6-3d-builds-december-2026/\">AI coding models</a>, although each evaluation has its own task mix and scoring methodology.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Memory and processing tradeoffs</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Extra passes increase the operations performed for each generated token, while NVIDIA reports shorter generated responses at higher loop counts. The company estimates that its two-loop setting reduces cost per successful task on 10 of 13 benchmarks compared with one loop. Actual deployment costs depend on device throughput, memory capacity, response length and the number of requests being handled concurrently.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":62339,\"sizeSlug\":\"large\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-large\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/dory20-gpu-pcb-context.webp\" alt=\"Archival Nvidia RTX 4090 bare GPU board with memory chips\" class=\"wp-image-62339\"/><figcaption class=\"wp-element-caption\"><em>A bare RTX 4090 graphics card shows the GPU package and adjacent memory devices. Inference capacity depends on both computation and memory, even when model weights remain fixed. The pictured hardware is contextual and was not identified as NVIDIA’s benchmark setup. Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Nvidia@5nm@AdaLovelace@AD102@GeForce_RTX_4090@S_TW_2324A1_U2F028.MOW_AD102-301-A1_DSCx3@VIS.jpg\">Fritzchens Fritz / Wikimedia Commons</a>, CC0; cropped and branded.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>NVIDIA published <a href=\"https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16\">model weights and documentation</a> for the model, enabling external experimentation. A recent <a href=\"https://www.reddit.com/r/LocalLLaMA/comments/1yr70qe/nvidianvidianemotronlabsdory204bbf16_hugging_face/\">LocalLLaMA community discussion</a> raises practical questions about speed and available GPU memory. Unlike restricted access to experimental frontier models through <a href=\"https://bitcoinversus.tech/2026/12/21/openai-gpt-ada-voyager-select-research-enterprise-partners-december-2026/\">OpenAI Voyager</a>, the release gives developers downloadable checkpoints for their own evaluation.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/LocalLLaMA/comments/1yr70qe/nvidianvidianemotronlabsdory204bbf16_hugging_face/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/LocalLLaMA/comments/1yr70qe/nvidianvidianemotronlabsdory204bbf16_hugging_face/\n</div><figcaption class=\"wp-element-caption\"><em>LocalLLaMA participants discuss the published Dory2.0 checkpoint and the effects of repeated layers on inference speed and memory. Their experiences illustrate how the architectural tradeoff translates to local computing. Community anecdotes are not a substitute for controlled comparisons.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Dory2.0 offers a practical research direction for scaling model inference. Its usefulness will depend on whether independently reproduced gains justify the additional computation for specific applications.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured photograph: archival RTX 4090 in a desktop computer, not the Dory2.0 evaluation system. <a href=\"https://commons.wikimedia.org/wiki/File:Asus_Strix_RTX_4090_operational.jpg\">Benlisquare / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>; cropped and branded under the same license.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "excerpt": "NVIDIA's open-weight Dory2.0 model increases inference computation by repeating shared layers without adding model parameters.",
+      "category_number": 6,
+      "category": "Artificial Intelligence",
+      "wordpress_id": 62341,
+      "url": "https://bitcoinversus.tech/2026/12/24/nvidia-dory2-4b-looped-language-model-inference-benchmark-december-2026/",
+      "verification": {
+        "wp_status": "publish",
+        "exact_content": true,
+        "public_http": 200,
+        "canonical": "https://bitcoinversus.tech/2026/12/24/nvidia-dory2-4b-looped-language-model-inference-benchmark-december-2026/",
+        "cover_on_page": true,
+        "asset_bytes_match": true,
+        "word_count": 653,
+        "internal_links_checked": 4,
+        "video_native_player": {
+          "source": "https://www.youtube.com/watch?v=Mw9hZK7Pmf4",
+          "oembed_http": 200,
+          "public_html_iframe": true,
+          "official": true,
+          "desktop_dimensions": [
+            676,
+            380
+          ],
+          "actual_title": "NVIDIA Llama Nemotron with Reasoning in Action"
+        },
+        "social_native_reddit": {
+          "source": "https://www.reddit.com/r/LocalLLaMA/comments/1yr70qe/nvidianvidianemotronlabsdory204bbf16_hugging_face/",
+          "indexed": true,
+          "direct_http": 403,
+          "public_html_block": true,
+          "desktop_rendered": true,
+          "desktop_dimensions": [
+            640,
+            240
+          ],
+          "actual_title": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16 · Hugging Face",
+          "interaction": "not exercised"
+        },
+        "subscriber_email_disabled": true,
+        "social_queued": 3,
+        "actual_delivery": "unverified",
+        "manual_playback": "NOT APPLICABLE — EDITOR-SUSPENDED §62",
+        "desktop": {
+          "viewport": [
+            1363,
+            936
+          ],
+          "document_width": 1348,
+          "all_three_images_loaded": true,
+          "cover_watermark_visible": true,
+          "chart_visible": true,
+          "body_watermark_visible": true,
+          "social_rows": [
+            5,
+            5
+          ]
+        },
+        "mobile": "not independently inspected",
+        "previous_applicable_media_reviews": 10,
+        "smartchart_catalog_reviewed": 120
+      },
+      "sources": [
+        "https://research.nvidia.com/labs/nemotron/dory2.0/",
+        "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16",
+        "https://bitcoinversus.tech/2026/12/24/artificial-neurons-vs-biological-neurons-ai-brain-spiking-computation/",
+        "https://bitcoinversus.tech/2026/12/24/minimax-m4-eda-custom-sparse-attention-accelerator-fpga-december-2026/",
+        "https://bitcoinversus.tech/2026/12/23/anthropic-claude-opus-sonnet-5-6-3d-builds-december-2026/",
+        "https://bitcoinversus.tech/2026/12/21/openai-gpt-ada-voyager-select-research-enterprise-partners-december-2026/",
+        "https://www.youtube.com/watch?v=Mw9hZK7Pmf4",
+        "https://www.reddit.com/r/LocalLLaMA/comments/1yr70qe/nvidianvidianemotronlabsdory204bbf16_hugging_face/",
+        "https://commons.wikimedia.org/wiki/File:Asus_Strix_RTX_4090_operational.jpg",
+        "https://commons.wikimedia.org/wiki/File:Nvidia@5nm@AdaLovelace@AD102@GeForce_RTX_4090@S_TW_2324A1_U2F028.MOW_AD102-301-A1_DSCx3@VIS.jpg"
+      ],
+      "assets": [
+        {
+          "id": 62340,
+          "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/dory20-gpu-workstation-cover.webp",
+          "dimensions": [
+            1200,
+            630
+          ],
+          "sha256": "c4e138d0e9e041bb93718012c7f3e035f1ce111a25b6b89117dbda0ec7c664d1",
+          "watermark_count": 1,
+          "license": "CC BY-SA 4.0",
+          "creator": "Benlisquare"
+        },
+        {
+          "id": 62339,
+          "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/dory20-gpu-pcb-context.webp",
+          "dimensions": [
+            1200,
+            800
+          ],
+          "sha256": "dcd6236ca1d1a31724549d6b10e589c4667c77a8943f8001276204621a38e6e1",
+          "watermark_count": 1,
+          "license": "CC0 1.0",
+          "creator": "Fritzchens Fritz"
+        },
+        {
+          "id": 62338,
+          "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/dory20-average-benchmark-smartchart.webp",
+          "dimensions": [
+            1600,
+            1000
+          ],
+          "sha256": "c6bdea298ec4913fa2ac4867db1c8777bf51a7b6d182d637d9f6b9e03f3cdb25",
+          "watermark_count": 1,
+          "license": "BitcoinVersus.tech original chart",
+          "creator": "BitcoinVersus.tech"
+        }
+      ],
+      "smartchart": {
+        "format": "Line (legacy 1; current display 100)",
+        "rationale": "Ordered loop-count settings of same model and composite benchmark measure; points and explicit source; no bars",
+        "data": [
+          {
+            "loops": 1,
+            "composite": 43.3
+          },
+          {
+            "loops": 2,
+            "composite": 55
+          },
+          {
+            "loops": 3,
+            "composite": 57.8
+          },
+          {
+            "loops": 4,
+            "composite": 58.6
+          }
+        ],
+        "changes": [
+          11.7,
+          2.8,
+          0.8
+        ],
+        "total_change_points": 15.3,
+        "source": "NVIDIA Nemotron December 22 release; 13 benchmark mean with transformed Elo for GDPval, not percent"
+      },
+      "exceptions": [
+        "Contextual licensed archival photography instead of newly generated cover; exact canonical watermark visually verified on all three assets; exhaustive historical perceptual comparison not certified.",
+        "Actual mobile viewport not independently inspected. Desktop public Reddit and YouTube render verified, manual interaction not exercised."
+      ]
+    }
+  ]
+}
