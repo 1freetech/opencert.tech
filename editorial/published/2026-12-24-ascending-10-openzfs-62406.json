@@ -1,0 +1,138 @@
+{
+  "rotation": "primary-news-ascending",
+  "status": "PUBLISHED WITH OPEN DEFECTS",
+  "editor_authorization": "Dec23 all WordPress operations authorized through year end; Dec24 one new post hourly; saved automation 6b2d45d42e1c81919e7d9af61474e6cd",
+  "posts": [
+    {
+      "id": 62406,
+      "slug": "openzfs-2-3-10-draid-data-loss-fix-maintenance-branch-december-2026",
+      "status": "publish",
+      "date": "2026-12-24T23:32:52",
+      "date_gmt": "2026-12-25T04:32:52",
+      "modified": "2026-12-24T23:32:52",
+      "link": "https://bitcoinversus.tech/2026/12/24/openzfs-2-3-10-draid-data-loss-fix-maintenance-branch-december-2026/",
+      "categories": [
+        5812,
+        34922710
+      ],
+      "tags": [],
+      "featured_media": 62404,
+      "meta": {
+        "advanced_seo_description": "The signed December maintenance release backports storage integrity repairs and lists Linux kernel compatibility through version 7.3.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": true,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": false,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "OpenZFS 2.3.10 Brings a dRAID Data-Loss Fix to Its Older Maintenance Branch",
+      "content": "<!-- wp:paragraph -->\n<p>OpenZFS has published version 2.3.10, incorporating storage reliability fixes into the earlier 2.3 maintenance series rather than requiring users to migrate to the newer 2.4 branch. The project’s <a href=\"https://github.com/openzfs/zfs/releases/tag/zfs-2.3.10\">signed GitHub release</a> appeared December 23, 2026, at 01:56 UTC. Among the changes is a correction for a potential data-loss condition involving distributed spare capacity and a disk undergoing reconstruction. The release also lists support for Linux kernels 4.18 through 7.3 and FreeBSD releases beginning with 13.3 and 14.0.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Distributed redundancy must preserve valid data</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>ZFS combines filesystem and volume-management functions. A storage pool comprises virtual devices, which can contain multiple physical drives configured with redundancy. Parity information, which is calculated from data blocks, can be used to recover information when a drive fails, provided enough healthy devices remain. Redundancy does not replace independent backups.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>An architecture called distributed RAID, or dRAID, arranges spare capacity and redundancy across multiple drives rather than relying entirely on dedicated idle spare disks. The <a href=\"https://openzfs.github.io/openzfs-docs/Basic%20Concepts/dRAID%20Howto.html\">OpenZFS documentation</a> explains how distributing reconstruction work across surviving drives can improve recovery throughput. Faster reconstruction can reduce the time during which a pool has diminished protection, although performance depends on its configuration and workload.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Isaac Huang discussed the underlying design in an earlier <a href=\"https://www.youtube.com/watch?v=xPU3rIHyCTs\">OpenZFS Developer Summit presentation</a>. The 2.3.10 change concerns correctness during recovery, rather than introducing dRAID as a new feature.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=xPU3rIHyCTs\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=xPU3rIHyCTs\n</div><figcaption class=\"wp-element-caption\"><em>Isaac Huang discusses dRAID during the 2017 OpenZFS Developer Summit. The talk gives historical context for distributing redundancy and spare capacity across a storage array. It predates version 2.3.10 and does not demonstrate the December patch.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Keeping the recoverable copy available</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The <a href=\"https://github.com/openzfs/zfs/pull/19936\">original merged change</a> describes a recovery scenario in which storage software could treat data that had not yet been fully rebuilt as valid. The correction preserves the information needed to identify stale copies, changes how parity reconstruction treats incomplete data and improves the selection of redundant copies when verification detects inconsistencies. The patch is intended to protect recoverable information during the rebuild process.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":62405,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/openzfs-2310-disk-photo.webp\" alt=\"Internal components of an opened magnetic hard disk\" class=\"wp-image-62405\"/><figcaption class=\"wp-element-caption\"><em>An opened magnetic disk illustrates the physical device beneath a storage system. A filesystem can detect discrepancies in stored blocks and, when sufficient redundancy is present, reconstruct damaged data. The archival photograph is not a device tested in the OpenZFS change. <a href=\"https://commons.wikimedia.org/wiki/File:Disco_duro_por_dentro.jpg\">Esceptic0 / Wikimedia Commons</a>, CC0; resized and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>A resilver restores data that is known to be outdated, while a scrub verifies stored blocks against their recorded checksums. The <a href=\"https://openzfs.github.io/openzfs-docs/man/8/zpool-scrub.8.html\">upstream manual</a> explains the distinction. A completed recovery operation is not a substitute for confirming that the data remains readable. The developer added a regression test for the fault scenario, but the release documentation does not provide independent production-system performance or recovery measurements.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/zfs/comments/1tp4mq8/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/zfs/comments/1tp4mq8/\n</div><figcaption class=\"wp-element-caption\"><em>An earlier ZFS community discussion compares distributed RAID with conventional RAIDZ2 on a ten-drive array. It shows the practical questions administrators face when choosing a redundancy layout. The discussion is background rather than verification of the new maintenance release.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">A separate maintenance path for existing installations</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The release follows the earlier <a href=\"https://bitcoinversus.tech/2026/12/06/openzfs-2-4-5-linux-7-3-storage-fixes-december-2026/\">OpenZFS 2.4.5 update</a>, which brought newer kernel compatibility and other storage fixes to the 2.4 series. The December 23 package extends selected corrections to the 2.3 branch. Kernel and storage-module versions need to remain compatible, as illustrated by the <a href=\"https://bitcoinversus.tech/2026/12/06/openzfs-2-4-5-linux-7-3-debian-dkms-december-2026/\">Debian module build failure</a> addressed earlier in December.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Operators evaluating a maintenance upgrade should verify the distribution's actual packages, current pool health and recoverable backups before deployment. Features described in <a href=\"https://bitcoinversus.tech/2026/11/28/proxmox-ve-9-3-san-multipath-lvm-snapshots-november-2026/\">Proxmox storage management</a> and <a href=\"https://bitcoinversus.tech/2026/12/10/clonezilla-live-3357-source-write-protection-december-2026/\">Clonezilla's source-disk protection</a> illustrate separate layers of storage administration and recovery. The 2.3.10 update addresses specific software defects; it does not provide a blanket guarantee against hardware failure or data loss.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured photograph: historical HP P6300 storage array and disk shelf, not a verified OpenZFS deployment. The multiple drive bays illustrate the kind of physical storage infrastructure on which redundancy systems can operate. <a href=\"https://commons.wikimedia.org/wiki/File:HP_P6300.jpg\">Redline / Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/3.0/\">CC BY-SA 3.0</a>; cropped, resized and watermarked under the same license.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "excerpt": "The signed December maintenance release backports storage integrity repairs and lists Linux kernel compatibility through version 7.3.",
+      "category_number": 10,
+      "category": "Linux, Windows & Software",
+      "wordpress_id": 62406,
+      "url": "https://bitcoinversus.tech/2026/12/24/openzfs-2-3-10-draid-data-loss-fix-maintenance-branch-december-2026/",
+      "sources": [
+        "https://github.com/openzfs/zfs/releases/tag/zfs-2.3.10",
+        "https://github.com/openzfs/zfs/pull/19936",
+        "https://openzfs.github.io/openzfs-docs/Basic%20Concepts/dRAID%20Howto.html",
+        "https://openzfs.github.io/openzfs-docs/man/8/zpool-scrub.8.html",
+        "https://www.youtube.com/watch?v=xPU3rIHyCTs",
+        "https://www.reddit.com/r/zfs/comments/1tp4mq8/"
+      ],
+      "assets": [
+        {
+          "id": 62404,
+          "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/openzfs-2310-storage-array-cover.webp",
+          "dimensions": [
+            1200,
+            630
+          ],
+          "sha256": "8171f1f3763aebfacaaadf894176b4670175a9d254f5934435f3c2d55a4d2561",
+          "watermark_count": 1,
+          "credit": "Redline / Wikimedia Commons CC BY-SA 3.0; cropped, resized and branded under same license. Historical hardware, not a verified OpenZFS installation. https://commons.wikimedia.org/wiki/File:HP_P6300.jpg"
+        },
+        {
+          "id": 62405,
+          "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/openzfs-2310-disk-photo.webp",
+          "dimensions": [
+            1000,
+            750
+          ],
+          "sha256": "5713bfd6f522349f69c7f3c44623160d8922a12e902d4fea538f1c594ec69139",
+          "watermark_count": 1,
+          "credit": "Esceptic0 / Wikimedia Commons CC0; resized and branded. Contextual hardware, not affected hardware in the reported fix. https://commons.wikimedia.org/wiki/File:Disco_duro_por_dentro.jpg"
+        }
+      ],
+      "verification": {
+        "wordpress_status": "publish",
+        "exact_raw": true,
+        "public_desktop": {
+          "viewport": [
+            1363,
+            936
+          ],
+          "canonical": "https://bitcoinversus.tech/2026/12/24/openzfs-2-3-10-draid-data-loss-fix-maintenance-branch-december-2026/",
+          "cover_loaded": [
+            1200,
+            630
+          ],
+          "body_loaded": [
+            1000,
+            750
+          ],
+          "youtube_player": {
+            "source": "https://www.youtube.com/watch?v=xPU3rIHyCTs",
+            "title": "DRAID by Isaac Huang",
+            "author": "OpenZFS",
+            "width": 676.25,
+            "play_control": true
+          },
+          "reddit": {
+            "source": "https://www.reddit.com/r/zfs/comments/1tp4mq8/",
+            "title": "1:8d:10c:1s DRAID vs traditional 10-disk RAIDZ2?",
+            "width": 640,
+            "context": "earlier industry discussion"
+          }
+        },
+        "hosted_assets": "both exact SHA256 complete GET; one watermark each visually inspected on exports",
+        "internal_links": "4 HTTP 200",
+        "body_word_count": 648,
+        "subscribers_disabled": true,
+        "jetpack_queued": 3,
+        "actual_delivery": "unverified",
+        "manual_playback": "NOT APPLICABLE §62",
+        "deduplication": "WP publish/draft search and GitHub zero for targeted release; two previous 2.4.5 stories #42165/#42168 inspected, distinguish 2.3 branch and data-loss focus",
+        "media_review": "9 prior applicable primary records and previous two OpenZFS stories",
+        "chart": "No chart or table; no quantitative Bitcoin/analytical chart requirement"
+      },
+      "exceptions": [
+        "Licensed archival contextual photography instead of generated cover; both photographs explicitly distinguished from verified OpenZFS installation.",
+        "Complete historical image perceptual comparison and actual mobile viewport not verified.",
+        "Social delivery queued; not independently confirmed."
+      ]
+    }
+  ]
+}
