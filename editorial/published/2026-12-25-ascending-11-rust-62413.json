@@ -1,0 +1,133 @@
+{
+  "rotation": "primary-news-ascending",
+  "status": "PUBLISHED WITH OPEN DEFECTS",
+  "editor_authorization": "Dec23 standing autonomous permission through year end; Dec24 hourly publication; automation 6b2d45d42e1c81919e7d9af61474e6cd",
+  "posts": [
+    {
+      "id": 62413,
+      "slug": "rust-1-101-cargo-function-optimization-reproducible-builds-december-2026",
+      "status": "publish",
+      "date": "2026-12-25T00:37:23",
+      "date_gmt": "2026-12-25T05:37:23",
+      "link": "https://bitcoinversus.tech/2026/12/25/rust-1-101-cargo-function-optimization-reproducible-builds-december-2026/",
+      "categories": [
+        44329
+      ],
+      "tags": [],
+      "featured_media": 62412,
+      "meta": {
+        "advanced_seo_description": "Rust 1.101 stabilizes per-function optimization hints and Cargo path trimming, introducing more control over compilation and dependency retrieval.",
+        "jetpack_seo_html_title": "",
+        "jetpack_seo_noindex": false,
+        "jetpack_seo_schema_type": "article",
+        "jetpack_seo_llms_txt_always_include": false,
+        "_jetpack_newsletter_access": "",
+        "_jetpack_dont_email_post_to_subs": true,
+        "_jetpack_newsletter_tier_id": 0,
+        "_jetpack_memberships_contains_paywalled_content": false,
+        "_wpcom_ai_launchpad_first_post": false,
+        "_jetpack_hide_featured_image": false,
+        "_jetpack_featured_image_duplicate_dismissed": 0,
+        "_jetpack_memberships_contains_paid_content": false,
+        "footnotes": "",
+        "jetpack_publicize_message": "",
+        "jetpack_publicize_feature_enabled": false,
+        "jetpack_social_post_already_shared": true,
+        "jetpack_social_options": {
+          "image_generator_settings": {
+            "template": "highway",
+            "default_image_id": 0,
+            "font": "",
+            "enabled": false
+          },
+          "version": 2
+        },
+        "_wpas_customize_per_network": false,
+        "jetpack_post_was_ever_published": false
+      },
+      "title": "Rust 1.101 Adds Function-Level Optimization Controls and More Reproducible Builds",
+      "content": "<!-- wp:paragraph -->\n<p>The Rust Release Team published <a href=\"https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/\">Rust 1.101.0</a> on December 24, bringing finer control to how developers compile applications and retrieve dependencies. The stable release introduces function-level compiler optimization hints, configurable Cargo build profiles and controls for removing identifying file paths from compiled artifacts. It also changes how Cargo retrieves Git-hosted dependencies and adds new library interfaces for specific concurrency patterns.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The release follows changes to the <a href=\"https://bitcoinversus.tech/2026/12/21/crates-io-api-version-history-pagination-february-2027/\">crates.io version history API</a>, another part of the infrastructure supporting Rust software development. Cargo is responsible for resolving packages, organizing build inputs and invoking the compiler, while rustc translates source code into executable instructions. Distinct layers of the toolchain therefore influence how software is compiled and distributed.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Optimization at the Function Boundary</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The stable compiler now recognizes <code>#[optimize(size)]</code>, <code>#[optimize(speed)]</code> and <code>#[optimize(none)]</code> on individual functions. A library might contain one small, frequently invoked calculation and a separate initialization routine that runs only once. Developers can request different optimization strategies for those functions rather than treating every part of a binary identically. The attributes are advisory and do not take effect in completely unoptimized builds.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The finer granularity complements emerging compilation workflows such as <a href=\"https://bitcoinversus.tech/2026/12/19/typescript-71-stable-dynamic-import-rewrite-wasm-december-2026/\">TypeScript’s experimental WebAssembly implementation</a> and <a href=\"https://bitcoinversus.tech/2026/12/24/bun-1-5-javascript-typescript-native-executables-december-2026/\">Bun’s native executable generation</a>. Each ecosystem approaches compilation differently, but engineering teams ultimately need to measure the resulting artifact size, execution time and memory use rather than infer performance from a configuration option alone.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>For a closer look at the relationship between Cargo and the compiler, Michael Gattozzi explained the build pipeline during his <a href=\"https://www.youtube.com/watch?v=fOApf4ZMX4w\">RustConf 2024 presentation</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=fOApf4ZMX4w\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=fOApf4ZMX4w\n</div><figcaption class=\"wp-element-caption\"><em>The Rust Foundation hosted Gattozzi’s technical talk on the operations Cargo performs to produce a binary or library. Package resolution precedes compilation, and intermediate build outputs can be reused. The archival presentation explains the build architecture rather than demonstrating the newly released version.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Protecting Build Metadata</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Cargo’s newly stabilized <code>trim-paths</code> profile setting can strip absolute file paths from compiler outputs. Paths may contain personal account names, machine-specific directories or internal project locations. Removing them can make binary artifacts less dependent on the workstation or build server that produced them. It does not by itself guarantee identical binaries, since compiler versions, dependencies, timestamps and platform-specific behavior may still differ.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":62411,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/rust-cargo-development-workflow-photo.webp\" alt=\"Developer using a laptop during the 2013 Wikimedia Hackathon.\" class=\"wp-image-62411\"/><figcaption class=\"wp-element-caption\"><em>Software development often occurs across multiple machines with differing local paths. A consistent toolchain and recorded dependencies help teams reproduce the resulting artifacts. The contextual photograph shows the 2013 Wikimedia Hackathon, not the December 2026 Rust release. <a href=\"https://commons.wikimedia.org/wiki/File:Wikimedia_Hackathon_2013_-_Flickr_-_Sebastiaan_ter_Burg_(19).jpg\">Sebastiaan ter Burg</a>, <a href=\"https://creativecommons.org/licenses/by/2.0/\">CC BY 2.0</a>; cropped and branded.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>The option is especially relevant to organizations maintaining release pipelines and distributing binaries to external users. Build engineers should compare debugging behavior and diagnostic metadata after enabling path trimming. An optimization or reproducibility setting can have operational consequences, as <a href=\"https://bitcoinversus.tech/2026/12/19/sqlfluff-461-autofix-query-meaning-december-2026/\">recent SQL tooling corrections</a> also illustrate: automated transformations deserve regression checks.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Changes to Package Retrieval and Shared State</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Cargo now prefers the installed Git command-line client for Git dependency retrieval, with its previous internal implementation retained as a fallback. Consequently, environments with customized authentication or SSH configuration may behave differently during dependency resolution. Release engineers should check credentials and repository access in continuous integration environments.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The release also stabilizes <code>SyncView</code>, a library wrapper designed to permit controlled access to certain internally mutable values across threads. It relies on borrowing restrictions to enforce the conditions required for safe sharing; it is not a blanket replacement for locks or atomic operations. A multithreaded application must still follow the relevant ownership and access constraints.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/DIY_Geeks/comments/1ysycz3/rust_11010_arrives_closing_out_2026_with_finer/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/DIY_Geeks/comments/1ysycz3/rust_11010_arrives_closing_out_2026_with_finer/\n</div><figcaption class=\"wp-element-caption\"><em>A December 24 community post highlights the newly released toolchain’s optimization controls, Cargo settings and library additions. The official release announcement provides the authoritative list of changes. The discussion adds a contemporaneous community perspective rather than independent performance evidence.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>Rust 1.101 is a stable release, but the advertised optimization controls do not establish a universal speed improvement. Teams can evaluate upgrades in representative builds, compare binary sizes and verify integration tests before promoting the new compiler to production. The Rust project’s <a href=\"https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/\">release announcement</a> documents the full change set and available upgrade route.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Cover photograph: <a href=\"https://commons.wikimedia.org/wiki/File:RustCodeOnScreen.jpg\">Slashme</a>, <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">CC0</a>; cropped and branded. Contextual source code photograph from February 2026.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "excerpt": "Rust 1.101 stabilizes per-function optimization hints and Cargo path trimming, introducing more control over compilation and dependency retrieval.",
+      "category_number": 11,
+      "category": "Programming",
+      "wordpress_id": 62413,
+      "url": "https://bitcoinversus.tech/2026/12/25/rust-1-101-cargo-function-optimization-reproducible-builds-december-2026/",
+      "sources": [
+        "https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/",
+        "https://www.youtube.com/watch?v=fOApf4ZMX4w",
+        "https://www.reddit.com/r/DIY_Geeks/comments/1ysycz3/rust_11010_arrives_closing_out_2026_with_finer/",
+        "https://commons.wikimedia.org/wiki/File:RustCodeOnScreen.jpg",
+        "https://commons.wikimedia.org/wiki/File:Wikimedia_Hackathon_2013_-_Flickr_-_Sebastiaan_ter_Burg_(19).jpg"
+      ],
+      "assets": [
+        {
+          "id": 62412,
+          "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/rust-101-cargo-code-2026-cover.webp",
+          "dimensions": [
+            1200,
+            630
+          ],
+          "sha256": "71ca971da4dabac03cf1a81331aa5344028cf0a2ad4309f25f4a4525a9d3cdac",
+          "watermark_count": 1,
+          "credit": "Slashme, CC0, contextual photograph"
+        },
+        {
+          "id": 62411,
+          "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/rust-cargo-development-workflow-photo.webp",
+          "dimensions": [
+            1000,
+            610
+          ],
+          "sha256": "f7a3bf89e3fc1f6e10c11ac6139d537d076bfb2a750c47729a95da90ff3d7ff9",
+          "watermark_count": 1,
+          "credit": "Sebastiaan ter Burg, CC BY 2.0, contextual archive photograph"
+        }
+      ],
+      "verification": {
+        "wordpress_status": "publish",
+        "exact_raw": true,
+        "public_desktop": {
+          "viewport": [
+            1363,
+            936
+          ],
+          "canonical": "https://bitcoinversus.tech/2026/12/25/rust-1-101-cargo-function-optimization-reproducible-builds-december-2026/",
+          "cover_loaded": [
+            1200,
+            630
+          ],
+          "body_loaded": [
+            1000,
+            610
+          ],
+          "youtube_player": {
+            "source": "https://www.youtube.com/watch?v=fOApf4ZMX4w",
+            "title": "Michael Gattozzi: What Happens When You Run Cargo Build? | RustConf 2024",
+            "author": "Rust Foundation",
+            "width": 676.25,
+            "play_control": true
+          },
+          "reddit": {
+            "source": "https://www.reddit.com/r/DIY_Geeks/comments/1ysycz3/rust_11010_arrives_closing_out_2026_with_finer/",
+            "title": "Rust 1.101.0 Arrives, Closing Out 2026 With Finer Build Control and More Private Binaries",
+            "width": 640
+          }
+        },
+        "hosted_assets": "both exact SHA256 complete GET; each visually checked one approved watermark",
+        "internal_links": "4 HTTP 200",
+        "body_word_count": 681,
+        "subscribers_disabled": true,
+        "jetpack_queued": 3,
+        "actual_delivery": "unverified",
+        "manual_playback": "NOT APPLICABLE §62",
+        "deduplication": "WP all active status search and GitHub three repositories zero for Rust 1.101; 9 prior category records inspected; distinct from crates.io API story",
+        "chart": "No numerical dataset or table; chart unnecessary"
+      },
+      "exceptions": [
+        "Licensed contextual photography rather than newly generated artwork; explicitly attributed.",
+        "Complete historical image perceptual comparison and actual mobile viewport not verified.",
+        "Social delivery queued; not independently confirmed."
+      ]
+    }
+  ]
+}
