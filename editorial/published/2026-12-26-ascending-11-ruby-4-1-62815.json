@@ -1,0 +1,160 @@
+{
+  "rotation": "primary ascending",
+  "category_number": 11,
+  "category": "Programming",
+  "prompt": "v16.9 FULL",
+  "prompt_blob": "786b450ce619ca5a5f121c843dd8e60a4422e728",
+  "lie_tracker": "LT0242 read; actual reader-visible video control verified before distribution.",
+  "wordpress": {
+    "id": 62815,
+    "slug": "ruby-4-1-ractor-local-garbage-collection-zjit-december-2026",
+    "status": "publish",
+    "date": "2026-12-26T09:38:29",
+    "link": "https://bitcoinversus.tech/2026/12/26/ruby-4-1-ractor-local-garbage-collection-zjit-december-2026/",
+    "categories": [
+      44329
+    ],
+    "tags": [
+      5043,
+      1471,
+      25,
+      196,
+      581
+    ],
+    "featured_media": 62814,
+    "meta": {
+      "advanced_seo_description": "Ruby 4.1 introduces per-Ractor garbage collection, makes ZJIT production-ready and lowers the Rails benchmark memory footprint by 16%.",
+      "jetpack_seo_html_title": "Ruby 4.1 Cuts 16-Worker JSON Parsing Time From 8.27 to 0.96 Seconds",
+      "jetpack_seo_noindex": false,
+      "jetpack_seo_schema_type": "article",
+      "jetpack_seo_llms_txt_always_include": false,
+      "_jetpack_newsletter_access": "",
+      "_jetpack_dont_email_post_to_subs": true,
+      "_jetpack_newsletter_tier_id": 0,
+      "_jetpack_memberships_contains_paywalled_content": false,
+      "_wpcom_ai_launchpad_first_post": false,
+      "_jetpack_hide_featured_image": false,
+      "_jetpack_featured_image_duplicate_dismissed": 0,
+      "_jetpack_memberships_contains_paid_content": false,
+      "footnotes": "",
+      "jetpack_publicize_message": "",
+      "jetpack_publicize_feature_enabled": false,
+      "jetpack_social_post_already_shared": true,
+      "jetpack_social_options": {
+        "image_generator_settings": {
+          "template": "highway",
+          "default_image_id": 0,
+          "font": "",
+          "enabled": false
+        },
+        "version": 2
+      },
+      "_wpas_customize_per_network": false,
+      "jetpack_post_was_ever_published": false
+    },
+    "title": "Ruby 4.1 Cuts 16-Worker JSON Parsing Time From 8.27 to 0.96 Seconds",
+    "content": "<!-- wp:paragraph -->\n<p>The Ruby project <a href=\"https://www.ruby-lang.org/en/news/2026/12/25/ruby-4-1-0-released/\">released version 4.1.0 on December 25</a>, bringing a redesigned parallel garbage collector and substantial improvements to its execution engine. In an official JSON parsing benchmark using 16 workers, the new release completed the workload in 0.96 seconds, compared with 8.27 seconds under Ruby 4.0. The change represents an 8.61-fold speedup for the measured workload, not a general claim about all Ruby software.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The release arrives alongside the wider compiler-performance debate, including <a href=\"https://bitcoinversus.tech/2026/12/25/rust-1-101-cargo-function-optimization-reproducible-builds-december-2026/\">Rust's latest optimization controls</a>. Ruby's approach addresses runtime overhead within a dynamically typed language, where memory allocation and execution behavior can depend heavily on program state.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":62813,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ruby-4-1-ractor-chart-20261226.webp\" alt=\"Ruby Ractor parallel JSON parsing benchmark\" class=\"wp-image-62813\"/><figcaption class=\"wp-element-caption\"><em>SmartChart shows the official median elapsed time for two Ractor implementations as the number of workers doubles. Every worker processes 20,000 JSON documents, and the machine has 16 logical CPUs. Ruby 4.1 finishes the 16-worker test about 8.6 times faster than Ruby 4.0; the measurements concern one benchmark, not every application.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Independent garbage collection reduces contention</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Ruby's Ractor abstraction allows parallel execution while restricting access to shared mutable objects. Before the new release, pauses from garbage collection could affect multiple workers. Ruby 4.1 gives each Ractor responsibility for reclaiming memory in its own heap, limiting the need to pause unrelated execution threads. Global collection can still occur when required.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The benchmark increased the amount of work with each additional worker. At one worker, the newer implementation took 0.49 seconds against 0.46 seconds for Ruby 4.0, but the newer Ractor architecture scaled far more effectively. At sixteen workers, it also finished faster than the 1.26-second result reported for Ruby 4.1 using forked processes. Ractor remains classified as experimental despite the removal of its runtime warning.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/ruby/comments/1ytaxsd/ruby_410_released/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/ruby/comments/1ytaxsd/ruby_410_released/\n</div><figcaption class=\"wp-element-caption\"><em>The Ruby community discussed the December 25 release on r/ruby. The thread links readers to the new version and includes early deployment comments. Community reports are separate from the measured performance evidence published by the core project.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">ZJIT becomes a production option</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Ruby 4.1 also promotes ZJIT, introduced in the previous major release, to a production-ready compiler option. Just-in-time (JIT) compilation translates selected Ruby instructions into native processor instructions while software runs. Like the <a href=\"https://bitcoinversus.tech/2026/12/05/pypy-8-1-1-python-312-native-extension-jit-december-2026/\">PyPy runtime's compiler work</a>, the goal is to reduce execution overhead without discarding the language's dynamic features.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The compiler developers' <a href=\"https://railsatscale.com/2026-12-22-is-zjit-as-fast-as-yjit-yet/\">December performance analysis</a> explains why production evaluation matters. The official release reports ZJIT leading YJIT in 30 of 49 non-microbenchmarks, while trailing YJIT by approximately 3% on average in the 16 tests considered closest to real applications. Developers should measure actual service workloads before choosing between the compilers.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":62812,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/ruby-4-1-ractor-body-20261226.webp\" alt=\"Ruby creator Yukihiro Matsumoto in 2018\" class=\"wp-image-62812\"/><figcaption class=\"wp-element-caption\"><em>Yukihiro Matsumoto, the creator of Ruby, photographed in 2018. The open-source language has continued to evolve through contributions from its global developer community. Photograph: <a href=\"https://commons.wikimedia.org/wiki/File:Yukihiro_Matsumoto_(2018).jpg\">Christopher Adams, Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by/2.0/\">CC BY 2.0</a>; resized and branded.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Memory savings and platform compatibility</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The Ruby team also reports that railsbench consumed 96 MB in the new version, a reduction of 16% from Ruby 4.0. The <a href=\"https://railsatscale.com/2026-12-19-ruby-4-1-is-the-most-memory-efficient-version-of-ruby/\">memory engineering analysis</a> attributes gains partly to compressed representations of executable instructions and finer-grained allocation sizes. As with <a href=\"https://bitcoinversus.tech/2026/12/19/osjavascript-019-weakmap-object-keys-private-metadata-garbage-collection/\">JavaScript object lifetime management</a>, reducing excess retained or allocated memory can help applications use available resources more effectively.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>An official <a href=\"https://www.youtube.com/watch?v=t0knYnEYBRo\">Rails World 2026 keynote</a> from Aaron Patterson provides architectural context on the development of Ruby's compiler and localized collection. Developers who maintain Windows environments also gain YJIT on supported Microsoft-built x64 and Arm64 binaries.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=t0knYnEYBRo\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=t0knYnEYBRo\n</div><figcaption class=\"wp-element-caption\"><em>Aaron Patterson discusses compiler and runtime optimization at Rails World 2026, including Ruby 4.1 Ractor-local collection. The official Ruby on Rails channel published the conference presentation. It provides technical context for the December release rather than a recording of the release announcement.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>For server teams evaluating new distributions such as <a href=\"https://bitcoinversus.tech/2026/12/26/cachyos-server-edition-cpu-optimized-cloud-images-december-2026/\">CachyOS Server Edition</a>, Ruby's new runtime provides another opportunity to compare workload performance. Compatibility testing remains essential, particularly for native extensions and code that relies on mutable class definitions across Ractors. Ruby 4.1's measurable improvements are a meaningful step toward better parallel scaling without promising universal performance gains.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+    "excerpt": "Ruby 4.1 introduces per-Ractor garbage collection, makes ZJIT production-ready and lowers the Rails benchmark memory footprint by 16%."
+  },
+  "sources": [
+    "https://www.ruby-lang.org/en/news/2026/12/25/ruby-4-1-0-released/",
+    "https://railsatscale.com/2026-12-22-is-zjit-as-fast-as-yjit-yet/",
+    "https://railsatscale.com/2026-12-19-ruby-4-1-is-the-most-memory-efficient-version-of-ruby/",
+    "https://www.reddit.com/r/ruby/comments/1ytaxsd/ruby_410_released/",
+    "https://www.youtube.com/watch?v=t0knYnEYBRo",
+    "https://commons.wikimedia.org/wiki/File:Yukihiro_Matsumoto_(2018).jpg"
+  ],
+  "dedup": "WP all statuses Ruby 4.1 search one incidental unrelated result; Git canonical collections search zero matching release.",
+  "assets": {
+    "generated_recovery_original": 62811,
+    "cover": 62814,
+    "photo": 62812,
+    "chart": 62813,
+    "watermark": 34354,
+    "photo_license": "Christopher Adams CC BY 2.0, resized and branded",
+    "sha256": {
+      "cover": "c4be50d1f6b3c2a08ba2992b9f508364ce05d8ebc9541a7e7800a85c5796faf2",
+      "photo": "c46f936a806f34bb1066ece9db529cde72b3f83abc177282c091623b60b0f691",
+      "chart": "c626d44ca112f7a73393557db3f60c16a792571f83dad2d658d1bec25118c7b6"
+    }
+  },
+  "verification": {
+    "wordpress": "publish",
+    "exact_saved_content": true,
+    "public_http": 200,
+    "canonical_h1_og": true,
+    "internal_links_200": 4,
+    "images_decoded": true,
+    "cover_render": [
+      676,
+      355
+    ],
+    "body_render": [
+      676,
+      821
+    ],
+    "chart_render": [
+      676,
+      405
+    ],
+    "viewport": [
+      1363,
+      936
+    ],
+    "youtube_oembed_200": true,
+    "youtube_iframe_dimensions": [
+      676,
+      380
+    ],
+    "youtube_exact_title": true,
+    "youtube_play_control": true,
+    "reddit_oembed_200": true,
+    "native_reddit_iframe": true,
+    "reddit_iframe_dimensions": [
+      640,
+      240
+    ],
+    "one_watermark_each": true,
+    "cover_1200x630": true,
+    "hosted_exact_sha": true,
+    "manual_playback": "suspended",
+    "subscriber_email_disabled": true,
+    "social_queued": 3,
+    "smartchart": {
+      "format": 100,
+      "id": "line",
+      "manifest_sha": "05e42bf424a60e4074a7b581d7561a6461947b0e",
+      "reviewed_count": 120,
+      "workers": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "ruby40": [
+        0.46,
+        0.68,
+        1.2,
+        2.72,
+        8.27
+      ],
+      "ruby41": [
+        0.49,
+        0.53,
+        0.53,
+        0.6,
+        0.96
+      ],
+      "speedup_16": 8.614583333333334,
+      "unit": "seconds, 20000 documents per worker, x86-64 Linux, 16 logical CPUs, JSON 3.3.2, median 5 runs",
+      "source": "December 25 Ruby release",
+      "rationale": "log2 x-axis doubling worker counts, comparative line plot of measured timings; no bar chart needed"
+    }
+  },
+  "limitations": [
+    "Mobile viewport and exhaustive historic perceptual image comparison untested; desktop assets visually verified.",
+    "Reddit native linked discussion authentic; other platform search found no equally relevant individual post.",
+    "3 social shares queued; actual delivery not yet verified."
+  ]
+}
