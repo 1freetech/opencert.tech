@@ -1,0 +1,193 @@
+{
+  "version": "Content Engineer v16.9 FULL",
+  "rotation": "primary ascending",
+  "category_number": 4,
+  "category": "ASICs & Mining Hardware",
+  "wordpress": {
+    "id": 62723,
+    "slug": "neonsilicon-open-source-asic-gpt-oss-20b-projected-throughput-december-2026",
+    "status": "publish",
+    "date": "2026-12-26T02:36:41",
+    "link": "https://bitcoinversus.tech/2026/12/26/neonsilicon-open-source-asic-gpt-oss-20b-projected-throughput-december-2026/",
+    "categories": [
+      792826578
+    ],
+    "tags": [],
+    "featured_media": 62721,
+    "meta": {
+      "advanced_seo_description": "NeonSilicon models 9,931 tokens per second for GPT-OSS 20B using an all-SRAM ASIC concept, while physical chip validation remains pending.",
+      "jetpack_seo_html_title": "Open-Source NeonSilicon ASIC Design Projects 9,931 Tokens per Second for GPT-OSS 20B",
+      "jetpack_seo_noindex": false,
+      "jetpack_seo_schema_type": "article",
+      "jetpack_seo_llms_txt_always_include": false,
+      "_jetpack_newsletter_access": "",
+      "_jetpack_dont_email_post_to_subs": true,
+      "_jetpack_newsletter_tier_id": 0,
+      "_jetpack_memberships_contains_paywalled_content": false,
+      "_wpcom_ai_launchpad_first_post": false,
+      "_jetpack_hide_featured_image": false,
+      "_jetpack_featured_image_duplicate_dismissed": 0,
+      "_jetpack_memberships_contains_paid_content": false,
+      "footnotes": "",
+      "jetpack_publicize_message": "",
+      "jetpack_publicize_feature_enabled": false,
+      "jetpack_social_post_already_shared": true,
+      "jetpack_social_options": {
+        "image_generator_settings": {
+          "template": "highway",
+          "default_image_id": 0,
+          "font": "",
+          "enabled": false
+        },
+        "version": 2
+      },
+      "_wpas_customize_per_network": false,
+      "jetpack_post_was_ever_published": false
+    },
+    "title": "Open-Source NeonSilicon ASIC Design Projects 9,931 Tokens per Second for GPT-OSS 20B",
+    "content": "<!-- wp:paragraph -->\n<p>An open-source semiconductor development project named NeonSilicon is exploring how a custom inference accelerator could run OpenAI’s GPT-OSS 20B language model without relying on a conventional graphics processing unit (GPU). On December 23, its developer published a design update describing simulated throughput near 10,000 tokens per second for a proposed memory-intensive architecture. The <a href=\"https://github.com/DaRealNeonCoder/NeonSilicon\">public engineering repository</a> documents SystemVerilog circuits, verification results and projected architectures, but no complete fabricated chip has demonstrated the headline speed.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>An application-specific integrated circuit (ASIC) dedicates hardware resources to a defined workload. Unlike a <a href=\"https://bitcoinversus.tech/2026/10/14/asic-vs-fpga/\">field-programmable gate array (FPGA)</a>, a manufactured ASIC cannot generally be reconfigured at the logic level. Designing around a known model architecture can reduce unnecessary computation and data movement, while sacrificing some flexibility of general-purpose processors.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Memory Sets the Pace</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>OpenAI’s <a href=\"https://openai.com/index/introducing-gpt-oss/\">GPT-OSS release</a> describes GPT-OSS 20B as a mixture-of-experts model that activates about 3.6 billion parameters for each token. Its compact MXFP4 weight format reduces the storage required for model parameters. Even so, loading weights and intermediate data fast enough to keep arithmetic units occupied remains a central engineering challenge.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The project’s <a href=\"https://github.com/DaRealNeonCoder/NeonSilicon/blob/main/docs/ASIC_ARCHITECTURE_ROADMAP.md\">5 nm performance roadmap</a> models six single-stream configurations at a 1.5 GHz clock. It estimates 59.9 tokens per second with LPDDR5X memory, 1,983.5 with four HBM3E stacks and 9,931.3 with an all-SRAM multi-die or wafer-scale design. The estimated power for those configurations is 8.2 W, 110.6 W and 252 W respectively.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":62720,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/neonsilicon-asic-chart-december-2026.webp\" alt=\"Scatter plot of NeonBolt projected single-stream inference throughput versus modeled power for six memory configurations\" class=\"wp-image-62720\"/><figcaption class=\"wp-element-caption\"><em>Six NeonBolt configurations are plotted using the roadmap’s estimated power and projected single-stream throughput. The vertical scale is logarithmic so smaller architectures remain visible. The all-SRAM configuration models approximately five times the throughput of four-stack HBM3E at approximately 2.28 times the estimated power. All figures are simulations, not measured commercial hardware results.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>The SRAM configuration illustrates the engineering tradeoff: static random-access memory can supply rapid on-chip access, but storing an entire model consumes considerable silicon area. The roadmap estimates that its proposed 13.8 GB SRAM capacity would require multiple dies or wafer-scale integration. Consequently, the headline throughput depends on an interconnect and memory system that still require physical verification. By contrast, <a href=\"https://bitcoinversus.tech/2026/12/19/tokenspeed-glm-53-flash-amd-mi355x-agentx-benchmark-december-2026/\">TokenSpeed’s GPU benchmark</a> describes software performance measured on existing accelerator hardware.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">What Has Reached Physical Layout</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The <a href=\"https://github.com/DaRealNeonCoder/NeonSilicon/blob/main/neon_mxdot/docs/DESIGN_REPORT.md\">December 3 signoff report</a> documents a smaller matrix-vector arithmetic core laid out with the open SKY130 130 nm process design kit. According to its author, the core met a 50 MHz timing target across nine modeled process, voltage and temperature corners with zero reported layout-rule or schematic-matching violations. Separate software emulation exercises the larger model; neither exercise establishes fabricated 5 nm system throughput.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":62722,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/neonsilicon-asic-body-december-2026.webp\" alt=\"Microscope image of a fabricated TinyTapeout 4 die, not NeonSilicon\" class=\"wp-image-62722\"/><figcaption class=\"wp-element-caption\"><em>A microscope photograph of a fabricated TinyTapeout 4 chip shows physical integrated circuitry from an unrelated open-silicon project. NeonSilicon reports digital layout work, not a manufactured system with the projected performance. The comparison illustrates the difference between a layout file and completed silicon. Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Mpw4-top-HD.jpg\">Zeptobars / Mikhail Svarichevsky</a>, <a href=\"https://creativecommons.org/licenses/by/3.0/\">CC BY 3.0</a>; resized and branded.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:paragraph -->\n<p>A <a href=\"https://www.youtube.com/watch?v=5wAgSANoEPc\">FOSSi Foundation conference presentation</a> on open-source chip prototyping explains how FPGA verification can help bridge the gap between a hardware description and physical silicon. A separate <a href=\"https://bitcoinversus.tech/2026/12/24/minimax-m4-eda-custom-sparse-attention-accelerator-fpga-december-2026/\">MiniMax accelerator project</a> recently demonstrated that distinction by testing a dedicated sparse-attention design on programmable hardware.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=5wAgSANoEPc\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=5wAgSANoEPc\n</div><figcaption class=\"wp-element-caption\"><em>Pat Deegan describes a prototyping platform connecting FPGA development with the TinyTapeout ASIC workflow. The FOSSi Foundation presentation predates the NeonSilicon announcement and does not validate its benchmarks. It provides context for the verification steps between an RTL design and fabricated hardware.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">From Research Design to Manufactured Hardware</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The project’s <a href=\"https://www.reddit.com/r/LocalLLaMA/comments/1yru76h/opensource_asic_design_for_gptoss_20b_mxfp4_moe/\">December 23 development update</a> discusses the proposed design and open verification work. Full integration, physical SRAM macros, commercial-node timing and power signoff, manufacturing and measured hardware behavior remain separate milestones. Larger accelerator systems such as <a href=\"https://bitcoinversus.tech/2026/12/16/hygon-dcu-4g-sugon-scalex192-ai-accelerator-december-2026/\">Hygon’s DCU-4G platform</a> also illustrate why system-level memory and packaging matter beyond arithmetic cores.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/LocalLLaMA/comments/1yru76h/opensource_asic_design_for_gptoss_20b_mxfp4_moe/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/LocalLLaMA/comments/1yru76h/opensource_asic_design_for_gptoss_20b_mxfp4_moe/\n</div><figcaption class=\"wp-element-caption\"><em>The NeonSilicon developer shared project details and simulated throughput on December 23. The discussion distinguishes modeled advanced-node results from hardened blocks on the older process. The repository and its linked design reports are the underlying technical evidence.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>NeonSilicon’s significance is the public accessibility of its design and testing artifacts, not a proven speed record. A complete physical implementation and reproducible device measurements would establish whether the memory architecture can deliver the projected throughput.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Cover photograph: <a href=\"https://commons.wikimedia.org/wiki/File:Wafer_-_Maxim_PS08X_-_John_McMaster.jpg\">John McMaster’s Maxim PS08X wafer photograph</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>; cropped, resized and branded. It depicts existing semiconductor manufacturing rather than a NeonSilicon wafer.</em></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+    "excerpt": "NeonSilicon models 9,931 tokens per second for GPT-OSS 20B using an all-SRAM ASIC concept, while physical chip validation remains pending."
+  },
+  "sources": [
+    "https://github.com/DaRealNeonCoder/NeonSilicon",
+    "https://github.com/DaRealNeonCoder/NeonSilicon/blob/main/docs/ASIC_ARCHITECTURE_ROADMAP.md",
+    "https://github.com/DaRealNeonCoder/NeonSilicon/blob/main/neon_mxdot/docs/DESIGN_REPORT.md",
+    "https://openai.com/index/introducing-gpt-oss/",
+    "https://www.reddit.com/r/LocalLLaMA/comments/1yru76h/opensource_asic_design_for_gptoss_20b_mxfp4_moe/"
+  ],
+  "source_blobs": {
+    "readme": "c7d86f95ea4a563f4de6d09e7b5598dc83ae9d7e",
+    "roadmap": "766a6fc4e19cb7636a6ad8c56e38e1e8e4fd6831",
+    "design_report": "a2ef6cfaf57eaab9be161b064cbc48c6e28aa49d"
+  },
+  "media": [
+    {
+      "id": 62721,
+      "sha256": "523ddfe12d248018ad054aa9f1f95d6eb96e3a8177c3563ddf7c1ce376869786",
+      "source": "https://commons.wikimedia.org/wiki/File:Wafer_-_Maxim_PS08X_-_John_McMaster.jpg",
+      "license": "John McMaster CC BY 4.0",
+      "dimensions": [
+        1200,
+        630
+      ]
+    },
+    {
+      "id": 62722,
+      "sha256": "336e766b7bc119af2af6279cb7e5b99723cdb7032206aedab507bf81d6f3ba4a",
+      "source": "https://commons.wikimedia.org/wiki/File:Mpw4-top-HD.jpg",
+      "license": "Zeptobars / Mikhail Svarichevsky CC BY 3.0",
+      "dimensions": [
+        1100,
+        781
+      ]
+    },
+    {
+      "id": 62720,
+      "sha256": "40e466ab0486f3f40a7f189a4f5f4d8408f9f93e4f480d3d20953e4097a427d2",
+      "chart": "77 scatter",
+      "dimensions": [
+        1920,
+        1120
+      ],
+      "dataset": [
+        [
+          "LPDDR5X",
+          8.2,
+          59.9
+        ],
+        [
+          "GDDR7 256-bit",
+          35.3,
+          387.3
+        ],
+        [
+          "GDDR7 512-bit",
+          65.3,
+          760.6
+        ],
+        [
+          "1x HBM3E",
+          30.3,
+          533.2
+        ],
+        [
+          "4x HBM3E",
+          110.6,
+          1983.5
+        ],
+        [
+          "All-SRAM",
+          252,
+          9931.3
+        ]
+      ],
+      "units": [
+        "configuration",
+        "estimated W",
+        "modeled tokens/s"
+      ],
+      "limitation": "Simulation, no fabricated performance"
+    },
+    {
+      "youtube": "https://www.youtube.com/watch?v=5wAgSANoEPc",
+      "author": "FOSSi Foundation",
+      "title": "One Demoboard, Many Breakouts: Bridging FPGA Prototyping and Open-Source ASIC Tapeout (Pat Deegan)"
+    },
+    {
+      "reddit": "https://www.reddit.com/r/LocalLLaMA/comments/1yru76h/opensource_asic_design_for_gptoss_20b_mxfp4_moe/"
+    }
+  ],
+  "verification": {
+    "wordpress": "publish",
+    "exact_saved_content": true,
+    "public_http": 200,
+    "canonical_h1_og": true,
+    "internal_links_200": 4,
+    "images_decoded": true,
+    "cover_render": [
+      676,
+      355
+    ],
+    "body_render": [
+      676,
+      480
+    ],
+    "chart_render": [
+      676,
+      394
+    ],
+    "viewport": [
+      1363,
+      936
+    ],
+    "youtube_oembed_200": true,
+    "youtube_iframe_dimensions": [
+      676,
+      380
+    ],
+    "youtube_exact_title": true,
+    "reddit_native_dimensions": [
+      640,
+      230
+    ],
+    "reddit_exact_title": true,
+    "one_watermark_each": true,
+    "cover_1200x630": true,
+    "hosted_exact_sha": true,
+    "manual_playback": "suspended",
+    "subscriber_email_disabled": true,
+    "social_queued": 3,
+    "smartchart": "77 scatter (six source-modeled power/throughput configurations; log y; relative ratio 9931.3/1983.5 ≈5.007 and 252/110.6 ≈2.278); reviewed all 120 registered formats via complete manifest."
+  },
+  "authorized_exceptions": [
+    "Licensed genuine contextual photographs substituted for generated cover following prior ImageGen quota failures; clearly credited and labeled not NeonSilicon hardware.",
+    "Mobile viewport and exhaustive historical perceptual image comparison not independently inspected. Exact archival source identity and actual desktop verification completed.",
+    "Three social shares queued, delivery not independently verified."
+  ],
+  "subscriber_emails": "off",
+  "social": "3 eligible Jetpack shares queued once; X separate schedule",
+  "next_position": {
+    "number": 5,
+    "name": "Semiconductors & Processors"
+  }
+}
