@@ -1,0 +1,65 @@
+<!-- wp:paragraph -->
+<p>Developers of the experimental Rust-based firmware for Bitaxe Bitcoin miners have corrected a mismatch between the configured application-specific integrated circuit (ASIC) clock and the frequency at which its chips actually operate. The December 27 ESP-Miner-rs version 0.12.1 changelog describes changes to chip frequency control and to the dashboard's reporting of the resulting clock. The update also addresses how mining pool messages are handled.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://github.com/bitaxeorg/esp-miner-rs/blob/main/CHANGELOG.md">project changelog</a> explains that the earlier implementation held chip frequency at 787.5 MHz when a higher frequency was requested. In its documented example, a request for 940 MHz now resolves to a supported 941.6667 MHz clock. Neither value should be interpreted as a recommended setting for a home miner; the project explicitly warns that devices affected by the correction may consume more power and produce more heat at unchanged settings.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63223,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bitaxe-rust-frequency-chart-2026-12-27.webp" alt="Requested and actual clock frequency before and after ESP-Miner-rs 0.12.1" class="wp-image-63223"/><figcaption class="wp-element-caption"><em>The ESP-Miner-rs changelog documents a frequency ceiling of 787.5 MHz in its previous implementation and the closest realizable clock of 941.67 MHz for a 940 MHz request in the corrected version. Orange represents the requested value and green the actual behavior described by the developer. The comparison illustrates the software correction, not a laboratory measurement or an operating recommendation.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why Actual Frequency Matters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A Bitcoin mining chip repeatedly performs cryptographic calculations, and its clock influences the rate at which its circuits work. Configured frequency is a request to the firmware rather than proof that a particular clock has been achieved. Hardware clock generators offer discrete attainable rates, so a small difference between the requested and actual values is normal.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63222,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bitaxe-rust-frequency-photo-2026-12-27.webp" alt="Historical exposed Bitfury Bitcoin mining ASIC die" class="wp-image-63222"/><figcaption class="wp-element-caption"><em>An archival photograph of an exposed Bitfury mining ASIC illustrates the physical semiconductor underlying Bitcoin's proof-of-work calculations. It is not the Bitaxe chip discussed in this firmware update. Source: <a href="https://commons.wikimedia.org/wiki/File:Bitfury-die.jpg">ZeptoBars</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, cropped and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://github.com/bitaxeorg/esp-miner-rs/commit/1088a77c6955">December 27 source change</a> connects the dashboard and API field named actualFrequency to the actual clock variable instead of the requested value. For owners who use external monitoring, that distinction helps separate what the controller is commanding from what the software reports the chip has achieved. A previous <a href="https://bitcoinversus.tech/2026/12/25/solo-satoshi-bitaxe-axeos-ai-assisted-firmware-customization-december-2026/">Bitaxe customization demonstration</a> illustrated the broader flexibility of open firmware.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Actual clock is still not equivalent to accepted mining work. A device may operate at the intended frequency and nevertheless experience invalid results, thermal constraints or communication errors. The existing <a href="https://www.youtube.com/watch?v=ztnLoD5Fp_A">AxeOS debugging walkthrough</a> demonstrates how home miners can examine different operating metrics rather than treating one number as a complete health assessment.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=ztnLoD5Fp_A","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=ztnLoD5Fp_A
+</div><figcaption class="wp-element-caption"><em>Bitaxe developer WantClue explains the use of AxeOS for monitoring and troubleshooting a home Bitcoin miner. This earlier video provides context for the dashboard and its operating measurements. It does not test the December 27 Rust firmware changes.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Pool Messages and Board Support</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Version 0.12.1 also changes the treatment of messages from pools using <a href="https://bitcoinversus.tech/2026/10/07/bitcoin-mining-it-what-is-stratum-asic-miners-pools/">Stratum V1</a>. The project documents a correction to counting shares when pool responses contain an additional field, alongside stronger handling of deeply nested data. The changes concern the accuracy and stability of reporting, not an increase in the Bitcoin network's reward.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/BitAxe/comments/1st1h6x/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/BitAxe/comments/1st1h6x/
+</div><figcaption class="wp-element-caption"><em>A Bitaxe community discussion describes a discrepancy between local and pool-reported hashrate. It illustrates why local dashboard metrics should be understood alongside accepted work at the pool. The discussion is not a test of ESP-Miner-rs or proof of a particular firmware defect.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>A separate <a href="https://github.com/bitaxeorg/esp-miner-rs/commit/b24466413157">source commit</a> dated December 27 adds NerdQAxe+ and NerdQAxe++ board configurations, while the <a href="https://github.com/bitaxeorg/bitaxe-emu-rs/commit/60013ed4dd58">Bitaxe emulator</a> adds corresponding hardware models. These new configurations remain source-only until physical hardware testing is completed. This follows earlier <a href="https://bitcoinversus.tech/2026/12/19/bitaxe-emulator-fan-power-models-firmware-testing-december-2026/">work on simulated fan and power behavior</a>, but simulation is not a substitute for a physical test.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>ESP-Miner-rs is a separate experimental firmware project, not the standard stable AxeOS update. Operators should use firmware validated for their precise board and cooling arrangement, and consult the project's documentation before changing versions. Existing <a href="https://bitcoinversus.tech/2026/12/07/bitaxe-axeos-firmware-rollback-ota-slots-nerdos-december-2026/">firmware rollback guidance</a> also demonstrates why identifying the installed build matters. This change offers more accurate operating telemetry, but does not establish improved efficiency or higher realized earnings. Actual wall-power draw, temperature and accepted shares remain the meaningful measures of sustained mining performance.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: Historical packaged Bitfury Bitcoin mining ASIC, not a Bitaxe device. <a href="https://commons.wikimedia.org/wiki/File:Bitfury-case.jpg">ZeptoBars</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; cropped and branded.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
