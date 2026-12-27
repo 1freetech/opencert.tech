@@ -1,0 +1,201 @@
+<!-- wp:paragraph -->
+<p>A configuration program may need to convert text into a number, verify that the number fits an allowed range and then return it to the caller. Any step may fail. Rust's <code>Result::and_then</code> method connects these fallible operations into one result, without wrapping their outcomes in another layer of success or failure. This lesson builds directly on <a href="https://bitcoinversus.tech/2026/12/21/osrust-023-result-map-err-error-types-success-values/">OSRust.023: Result::map_err</a>, which showed how to translate errors while retaining successful values.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Prerequisites: Rust functions, pattern matching, generic types, <code>Result</code> and <code>map_err</code>. By the end of this lesson, learners should be able to chain two fallible functions, explain why an earlier failure skips later work, distinguish <code>map</code> from <code>and_then</code>, and design a shared error type that retains distinct failure reasons.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Learners who need a refresher on the basic result variants can use this <a href="https://www.youtube.com/watch?v=mhw-x5Q_-z0">introductory error-handling tutorial</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=mhw-x5Q_-z0","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=mhw-x5Q_-z0
+</div><figcaption class="wp-element-caption"><em>Tensor Programming introduces Rust's Result and Option types as tools for error handling. This foundational treatment helps clarify the difference between a failed operation and an absent value. It precedes the more focused composition lab in this lesson.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Core semantics</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A <code>Result&lt;T, E&gt;</code> is an enum representing success <code>Ok(T)</code> or failure <code>Err(E)</code>. A fallible operation can return either variant. A combinator is a method that composes operations while retaining the structure of the surrounding type. The <a href="https://doc.rust-lang.org/std/result/enum.Result.html#method.and_then">Rust standard library specification</a> defines <code>and_then</code> as calling a supplied function on the successful value and returning that function's result, or preserving the existing error.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The generic success type may change between steps, but a chain using this method needs compatible error types. <code>map_err</code> can translate differing error types before composition. In contrast, <code>map</code> wraps a closure's output in <code>Ok</code>; a fallible closure returning a Result therefore produces a nested result. The <a href="https://www.youtube.com/watch?v=C48MN4d8I5Y">combinators tutorial</a> places this distinction in the context of readable Rust code.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=C48MN4d8I5Y","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=C48MN4d8I5Y
+</div><figcaption class="wp-element-caption"><em>Let's Get Rusty explains how combinators can simplify Rust control flow. The tutorial provides general background for replacing repetitive pattern matches with composable methods. This lesson focuses specifically on chaining fallible Result operations, not merely transforming successful data.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:image {"id":63237,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osrust-024-result-and-then-photo-2026-12-27.webp" alt="A developer's actual desktop coding workstation" class="wp-image-63237"/><figcaption class="wp-element-caption"><em>An authentic desktop programming workstation illustrates the kind of development environment used for local compilation and testing. The example below requires only a Rust compiler and ordinary terminal, not a network connection or physical switch. Photograph: <a href="https://commons.wikimedia.org/wiki/File:Deavmi%27s_code_machine.jpg">Deavmi</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, cropped and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab: parse and validate a port count</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The synthetic configuration fixture accepts an unsigned integer between 1 and 48, inclusive. It is not a specification for any actual network device. The parser returns a common <code>PortCountError</code> enum; the validator returns a distinct variant when the numeric range fails. Their shared error type is what makes the two operations directly composable.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Save the following as <code>and_then.rs</code>. Execute <code>rustc --edition=2024 -D warnings and_then.rs</code>, then run <code>./and_then</code> on Linux or macOS. On Windows use <code>.\and_then.exe</code>. The assertions check each boundary and both failure types, then show that <code>map</code> nests a fallible result and that validation is skipped after a parse failure.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>#[derive(Debug, PartialEq)]
+enum PortCountError {
+    Parse,
+    OutOfRange,
+}
+
+fn parse_count(text: &amp;str) -&gt; Result&lt;u32, PortCountError&gt; {
+    text.parse::&lt;u32&gt;().map_err(|_| PortCountError::Parse)
+}
+
+fn validate_count(n: u32) -&gt; Result&lt;u32, PortCountError&gt; {
+    if (1..=48).contains(&amp;n) {
+        Ok(n)
+    } else {
+        Err(PortCountError::OutOfRange)
+    }
+}
+
+fn port_count(text: &amp;str) -&gt; Result&lt;u32, PortCountError&gt; {
+    parse_count(text).and_then(validate_count)
+}
+
+fn main() {
+    for input in ["12", "0", "x", "49", "48"] {
+        println!("{input}: {:?}", port_count(input));
+    }
+    assert_eq!(port_count("12"), Ok(12));
+    assert_eq!(port_count("48"), Ok(48));
+    assert_eq!(port_count("x"), Err(PortCountError::Parse));
+    assert_eq!(port_count("0"), Err(PortCountError::OutOfRange));
+    assert_eq!(port_count("49"), Err(PortCountError::OutOfRange));
+
+    let nested = parse_count("0").map(validate_count);
+    assert_eq!(nested, Ok(Err(PortCountError::OutOfRange)));
+    println!("map example: {nested:?}");
+
+    let mut calls = 0;
+    let first_error = parse_count("x").and_then(|n| {
+        calls += 1;
+        validate_count(n)
+    });
+    assert_eq!(first_error, Err(PortCountError::Parse));
+    assert_eq!(calls, 0);
+    println!("validation calls after parse error: {calls}");
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Expected terminal output</h2>
+<!-- /wp:heading -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>12: Ok(12)
+0: Err(OutOfRange)
+x: Err(Parse)
+49: Err(OutOfRange)
+48: Ok(48)
+map example: Ok(Err(OutOfRange))
+validation calls after parse error: 0</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>All eight assertions and the displayed seven-line output were verified with Rust 1.101.0. The <code>calls</code> counter remains zero because parsing fails before the validation closure is reached. This is called short-circuiting: the later operation does not execute when an earlier one already returned an error.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Nested results have legitimate uses when the outer and inner operations must remain distinguishable. See <a href="https://bitcoinversus.tech/2026/12/19/osrust-022-result-transpose-errors-option-nested-types/">OSRust.022: Result::transpose</a> and <a href="https://bitcoinversus.tech/2026/12/18/osrust-021-option-transpose-optional-settings-parse-errors/">OSRust.021: Option::transpose</a> for related transformations. A community discussion raises the complementary question of combining operations with different error types.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/learnrust/comments/ekpn54/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/learnrust/comments/ekpn54/
+</div><figcaption class="wp-element-caption"><em>A learner asks how and_then can combine operations that report different Rust error types. The discussion illustrates the importance of normalizing those errors before chaining them. The official standard library reference remains the authority for the method signature and behavior.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>For a practical view of custom error design, the <a href="https://www.youtube.com/watch?v=a58wbSy-5BU">Rust error-handling workshop</a> includes a positive-integer validation exercise.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=a58wbSy-5BU","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=a58wbSy-5BU
+</div><figcaption class="wp-element-caption"><em>bashbunni works through Rust error-handling exercises using custom error types and Result. The exercise at approximately 29:55 begins creating custom error variants, directly relevant to the PortCountError enum. The walkthrough is supplementary; the exact lab code and output above remain self-contained.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice questions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> What does <code>port_count("12")</code> return?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> Does the validation closure execute for <code>"x"</code>? Explain.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> Why does <code>parse_count("0").map(validate_count)</code> return a nested value?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> What does the inclusive range accept at 48 and 49?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> Why use the same named error type across both functions?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> <code>Ok(12)</code>. The <code>Ok</code> variant stores a successful value; a valid parse proceeds to validation and both operations succeed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> No. A closure is a callable expression that may capture variables from its environment. Short-circuiting preserves the <code>Err(Parse)</code> and skips the validation closure, leaving the counter at zero.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> <code>Ok(Err(OutOfRange))</code>. A nested type contains another structured value; <code>map</code> wraps the validator's result inside the outer success rather than returning the inner result directly.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> An inclusive range includes both endpoints. The value 48 is accepted as <code>Ok(48)</code>; 49 is outside the allowed range and returns <code>Err(OutOfRange)</code>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> An enum is a type with explicitly named variants. The shared enum permits <code>and_then</code> to propagate either failure without type mismatch and allows callers to distinguish parse failures from range failures.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>When a chain fails to type-check, inspect the return type of each function and map differing errors to a shared type rather than discarding their meaning. Use <code>and_then</code> for a fallible next operation, <code>map</code> for an ordinary transformation and a match when explicit branching is clearer. This is the same early-failure principle explored in <a href="https://bitcoinversus.tech/2026/12/10/osrust-013-fallible-iteration-try-fold-result-early-error/">OSRust.013: Fallible Iteration</a>. Consult the official <a href="https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html">Rust Book chapter on recoverable errors</a> for additional guidance on error propagation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: original AI-generated software development workstation illustration. The visible screen content is illustrative and is not the tested lesson source.</em></p>
+<!-- /wp:paragraph -->
