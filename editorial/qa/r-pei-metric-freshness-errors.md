@@ -52,3 +52,13 @@ Freshly retrieve every metric, including exact difficulty at both endpoints, epo
 **Cause and impact** — Using the difficulty proxy as the daily model input prevented the index from reflecting changes in estimated network activity between retargets. The withdrawn $152,233.23 result describes the difficulty benchmark. The error concerns the choice of series. The unchanged on-chain difficulty was verified.
 
 **Action and status** — Post #62843 moved to WordPress Trash and independently confirmed there. Removed the Dec 26 chart and valuation from the shared dropdown. Verified the timestamped network estimate on the homepage, Power Efficiency page and Part III. A temporary return to the plugin's Dec 18 fallback during deployment was corrected. The daily job now requires two block-derived hashrates with matching averaging intervals at the rolling endpoints, plus a separately labeled difficulty benchmark. Do not restore this post, compare mixed bases or reuse either withdrawn Dec 26 chart. Withdrawal complete. Verification of the next observed-rate calculation remains pending.
+
+## 2026-12-27 · RPEI-20261227-01 · ERROR · Scheduled update missed, dropdown restored
+
+**Evidence and impact** — The Dec 27 08:00 Pacific run returned `no_update` at 16:11 UTC without a verified quiet result. The live shared footer still displayed the withdrawal notice at 20:18 UTC. No Dec 27 daily brief or dated index chart appeared in the pre-update WordPress checks. The reason for the scheduled result is unknown. This does not establish which individual inputs that run checked.
+
+**Prior-day review** — RPEI-20261226-05 remains withdrawn. WordPress post 62843 is still in Trash. Neither Dec 26 chart nor its valuation was used as a comparison point.
+
+**Recovery** — Published the [Dec 27 chart](https://bitcoinversus.tech/wp-content/uploads/2026/12/R-PEI_2026-12-27.webp) in the existing dropdown. At 20:21:25 UTC, the matched 1,008-block estimates were 224.558 and 877.394 EH/s. The model was $156,187.88. Difficulty fell 5.94% at height 981,792. Its 906.740 EH/s target and $143,183.45 benchmark are separate from the observed series. This completes the forward verification required by RPEI-20261226-05.
+
+**Checks** — [Metric record](../../editorial-qa/2026-12-27-rpei-dropdown-refresh.json) includes sources, times, epoch data, comparisons and output checks. Chart hash matched. Expanded chart verified on the homepage, Power Efficiency Theory page and Part III. Fresh 390 and 1,200 px previews confirmed date and value. Dropdown resolved. No separate brief was backfilled in this manual update. The scheduled run remains recorded as missed.
