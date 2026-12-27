@@ -1,0 +1,293 @@
+{
+  "type": "verified-educational-publication",
+  "id": 63126,
+  "title": "OSC.021: C fflush and fclose — Buffered Output and Delayed Write Errors",
+  "slug": "osc-021-c-fflush-fclose-buffered-output-delayed-write-errors",
+  "url": "https://bitcoinversus.tech/2026/12/27/osc-021-c-fflush-fclose-buffered-output-delayed-write-errors/",
+  "date": "2026-12-27T09:05:20",
+  "track_id": "OSC.021",
+  "subject": "c",
+  "lesson_number": 21,
+  "direction": "forward",
+  "source_archive_path": "archive/2026/12/27/63126-osc-021-c-fflush-fclose-buffered-output-delayed-write-errors.gutenberg.html",
+  "content_raw": "<!-- wp:paragraph -->\n<p>A C program can report that a write succeeded and still lose the intended output if a later operation fails. The reason is buffering: the standard input/output library can hold bytes in memory before transferring them to the operating system. This lesson demonstrates how <code>fflush()</code> and <code>fclose()</code> expose failures that would be missed by checking only the original write.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>After this lesson, you should be able to distinguish library buffering from persistent storage, check the return values of <code>fwrite()</code>, <code>fflush()</code> and <code>fclose()</code>, and interpret a controlled delayed-write error. You should already understand C functions, pointers, arrays and the <code>FILE *</code> stream abstraction. Review <a href=\"https://bitcoinversus.tech/2026/12/21/osc-020-fseek-ftell-binary-file-position/\">OSC.020: C fseek and ftell</a> before the readback step, <a href=\"https://bitcoinversus.tech/2026/12/19/osc-019-feof-ferror-end-of-file-read-failures/\">OSC.019: C feof and ferror</a> for error indicators, and <a href=\"https://bitcoinversus.tech/2026/12/18/osc-018-fread-complete-records-clean-eof-truncated-reads/\">OSC.018: C fread</a> for complete-read checks.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Key terms and foundational principles</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p><strong>Stream:</strong> the standard library abstraction for a sequence of input or output bytes, represented by a <code>FILE *</code>. <strong>Buffer:</strong> a temporary memory area used to collect bytes before an input/output transfer. <strong>Fully buffered output:</strong> output normally accumulated in a memory buffer and sent onward in larger batches. <strong>Flush:</strong> the operation that requests transmission of accumulated output from the C library to the host environment. <strong>Close:</strong> the operation that releases the stream and attempts to complete any remaining buffered output. <strong>Durability:</strong> the property that saved information survives a specified failure, such as loss of power; a successful library flush alone does not prove durability.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":63099,\"sizeSlug\":\"full\",\"linkDestination\":\"media\"} -->\n<figure class=\"wp-block-image size-full\"><a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osc-021-c-buffered-stream-programming-workstation-photo.webp\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osc-021-c-buffered-stream-programming-workstation-photo.webp\" alt=\"Hands typing on a laptop with code visible on the screen\" class=\"wp-image-63099\"/></a><figcaption class=\"wp-element-caption\"><em>A programmer works at a computer with source code on screen. A small standalone program is sufficient to investigate stream behavior; no specialized hardware is necessary. The image is contextual and does not depict the exact lab program below. Credit: Free-Photos / Pixabay via <a href=\"https://commons.wikimedia.org/wiki/File:ComputerProgrammer.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">CC0 1.0</a>; resized and branded.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Three separate points at which an operation may fail</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The standard declaration of <code>fwrite</code> returns the number of complete elements written to the stream, not necessarily the number already committed to storage. With an element size of one byte, compare its return value with the requested byte count. For text output, <code>fprintf</code> returns a negative value when output fails; the prior <a href=\"https://bitcoinversus.tech/2026/12/15/osc-017-c-snprintf-bounded-string-formatting/\">OSC.017 bounded-formatting lesson</a> covers a different operation, formatting text into an array rather than sending it to a stream.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>For an output stream, <code>fflush(fp)</code> returns zero on success and the macro <code>EOF</code> on detected write failure. A successful flush leaves the stream open. Under ISO C, do not use <code>fflush(stdin)</code> as a portable input-clearing operation; applying it to an input-only stream or an update stream whose latest operation was input is outside that portable contract. POSIX extends input-stream behavior for certain seekable files, but standard C programs should not assume that extension. The <a href=\"https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf\">WG14 N1570 committee draft</a>, sections 7.21.5.1 and 7.21.5.2, specifies the relevant standard-library semantics.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The <a href=\"https://www.youtube.com/watch?v=dSsukh8EdWk\">C I/O buffering demonstration by drprventura</a> provides additional context on output flushing. Treat the portable rule separately: flush a stream that contains pending output, not the input stream. Follow the language standard for the exact operation contract.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=dSsukh8EdWk\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=dSsukh8EdWk\n</div><figcaption class=\"wp-element-caption\"><em>This programming tutorial illustrates a buffering issue around C input and output. Use the demonstration to distinguish the moment a program issues a write from the moment the result becomes available to the host environment. The worked lab below specifically uses an output or update stream with checked return values.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p><code>fclose(fp)</code> attempts to flush output and release stream resources. It returns zero on success and <code>EOF</code> if an error is detected. After the call, never read from, write to, or close the same stream pointer again, even if the call reports failure. Keep the first error in your program's status rather than replacing it with a later successful close. Separate persistent-storage guarantees require platform-specific operations and a clear description of the storage failure model.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Lab 1 — Write, flush, reposition, verify and close</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Use a new scratch directory, an ordinary C17 compiler and the following program saved as <code>flush_demo.c</code>. The program opens a temporary binary update stream using <code>tmpfile()</code>, configures fully buffered output before its first I/O operation and writes six bytes. The buffer remains in scope until <code>fclose</code> returns. The program checks the write, flush and seek before reading the same six bytes back. It does not modify a production file.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>#include &lt;stdio.h&gt;\n#include &lt;stdlib.h&gt;\n#include &lt;string.h&gt;\n\nint main(void) {\n    FILE *fp = tmpfile();\n    char buffer[64];\n    char actual[8] = {0};\n    const char record[] = \"OK:42\\n\";\n    int ok = 1;\n\n    if (fp == NULL) {\n        perror(\"tmpfile\");\n        return EXIT_FAILURE;\n    }\n    if (setvbuf(fp, buffer, _IOFBF, sizeof buffer) != 0) {\n        fputs(\"setvbuf failed\\n\", stderr);\n        ok = 0;\n    }\n    if (ok &amp;&amp; fwrite(record, 1, sizeof record - 1, fp)\n              != sizeof record - 1) {\n        fputs(\"short write\\n\", stderr);\n        ok = 0;\n    }\n    if (ok &amp;&amp; fflush(fp) == EOF) {\n        perror(\"fflush\");\n        ok = 0;\n    }\n    if (ok &amp;&amp; fseek(fp, 0L, SEEK_SET) != 0) {\n        perror(\"fseek\");\n        ok = 0;\n    }\n    if (ok) {\n        size_t n = fread(actual, 1, sizeof record - 1, fp);\n        if (n != sizeof record - 1 ||\n            memcmp(actual, record, n) != 0) {\n            fputs(\"verification failed\\n\", stderr);\n            ok = 0;\n        }\n    }\n    if (fclose(fp) == EOF) {\n        perror(\"fclose\");\n        ok = 0;\n    }\n    if (!ok) return EXIT_FAILURE;\n    printf(\"Verified: %s\", actual);\n    return EXIT_SUCCESS;\n}</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>Compile and run on a standard Linux development machine:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>gcc -std=c17 -Wall -Wextra -Werror -pedantic -o flush_demo flush_demo.c\n./flush_demo\nprintf 'status=%d\\n' \"$?\"</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>Expected output from the tested GCC 14.2.0 build:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>Verified: OK:42\nstatus=0</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>The seek is important: repositioning an update stream both returns the read position to the beginning and satisfies the transition from writing to reading. The six characters of the record are compared to the original bytes using <code>memcmp</code>. A seventh zero-initialized byte in the local array terminates the string for printing. The temporary file is closed whether verification succeeds or fails. Success means the stream operations and readback passed; it does not establish a power-loss guarantee.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Lab 2 — Observe a delayed write error on Linux</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Linux exposes a special character device named <code>/dev/full</code>. It rejects writes with a no-space error, without consuming real disk space. This is a controlled, non-destructive failure target for ordinary local programming practice, not a substitute for deliberately filling or damaging a filesystem. Do not use a different pathname, a physical device, an infrastructure volume or a production log. If the device is unavailable on your system, skip this Linux-only lab.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>#include &lt;stdio.h&gt;\n#include &lt;stdlib.h&gt;\n\nint main(void) {\n    FILE *fp = fopen(\"/dev/full\", \"wb\");\n    char buffer[64];\n    int write_ok, flush_ok, close_ok;\n    if (fp == NULL) return EXIT_FAILURE;\n    if (setvbuf(fp, buffer, _IOFBF, sizeof buffer) != 0) {\n        (void)fclose(fp);\n        return EXIT_FAILURE;\n    }\n    write_ok = fputc('A', fp) != EOF;\n    flush_ok = fflush(fp) == 0;\n    close_ok = fclose(fp) == 0;\n    printf(\"write=%s flush=%s close=%s\\n\",\n           write_ok ? \"OK\" : \"ERROR\",\n           flush_ok ? \"OK\" : \"ERROR\",\n           close_ok ? \"OK\" : \"ERROR\");\n    return write_ok &amp;&amp; flush_ok &amp;&amp; close_ok\n        ? EXIT_SUCCESS : EXIT_FAILURE;\n}</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>Save this second program as <code>fail_demo.c</code>, then compile and run:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>gcc -std=c17 -Wall -Wextra -Werror -pedantic -o fail_demo fail_demo.c\n./fail_demo\nprintf 'status=%d\\n' \"$?\"</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>Observed output on GCC 14.2.0 with the Linux C library:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>write=OK flush=ERROR close=OK\nstatus=1</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>A single character was accepted by the buffered stream, but the flush detected the failed transfer. A later close succeeded in this test because it had no successful pending transfer remaining to complete. The program still returned a failure status. Different buffering implementations may detect a write error at different stages; the lesson is to check each stage rather than expecting these exact timing details on every platform. The device behavior is documented in the <a href=\"https://man7.org/linux/man-pages/man4/full.4.html\">Linux full(4) reference</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/C_Programming/comments/lbjhx4/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/C_Programming/comments/lbjhx4/\n</div><figcaption class=\"wp-element-caption\"><em>This C programming discussion examines when an application should explicitly flush standard output. The discussion compares the behavior of buffering across execution environments. Use it as supplementary context while treating the language and operating-system documentation as authoritative.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Troubleshooting and safe operational practice</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>If a write returns an unexpected element count, stop treating the record as complete. A flush failure means buffered output has not been reliably delivered, even if the earlier write appeared successful. A failed close is also an error, but do not retry with the invalidated pointer. Report the error, keep the original data or retry using a newly opened stream according to an approved recovery procedure. Do not keep writing to a failed stream as if it were healthy. For a file intended to survive a crash, consult platform documentation about filesystem synchronization and storage guarantees; a successful C library flush is only one layer.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Practice exercises</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>1. A call to <code>fwrite(data, 1, 20, fp)</code> returns 20. Has this proved that all 20 bytes reached persistent storage? Explain.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>2. Your call to <code>fflush(fp)</code> returns <code>EOF</code>, but <code>fclose(fp)</code> later returns zero. Should the application report the record as successfully saved?</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>3. Why is a call to <code>fflush(stdin)</code> not a portable method of discarding every pending input character?</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>4. In the first lab, what is the purpose of calling <code>fseek(fp, 0L, SEEK_SET)</code> before <code>fread()</code>?</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>5. If <code>fclose(fp)</code> reports an error, may you attempt another <code>fclose(fp)</code> on that same pointer? What should you do instead?</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Worked answer key</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p><strong>1.</strong> No. A <em>buffer</em> is temporary memory in the C library, and persistent storage is storage designed to retain information beyond program execution. Because the element size is one byte, the return count of 20 confirms 20 elements were accepted by the stream operation, but the library may still hold buffered bytes. Check <code>fflush</code>, <code>fclose</code> and any additional operating-system durability operations required by the application.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>2.</strong> No. <code>EOF</code> is the standard library's negative failure/end-of-file indicator; for <code>fflush</code> it reports a write error. A successful close merely means the stream was released without another detected error. Preserve the earlier failure because the combined write-and-flush operation did not complete successfully.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>3.</strong> <code>stdin</code> is the standard input stream, not an output buffer. ISO C defines flushing for output streams and for update streams when the most recent operation was not input. Code that relies on flushing an input-only stream is not portable; instead, consume characters according to the program's input grammar or use a well-defined platform-specific method.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>4.</strong> A <em>file position indicator</em> determines where the next read or write operation begins, and <code>SEEK_SET</code> means that the offset is measured from the start of the file. Seeking to offset zero on the update stream positions the next read at the beginning and separates the write and read phases. <code>fread</code> can then retrieve the bytes just written.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>5.</strong> No. A <code>FILE *</code> designates a standard-library stream; after <code>fclose</code>, the stream is disassociated from its file regardless of the returned status. Retrying with the same pointer is invalid. Retain the error, report it and, if appropriate, open a fresh stream under a safe recovery policy.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">References</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p><a href=\"https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf\">WG14 N1570 draft, §7.21.5</a>; <a href=\"https://man7.org/linux/man-pages/man3/fflush.3.html\">Linux fflush(3)</a>; <a href=\"https://man7.org/linux/man-pages/man3/fclose.3.html\">Linux fclose(3)</a>; <a href=\"https://man7.org/linux/man-pages/man4/full.4.html\">Linux full(4)</a>. The first example uses standard C library features; the second intentionally depends on a Linux-specific character device.</p>\n<!-- /wp:paragraph -->",
+  "wordpress": {
+    "id": 63126,
+    "slug": "osc-021-c-fflush-fclose-buffered-output-delayed-write-errors",
+    "status": "publish",
+    "date": "2026-12-27T09:05:20",
+    "date_gmt": "2026-12-27T14:05:20",
+    "modified": "2026-12-27T09:05:20",
+    "link": "https://bitcoinversus.tech/2026/12/27/osc-021-c-fflush-fclose-buffered-output-delayed-write-errors/",
+    "author": 233334105,
+    "categories": [
+      44329,
+      2509703,
+      6
+    ],
+    "tags": [],
+    "featured_media": 63125,
+    "meta": {
+      "advanced_seo_description": "Learn how C fflush and fclose expose buffered write errors with two tested programs, complete readback, troubleshooting and five worked exercises.",
+      "jetpack_seo_html_title": "OSC.021: C fflush and fclose — Buffered Output and Delayed Write Errors",
+      "jetpack_seo_noindex": false,
+      "jetpack_seo_schema_type": "article",
+      "jetpack_seo_llms_txt_always_include": false,
+      "_jetpack_newsletter_access": "",
+      "_jetpack_dont_email_post_to_subs": true,
+      "_jetpack_newsletter_tier_id": 0,
+      "_jetpack_memberships_contains_paywalled_content": false,
+      "_wpcom_ai_launchpad_first_post": false,
+      "_jetpack_hide_featured_image": false,
+      "_jetpack_featured_image_duplicate_dismissed": 0,
+      "_jetpack_memberships_contains_paid_content": false,
+      "footnotes": "",
+      "jetpack_publicize_message": "",
+      "jetpack_publicize_feature_enabled": false,
+      "jetpack_social_post_already_shared": true,
+      "jetpack_social_options": {
+        "image_generator_settings": {
+          "template": "highway",
+          "default_image_id": 0,
+          "font": "",
+          "enabled": false
+        },
+        "version": 2
+      },
+      "_wpas_customize_per_network": false,
+      "jetpack_post_was_ever_published": false
+    },
+    "title": "OSC.021: C fflush and fclose — Buffered Output and Delayed Write Errors",
+    "content": "<!-- wp:paragraph -->\n<p>A C program can report that a write succeeded and still lose the intended output if a later operation fails. The reason is buffering: the standard input/output library can hold bytes in memory before transferring them to the operating system. This lesson demonstrates how <code>fflush()</code> and <code>fclose()</code> expose failures that would be missed by checking only the original write.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objectives and prerequisites</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>After this lesson, you should be able to distinguish library buffering from persistent storage, check the return values of <code>fwrite()</code>, <code>fflush()</code> and <code>fclose()</code>, and interpret a controlled delayed-write error. You should already understand C functions, pointers, arrays and the <code>FILE *</code> stream abstraction. Review <a href=\"https://bitcoinversus.tech/2026/12/21/osc-020-fseek-ftell-binary-file-position/\">OSC.020: C fseek and ftell</a> before the readback step, <a href=\"https://bitcoinversus.tech/2026/12/19/osc-019-feof-ferror-end-of-file-read-failures/\">OSC.019: C feof and ferror</a> for error indicators, and <a href=\"https://bitcoinversus.tech/2026/12/18/osc-018-fread-complete-records-clean-eof-truncated-reads/\">OSC.018: C fread</a> for complete-read checks.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Key terms and foundational principles</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p><strong>Stream:</strong> the standard library abstraction for a sequence of input or output bytes, represented by a <code>FILE *</code>. <strong>Buffer:</strong> a temporary memory area used to collect bytes before an input/output transfer. <strong>Fully buffered output:</strong> output normally accumulated in a memory buffer and sent onward in larger batches. <strong>Flush:</strong> the operation that requests transmission of accumulated output from the C library to the host environment. <strong>Close:</strong> the operation that releases the stream and attempts to complete any remaining buffered output. <strong>Durability:</strong> the property that saved information survives a specified failure, such as loss of power; a successful library flush alone does not prove durability.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":63099,\"sizeSlug\":\"full\",\"linkDestination\":\"media\"} -->\n<figure class=\"wp-block-image size-full\"><a href=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osc-021-c-buffered-stream-programming-workstation-photo.webp\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osc-021-c-buffered-stream-programming-workstation-photo.webp\" alt=\"Hands typing on a laptop with code visible on the screen\" class=\"wp-image-63099\"/></a><figcaption class=\"wp-element-caption\"><em>A programmer works at a computer with source code on screen. A small standalone program is sufficient to investigate stream behavior; no specialized hardware is necessary. The image is contextual and does not depict the exact lab program below. Credit: Free-Photos / Pixabay via <a href=\"https://commons.wikimedia.org/wiki/File:ComputerProgrammer.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\">CC0 1.0</a>; resized and branded.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Three separate points at which an operation may fail</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The standard declaration of <code>fwrite</code> returns the number of complete elements written to the stream, not necessarily the number already committed to storage. With an element size of one byte, compare its return value with the requested byte count. For text output, <code>fprintf</code> returns a negative value when output fails; the prior <a href=\"https://bitcoinversus.tech/2026/12/15/osc-017-c-snprintf-bounded-string-formatting/\">OSC.017 bounded-formatting lesson</a> covers a different operation, formatting text into an array rather than sending it to a stream.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>For an output stream, <code>fflush(fp)</code> returns zero on success and the macro <code>EOF</code> on detected write failure. A successful flush leaves the stream open. Under ISO C, do not use <code>fflush(stdin)</code> as a portable input-clearing operation; applying it to an input-only stream or an update stream whose latest operation was input is outside that portable contract. POSIX extends input-stream behavior for certain seekable files, but standard C programs should not assume that extension. The <a href=\"https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf\">WG14 N1570 committee draft</a>, sections 7.21.5.1 and 7.21.5.2, specifies the relevant standard-library semantics.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The <a href=\"https://www.youtube.com/watch?v=dSsukh8EdWk\">C I/O buffering demonstration by drprventura</a> provides additional context on output flushing. Treat the portable rule separately: flush a stream that contains pending output, not the input stream. Follow the language standard for the exact operation contract.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=dSsukh8EdWk\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=dSsukh8EdWk\n</div><figcaption class=\"wp-element-caption\"><em>This programming tutorial illustrates a buffering issue around C input and output. Use the demonstration to distinguish the moment a program issues a write from the moment the result becomes available to the host environment. The worked lab below specifically uses an output or update stream with checked return values.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p><code>fclose(fp)</code> attempts to flush output and release stream resources. It returns zero on success and <code>EOF</code> if an error is detected. After the call, never read from, write to, or close the same stream pointer again, even if the call reports failure. Keep the first error in your program's status rather than replacing it with a later successful close. Separate persistent-storage guarantees require platform-specific operations and a clear description of the storage failure model.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Lab 1 — Write, flush, reposition, verify and close</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Use a new scratch directory, an ordinary C17 compiler and the following program saved as <code>flush_demo.c</code>. The program opens a temporary binary update stream using <code>tmpfile()</code>, configures fully buffered output before its first I/O operation and writes six bytes. The buffer remains in scope until <code>fclose</code> returns. The program checks the write, flush and seek before reading the same six bytes back. It does not modify a production file.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>#include &lt;stdio.h&gt;\n#include &lt;stdlib.h&gt;\n#include &lt;string.h&gt;\n\nint main(void) {\n    FILE *fp = tmpfile();\n    char buffer[64];\n    char actual[8] = {0};\n    const char record[] = \"OK:42\\n\";\n    int ok = 1;\n\n    if (fp == NULL) {\n        perror(\"tmpfile\");\n        return EXIT_FAILURE;\n    }\n    if (setvbuf(fp, buffer, _IOFBF, sizeof buffer) != 0) {\n        fputs(\"setvbuf failed\\n\", stderr);\n        ok = 0;\n    }\n    if (ok &amp;&amp; fwrite(record, 1, sizeof record - 1, fp)\n              != sizeof record - 1) {\n        fputs(\"short write\\n\", stderr);\n        ok = 0;\n    }\n    if (ok &amp;&amp; fflush(fp) == EOF) {\n        perror(\"fflush\");\n        ok = 0;\n    }\n    if (ok &amp;&amp; fseek(fp, 0L, SEEK_SET) != 0) {\n        perror(\"fseek\");\n        ok = 0;\n    }\n    if (ok) {\n        size_t n = fread(actual, 1, sizeof record - 1, fp);\n        if (n != sizeof record - 1 ||\n            memcmp(actual, record, n) != 0) {\n            fputs(\"verification failed\\n\", stderr);\n            ok = 0;\n        }\n    }\n    if (fclose(fp) == EOF) {\n        perror(\"fclose\");\n        ok = 0;\n    }\n    if (!ok) return EXIT_FAILURE;\n    printf(\"Verified: %s\", actual);\n    return EXIT_SUCCESS;\n}</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>Compile and run on a standard Linux development machine:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>gcc -std=c17 -Wall -Wextra -Werror -pedantic -o flush_demo flush_demo.c\n./flush_demo\nprintf 'status=%d\\n' \"$?\"</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>Expected output from the tested GCC 14.2.0 build:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>Verified: OK:42\nstatus=0</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>The seek is important: repositioning an update stream both returns the read position to the beginning and satisfies the transition from writing to reading. The six characters of the record are compared to the original bytes using <code>memcmp</code>. A seventh zero-initialized byte in the local array terminates the string for printing. The temporary file is closed whether verification succeeds or fails. Success means the stream operations and readback passed; it does not establish a power-loss guarantee.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Lab 2 — Observe a delayed write error on Linux</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Linux exposes a special character device named <code>/dev/full</code>. It rejects writes with a no-space error, without consuming real disk space. This is a controlled, non-destructive failure target for ordinary local programming practice, not a substitute for deliberately filling or damaging a filesystem. Do not use a different pathname, a physical device, an infrastructure volume or a production log. If the device is unavailable on your system, skip this Linux-only lab.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>#include &lt;stdio.h&gt;\n#include &lt;stdlib.h&gt;\n\nint main(void) {\n    FILE *fp = fopen(\"/dev/full\", \"wb\");\n    char buffer[64];\n    int write_ok, flush_ok, close_ok;\n    if (fp == NULL) return EXIT_FAILURE;\n    if (setvbuf(fp, buffer, _IOFBF, sizeof buffer) != 0) {\n        (void)fclose(fp);\n        return EXIT_FAILURE;\n    }\n    write_ok = fputc('A', fp) != EOF;\n    flush_ok = fflush(fp) == 0;\n    close_ok = fclose(fp) == 0;\n    printf(\"write=%s flush=%s close=%s\\n\",\n           write_ok ? \"OK\" : \"ERROR\",\n           flush_ok ? \"OK\" : \"ERROR\",\n           close_ok ? \"OK\" : \"ERROR\");\n    return write_ok &amp;&amp; flush_ok &amp;&amp; close_ok\n        ? EXIT_SUCCESS : EXIT_FAILURE;\n}</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>Save this second program as <code>fail_demo.c</code>, then compile and run:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>gcc -std=c17 -Wall -Wextra -Werror -pedantic -o fail_demo fail_demo.c\n./fail_demo\nprintf 'status=%d\\n' \"$?\"</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>Observed output on GCC 14.2.0 with the Linux C library:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:code -->\n<pre class=\"wp-block-code\"><code>write=OK flush=ERROR close=OK\nstatus=1</code></pre>\n<!-- /wp:code -->\n\n<!-- wp:paragraph -->\n<p>A single character was accepted by the buffered stream, but the flush detected the failed transfer. A later close succeeded in this test because it had no successful pending transfer remaining to complete. The program still returned a failure status. Different buffering implementations may detect a write error at different stages; the lesson is to check each stage rather than expecting these exact timing details on every platform. The device behavior is documented in the <a href=\"https://man7.org/linux/man-pages/man4/full.4.html\">Linux full(4) reference</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/C_Programming/comments/lbjhx4/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/C_Programming/comments/lbjhx4/\n</div><figcaption class=\"wp-element-caption\"><em>This C programming discussion examines when an application should explicitly flush standard output. The discussion compares the behavior of buffering across execution environments. Use it as supplementary context while treating the language and operating-system documentation as authoritative.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Troubleshooting and safe operational practice</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>If a write returns an unexpected element count, stop treating the record as complete. A flush failure means buffered output has not been reliably delivered, even if the earlier write appeared successful. A failed close is also an error, but do not retry with the invalidated pointer. Report the error, keep the original data or retry using a newly opened stream according to an approved recovery procedure. Do not keep writing to a failed stream as if it were healthy. For a file intended to survive a crash, consult platform documentation about filesystem synchronization and storage guarantees; a successful C library flush is only one layer.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Practice exercises</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>1. A call to <code>fwrite(data, 1, 20, fp)</code> returns 20. Has this proved that all 20 bytes reached persistent storage? Explain.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>2. Your call to <code>fflush(fp)</code> returns <code>EOF</code>, but <code>fclose(fp)</code> later returns zero. Should the application report the record as successfully saved?</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>3. Why is a call to <code>fflush(stdin)</code> not a portable method of discarding every pending input character?</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>4. In the first lab, what is the purpose of calling <code>fseek(fp, 0L, SEEK_SET)</code> before <code>fread()</code>?</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>5. If <code>fclose(fp)</code> reports an error, may you attempt another <code>fclose(fp)</code> on that same pointer? What should you do instead?</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Worked answer key</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p><strong>1.</strong> No. A <em>buffer</em> is temporary memory in the C library, and persistent storage is storage designed to retain information beyond program execution. Because the element size is one byte, the return count of 20 confirms 20 elements were accepted by the stream operation, but the library may still hold buffered bytes. Check <code>fflush</code>, <code>fclose</code> and any additional operating-system durability operations required by the application.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>2.</strong> No. <code>EOF</code> is the standard library's negative failure/end-of-file indicator; for <code>fflush</code> it reports a write error. A successful close merely means the stream was released without another detected error. Preserve the earlier failure because the combined write-and-flush operation did not complete successfully.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>3.</strong> <code>stdin</code> is the standard input stream, not an output buffer. ISO C defines flushing for output streams and for update streams when the most recent operation was not input. Code that relies on flushing an input-only stream is not portable; instead, consume characters according to the program's input grammar or use a well-defined platform-specific method.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>4.</strong> A <em>file position indicator</em> determines where the next read or write operation begins, and <code>SEEK_SET</code> means that the offset is measured from the start of the file. Seeking to offset zero on the update stream positions the next read at the beginning and separates the write and read phases. <code>fread</code> can then retrieve the bytes just written.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>5.</strong> No. A <code>FILE *</code> designates a standard-library stream; after <code>fclose</code>, the stream is disassociated from its file regardless of the returned status. Retrying with the same pointer is invalid. Retain the error, report it and, if appropriate, open a fresh stream under a safe recovery policy.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">References</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p><a href=\"https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf\">WG14 N1570 draft, §7.21.5</a>; <a href=\"https://man7.org/linux/man-pages/man3/fflush.3.html\">Linux fflush(3)</a>; <a href=\"https://man7.org/linux/man-pages/man3/fclose.3.html\">Linux fclose(3)</a>; <a href=\"https://man7.org/linux/man-pages/man4/full.4.html\">Linux full(4)</a>. The first example uses standard C library features; the second intentionally depends on a Linux-specific character device.</p>\n<!-- /wp:paragraph -->",
+    "excerpt": "Learn how C fflush and fclose expose buffered write errors with two tested programs, complete readback, troubleshooting and five worked exercises."
+  },
+  "sources": [
+    "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf",
+    "https://man7.org/linux/man-pages/man3/fflush.3.html",
+    "https://man7.org/linux/man-pages/man3/fclose.3.html",
+    "https://man7.org/linux/man-pages/man4/full.4.html",
+    "https://www.youtube.com/watch?v=dSsukh8EdWk",
+    "https://www.reddit.com/r/C_Programming/comments/lbjhx4/",
+    "https://commons.wikimedia.org/wiki/File:ComputerProgrammer.jpg"
+  ],
+  "internal_links": [
+    "https://bitcoinversus.tech/2026/12/21/osc-020-fseek-ftell-binary-file-position/",
+    "https://bitcoinversus.tech/2026/12/19/osc-019-feof-ferror-end-of-file-read-failures/",
+    "https://bitcoinversus.tech/2026/12/18/osc-018-fread-complete-records-clean-eof-truncated-reads/",
+    "https://bitcoinversus.tech/2026/12/15/osc-017-c-snprintf-bounded-string-formatting/"
+  ],
+  "assets": [
+    {
+      "type": "cover",
+      "id": 63125,
+      "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/osc-021-c-buffered-output-flush-close-cover.webp",
+      "sha256": "68e1a3d6c98a93a99c052209e8cf3042d56bf97049bd64d6e10e3e03ae80647d",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "type": "photo",
+      "id": 63099,
+      "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/osc-021-c-buffered-stream-programming-workstation-photo.webp",
+      "sha256": "ed27b048dadf7e82b46ed455a42f15e6c6d87cb5ef74548aebc3929c341d41fb",
+      "width": 1200,
+      "height": 800
+    }
+  ],
+  "verification": {
+    "wordpress": "publish",
+    "exact_saved_content": true,
+    "canonical_h1_og": true,
+    "internal_links_200": 4,
+    "signed_out_public_rendered": true,
+    "images_decoded": true,
+    "hosted_exact_sha": true,
+    "viewport": [
+      1363,
+      936
+    ],
+    "viewport_scroll_width": 1348,
+    "overflow": false,
+    "one_watermark_each": true,
+    "original_image_generation": true,
+    "cover_1200x630": true,
+    "youtube_play_control": true,
+    "native_reddit_iframe": true,
+    "code_blocks": 6,
+    "code_rows": [
+      48,
+      3,
+      2,
+      22,
+      3,
+      2
+    ],
+    "code_width_desktop": 676,
+    "code_scroll_width_desktop": 676,
+    "article_qr": 0,
+    "article_diagrams_charts_tables": 0,
+    "global_footer_untouched": true,
+    "lesson_answer_count": 5,
+    "compiler": "GCC Debian 14.2.0-19, C17 -Wall -Wextra -Werror -pedantic",
+    "lab_1": {
+      "output": "Verified: OK:42\nstatus=0",
+      "exit": 0
+    },
+    "lab_2": {
+      "output": "write=OK flush=ERROR close=OK\nstatus=1",
+      "exit": 1,
+      "platform": "Linux /dev/full documented no-space test device, no production data"
+    },
+    "subscriber_email_disabled": true,
+    "social_queued": 3,
+    "manual_playback": "suspended",
+    "mobile": "not tested",
+    "dedup": "WP exact OSC.021 publish/draft/pending/future none, WP current C sequence .001–.020 (historic .002 duplicate retained), GitHub all3 targeted OSC.021 and fflush+fclose search no matches; last ten video/social URL inventory checked for exact duplication."
+  },
+  "scoped_qa_exceptions": [
+    "Mobile layout and exhaustive historical perceptual cover comparison untested.",
+    "Three eligible social shares queued; network delivery pending.",
+    "Sitewide donation/footer QR remains untouched; lesson-body QR count zero."
+  ],
+  "coverage_guard": "Six at start and pre-release #63062,#63054,#63048,#63042,#63036,#63032; #63054 substantive owner-directed Bitcoin model forecast independently qualifies. #63042 materially Bitcoin-focused user-directed op-ed also qualifies. New owner-directed Strategy BTC accumulation story surfaced adjacent on public latest after release.",
+  "reconciliation": {
+    "registry_before": {
+      "techcert": "75652bce0988fd2cfbb58c33615eaf546af15d80",
+      "opencert": "c9cbaabce2333a01de49bd44a80d1ff68043def9"
+    },
+    "forward_prior": {
+      "track_id": "OSITC.029",
+      "id": 62222
+    },
+    "reverse_pending": "OSHE.020",
+    "prior_c": {
+      "track_id": "OSC.020",
+      "id": 61612,
+      "all3_archive_blob": "5f6b6a3b842c9cc29740c4874fcc46c89ac722df"
+    },
+    "prior_directional_batch_all3_blob": "7be0dd84f6484bd7eda45c1268ab857e0acb9460",
+    "curriculum_index_sha": "ba3f5cfd10ad904151218a8d8b787a44b10dc78d",
+    "coverage_manifest_sha": "3f66a8a0f8731379d0f405ea5b800291a518240f",
+    "index_scope": "2026-10-07 historical snapshot before C track introduced; preserve existing historical indexes; shared directional registry plus exact newer C archives are authoritative."
+  },
+  "prev_media": [
+    {
+      "id": 62222,
+      "title": "OSITC.029: Windows Event Records — Distinguish Record IDs From Timestamps",
+      "status": "publish",
+      "featured": 62220,
+      "video": [
+        "https://www.youtube.com/watch?v=3FAfM469WSQ",
+        "https://www.youtube.com/watch?v=AWjFAMOJS58",
+        "https://www.youtube.com/watch?v=TJNoAq7of2s"
+      ],
+      "photo": [
+        "https://bitcoinversus.tech/wp-content/uploads/2026/12/ositc-029-csiro-computer-server-rack-photo.webp"
+      ],
+      "social": [
+        "https://www.reddit.com/r/sysadmin/comments/nwjka8/"
+      ]
+    },
+    {
+      "id": 62202,
+      "title": "OSHMS.016: Nylon 6,6 — Polymer Chains, Fiber Drawing and the Rise of Synthetic Textiles",
+      "status": "publish",
+      "featured": 62197,
+      "video": [
+        "https://www.youtube.com/watch?v=4_EEndIUB-c"
+      ],
+      "photo": [
+        "https://bitcoinversus.tech/wp-content/uploads/2026/12/oshms-016-nylon-yarn-spools.webp"
+      ],
+      "social": [
+        "https://www.reddit.com/r/engineering/comments/fhaj2c/"
+      ]
+    },
+    {
+      "id": 61875,
+      "title": "OSHMS.015: Bakelite — The Thermosetting Resin That Changed Electrical Insulation",
+      "status": "publish",
+      "featured": 61884,
+      "video": [
+        "https://www.youtube.com/watch?v=gx7XEeIAv78",
+        "https://www.youtube.com/watch?v=LPuTj1Ak02A"
+      ],
+      "social": [
+        "https://www.reddit.com/r/electricians/comments/1evajjm"
+      ]
+    },
+    {
+      "id": 61874,
+      "title": "OSITC.028: Get-WinEvent FilterHashtable — Filter Windows Event Logs at the Source",
+      "status": "publish",
+      "featured": 61886,
+      "video": [
+        "https://www.youtube.com/watch?v=hIMcQqqtxq4",
+        "https://www.youtube.com/watch?v=nmRS3SjueEE"
+      ],
+      "social": [
+        "https://www.reddit.com/r/PowerShell/comments/16gqokq"
+      ]
+    },
+    {
+      "id": 61612,
+      "title": "OSC.020: C fseek and ftell — Reposition a Binary File Stream",
+      "status": "publish",
+      "featured": 61595,
+      "video": [
+        "https://www.youtube.com/watch?v=odtAH0yHUpo",
+        "https://www.youtube.com/watch?v=gLJOOhk6V10"
+      ]
+    },
+    {
+      "id": 61613,
+      "title": "OSJava.025: ExecutorCompletionService — Process Tasks in Completion Order",
+      "status": "publish",
+      "featured": 61600,
+      "video": [
+        "https://www.youtube.com/watch?v=YMF2mxTZBag",
+        "https://www.youtube.com/watch?v=4tkHG74tmeg"
+      ]
+    },
+    {
+      "id": 61611,
+      "title": "OSRust.023: Result::map_err — Translate Error Types Without Losing Success Values",
+      "status": "publish",
+      "featured": 61597,
+      "video": [
+        "https://www.youtube.com/watch?v=kHxjiTv8r18",
+        "https://www.youtube.com/watch?v=NBFH3BnCIvU"
+      ]
+    },
+    {
+      "id": 61610,
+      "title": "OSGo.021: bufio.Reader.ReadSlice — Buffer Limits and Borrowed Bytes",
+      "status": "publish",
+      "featured": 61599,
+      "video": [
+        "https://www.youtube.com/watch?v=9BGfjOMeLEc",
+        "https://www.youtube.com/watch?v=wx9lOuF6UrI"
+      ]
+    },
+    {
+      "id": 61609,
+      "title": "OSJavaScript.020: Set.intersection() — Compare Unique Identifiers and Result Order",
+      "status": "publish",
+      "featured": 61596,
+      "video": [
+        "https://www.youtube.com/watch?v=MGFO4PQmDPk",
+        "https://www.youtube.com/watch?v=O3eYXe_AMfk"
+      ]
+    },
+    {
+      "id": 61608,
+      "title": "OSHTML.017: requestSubmit() — Preserve Form Validation and Submitter Intent",
+      "status": "publish",
+      "featured": 61594,
+      "video": [
+        "https://www.youtube.com/watch?v=TLkds5BJ-vA",
+        "https://www.youtube.com/watch?v=h5qqmE83Tes"
+      ]
+    }
+  ]
+}
