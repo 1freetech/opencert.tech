@@ -1,0 +1,130 @@
+<!-- wp:paragraph -->
+<p>A sensor can produce a useful varying signal around a constant electrical bias. Removing that bias in firmware requires more than calculating the average: subtraction may overflow the original representation. This lesson extends <a href="https://bitcoinversus.tech/2026/12/19/osfec-030-q15-clipping-counters-rail-hits-saturation/">OSFEC.030 on clipping counters</a> into blockwise offset removal.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Objectives:</strong> Calculate a Q15 mean, subtract it using widened arithmetic, identify saturation and explain when removing an average is inappropriate. Prerequisites are <a href="https://bitcoinversus.tech/2026/12/18/osfec-028-adc-block-averaging-accumulator-width-rounding/">ADC block averaging</a>, <a href="https://bitcoinversus.tech/2026/12/11/osfec-023-q15-saturating-addition-fixed-point-overflow/">Q15 saturating addition</a> and signed integer arithmetic.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Key definitions and calculation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Q15 is signed fixed-point arithmetic with fifteen fractional bits. A stored integer represents its value divided by 32,768; the endpoints are −1 and 32,767/32,768. DC offset is the constant or average component of a signal. An accumulator holds intermediate sums; saturation clamps an out-of-range result to a representable endpoint rather than allowing wraparound. Arm documents <a href="https://arm-software.github.io/CMSIS-DSP/main/group__mean.html">Q15 mean computation</a> and <a href="https://arm-software.github.io/CMSIS-DSP/main/group__BasicOffset.html">saturating offsets</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=gcdBQkVN4_o","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=gcdBQkVN4_o
+</div><figcaption class="wp-element-caption"><em>EC Academy introduces fixed-point number formats and arithmetic. The explanation supplies the representation needed before applying Q15 subtraction. The executable example below adds explicit boundary checks and diagnostics.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>In a four-sample block of 8192, 12288, 8192 and 4096, the sum is 32768 and the mean is 8192. The centered samples are 0, 4096, 0 and −4096. Keeping the original and centered streams distinct preserves the ability to inspect the raw sensor bias. The same reasoning helps distinguish total root-mean-square power from variation around a mean in <a href="https://bitcoinversus.tech/2026/12/19/osfec-029-q15-rms-squaring-mean-power-fixed-point-scaling/">OSFEC.029</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63415,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osfec031-stm32-discovery-viswesr.webp" alt="STM32 Value Line Discovery development board" class="wp-image-63415"/><figcaption class="wp-element-caption"><em>The STM32 Value Line Discovery board illustrates a microcontroller platform for embedded arithmetic. The exercise runs on a host computer and does not require this board. Photo: <a href="https://commons.wikimedia.org/wiki/File:STM32_LV_Discovery_board.jpg">Viswesr/Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, resized and branded under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical C17 lab</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the code as lab.c. Compile on a host with GCC using <code>gcc -std=c17 -Wall -Wextra -Werror -pedantic -fsanitize=undefined lab.c -o lab</code> and run <code>./lab</code>. Use synthetic samples only; no live sensor or electrical wiring is needed. The function assumes valid buffers, a nonzero block of at most 1,024 samples, and a writable mean pointer; production code must validate these conditions independently of assertions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>#include &lt;stdint.h&gt;
+#include &lt;stddef.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;assert.h&gt;
+#include &lt;inttypes.h&gt;
+static size_t center(const int16_t *x, int16_t *y, size_t n,
+                     int32_t *mean) {
+    assert(n &gt; 0 &amp;&amp; n &lt;= 1024);
+    int64_t sum = 0;
+    for (size_t i = 0; i &lt; n; ++i) sum += x[i];
+    *mean = (int32_t)(sum / (int64_t)n);
+    size_t clipped = 0;
+    for (size_t i = 0; i &lt; n; ++i) {
+        int32_t v = (int32_t)x[i] - *mean;
+        if (v &gt; INT16_MAX) { v = INT16_MAX; ++clipped; }
+        else if (v &lt; INT16_MIN) { v = INT16_MIN; ++clipped; }
+        y[i] = (int16_t)v;
+    }
+    return clipped;
+}
+int main(void) {
+    const int16_t a[] = {8192, 12288, 8192, 4096};
+    const int16_t b[] = {-32768, -32768, -32768, 32767};
+    const int16_t c[] = {-2, -1, 0};
+    int16_t y[4];
+    int32_t m;
+    size_t clips = center(a, y, 4, &amp;m);
+    assert(m == 8192 &amp;&amp; clips == 0);
+    assert(y[0] == 0 &amp;&amp; y[1] == 4096 &amp;&amp;
+           y[2] == 0 &amp;&amp; y[3] == -4096);
+    printf("mean=%" PRId32 " clips=%zu centered=%d,%d,%d,%d\n",
+           m, clips, y[0], y[1], y[2], y[3]);
+    clips = center(b, y, 4, &amp;m);
+    assert(m == -16384 &amp;&amp; clips == 1);
+    assert(y[0] == -16384 &amp;&amp; y[3] == 32767);
+    printf("mean=%" PRId32 " clips=%zu last=%d\n", m, clips, y[3]);
+    clips = center(c, y, 3, &amp;m);
+    assert(m == -1 &amp;&amp; clips == 0);
+    assert(y[0] == -1 &amp;&amp; y[1] == 0 &amp;&amp; y[2] == 1);
+    printf("mean=%" PRId32 " clips=%zu centered=%d,%d,%d\n",
+           m, clips, y[0], y[1], y[2]);
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Expected exact output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>mean=8192 clips=0 centered=0,4096,0,-4096
+mean=-16384 clips=1 last=32767
+mean=-1 clips=0 centered=-1,0,1</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The first fixture tests ordinary centering. The second demonstrates a widened subtraction of 49,151 for the final sample, which must clamp to 32,767 rather than wrap. The third verifies negative-valued arithmetic. Integer division truncates toward zero; if the sum is not divisible by the count, the centered block may retain a small residual mean.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/DSP/comments/sq6pk0/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/DSP/comments/sq6pk0/
+</div><figcaption class="wp-element-caption"><em>This DSP community discussion examines extracting a constant component from sampled signals. It contrasts averaging with low-pass filtering when the varying component is not easily isolated. The lab uses a finite block mean rather than a continuous filter.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. What is 8192 in Q15?</strong> Q15 stores signed fractional values in integer units of 1/32768. Dividing 8192 by 32768 gives 0.25.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. What is the mean of 100, 200, 300?</strong> The arithmetic mean equals the sum divided by sample count: 600/3 = 200. Subtracting it yields −100, 0, 100.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Why widen the subtraction?</strong> Widening uses a larger integer type before computing a result. Subtracting −16384 from 32767 produces 49151, beyond the Q15 maximum; an int32_t can represent it safely before saturation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. Why does the second fixture retain bias after centering?</strong> Saturation clamps values outside range. Clipping the last result from 49151 to 32767 makes the final sum nonzero, so subtracting an integer mean alone does not guarantee zero mean after clipping.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. Should every block be centered?</strong> DC offset is the average component; in a steady temperature measurement it may represent the actual quantity of interest. A reference calibration or suitable filter is preferable when slow trends or absolute readings matter.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: original AI-generated illustrative workbench; not a photograph of the actual lab.</em></p>
+<!-- /wp:paragraph -->
