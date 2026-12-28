@@ -1,0 +1,190 @@
+<!-- wp:paragraph -->
+<p>An electronics technician may collect a log from a desktop temperature-monitoring prototype and discover that three messages appear where five were expected. The immediate question is whether records are missing, not how to change the device. This lesson extends the evidence mindset from <a href="https://bitcoinversus.tech/2026/12/19/osftc-032-encoder-index-z-pulse-homing-missing-marks/">OSFTC.032 on index-event counts</a> to offline inspection of a completely synthetic firmware log.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>By the end of this lesson, identify record identifiers, count internal gaps without double-counting duplicates, recognize an out-of-order first arrival, and separate two recording sessions after a restart. Explain what a captured log can and cannot prove. Review <a href="https://bitcoinversus.tech/2026/12/18/osftc-031-quadrature-encoder-diagnostics-ab-states-missed-edges/">OSFTC.031 on missing observations</a> and <a href="https://bitcoinversus.tech/2026/12/12/osftc-026-mcu-reset-cause-flags-capture-clear-boot-evidence/">OSFTC.026 on reset evidence</a>. The only requirement for the practice lab is ordinary Python 3 on a computer; no device connection is needed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What an event identifier tells you</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A firmware log is a chronological collection of diagnostic reports produced by software running on, or collecting data from, a device. A sequence number is an identifier that increases with each generated record according to a defined numbering rule. Unlike a timestamp, which describes time, a sequence number may identify the intended order of records even when multiple reports have the same recorded time. A session identifier distinguishes separate recording sessions so that a new numbering sequence is not incorrectly compared with a previous one.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For an offline exercise, assume one producer, consecutive nonnegative integer sequence numbers without rollover, and a known session label. A record appearing twice within one session is a duplicate. A first-seen record that is below the greatest number already observed is a late arrival in this particular capture model. A gap is a number absent inside the interval bounded by the smallest and largest distinct observed sequence numbers. The labels express observations, not a proven hardware fault.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Logging systems sometimes report dropped data directly. Zephyr’s <a href="https://docs.zephyrproject.org/latest/doxygen/html/group__log__backend__std.html">standard logging backend helpers</a> include an operation that reports dropped messages. The <a href="https://bitcoinversus.tech/2026/10/27/osfec-012-firmware-observability-structured-diagnostics/">structured firmware diagnostics lesson</a> describes the broader observability principles. A capture may lose records after generation, and application filtering may intentionally omit them. Without the producer’s documented numbering semantics, a sequence gap does not identify either cause.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>In <a href="https://www.youtube.com/watch?v=VfpLyJvaBmc">Jack Ganssle’s firmware logging tutorial</a>, diagnostic output is discussed as a way to improve visibility into embedded-system behavior. The example is background; the lab in this lesson uses only saved synthetic records.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=VfpLyJvaBmc","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=VfpLyJvaBmc
+</div><figcaption class="wp-element-caption"><em>Embedded-systems educator Jack Ganssle discusses using diagnostic output to observe firmware behavior. The video introduces the distinction between events inside a device and what a measurement system can capture. This lesson concentrates on the latter by analyzing invented records on a computer, with no live device operation.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Offline practice lab</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the following as log_audit.py and run python log_audit.py in a normal Python 3 environment. Each tuple contains a session identifier and a sequence number. The result tuple contains the number of internal gaps, duplicates and late first arrivals in that order. The code groups sessions, counts duplicates independently and evaluates missing identifiers only after all the supplied records have been examined.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>def audit(records):
+    sessions = {}
+    for session, seq in records:
+        if session not in sessions:
+            sessions[session] = {"seen": set(), "duplicate": 0,
+                                 "late": 0, "highest": None}
+        s = sessions[session]
+        if seq in s["seen"]:
+            s["duplicate"] += 1
+            continue
+        if s["highest"] is not None and seq &lt; s["highest"]:
+            s["late"] += 1
+        s["seen"].add(seq)
+        s["highest"] = max(s["seen"])
+    result = {}
+    for session, s in sessions.items():
+        observed = s["seen"]
+        gaps = max(observed) - min(observed) + 1 - len(observed)
+        result[session] = (gaps, s["duplicate"], s["late"])
+    return result
+
+cases = [
+    ("complete", [("A", 10), ("A", 11), ("A", 12)],
+     {"A": (0, 0, 0)}),
+    ("gap", [("A", 10), ("A", 13)], {"A": (2, 0, 0)}),
+    ("duplicate", [("A", 7), ("A", 8), ("A", 8), ("A", 9)],
+     {"A": (0, 1, 0)}),
+    ("late", [("A", 20), ("A", 22), ("A", 21)],
+     {"A": (0, 0, 1)}),
+    ("restart", [("A", 90), ("B", 0), ("B", 1)],
+     {"A": (0, 0, 0), "B": (0, 0, 0)}),
+]
+for name, records, expected in cases:
+    actual = audit(records)
+    assert actual == expected, (name, actual)
+    print(name, actual)
+print("fixtures=5")
+</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The five test cases cover an intact sequence, an internal gap, a duplicate, a late arrival that fills a gap, and a new session after restart. The expected output is:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>complete {'A': (0, 0, 0)}
+gap {'A': (2, 0, 0)}
+duplicate {'A': (0, 1, 0)}
+late {'A': (0, 0, 1)}
+restart {'A': (0, 0, 0), 'B': (0, 0, 0)}
+fixtures=5
+</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Each fixture includes one explicit assertion comparing the calculated dictionary with its expected result. All five assertions passed in Python 3.12.16. An empty input returns an empty dictionary; the lab cannot detect absent records before the first observation or after the last one without separately known boundaries. The largest-minus-smallest calculation is appropriate for the stated contiguous numbering scheme, not an arbitrary identifier format.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63535,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osftc-033-esp32-development-board-photo.webp" alt="ESP32 development board on a breadboard" class="wp-image-63535"/><figcaption class="wp-element-caption"><em>An ESP32 development board is an example of a civilian embedded device that can produce diagnostic reports. The pictured board is historical context, not a component required for the Python lab. The exercise neither connects to nor changes this hardware. Photograph: <a href="https://commons.wikimedia.org/wiki/File:ESP32_Dev_Board.jpg">Edwiyanto via Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and branded under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Interpreting the evidence safely</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Consider a capture with sequence numbers 20, 22, then 21. When 22 arrives, number 21 looks absent. When 21 later appears, the final set contains every number from 20 to 22, so the gap count is zero and the late-arrival count is one. A missing identifier and a late arrival are not interchangeable. Keep the original record order, preserve a copy of raw evidence and document any interpretation separately.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A producer reset may start another session at zero. The same number can legitimately appear in two sessions. In the absence of a session identifier, a backward jump can also indicate rollover, a reset or reordering, and should be reported as ambiguous. Conceptual sequence values here are ordinary Python integers, not fixed-width hardware register values. Do not connect a live controller, alter its firmware or operate equipment for this exercise.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A <a href="https://www.reddit.com/r/esp32/comments/1xb20o2/how_do_you_make_sure_you_dont_lose_the_last_log/">community discussion about serial capture loss</a> describes a developer’s experience with messages appearing on screen but missing from a saved file. The account is anecdotal and demonstrates why the validity of a capture should not be assumed merely because the display showed data.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/esp32/comments/1xb20o2/how_do_you_make_sure_you_dont_lose_the_last_log/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/esp32/comments/1xb20o2/how_do_you_make_sure_you_dont_lose_the_last_log/
+</div><figcaption class="wp-element-caption"><em>This ESP32 community discussion concerns missing log records after a connection ends. It provides a real-world illustration of the distinction between viewing diagnostic output and retaining it. Its specific implementation claims remain the poster’s account, not measurements from this lesson.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> One session contains identifiers 41, 42 and 45. What is the internal gap count?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> For the sequence 9, 10, 10 and 11 in one session, what does the duplicate count mean?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> For the sequence 100, 102 and 101, distinguish the final gap count from the late-arrival count.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> Session A ends at 98 and session B starts at zero. Why should the two sequences not be compared as one continuous sequence?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> If your captured log has a sequence gap, does that establish that the underlying device failed to generate an event? Identify two other possible explanations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> A sequence number is a record identifier that follows the producer’s numbering rule. An internal gap is an absent identifier between the smallest and largest observed identifiers in the same session. Here the inclusive range 41 through 45 contains five positions and three distinct observations, making the gap count two: 43 and 44.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> A duplicate is a second observation of the same identifier in one session. The distinct identifiers are 9, 10 and 11, so there is no internal gap and there is one duplicate observation. This alone cannot determine whether the producer or the capture process repeated the record.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> A late first arrival is a previously unseen identifier lower than the greatest identifier observed so far. Record 101 arrives after 102 and fills the provisional gap. All three distinct identifiers occur by the end, giving zero final gaps and one late first arrival.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> A session identifier labels a distinct recording interval or numbering context. A reset is a restart that can initiate another sequence. Without a guaranteed continuity rule, the new session’s zero belongs to a separate group rather than representing a reversal or missing range in session A.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> No. A sequence gap indicates an absent identifier under the documented consecutive-number assumption. A capture buffer is temporary storage between the producer and the saved record; an overflow can discard an already generated report. Filtering is the intentional exclusion of certain messages; it can also produce gaps when numbers are assigned before filtering. The observed absence does not locate the cause.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Audit diagnostic logs as evidence before treating a missing record as a device failure. Separate session boundaries, duplicate observations, late arrivals and final internal gaps. Retaining the source data and stating the assumptions makes the interpretation reproducible without changing the underlying system.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: original AI-generated conceptual civilian embedded-development workspace; not a photograph of the software-only lab.</em></p>
+<!-- /wp:paragraph -->
