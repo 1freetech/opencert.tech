@@ -1,0 +1,69 @@
+<!-- wp:paragraph -->
+<p>SambaNova has made Moonshot AI’s Kimi K3.1 Pro available on its SambaRack SN50 inference platform, demonstrating how specialized silicon can work alongside conventional graphics processing units (GPUs) rather than replace them outright. In a <a href="https://sambanova.ai/blog/the-best-air-cooled-chip-for-ai-inference">December 21 technical disclosure</a>, the company reported that its 128-accelerator configuration achieved 218 output tokens per second per user during a coding-agent benchmark.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The test paired NVIDIA B200 GPUs for prompt processing with SN50 accelerators for response generation. This arrangement is particularly relevant to equipment operators constrained by existing electrical and cooling infrastructure. Unlike a pure GPU replacement strategy, it builds on the <a href="https://bitcoinversus.tech/2026/11/29/supermicro-sambanova-10000-sn50-rdu-gpu-disaggregated-inference-november-2026/">GPU–RDU partnership</a> previously announced with Supermicro.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A division of labor between accelerators</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Large language model inference consists of two different phases. During prefill, a processor analyzes the prompt and establishes a key-value (KV) cache containing intermediate representations used during later attention calculations. Decode then generates new tokens sequentially, repeatedly accessing the model weights and the cached information. The company’s <a href="https://sambanova.ai/videos/what-is-rdu-dataflow-architecture">dataflow architecture explanation</a> describes an alternative organization for this memory-intensive work.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Instead of treating each mathematical operation as a separate GPU kernel, SambaNova's reconfigurable dataflow unit (RDU) routes intermediate results between computation and storage resources on its chip. A similar division of prefill and decode has already appeared in <a href="https://bitcoinversus.tech/2026/12/18/vllm-kimi-k31-pro-mi355x-prefill-decode-december-2026/">AMD-based inference serving</a>, although the SN50 implementation uses different processors for the two stages. SambaNova's director of AI solutions discusses the underlying architecture in this <a href="https://www.youtube.com/watch?v=Gp8X4lpYn_w">conference presentation</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Gp8X4lpYn_w","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Gp8X4lpYn_w
+</div><figcaption class="wp-element-caption"><em>SambaNova director Kwasi Ankomah explains the SN50 architecture and its intended use in multi-step agent workloads. The April conference presentation provides background on the accelerator rather than reporting the December test. Source: Data Science Dojo's Agentic AI Conference.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Power-normalized performance</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>SambaNova reported approximately 124,500 generated tokens per second per megawatt of decode-stage power. Its selected comparison for a B300 GPU using the same CSplash speculative-decoding approach was 17,600, while a differently optimized B300 configuration reached approximately 41,400. The resulting ratios are about 7.07 and 3.01, respectively, illustrating the importance of the software configuration when comparing accelerators.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63391,"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/sn50-kimi-output-throughput-per-mw-smartchart.webp"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/sn50-kimi-output-throughput-per-mw-smartchart.webp" alt="Company-reported Kimi K3.1 Pro output per megawatt for B300 CSplash 17.6k, B300 DSpark 41.4k, MI355X GPT-Ada 38.4k, SN50 CSplash 124.5k" class="wp-image-63391"/></a><figcaption class="wp-element-caption"><em>SambaNova's December 21 benchmark table gives these approximate throughput figures at a matched user generation rate of 218 tokens per second. The SN50 result normalizes output against decode-stage power, whereas the GPU figures use the corresponding reported benchmark power. These ratios are not measurements of whole-data-center energy savings.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>A separate <a href="https://artificialanalysis.ai/hardware-inference-stack/configs">Artificial Analysis configuration record</a>, dated December 21, confirms that one tested system assigned 192 B200 GPUs to prefill and 128 SN50 RDUs to decode. Its methodology accounts for both incoming and outgoing tokens, so its total throughput metric should not be compared directly with output-only throughput. SambaNova reported a separate result of 16.9 million total tokens per second per megawatt on that benchmark.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63390,"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/sambanova-cofounder-kunle-olukotun-2018.webp"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/sambanova-cofounder-kunle-olukotun-2018.webp" alt="SambaNova co-founder Kunle Olukotun speaking to a class in 2018" class="wp-image-63390"/></a><figcaption class="wp-element-caption"><em>Computer architect Kunle Olukotun, a co-founder of SambaNova, speaks to a class in September 2018. His work on parallel and specialized computer architectures provides historical context for the company's dataflow design. Photograph by Helleski, <a href="https://commons.wikimedia.org/wiki/File:KunleOlukotun-2018photo.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; scaled and marked, derivative under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Cooling and operational implications</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>SambaNova specifies 16 RDUs per rack and a typical rack load of 20 kilowatts. Eight racks therefore contain 128 processors and have a nominal combined rating of 160 kW before the separate prefill equipment is counted. The company reported individual decode rack loads between 14.5 and 16.3 kW during the SemiAnalysis runs. That power density is relevant to facilities evaluating alternatives to high-density liquid-cooled systems, including the air-cooled <a href="https://bitcoinversus.tech/2026/12/24/intel-d270-qwen4-inference-throughput-2119-tokens-december-2026/">Intel D270</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The November Supermicro announcement prompted <a href="https://www.reddit.com/r/SMCIDiscussion/comments/1xmu4ge/sambanova_signing_partnership_with_supermicro_for/">discussion of heterogeneous inference racks</a> among hardware investors and enthusiasts. The December measurements add workload-specific performance evidence to that earlier commercial announcement.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/SMCIDiscussion/comments/1xmu4ge/sambanova_signing_partnership_with_supermicro_for/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/SMCIDiscussion/comments/1xmu4ge/sambanova_signing_partnership_with_supermicro_for/
+</div><figcaption class="wp-element-caption"><em>This November discussion concerns the planned Supermicro–SambaNova collaboration and its proposed combination of GPUs and RDUs. It predates the new benchmark and provides industry context, not independent proof of the December performance numbers. The figures in this article come from the company disclosure and benchmark configuration records.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The SN50 deployment illustrates the growing importance of allocating hardware according to each stage of an inference workload. New architectures such as <a href="https://bitcoinversus.tech/2026/12/28/zai-glm-54-open-weights-loop-transformer-december-2026/">loop transformers</a> can further change the balance between memory access and computation. As operators compare systems, throughput, latency, network overhead and total electrical demand will be more informative than isolated chip specifications.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
