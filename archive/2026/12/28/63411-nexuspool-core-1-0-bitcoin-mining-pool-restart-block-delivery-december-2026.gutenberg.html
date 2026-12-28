@@ -1,0 +1,57 @@
+<!-- wp:paragraph -->
+<p>NexusPool released Core 1.0 on December 22, introducing its first stable version of the software that connects solo Bitcoin miners to the network. The <a href="https://nexuspool.io/changelog">release history</a> describes changes intended to preserve miners' work during service restarts and ensure that a valid block reaches the network even if the originating machine disconnects. The release focuses on the infrastructure between an application-specific integrated circuit (ASIC) and a Bitcoin node, rather than changing the mining hardware itself.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The distinction is important for operators using smaller machines. Recent <a href="https://bitcoinversus.tech/2026/12/28/solo-bitcoin-mining-hashrate-ckpool-braiins-82-percent-december-2026/">solo-pool hashrate reporting</a> shows how concentrated the visible solo pool market is, while independent pools compete on reliability, transparency and payout arrangements. NexusPool says it operates without deducting a pool fee, paying the winning miner directly rather than accumulating custodial balances. This is the operator's stated model, not an independent audit of its operations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=sp6QEFzkAyI","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=sp6QEFzkAyI
+</div><figcaption class="wp-element-caption"><em>Braiins and Matt Corallo discuss the Stratum V2 mining protocol and its role in communication between miners and pools. The presentation supplies context for the protocol that NexusPool supports alongside older Stratum V1 equipment. It predates this release and is not a demonstration of NexusPool itself.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Keeping the work connected</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Stratum is the messaging protocol used to exchange mining jobs and submitted results between a miner and pool. The <a href="https://www.youtube.com/watch?v=sp6QEFzkAyI">protocol's evolution</a> matters because a miner only produces useful work when it is calculating against an appropriate block template. NexusPool says its revised Stratum V1 session handling preserves existing work over a pool restart, while its Stratum V2 handling reduces interruptions during routine job refreshes. These changes complement hardware-side improvements such as <a href="https://bitcoinversus.tech/2026/12/27/bitaxe-esp-miner-rs-0121-actual-asic-frequency-control-december-2026/">accurate Bitaxe clock reporting</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63410,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bitmain-asic-context-uijtdewilligen.webp" alt="Bitmain ASIC and separate power supply" class="wp-image-63410"/><figcaption class="wp-element-caption"><em>A Bitmain ASIC and its power supply illustrate the physical hardware communicating with mining servers. The photograph is contextual and does not depict a NexusPool facility. Photo: <a href="https://commons.wikimedia.org/wiki/File:Bitmain_miner.jpg">Uijtdewilligen/Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, resized and branded under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The company also reports that successful block candidates are transmitted before routine recording operations finish. A separate recovery path is intended to keep a pending block from being lost when a mining device drops its network connection. The changes address a different concern from the <a href="https://bitcoinversus.tech/2026/12/27/big-digital-energy-six-thirty-ai-bitcoin-mining-power-hedge-agreement-december-2026/">power-related obligations of commercial hosting agreements</a>: they concern the delivery of computing results rather than allocation of electricity costs.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why every hour of useful hashing matters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bitcoin block 981,994 recorded a difficulty of approximately 126.67 trillion according to <a href="https://mempool.space/block/00000000000000000000737aa92de1450be82d500706ab6c63e5bba944b67c47">mempool.space</a>. At that fixed difficulty, a continuously operating 1 TH/s miner would have a statistical mean waiting time of approximately 17,240 years. At 10 TH/s the corresponding mean falls to 1,724 years. The comparison follows the same probability model for all machines; network difficulty and <a href="https://bitcoinversus.tech/2026/12/26/bitcoin-mining-daily-hashrate-estimates-841-3-ehs-december-19-25-2026/">aggregate hashrate</a> change over time.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63409,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/solo-bitcoin-mining-expected-block-wait-december-2026.webp" alt="Expected solo block wait at 1, 5 and 10 terahashes per second: 17,240, 3,448 and 1,724 years" class="wp-image-63409"/><figcaption class="wp-element-caption"><em>Expected waiting time declines inversely with hashrate when network difficulty is held constant. The chart uses the recorded difficulty of block 981,994 and the standard expected-work approximation of difficulty multiplied by 2³² hashes. These are statistical means, not predicted dates; an actual block could arrive tomorrow or never within the machine's operating life.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The project originally introduced its share-accounting approach in a <a href="https://www.reddit.com/r/BitAxe/comments/1uin4io/i_built_a_solo_bitcoin_mining_pool_for_bitaxe/">Bitaxe community discussion</a>. It describes signed records intended to establish what happened to a miner's submitted work.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/BitAxe/comments/1uin4io/i_built_a_solo_bitcoin_mining_pool_for_bitaxe/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/BitAxe/comments/1uin4io/i_built_a_solo_bitcoin_mining_pool_for_bitaxe/
+</div><figcaption class="wp-element-caption"><em>The project's June introduction describes its noncustodial solo mining design and share-accounting approach. The discussion provides a historical record of the developer's stated objectives. It is not independent evidence of December uptime or block delivery performance.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Core 1.0 is therefore a software reliability milestone, not a change to the underlying odds of Bitcoin mining. Whether the release improves measured availability across active machines remains a question for independent monitoring and published operational data. The engineering value lies in reducing opportunities for valid computation to be interrupted or discarded.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
