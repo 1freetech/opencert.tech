@@ -1,0 +1,211 @@
+<!-- wp:paragraph -->
+<p>A network protocol or record parser often needs to identify what comes next before deciding how to process it. Traditional reads move the input position immediately; a buffered reader can instead inspect the next bytes and postpone consuming them. Go’s <code>bufio.Reader.Peek</code> and <code>Discard</code> provide separate operations for those decisions. They are useful for fixed prefixes, file signatures and bounded parsing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>By the end of the lesson, learners should be able to explain lookahead, distinguish a borrowed byte slice from owned data, detect insufficient input or a full buffer, and consume exactly the intended bytes while handling partial results. Install Go and review <a href='https://bitcoinversus.tech/2026/12/21/osgo-021-bufio-readslice-buffer-limits-borrowed-bytes/'>OSGo.021: buffer limits and borrowed bytes</a> and <a href='https://bitcoinversus.tech/2026/12/19/osgo-020-bufio-reader-readstring-delimiters-final-records-io-eof/'>OSGo.020: final records and EOF</a>. The laboratory needs no network connection, external packages or special permissions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Lookahead and ownership</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A buffer is temporary memory holding bytes already obtained from an underlying source. Lookahead examines forthcoming bytes before the logical read position moves. The <a href='https://pkg.go.dev/bufio#Reader.Peek'>Peek documentation</a> specifies that the returned bytes remain valid only until the next read. A call may fetch additional input from the wrapped reader; the logical position of the buffered reader remains unchanged.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A borrowed slice shares memory owned by another object. Store an independent copy before operations that can reuse that memory. For example, converting the peeked bytes to a string preserves the content as an immutable string. When bytes are required, use <code>append([]byte(nil), p...)</code> or <code>bytes.Clone(p)</code>. Do not mutate the borrowed slice.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The underlying <a href='https://www.youtube.com/watch?v=XthEHSexBm0'>Ardan Labs lesson on io.Reader and io.Writer</a> establishes the interface contract that buffered readers use.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=XthEHSexBm0","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=XthEHSexBm0
+</div><figcaption class="wp-element-caption"><em>Ardan Labs demonstrates Go input and output interfaces through a concrete reading exercise. A buffered reader wraps a source that implements the reader contract. The laboratory below uses a fixed in-memory source instead of the network example shown here.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Consuming a prefix</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The operation <code>Discard(n)</code> advances the logical input position by discarding up to n bytes. It reports the actual number discarded and an error when fewer bytes can be consumed. If the requested number is already buffered, it completes without another read from the underlying source. Otherwise it may need to fetch more input. When a prefix must be present in full before consuming a record, first inspect it with <code>Peek</code>, validate it and then discard the exact prefix length.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63380,"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/osgo-022-griesemer.webp"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osgo-022-griesemer.webp" alt="Go co-creator Robert Griesemer photographed in 2012" class="wp-image-63380"/></a><figcaption class="wp-element-caption"><em>Robert Griesemer, one of the creators of Go, at a 2012 ACCU Silicon Valley meeting. Go's standard library offers common interface-based input and output building blocks used in this lesson. Photograph: <a href="https://commons.wikimedia.org/wiki/File:Robert_Griesemer.jpg">Eugene Zelenko</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and branded under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>For a peek larger than the reader’s capacity, <code>bufio.ErrBufferFull</code> signals a buffer-size limit. An <code>io.EOF</code> error means the source ended before enough bytes were available. Both can accompany nonempty data, so use the length and the error together. A request to discard four bytes from a two-byte source can discard two bytes and report EOF; it is not an all-or-nothing operation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical laboratory</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the following program as <code>main.go</code>. Run <code>go run main.go</code> with a Go toolchain. The first scenario inspects a three-byte header twice, discards it and reads the remaining body. Other scenarios test short lookahead, buffer capacity and partial discard. The helper function terminates immediately if an expected condition fails.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>package main
+
+import (
+    "bufio"
+    "errors"
+    "fmt"
+    "io"
+    "strings"
+)
+
+func check(ok bool, label string) {
+    if !ok {
+        panic(label)
+    }
+}
+
+func main() {
+    r := bufio.NewReaderSize(strings.NewReader("HDRbody"), 16)
+    prefix, err := r.Peek(3)
+    check(err == nil &amp;&amp; string(prefix) == "HDR", "peek")
+    owned := string(prefix)
+    again, err := r.Peek(3)
+    check(err == nil &amp;&amp; string(again) == "HDR", "not consumed")
+    n, err := r.Discard(3)
+    check(err == nil &amp;&amp; n == 3, "discard")
+    body, err := io.ReadAll(r)
+    check(err == nil &amp;&amp; string(body) == "body", "body")
+    fmt.Printf("prefix=%s discarded=%d body=%s\n", owned, n, body)
+
+    short := bufio.NewReader(strings.NewReader("AB"))
+    p, err := short.Peek(4)
+    check(errors.Is(err, io.EOF) &amp;&amp; string(p) == "AB", "short peek")
+    fmt.Printf("short=%q eof=%t\n", p, errors.Is(err, io.EOF))
+    rest, err := io.ReadAll(short)
+    check(err == nil &amp;&amp; string(rest) == "AB", "retained")
+    fmt.Printf("retained=%q\n", rest)
+
+    limited := bufio.NewReaderSize(strings.NewReader(
+        "0123456789abcdefXYZ"), 16)
+    p, err = limited.Peek(17)
+    check(errors.Is(err, bufio.ErrBufferFull) &amp;&amp;
+        len(p) == 16, "capacity")
+    fmt.Printf("capacity=%d bufferFull=%t\n",
+        len(p), errors.Is(err, bufio.ErrBufferFull))
+
+    partial := bufio.NewReader(strings.NewReader("AB"))
+    n, err = partial.Discard(4)
+    check(n == 2 &amp;&amp; errors.Is(err, io.EOF), "partial discard")
+    fmt.Printf("partialDiscard=%d eof=%t\n",
+        n, errors.Is(err, io.EOF))
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Expected output</h2>
+<!-- /wp:heading -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>prefix=HDR discarded=3 body=body
+short="AB" eof=true
+retained="AB"
+capacity=16 bufferFull=true
+partialDiscard=2 eof=true</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The five output lines demonstrate that the same prefix remained until explicitly discarded; a failed short peek did not consume its two available bytes; an oversized request returned 16 available bytes and a capacity error; a short discard consumed two bytes before encountering EOF. All eight checks in the program passed under Go 1.27.5.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The in-memory input is bounded. For file or network inputs, avoid unbounded <code>io.ReadAll</code> on arbitrary streams. Revisit <a href='https://bitcoinversus.tech/2026/12/15/osgo-018-go-io-limitreader-bounded-input/'>OSGo.018: bounded input</a> for memory limits and <a href='https://bitcoinversus.tech/2026/12/13/osgo-017-go-io-readfull-fixed-length-records-and-partial-reads/'>OSGo.017: fixed-length records and partial reads</a> when the format requires an exact number of bytes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href='https://www.youtube.com/watch?v=5mNDNpVplMQ'>bufio package tutorial</a> provides a wider understanding of buffered reading and writing before applying those tools to a parser.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=5mNDNpVplMQ","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=5mNDNpVplMQ
+</div><figcaption class="wp-element-caption"><em>Lemoncode21 introduces the buffered input and output package. The material describes why programs stage data in memory before consuming it. Use the official documentation for the precise Peek and Discard error contracts.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>A <a href='https://www.reddit.com/r/golang/comments/1h1z4kt'>Go community discussion about multiple readers on one connection</a> illustrates an important limitation: separate buffering layers may each consume bytes from the same underlying source even when their logical positions have not advanced.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/golang/comments/1h1z4kt","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/golang/comments/1h1z4kt
+</div><figcaption class="wp-element-caption"><em>Go developers discuss why independent buffered readers on one connection can observe inconsistent input. Each maintains separate memory and may prefetch bytes from the connection. Keep a single buffered owner for a sequential stream unless the protocol explicitly supports independent access.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> A reader contains <code>ABCDEF</code>. What does <code>Peek(2)</code> return twice in succession?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> After the two peeks, what will a successful <code>Discard(2)</code> consume, and what remains?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> A reader contains <code>AB</code> followed by EOF. What does <code>Peek(4)</code> return?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> The reader has a 16-byte buffer and more than 16 bytes available. What happens with <code>Peek(17)</code>?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> Why must the result of a peek be copied before storing it for later use, and why should a parser use one buffered reader per sequential connection?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> Both calls yield <code>AB</code>. Lookahead examines the next bytes without advancing the buffered reader’s logical position.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> The first two bytes are discarded, and <code>CDEF</code> remains. Discard advances the logical position and reports the number of bytes actually consumed. A successful return confirms both requested bytes were skipped.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> It returns <code>AB</code> with <code>io.EOF</code>. EOF is the end-of-input indicator; it is paired with the available partial prefix, which remains readable.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> It returns 16 bytes with <code>bufio.ErrBufferFull</code>. Buffer capacity is the maximum number of bytes that can be held in that buffer at once. No amount of waiting for the underlying source can make 17 bytes fit into this specific 16-byte allocation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> A borrowed slice refers to reader-owned storage, whose contents may be reused by later reads. An owned copy has independent storage. A sequential connection is a stream that delivers bytes in order; each independent buffered reader may prefetch data into its own buffer, which can leave other readers without those bytes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Validate signed lengths before requesting a peek or discard. Bound lookahead to the expected protocol header size and use deadlines or cancellation appropriate to the input source. If the source is short, re-evaluate the format rather than silently advancing. Inspect all returned counts and errors, and use a single buffered reader throughout each sequential input workflow. The official <a href='https://pkg.go.dev/bufio#Reader.Discard'>Discard</a> and <a href='https://pkg.go.dev/bufio#Reader.Buffered'>Buffered</a> documentation specify the distinction between already staged bytes and bytes that may require further input.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: original AI-generated software development workspace illustration; onscreen details are illustrative, not the runnable example.</em></p>
+<!-- /wp:paragraph -->
