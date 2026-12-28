@@ -1,0 +1,61 @@
+<!-- wp:paragraph -->
+<p>An open proposal in the Bitaxe ESP-Miner firmware repository would change how compact Bitcoin mining hardware handles work delivered through Stratum V2, the protocol used to communicate between miners and pools. The <a href="https://github.com/bitaxeorg/ESP-Miner/issues/2197">December 24 issue</a> describes an optional change to the version-rolling behavior of Extended channels. It concerns compatibility across mining implementations, rather than a new Bitcoin mining speed record or a released firmware update.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The proposal comes as developers continue refining the firmware that operates specialized mining chips. A separate <a href="https://bitcoinversus.tech/2026/12/27/bitaxe-esp-miner-rs-0121-actual-asic-frequency-control-december-2026/">December 27 Rust firmware release</a> addressed frequency reporting and control; this latest ESP-Miner discussion instead concerns how work is constructed. The cover illustration depicts an imagined open-hardware workbench, not the contributor's test device.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How Stratum V2 distributes work</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Miners repeatedly hash candidate block headers, varying permitted fields to generate new inputs. The block-header version is one of the fields that can provide a larger set of choices. The <a href="https://bips.dev/320/">BIP 320</a> draft describes 16 general-purpose version bits, while the <a href="https://bips.dev/323/">BIP 323</a> draft expands the proposed range to 24 bits. A controller and its application-specific integrated circuit (ASIC) can divide work across these permitted variations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=7W0ieWEy2Xc","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=7W0ieWEy2Xc
+</div><figcaption class="wp-element-caption"><em>Bitaxe developer Skot discusses the open-source Bitcoin miner in an interview with Stephan Livera. The discussion includes the broader motivation for Stratum V2 and accessible home mining. It predates the December 24 proposal and does not report its test results.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://github.com/stratum-mining/sv2-spec/blob/main/05-Mining-Protocol.md">Stratum V2 mining specification</a> defines different channel types. Extended channels offer flexibility through an additional extranonce, a variable used in constructing the candidate block's coinbase transaction. Changing that transaction changes the Merkle root, providing a different header to hash. Standard channels offer fewer work-construction choices to the miner. This creates a distinction between firmware that needs extra version variations and firmware that already has another dimension of work available. Bitaxe developer Skot outlines the broader goals of open-hardware mining and the protocol in his <a href="https://www.youtube.com/watch?v=7W0ieWEy2Xc">discussion with Stephan Livera</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63436,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/version-bit-usage-asic-results.webp" alt="11.2 percent compared with zero percent of sampled ASIC results with low version bits set" class="wp-image-63436"/><figcaption class="wp-element-caption"><em>The December 24 contributor report recorded 39 of 349 ASIC results with bits 5–12 set before the local change and none of 182 afterward. These correspond to approximately 11.2% and 0%, respectively, in different-sized samples from a DigiByte mainnet test. The chart measures observed version-bit usage, not rejected shares or Bitcoin mining performance.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The reported experiment</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The contributor tested the release candidate and a local modification on a Naja Duo using a self-operated DigiByte pool. The suggested restriction would leave Standard-channel behavior intact while reducing Extended-channel version variations. The issue also reports a later run with 387 accepted shares and no rejections over roughly 100 minutes, but that limited observation does not establish production reliability on Bitcoin.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The specific motivation is that DigiByte reserves some version bits for its algorithm identifier. That is a chain-specific compatibility concern; the report does not demonstrate an equivalent Bitcoin block-validation problem. It does, however, raise a design question for Bitcoin-capable hardware: should a firmware implementation choose the same version mask for every channel type when the available work fields differ?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63435,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/early-asicminer-block-erupter.webp" alt="2013 USB Block Erupter ASIC mining hardware" class="wp-image-63435"/><figcaption class="wp-element-caption"><em>The ASICMINER USB Block Erupter is an earlier example of compact dedicated mining hardware. This historical image illustrates the separation between a specialized hashing chip and its host controller; it is not a Bitaxe or the test unit. Photograph: <a href="https://commons.wikimedia.org/wiki/File:ASICMINER_USB_BE_gets_a_share.jpg">Targaryen</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; cropped, resized and watermarked under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The distinction between controller and pool is increasingly relevant as more operators experiment with home mining. A recent <a href="https://bitcoinversus.tech/2026/12/28/nexuspool-core-1-0-bitcoin-mining-pool-restart-block-delivery-december-2026/">NexusPool software release</a> targeted reliable block delivery through restarts, and our <a href="https://bitcoinversus.tech/2026/12/28/solo-bitcoin-mining-hashrate-ckpool-braiins-82-percent-december-2026/">solo mining pool census</a> examined how reported hashrate is distributed among operators. Neither change depends on this specific firmware proposal, but both illustrate how software and infrastructure affect a miner's participation. An earlier <a href="https://www.reddit.com/r/BitAxe/comments/1vfpgq1/stratum_v2_ui/">community discussion about Stratum V2</a> shows how home miners distinguish native protocol support from a bridge.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/BitAxe/comments/1vfpgq1/stratum_v2_ui/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/BitAxe/comments/1vfpgq1/stratum_v2_ui/
+</div><figcaption class="wp-element-caption"><em>A Bitaxe community discussion from August covers solo mining through a Stratum V2 bridge. Participants distinguish bridge-mediated operation from native Stratum V2 channels. The thread provides practical context for protocol adoption, not independent confirmation of the December test.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>ESP-Miner remains open-source, and the <a href="https://bitcoinversus.tech/2026/09/29/axeos-fundamentals-open-source-bitaxe-firmware-guide/">AxeOS firmware guide</a> explains the role of its controller software in monitoring hardware and coordinating pool connections. The new proposal is listed in the project's backlog, with no associated pull request at the time of publication. Its eventual implementation, if accepted, will therefore depend on maintainer review and broader testing across relevant hardware and channels.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
