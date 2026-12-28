@@ -1,0 +1,65 @@
+<!-- wp:paragraph -->
+<p>Z.ai made the weights for its GLM-5.4 artificial intelligence model publicly available on December 23, one month after first introducing the model. The <a href="https://huggingface.co/zai-org/GLM-5.4">official repository</a> contains approximately 754 billion parameters and a compact checkpoint alongside a higher-precision version. The release broadens access to a design that uses the same group of transformer layers twice during each token-processing pass, rather than relying exclusively on more stored parameters.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The release follows an industry trend toward using additional computation to improve model responses. <a href="https://bitcoinversus.tech/2026/12/24/nvidia-dory2-4b-looped-language-model-inference-benchmark-december-2026/">NVIDIA’s Dory2.0 research</a> explores a related approach at a substantially smaller scale, while Z.ai applies recurring layers to a flagship mixture-of-experts model.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Two passes through a shared block</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://huggingface.co/zai-org/GLM-5.4/blob/main/config.json">published configuration</a> specifies 78 stored language-model layers, divided into 26 initial layers, 28 recurrent layers and 24 final layers. The central block runs twice. Adding 26, 56 and 24 yields 106 layer applications, approximately 36% more than the number of distinct stored layers. That is a count of computations through layers, not a measured 36% increase in runtime or cost; the actual overhead depends on the hardware, serving engine and workload.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Z.ai’s November <a href="https://z.ai/blog/glm-5.4?lang=en">architecture announcement</a> describes improvements in controlled smaller-model experiments, but the experiments are not an independent measurement of the larger release. Nebius developer advocate Tony Kipkemboi describes the mechanism in a <a href="https://www.youtube.com/watch?v=ThSGVwuSca0">technical presentation</a> about the model.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=ThSGVwuSca0","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=ThSGVwuSca0
+</div><figcaption class="wp-element-caption"><em>Nebius explains the model's repeated middle layers and the distinction between extra model depth and extra stored weights. The presentation also discusses results from Z.ai's smaller controlled experiment. Nebius is an inference provider, not an independent performance laboratory.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Checkpoint storage and inference</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The two weight distributions have different storage requirements. The official safetensors metadata lists approximately 780.25 GB for the MXFP8 checkpoint, which uses eight-bit floating-point weights extensively, and 1,507.99 GB for the BF16 checkpoint, which uses a 16-bit floating-point format. The compact distribution therefore requires about 48.3% less disk space. These are published file sizes, not a complete estimate of accelerator memory for production inference.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63344,"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/glm54-storage-chart.webp"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/glm54-storage-chart.webp" alt="GLM-5.4 checkpoint storage: MXFP8 780 GB, BF16 1,508 GB" class="wp-image-63344"/></a><figcaption class="wp-element-caption"><em>The compact checkpoint's stored tensors occupy about 780 GB, compared with 1,508 GB for BF16. Both distributions contain approximately 754 billion parameters. Storage figures exclude the additional memory needed for serving requests and do not establish a performance difference.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>At runtime the mixture-of-experts architecture chooses eight routed experts per token from a pool of 256, according to the configuration. The distinction between stored capacity and active computations matters when assessing the demands of inference. Recent <a href="https://bitcoinversus.tech/2026/12/19/tokenspeed-glm-53-flash-amd-mi355x-agentx-benchmark-december-2026/">TokenSpeed benchmark reporting</a> on an earlier GLM model illustrates how serving-engine design changes measured throughput; <a href="https://bitcoinversus.tech/2026/12/28/sk-hynix-32-gb-8-high-hbm4e-mass-production-december-2026/">high-bandwidth memory development</a> likewise addresses one important constraint on accelerator utilization.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63346,"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/glm54-gpu-photo.webp"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/glm54-gpu-photo.webp" alt="Four NVIDIA H100 GPUs in a TSUBAME 4.0 computing node" class="wp-image-63346"/></a><figcaption class="wp-element-caption"><em>Four NVIDIA H100 GPUs installed in a TSUBAME 4.0 computing node illustrate the accelerator infrastructure used in large-scale computing. The photograph is contextual and does not depict a documented GLM-5.4 deployment. Photo: <a href='https://commons.wikimedia.org/wiki/File:TSUBAME4.0_P5160984.jpg'>Fukumoto</a>, <a href='https://creativecommons.org/licenses/by-sa/4.0/'>CC BY-SA 4.0</a>; resized and branded under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Access and evaluation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The weight release is governed by Z.ai’s custom license, rather than an unrestricted permissive software license. The <a href="https://www.reddit.com/r/LLMLocal/comments/1yrut1y/zais_glm54_is_up_754b_loop_transformer_on_hugging/">local-model developer discussion</a> centers on the architecture and its computational requirements. A useful comparison is <a href="https://bitcoinversus.tech/2026/12/26/tencent-hy41-flash-open-weights-osworld-computer-use-december-2026/">Tencent’s Hy4.1 flash release</a>, another recent example of companies distributing large model weights.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/LLMLocal/comments/1yrut1y/zais_glm54_is_up_754b_loop_transformer_on_hugging/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/LLMLocal/comments/1yrut1y/zais_glm54_is_up_754b_loop_transformer_on_hugging/
+</div><figcaption class="wp-element-caption"><em>Developers discuss the release and its repeated middle layers. The conversation illustrates demand for locally accessible models with deeper processing. Community observations should not be treated as validated comparative benchmarks.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The engineering significance of GLM-5.4 lies in the separation of model capacity, processing depth and storage precision. Downloadable weights allow researchers to evaluate those trade-offs under controlled workloads. The resulting performance and economics should be assessed through measured latency, throughput, memory utilization and answer quality rather than inferred from the parameter count alone.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
