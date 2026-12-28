@@ -1,0 +1,222 @@
+<!-- wp:paragraph -->
+<p>Some Java applications need several independent results before making a decision. For instance, a local monitoring tool might read simulated sensor values from three independent tasks and then produce one report. Waiting for each task immediately after submission prevents the program from taking full advantage of concurrent execution. <code>ExecutorService.invokeAll</code> submits a collection of tasks and provides a coordinated way to inspect their results, including failures and incomplete work.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>By the end of the lesson, you should be able to describe <code>Callable</code> and <code>Future</code>, explain how the returned results correspond to submitted tasks, handle an exceptional outcome independently of other tasks, use a shared timeout to cancel unfinished work, and safely terminate a local executor. Prerequisites include Java classes, generics, exceptions, and <a href="https://bitcoinversus.tech/2026/12/21/osjava-025-executorcompletionservice-completed-task-order/">OSJava.025 on ExecutorCompletionService</a>. Review <a href="https://bitcoinversus.tech/2026/12/19/osjava-024-completablefuture-cancellation-state-join-late-completion/">OSJava.024 on cancellation</a> and <a href="https://bitcoinversus.tech/2026/12/18/osjava-023-completablefuture-timeouts-fallbacks-isolated-copies/">OSJava.023 on timeouts</a> for the distinctions between a completed state and a successful result.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The batch execution contract</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An <strong>executor</strong> schedules tasks on worker threads. A <strong>Callable</strong> is a task that produces a typed result or throws an exception. A <strong>Future</strong> is an object representing the eventual state and outcome of a scheduled task. Calling <code>invokeAll(tasks)</code> waits until every submitted task has completed, then returns a list of futures corresponding to the original collection's iteration order. The order in the list does not report when the tasks actually completed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html">Java 21 ExecutorService API</a> documents two overloads. The timed form, <code>invokeAll(tasks, timeout, unit)</code>, waits for all tasks or for the overall timeout to expire; unfinished tasks are cancelled. The returned list still contains one future per submitted task. The <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/AbstractExecutorService.html">AbstractExecutorService reference</a> explains that completion may be normal or exceptional. Do not modify the input collection while the operation is executing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Compared with a completion queue, which yields each available completed result, <code>invokeAll</code> is especially useful when the caller needs a group of results mapped to their inputs. The <a href="https://www.youtube.com/watch?v=Nb85yJ1fPXM">ExecutorService tutorial</a> covers the interface's bulk execution methods and pool shutdown.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Nb85yJ1fPXM","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Nb85yJ1fPXM
+</div><figcaption class="wp-element-caption"><em>The Java ExecutorService tutorial discusses worker scheduling, bulk task operations and shutdown. Its invokeAll segment provides a complementary introduction to the batch execution interface. The local lesson builds on that material by checking successful, exceptional and timed-cancelled futures independently.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Check a future's state before treating the value as valid. <code>isDone()</code> includes successful, failed and cancelled outcomes. Calling <code>get()</code> on a failed task raises <code>ExecutionException</code>, whose cause identifies the task's failure. Calling it on a cancelled task raises <code>CancellationException</code>. The two outcomes need different handling. See <a href="https://bitcoinversus.tech/2026/12/15/osjava-022-completablefuture-exceptionally-error-recovery/">OSJava.022 on exceptional recovery</a> for an earlier approach to separating success and failure in asynchronous workflows.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab: successful, failed and cancelled tasks</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the following program as <code>BatchLab.java</code>. It runs three immediate tasks and one deliberately blocked task on a local two-thread executor. No network access or real equipment is required. A <code>CountDownLatch</code> is a synchronization object that holds a waiting thread until its internal count reaches zero. Because the count is only reduced during cleanup, the last callable cannot successfully finish before the timed batch expires.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+public class BatchLab {
+    static int checks = 0;
+
+    static void check(boolean condition) {
+        if (!condition) throw new AssertionError("check failed");
+        checks++;
+    }
+
+    public static void main(String[] args) throws Exception {
+        var pool = Executors.newFixedThreadPool(2);
+        var gate = new CountDownLatch(1);
+        try {
+            List&lt;Callable&lt;String&gt;&gt; jobs = List.of(
+                () -&gt; "probe-A",
+                () -&gt; { throw new IllegalStateException("sensor"); },
+                () -&gt; "probe-C"
+            );
+
+            var results = pool.invokeAll(jobs);
+            check(results.size() == 3);
+            check(results.get(0).get().equals("probe-A"));
+            System.out.println("first=probe-A");
+
+            try {
+                results.get(1).get();
+                throw new AssertionError("failure expected");
+            } catch (ExecutionException ex) {
+                check(ex.getCause() instanceof IllegalStateException);
+                System.out.println("second=failed");
+            }
+
+            check(results.get(2).get().equals("probe-C"));
+            System.out.println("third=probe-C");
+
+            var timed = pool.invokeAll(
+                List.&lt;Callable&lt;String&gt;&gt;of(() -&gt; {
+                    gate.await();
+                    return "released";
+                }),
+                100, TimeUnit.MILLISECONDS
+            );
+            check(timed.get(0).isDone());
+            check(timed.get(0).isCancelled());
+            System.out.println("timed=cancelled");
+
+            try {
+                timed.get(0).get();
+                throw new AssertionError("cancel expected");
+            } catch (CancellationException ex) {
+                check(true);
+            }
+        } finally {
+            gate.countDown();
+            pool.shutdownNow();
+            check(pool.awaitTermination(5, TimeUnit.SECONDS));
+        }
+        System.out.println("checks=" + checks);
+    }
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Compile with Java 21 and run the program:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>javac -source 21 -target 21 -Xlint:all -Werror BatchLab.java
+java BatchLab</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The compiler options enable Java 21 language and bytecode targets; <code>-Xlint:all</code> enables compiler warnings and <code>-Werror</code> treats warnings as failures. The deterministic output is:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>first=probe-A
+second=failed
+third=probe-C
+timed=cancelled
+checks=8</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The eight explicit checks inspect the number of futures, two successful results, the failure cause, the timed future's done and cancelled states, the cancellation exception path, and termination of the owned executor. The five output lines report outcomes rather than timing measurements.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63465,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/java-community-process-2006.webp" alt="Java Community Process banner at JavaOne 2006" class="wp-image-63465"/><figcaption class="wp-element-caption"><em>The Java Community Process banner was photographed at JavaOne in 2006, reflecting the history of Java's evolving platform specifications. Concurrency utilities are part of the Java standard library rather than an external framework for this exercise. The photograph is historical context, not a depiction of the local lab. Photo: <a href="https://commons.wikimedia.org/wiki/File:Java_Community_Process_banner_at_JavaOne_2006.jpg">Emil Eifrem</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, resized and watermarked.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safety and troubleshooting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A deadline limits how long the calling thread waits for the timed batch; it is not a guarantee that arbitrary task code stops immediately. An interrupt is a cooperative request to stop or change execution. Use interruptible blocking operations such as <code>CountDownLatch.await()</code> in local demonstrations, and propagate interruptions or preserve the interrupted status when handling them. Production tasks also need bounded operation-specific timeouts; for example, network requests should have their own connection and read deadlines.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>An unfinished task may have produced side effects before cancellation, so do not interpret cancellation as automatic rollback. A program should release an executor it owns and confirm termination; avoid shutting down an executor shared by unrelated components. The <a href="https://www.reddit.com/r/learnprogramming/comments/esz1ja/">community discussion about waiting for executor tasks</a> illustrates the difference between waiting for an entire executor to terminate and bounding the wait for one batch.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/learnprogramming/comments/esz1ja/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/learnprogramming/comments/esz1ja/
+</div><figcaption class="wp-element-caption"><em>A Java programming discussion asks how to continue when a group of asynchronous requests exceeds a time budget. Community responses identify the timed invokeAll overload as one relevant API. The official Java documentation governs the cancellation behavior; the comments are a practical question-and-answer example, not a substitute for the contract.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> If task C finishes before task A, which future remains at index 0 of the returned list?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> If the middle task throws an exception, does <code>invokeAll</code> necessarily throw that task's exception immediately or remove the middle future?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> If the timed overload returns with work unfinished, is using <code>isDone()</code> enough to identify a successful result?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> Suppose a task writes a record before noticing cancellation. Does cancellation guarantee the record disappears?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> Explain why the lab uses both <code>shutdownNow()</code> and <code>awaitTermination()</code>, and why the pool should not be shared when practicing cleanup.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> Task A's future remains first. A future is a handle to a task's eventual outcome; iteration order is the sequence in which the task collection is traversed. The API preserves that order in its returned list, regardless of the order in which workers finish.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> No. An exceptional completion means the task ended by throwing rather than returning normally. Its future remains in the corresponding list position, and <code>get()</code> reports an <code>ExecutionException</code>, an exception wrapping the original cause. Other tasks retain their own results.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> No. A timeout is a specified maximum waiting interval, and cancellation marks an unfinished future as no longer yielding a normal result. <code>isDone()</code> reports any terminal state, including cancellation and failure. Check <code>isCancelled()</code> and handle exceptions from <code>get()</code> to distinguish those outcomes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> No. A side effect is a change outside the task's returned value, such as a database write. Cancellation requests that processing stop; rollback is a separately designed mechanism that reverses or compensates for changes. A cancelled task might already have performed irreversible actions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> An executor is a service managing worker threads and scheduled tasks. <code>shutdownNow()</code> attempts to interrupt running work and prevents queued work from starting, while <code>awaitTermination()</code> waits for the service to terminate and returns whether termination occurred within a specified interval. An owned executor belongs to the lab alone; terminating a shared executor could disrupt unrelated tasks.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use <code>invokeAll</code> when a group of independent tasks needs a common completion boundary or a common deadline. Use a completion service when results must be consumed as they arrive. In both approaches, keep result order, failure, cancellation and resource cleanup distinct.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: original AI-generated software development workspace illustration; onscreen details are illustrative, not the runnable program.</em></p>
+<!-- /wp:paragraph -->
