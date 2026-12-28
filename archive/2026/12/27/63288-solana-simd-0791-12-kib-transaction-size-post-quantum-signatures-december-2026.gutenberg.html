@@ -1,0 +1,61 @@
+<!-- wp:paragraph -->
+<p>Solana developers opened a proposal on December 23 to expand the byte limit for version 1 and version 2 transactions from 8 KiB to 12 KiB. The <a href="https://github.com/solana-foundation/solana-improvement-documents/pull/791">Solana Improvement Document SIMD-0791</a> remains open for review and was highlighted in the Foundation's <a href="https://solana.com/news/solana-changelog-december-24-2026">December 24 engineering changelog</a>. The proposed expansion would make additional room for larger post-quantum signatures without changing the older transaction formats.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The Foundation’s <a href="https://www.youtube.com/watch?v=o6yzMSDqZY0">earlier Quantumglow discussion</a> outlines the broader cryptographic transition. The change illustrates how a blockchain's transaction format must accommodate stronger cryptographic methods alongside the instructions and data applications already transmit. A 50% increase in the maximum serialized size can translate into a substantially larger increase in the space remaining for a transaction message after a fixed-size signature field is included.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63285,"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/solana-simd-0791-message-byte-budget.webp"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/solana-simd-0791-message-byte-budget.webp" alt="Stacked columns show 8,192 versus 12,288 byte transaction limits and remaining message capacity of 4,458 and 8,554 bytes after 3,734 byte typed signatures" class="wp-image-63285"/></a><figcaption class="wp-element-caption"><em>The orange segments show the same 3,734-byte typed-signature field in the example from SIMD-0791. Increasing the transaction-size budget by 4,096 bytes, shown in green, raises the remaining message capacity by approximately 91.88%. The 8 KiB reference and 12 KiB proposal are design limits, not measured throughput or confirmation of active mainnet parameters.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://github.com/solana-foundation/solana-improvement-documents/pull/791/files">draft specification</a> illustrates that trade-off with a single ML-DSA-44 typed signature occupying 3,734 bytes. Its 8 KiB reference limit of 8,192 bytes leaves 4,458 bytes for the rest of the message. Under the proposed 12 KiB limit, or 12,288 bytes, the remaining budget would rise to 8,554 bytes. That is 4,096 additional bytes of message capacity, or approximately 91.88% more, in the example described by the proposal.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=o6yzMSDqZY0","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=o6yzMSDqZY0
+</div><figcaption class="wp-element-caption"><em>Solana's official October 22 Quantumglow discussion explains the broader transition toward post-quantum consensus security. The presenters examine design changes intended to preserve normal operation while accounting for larger signatures. The video predates SIMD-0791 and does not establish that the December proposal is activated.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Separate transaction-format limits from network activation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A kibibyte is 1,024 bytes. Serialized size refers to the encoded transaction after transport or remote procedure call (RPC) encoding is decoded, not to the length of an external text representation. The draft's comparison assumes the earlier SIMD-0742 proposal is active. It would keep the 1,232-byte limit for legacy and version 0 transaction formats while the feature gate would change the shared v1 and v2 limit.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A feature gate is a protocol mechanism that controls whether a change is active under the network's rules. SIMD-0791 does not independently enable a new transaction format or increase existing block limits. The enhanced capacity also does not imply an equivalent improvement in transactions per second. Public network activity depends on validator software, communication bandwidth and computational resources, among other constraints. Earlier reporting on <a href="https://bitcoinversus.tech/2026/12/01/anza-solana-agave-45-20-percent-stake-rpc-deprecation-november-2026/">Agave client releases</a> illustrates the separate work required to move protocol changes into software used by validators.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63286,"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/solana-validator-context-nersc.webp"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/solana-validator-context-nersc.webp" alt="Rear of rack-mounted servers with Ethernet cabling and connectors" class="wp-image-63286"/></a><figcaption class="wp-element-caption"><em>Rack-mounted servers and network cabling at the National Energy Research Scientific Computing Center illustrate the physical infrastructure on which distributed computing can depend. This is a historical contextual photograph of a scientific data center, not a Solana validator. Photograph: Derrick Coetzee, <a href="https://commons.wikimedia.org/wiki/File:Rear_of_rack_at_NERSC_data_center_-_closeup.jpg">Wikimedia Commons</a>, CC0, resized and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Other development work is progressing</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The Foundation's changelog also reported acceptance of a proposal to use ML-DSA-44 public keys for validator voting. The corresponding <a href="https://github.com/solana-foundation/solana-improvement-documents/pull/772">SIMD-0772 pull request</a> was merged December 23. A merged specification defines an agreed direction for implementation, but it does not independently establish mainnet activation. Experimental Web3.js and Solana Kit releases meanwhile support development work on version 2 transaction signing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.reddit.com/r/solana/comments/1ysm63n/solana_changelog_december_24_2026/">ecosystem community discussion</a> also covers the size proposal. A separate <a href="https://github.com/solana-rpc/specs/pull/120">RPC proposal</a> would standardize transaction identifiers using a message hash rather than relying on a signature of variable size. The change is another example of how new signing schemes can affect interfaces used by wallets and applications. It remains a proposal, distinct from the accepted voting specification and the pending transaction-size change.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/solana/comments/1ysm63n/solana_changelog_december_24_2026/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/solana/comments/1ysm63n/solana_changelog_december_24_2026/
+</div><figcaption class="wp-element-caption"><em>The Solana community's December 24 changelog discussion highlights the proposed size expansion and other development work. It records reader interest in how larger messages would affect network operation. The underlying technical claims in this article come from the primary improvement documents, not community comments.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The migration is part of a wider shift across blockchain systems, including <a href="https://bitcoinversus.tech/2026/12/15/canton-ml-dsa-65-post-quantum-signing-splice-upgrades-december-2026/">Canton's proposed post-quantum signing</a> and <a href="https://bitcoinversus.tech/2026/12/26/brale-nx-post-quantum-stablecoin-clearing-30-blockchains-december-2026/">Brale's stablecoin clearing architecture</a>. On Solana, the stakes include applications already used for <a href="https://bitcoinversus.tech/2026/12/17/mercuryo-stablecoin-purchase-share-solana-ethereum-usdc-2026/">stablecoin transactions</a>. The proposed larger message budget addresses one concrete constraint in a broader transition; adoption will still require implementation, testing and coordinated activation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
