@@ -1,0 +1,103 @@
+{
+  "wordpress_id": 63382,
+  "title": "OSGo.022: bufio.Reader.Peek and Discard — Lookahead Without Consuming Input",
+  "url": "https://bitcoinversus.tech/2026/12/28/osgo-022-bufio-peek-discard-lookahead-without-consuming-input/",
+  "site_date": "2026-12-28T03:08:36",
+  "published_at_utc": "2026-12-28T08:08:36Z",
+  "subject": "go",
+  "track_id": "OSGo.022",
+  "direction": "forward",
+  "source_archive": "archive/2026/12/28/63382-osgo-022-bufio-peek-discard-lookahead-without-consuming-input.gutenberg.html",
+  "source_archive_blob": "89740871d610a724b05c47b8673a64bf21ae0d32",
+  "source_archive_commits": {
+    "1freetech/Bitcoinversus.tech": "30b8f6b0e76d0f19a4737e8c09e1bf319bf34c89",
+    "1freetech/TechCert": "423c5dbfa09330b4f299400d450ba1aa5a9727b6",
+    "1freetech/opencert.tech": "6f0f6926e1a6f22a4330ab89b3dad0620b073ecc"
+  },
+  "curriculum": {
+    "previous_go": "OSGo.021 #61610",
+    "previous_forward": "OSRust.024 #63238",
+    "next_forward": "OSJava.026",
+    "reverse_unchanged": "OSFEC.031",
+    "primary_unchanged": "7 AI Hardware & GPUs history360",
+    "dedup": "WordPress published/draft OSGo.022 absent, three repo code search absence, prior Go progression verified from live titles."
+  },
+  "guard": {
+    "actual_six": [
+      63364,
+      63347,
+      63323,
+      63315,
+      63293,
+      63288
+    ],
+    "qualifying": [
+      63364
+    ]
+  },
+  "lab": {
+    "toolchain": "Go 1.27.5 linux/amd64",
+    "toolchain_sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
+    "command": "go run main.go",
+    "exit_code": 0,
+    "assertions_passed": 8,
+    "stdout_lines": 5,
+    "stdout": [
+      "prefix=HDR discarded=3 body=body",
+      "short=\"AB\" eof=true",
+      "retained=\"AB\"",
+      "capacity=16 bufferFull=true",
+      "partialDiscard=2 eof=true"
+    ],
+    "code": "package main\n\nimport (\n    \"bufio\"\n    \"errors\"\n    \"fmt\"\n    \"io\"\n    \"strings\"\n)\n\nfunc check(ok bool, label string) {\n    if !ok {\n        panic(label)\n    }\n}\n\nfunc main() {\n    r := bufio.NewReaderSize(strings.NewReader(\"HDRbody\"), 16)\n    prefix, err := r.Peek(3)\n    check(err == nil && string(prefix) == \"HDR\", \"peek\")\n    owned := string(prefix)\n    again, err := r.Peek(3)\n    check(err == nil && string(again) == \"HDR\", \"not consumed\")\n    n, err := r.Discard(3)\n    check(err == nil && n == 3, \"discard\")\n    body, err := io.ReadAll(r)\n    check(err == nil && string(body) == \"body\", \"body\")\n    fmt.Printf(\"prefix=%s discarded=%d body=%s\\n\", owned, n, body)\n\n    short := bufio.NewReader(strings.NewReader(\"AB\"))\n    p, err := short.Peek(4)\n    check(errors.Is(err, io.EOF) && string(p) == \"AB\", \"short peek\")\n    fmt.Printf(\"short=%q eof=%t\\n\", p, errors.Is(err, io.EOF))\n    rest, err := io.ReadAll(short)\n    check(err == nil && string(rest) == \"AB\", \"retained\")\n    fmt.Printf(\"retained=%q\\n\", rest)\n\n    limited := bufio.NewReaderSize(strings.NewReader(\n        \"0123456789abcdefXYZ\"), 16)\n    p, err = limited.Peek(17)\n    check(errors.Is(err, bufio.ErrBufferFull) &&\n        len(p) == 16, \"capacity\")\n    fmt.Printf(\"capacity=%d bufferFull=%t\\n\",\n        len(p), errors.Is(err, bufio.ErrBufferFull))\n\n    partial := bufio.NewReader(strings.NewReader(\"AB\"))\n    n, err = partial.Discard(4)\n    check(n == 2 && errors.Is(err, io.EOF), \"partial discard\")\n    fmt.Printf(\"partialDiscard=%d eof=%t\\n\",\n        n, errors.Is(err, io.EOF))\n}",
+    "tests": "8 check calls counted separately from five output lines; actual public lesson code confirms both."
+  },
+  "sources": [
+    "https://pkg.go.dev/bufio#Reader.Peek",
+    "https://pkg.go.dev/bufio#Reader.Discard",
+    "https://pkg.go.dev/bufio#Reader.Buffered",
+    "https://go.dev/dl/"
+  ],
+  "assets": {
+    "cover": 63381,
+    "photo": 63380,
+    "one_mark_each": true,
+    "approved_mark": 34354,
+    "photo_license": "Eugene Zelenko CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Robert_Griesemer.jpg",
+    "sha256": [
+      "2c848e896f804bf4dfdf999cd557775e5874414eaba2708319677f8ddff0e4c9",
+      "107802e030fb652aa8833d905ff534f77a2dad0bfb0a3f1533e832f61a71b019"
+    ]
+  },
+  "verification": {
+    "h1_exact": true,
+    "canonical_exact": true,
+    "og_featured_media": true,
+    "desktop_width": 1348,
+    "document_width": 1348,
+    "native_video_play_controls": 2,
+    "reddit_native_visible": true,
+    "internal_links_http200": 4,
+    "decoded_visuals": 2,
+    "body_QR": 0,
+    "body_tables": 0,
+    "body_diagrams": 0,
+    "worked_answers": 5,
+    "codeblocks": 2,
+    "rendered_assertions": 8,
+    "rendered_stdout_lines": 5,
+    "exact_saved_public_body": true,
+    "manual_playback": "suspended",
+    "subscribers_off": true
+  },
+  "limitations": [
+    "Mobile and exhaustive historical photo comparison untested.",
+    "Site-wide global footer left unchanged; individual lesson body QR zero.",
+    "Three social shares queued, delivery pending independent readback."
+  ],
+  "social": {
+    "queued": true,
+    "connections": 3
+  },
+  "editor_authorization": "Standing WordPress authorization through Dec31 and hourly distribution"
+}
