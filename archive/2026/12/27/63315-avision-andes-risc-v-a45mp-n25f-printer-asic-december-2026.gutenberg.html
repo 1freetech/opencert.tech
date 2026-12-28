@@ -1,0 +1,65 @@
+<!-- wp:paragraph -->
+<p><a href="https://www.andestech.com/en/2026/12/22/avision-adopts-andes-risc-v-processor-ip-for-its-next-generation-mfp-asic/">Andes Technology announced on December 22</a> that imaging-equipment manufacturer Avision has selected its A45MP and N25F RISC-V processor designs for a next-generation multifunction printer chip. Avision will combine a Linux application processor with a dedicated controller inside an application-specific integrated circuit (ASIC), assigning general-purpose software and peripheral management to different processing resources.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.avision.com/en/blog/announcement/avision-adopts-andes-risc-v-processor-ip-for-its-next-generation-mfp-asic/">matching announcement from Avision</a> confirms the division of duties. The A45MP will run the printer’s main operating system, while the N25F will manage system-control tasks. Neither company specified a printer model, a manufacturing process or an availability date, so the announcement establishes a design adoption rather than a finished product release.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Two processor designs, one chip</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An instruction set architecture specifies the operations that software can ask a processor to carry out. RISC-V is an open instruction set, but a commercial implementation can still contain proprietary circuit designs and licensed extensions. In this case, Andes supplies processor intellectual property that Avision can integrate alongside its own printer-specific hardware. It is a similar distinction to the one explored in our reporting on <a href="https://bitcoinversus.tech/2026/12/26/neonsilicon-open-source-asic-gpt-oss-20b-projected-throughput-december-2026/">NeonSilicon’s open ASIC design</a>: the architecture and circuit designs are important milestones, but they are not evidence of manufactured, tested hardware.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Andes’ <a href="https://www.youtube.com/watch?v=lPwsSCTZhZQ">technical webinar on its processor portfolio</a> explains how the company's cores span compact embedded controllers and Linux-capable multiprocessors.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=lPwsSCTZhZQ","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=lPwsSCTZhZQ
+</div><figcaption class="wp-element-caption"><em>Andes Technology’s Charlie Su, then CTO and executive vice president, presents the company's RISC-V processor portfolio in a 2021 English-language webinar. The presentation discusses how processor implementations meet different system-on-chip requirements. It provides architectural context rather than footage or performance testing of Avision’s new printer ASIC.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.andestech.com/en/products-solutions/andescore-processors/riscv-a45mp/">A45MP product specification</a> describes a 32-bit superscalar core with memory-management hardware and a cache-coherent multiprocessor configuration supporting up to four cores. Cache coherence helps multiple processor cores maintain consistent views of shared memory. These capabilities are useful when an operating system is running multiple services together, although Avision has not disclosed how many A45MP cores its implementation includes. Linux support is distinct from physical chip configuration, as illustrated by our reporting on <a href="https://bitcoinversus.tech/2026/11/30/tenstorrent-atlantis-eight-core-risc-v-linux-7-5-device-tree-november-2026/">Tenstorrent’s Atlantis device-tree development</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63313,"sizeSlug":"full","linkDestination":"media"} -->
+<figure class="wp-block-image size-full"><a href="https://bitcoinversus.tech/wp-content/uploads/2026/12/avision-scanner-photo.webp"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/avision-scanner-photo.webp" alt="Avision FB6280E flatbed book scanner with its cover open" class="wp-image-63313"/></a><figcaption class="wp-element-caption"><em>An Avision FB6280E book scanner photographed in 2018 illustrates the company’s earlier imaging equipment. Its scanning surface and control interface provide context for the varied hardware functions that imaging systems must coordinate. It is not the next-generation multifunction printer announced in December. Photograph: <a href="https://commons.wikimedia.org/wiki/File:Avision_Buchscanner_FB6280E.JPG">A. Wagner, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and watermarked under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.andestech.com/en/products-solutions/andescore-processors/riscv-n25f/">N25F specification</a> describes a smaller 32-bit embedded core with optional caches and local memory, interrupt handling and power-management features. It gives Avision a separate execution resource for device control, rather than requiring Linux application processes to handle every peripheral event directly. The precise scheduling policy, interrupt connections and memory layout in Avision’s design remain undisclosed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Partitioning computing workloads</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A multifunction printer must coordinate processing such as document rendering, networking and the user interface with mechanisms such as sensors, paper handling and device management. A heterogeneous processor architecture can partition these different types of work, with different software and peripheral-access requirements. This concept appears at other scales too: the <a href="https://bitcoinversus.tech/2026/12/18/rp2350-hardware-sha256-energy-benchmark-ravi-arm-risc-v/">RP2350 hashing study</a> examined a fixed hardware block alongside programmable processing resources, while <a href="https://bitcoinversus.tech/2026/12/09/inspiresemi-thunderbird-1536-risc-v-cores-tsmc-fabrication-december-2026/">InspireSemi’s Thunderbird</a> illustrates a separate approach to parallel computing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A <a href="https://www.reddit.com/r/RISCV/comments/1vg7syx">RISC-V community discussion about processor IP in existing devices</a> raises a related question: the processor designs inside appliances are not always readily identifiable from the outside.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/RISCV/comments/1vg7syx","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/RISCV/comments/1vg7syx
+</div><figcaption class="wp-element-caption"><em>RISC-V developers and users discuss where commercial processor cores appear in existing hardware. The discussion illustrates the difference between knowing the instruction set and identifying a vendor’s implementation. It is contextual community material; claims about Avision’s new design come from the two companies’ December announcements.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The relevant engineering outcome is the integration of two established processor classes in an office-automation ASIC. The companies describe performance and energy efficiency as design objectives, but they have not provided measured printer throughput, electrical consumption, die area or a comparison with the previous generation. Those results will depend on the completed implementation, peripherals and software. Avision’s announcement nonetheless establishes another identifiable application for the RISC-V ecosystem beyond development boards and research prototypes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: Original photorealistic conceptual artwork showing office imaging equipment and a controller board, not a photograph of Avision’s undisclosed next-generation ASIC.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
