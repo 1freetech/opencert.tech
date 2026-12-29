@@ -1,0 +1,65 @@
+<!-- wp:paragraph -->
+<p>Bitcoin developer Jean Pablo published a <a href="https://delvingbitcoin.org/t/bip-draft-p2mr-fields-for-psbt/4051">wallet-format discussion on December 28</a> proposing a mechanism for software and hardware signers to exchange transaction information associated with BIP 360. The proposal concerns the Partially Signed Bitcoin Transaction (PSBT) format and outlines two dedicated input fields for a proposed transaction output type. Both the wallet-format draft and BIP 360 remain proposals; neither constitutes a deployed upgrade to Bitcoin's main network.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why wallets require a common format</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>PSBT, standardized by <a href="https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki">BIP 174</a>, allows components involved in constructing and authorizing Bitcoin transactions to exchange structured information. A wallet application can prepare a payment, a separate hardware device can review and authorize it, and other collaborating signers can contribute their signatures. Consistent interpretations across these components matter for multi-signature custody, recovery procedures and compatibility with new output types.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The new <a href="https://github.com/jeanpablojp/bips/blob/00c46952accbf8228766054ecb7c7bf4f3bf8a46/bip-p2mr-psbt.mediawiki">draft specification in Jean Pablo's repository</a> focuses on Pay-to-Merkle-Root (P2MR), the output type described in <a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki">BIP 360</a>, which is itself a proposed consensus soft fork. Its aim is to reduce exposure of certain public-key information by removing a direct key-based spending path. P2MR is not a complete post-quantum signature system and does not itself guarantee immunity to future advances in quantum computing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The practical wallet concern is that the semantics of P2MR information differ from existing Taproot signing data. Reusing fields designed for one output type may lead software to interpret another output type incorrectly. Earlier reporting on <a href="https://bitcoinversus.tech/2026/11/22/bitcoin-core-psbtv0-gui-hardware-wallet-signing-compatibility-2026/">Bitcoin Core's hardware-wallet signing compatibility</a> and <a href="https://bitcoinversus.tech/2026/12/02/passport-core-240-miniscript-taproot-message-signing-security-december-2026/">Passport Core's wallet-policy support</a> illustrates why interoperability depends on more than validating a transaction at the network level.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A six-parser comparison</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>To illustrate the format problem, the developer described decoding several test files using six implementations: Bitcoin Core, HWI, btcd, rust-bitcoin, libwally and bitcoinjs-lib. In the fixture containing six inputs, only one accepted the file when existing Taproot fields were reused for P2MR information. Three accepted the five-input fixture, while all six accepted a separate single-input example. The developer reported that all six accepted each fixture when the data was carried in a field type they did not recognize.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63941,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bitcoin-p2mr-psbt-parser-smartchart.webp" alt="PSBT parser acceptance for three fixtures reused Taproot fields compared with unknown field type" class="wp-image-63941"/><figcaption class="wp-element-caption"><em><strong>SmartChart:</strong> Jean Pablo's reported decoding results across six PSBT implementations, using three different test fixtures. The green bars show acceptance of files with an unknown field type, not successful interpretation or signing of those fields. The fixtures also differ in their script-tree structures; the comparison does not establish that input count alone caused the result. Source: <a href="https://delvingbitcoin.org/t/bip-draft-p2mr-fields-for-psbt/4051">Delving Bitcoin, December 28 discussion</a>.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>These observations support a separate field namespace rather than assuming old parsers can interpret new transaction data. Acceptance by a decoder is only an initial test. It does not prove that a wallet can safely validate a P2MR transaction, authorize it correctly, complete signing or broadcast a usable payment. The chart represents the developer's limited reported experiment, not independent measurements conducted by BitcoinVersus.tech.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The historical <a href="https://www.youtube.com/watch?v=Xuk85w-58EE">Blockstream Jade self-custody discussion</a> illustrates the role of hardware devices in Bitcoin transaction authorization. It predates the proposal and should not be interpreted as vendor support for the new format.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Xuk85w-58EE","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Xuk85w-58EE
+</div><figcaption class="wp-element-caption"><em>Blockstream discusses Bitcoin hardware wallets and self-custody. The presentation illustrates the division between wallet software and signing hardware. It is historical context and does not demonstrate P2MR or announce support for the December 2026 draft.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:image {"id":63940,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bitcoin-p2mr-hardware-wallet-photo.webp" alt="Historical Trezor hardware wallet showing transaction confirmation on screen" class="wp-image-63940"/><figcaption class="wp-element-caption"><em>An early Trezor hardware wallet displays a historical example of transaction confirmation. A hardware signer needs an accurate understanding of the transaction it is authorizing. The photograph does not establish compatibility with P2MR or represent a current payment request. <a href="https://commons.wikimedia.org/wiki/File:10elqpi.jpg">Ladislav Mecir, Wikimedia Commons, 2014</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; resized and branded under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>A community <a href="https://www.reddit.com/r/Bitcoin/comments/ejw3dv/">discussion of partially signed transactions</a> provides background on how several components can participate in one payment. Wallet-format reliability also matters for <a href="https://bitcoinversus.tech/2026/12/05/bitcoin-canonical-wallet-descriptor-multisig-backup-verification-december-2026/">multisignature recovery</a> and <a href="https://bitcoinversus.tech/2026/12/05/bitcoin-safe-241-psbt-previous-transaction-fee-verification/">transaction fee verification</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Bitcoin/comments/ejw3dv/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Bitcoin/comments/ejw3dv/
+</div><figcaption class="wp-element-caption"><em>A historical community discussion asks how partially signed Bitcoin transactions work. The discussion explains the real-world need for a common format across collaborating signers. It is background rather than evidence of support for the new draft.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The proposed wallet fields are an interoperability prerequisite for a possible future network change. Further work requires review of the format, implementation across components, test vectors and appropriate consensus decisions. For now, users should not infer that existing hardware wallets support P2MR or that Bitcoin has activated quantum-resistant transaction signing. The engineering advance is a draft designed to help wallet software prepare for a potential protocol change before deployment.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
