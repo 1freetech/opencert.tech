@@ -280,7 +280,7 @@ Write for the reader, not the editorial system. Never misrepresent incomplete ex
 
 ## 10. Educational lesson rotation
 
-Preserve all 43 established curriculum tracks, course identifiers, lesson numbers, prerequisites and independent ascending and descending curriculum positions.
+Preserve all 45 registered curriculum tracks (the original 43 plus OSSlurm and OSCuda), course identifiers, lesson numbers, prerequisites and independent ascending and descending curriculum positions. Apply all existing curriculum eligibility and discontinuation rules.
 
 Consult the authoritative curriculum registry before assigning a lesson.
 
@@ -1524,7 +1524,7 @@ Never report an operation as completed without supporting evidence.
 
 ## 3. Curriculum Rotation GODLAW
 
-- Preserve all 43 established curriculum tracks.
+- Preserve all 45 registered curriculum tracks, including OSSlurm and OSCuda; retain eligibility restrictions for completed or discontinued tracks.
 - Maintain independent ascending, descending and randomized rotation cursors.
 - Reconcile WordPress, GitHub and curriculum inventories before selecting lessons.
 - Preserve existing identifiers, course names and numbering.
