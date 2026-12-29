@@ -1,0 +1,57 @@
+<!-- wp:paragraph -->
+<p>Blockstream has begun rolling out Enterprise Swaps, a service designed to help companies move Bitcoin between the main blockchain and the Lightning Network without closing their existing payment channels. The company <a href="https://blog.blockstream.com/press-releases/blockstream-announces-enterprise-swaps-deployment">announced its initial deployment on December 22</a>, naming Lightning infrastructure operator LQWD Technologies among its first participating operators. LQWD separately <a href="https://lqwdtech.com/news/lqwd-technologies-selected-by-blockstream-to-pilot-enterprise-swaps-for-lightning-network-liquidity-management">described the agreement as a pilot</a>, not a completed network-wide rollout.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Lightning channels represent balances backed by Bitcoin transactions. A channel's total capacity is the amount committed to it; the distribution between counterparties determines the available capacity for sending or receiving payments in a particular direction. A business that has received numerous payments may accumulate local balance but lack the incoming liquidity necessary to receive additional payments through the same channel.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=qitmtFgMk-o","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=qitmtFgMk-o
+</div><figcaption class="wp-element-caption"><em>Blockstream's Core Lightning protocol engineer Alex Myers explains liquidity coordination in a Build on L2 educational session. The 2023 presentation covers liquidity advertisements, a separate mechanism that helps participants find suitable channel capacity. It gives technical context for why the distribution of funds, not merely the total amount, matters to Lightning operators.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Liquidity without closing existing channels</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A <a href="https://help.blockstream.com/blockstream-swaps/get-started/what-is-blockstream-swaps">submarine swap</a> exchanges funds across the two payment layers. Moving a payment from Lightning to an on-chain wallet can free up incoming capacity along the channel used. Conversely, moving funds from the blockchain onto Lightning may replenish outgoing liquidity. For infrastructure operators, preserving channels can help avoid the costs and disruption associated with closing and reopening them. The recently updated <a href="https://bitcoinversus.tech/2026/12/19/lightning-terminal-018-bundled-node-liquidity-tools-december-2026/">Lightning Terminal node-management tools</a> demonstrate the broader demand for better liquidity operations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63852,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/lightning-channel-swap-out-smartchart.webp" alt="Illustrative Lightning channel liquidity before and after 300,000 sat swap out" class="wp-image-63852"/><figcaption class="wp-element-caption"><em>This illustrative SmartChart tracks a single hypothetical channel before and after a 300,000-satoshi swap out. The green component falls from 800,000 to 500,000 satoshis while the orange component rises from 200,000 to 500,000. The total channel capacity remains one million satoshis; fees, reserves and route constraints are excluded. The amounts are BVT's illustrative model, not company-reported results.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Take a simplified channel holding one million satoshis, with 800,000 satoshis on the operator's side and 200,000 on the counterparty's side. A successful 300,000-satoshi swap out routed through that channel would reduce the operator's local balance to 500,000 and raise the remote balance to 500,000, excluding fees and reserves. The channel's total committed capacity stays constant. These hypothetical numbers are not a measurement of Blockstream or LQWD's operations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Atomic settlement and refund conditions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Blockstream says the service uses cryptographic conditional settlement to avoid handing funds over to a trusted intermediary. Atomic settlement is designed so that the exchange completes when the required conditions are met, rather than leaving one party with an unsecured payment obligation. A failed exchange has a defined refund mechanism, but the exact timing and transaction costs depend upon the applicable terms and network conditions. The rebuilt <a href="https://bitcoinversus.tech/2026/12/20/aqua-wallet-rebuild-lightning-swap-recovery-december-2026/">AQUA wallet's swap-recovery work</a> provides a separate example of why failure handling matters.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63851,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bitcoin-point-of-sale-2016.webp" alt="Historical Bitcoin payment terminal showing paid" class="wp-image-63851"/><figcaption class="wp-element-caption"><em>A Bitcoin point-of-sale terminal records a completed payment in a 2016 photograph. Commercial acceptance gives payment infrastructure a practical application, although the image predates the deployed Enterprise Swaps service. Photo: <a href="https://commons.wikimedia.org/wiki/File:Bitcoin_Point_Of_Sale.jpg">Martijnw, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, resized and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Keeping a payment infrastructure service available still requires reliable software and operations. The <a href="https://bitcoinversus.tech/2026/12/16/core-lightning-v26-12-1-channel-tracking-restart-fix-december-2026/">Core Lightning restart-related channel fix</a> is one recent reminder that channel state needs robust management. The Enterprise Swaps announcement does not establish pricing, throughput, pilot transaction volumes or independently measured reductions in liquidity costs.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/lightningnetwork/comments/1afs7cg/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/lightningnetwork/comments/1afs7cg/
+</div><figcaption class="wp-element-caption"><em>In this historical Lightning community discussion, a participant describes the problem of obtaining outgoing channel capacity for a business that makes Bitcoin payouts. Responses discuss alternative liquidity-management approaches. These comments are illustrative background from 2024, not evidence of the new enterprise pilot's performance.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>LQWD's pilot will test how the service fits into its lightning routing infrastructure. The practical question is whether the company can manage directional balances more predictably without sacrificing security or taking on excessive fees. As operators evaluate the new service, <a href="https://bitcoinversus.tech/2026/12/23/coinbase-wallet-bitcoin-fresh-address-public-key-exposure-december-2026/">wallet design and ownership security</a> remain important considerations. For now, the announced deployment is a step toward broader enterprise liquidity services, rather than proof of improved routing profitability.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
