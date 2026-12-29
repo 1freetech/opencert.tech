@@ -1,0 +1,57 @@
+<!-- wp:paragraph -->
+<p>Physion Labs brought its NexTron training engine to AMD Instinct accelerators and published comparative results with AMD on December 18. In a <a href="https://www.amd.com/en/developer/resources/technical-articles/2026/nextron-on-amd-instinct-gpu.html">reported Qwen3.8-27B benchmark</a>, NVIDIA’s H200 processed more training tokens per second per GPU under Megatron. AMD’s MI325X led when both systems used NexTron. The benchmark concerns full-parameter supervised fine-tuning on eight-GPU nodes, not inference or training a model from scratch.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":60284,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-0314-gpu-chart.webp" alt="Qwen3.8-27B throughput: AMD MI325X 1655 and NVIDIA H200 2035 in Megatron, and 3403 and 2782 in NexTron, tokens per second per GPU" class="wp-image-60284"/><figcaption class="wp-element-caption"><em>Physion Labs measured how many Qwen3.8-27B training tokens each GPU processed per second. The H200 led the MI325X with Megatron, and the MI325X led with NexTron. Each test ran on one eight-GPU cloud node; node configurations differed.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Training Throughput With Two Engines</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>With Megatron, the MI325X processed 1,655 tokens per second per GPU versus 2,035 for the H200. With NexTron, rates rose to 3,403 and 2,782 respectively. The reported AMD result was about 22% higher than the NVIDIA result under NexTron for that model. Speed here measures processed training input, not the number of words produced in a chatbot response. The distinction also matters when reading results such as <a href="https://bitcoinversus.tech/2026/12/18/vllm-kimi-k31-pro-mi355x-prefill-decode-december-2026/">vLLM’s prefill and decode measurements</a>, which describe serving a model rather than updating it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://arxiv.org/abs/2612.20313">NexTron technical report</a> describes a design that stores persistent model state in host RAM, reserving the GPU’s high-bandwidth memory for the part of the computation it needs immediately. The engine overlaps transfers and updates with GPU operations. If that timing fails or the host cannot supply data fast enough, the GPU can spend time idle. Memory placement is a system property, not a change to the accelerator’s silicon.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":60292,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/20261219-0314-gpu-photo.webp" alt="Frontier supercomputer at Oak Ridge National Laboratory" class="wp-image-60292"/><figcaption class="wp-element-caption"><em>The Frontier supercomputer at Oak Ridge shows a separate large GPU computing installation. The NexTron study ran on cloud nodes, not on Frontier. The photograph is background on accelerator infrastructure. <a href="https://commons.wikimedia.org/wiki/File:Frontier_Supercomputer_(4).jpg">Oak Ridge Leadership Computing Facility / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; resized and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The Result Depends on the Workload</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The published configurations used different host CPUs, software stacks and accelerator memory capacities. AMD’s <a href="https://www.youtube.com/watch?v=zCOqJx3Yst4">Instinct platform presentation</a> gives separate background on how these chips fit into server systems. Neither the keynote nor a peak chip specification tells an operator how much useful work a particular training engine completes. <a href="https://bitcoinversus.tech/2026/12/16/vinci-supermicro-153-trillion-thermal-simulation-amd-mi350x-december-2026/">Vinci’s thermal simulation benchmark</a> demonstrates an entirely different workload on Instinct hardware.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=zCOqJx3Yst4","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=zCOqJx3Yst4
+</div><figcaption class="wp-element-caption"><em>AMD’s keynote introduces its Instinct MI350 series and related data-center hardware. It predates the reported benchmark. It does not show the exact MI325X, H200 or NexTron test configuration.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The results also varied across models and GPU pairs. AMD and NVIDIA platforms ran nearly level on one Gemma test for the newer MI350X and B300 pair; the B300 led the newer pair on Qwen3.8-27B. Hardware selection therefore starts with the target model, context and training engine. <a href="https://bitcoinversus.tech/2026/12/19/oak-ridge-lux-4032-amd-gpu-supercomputer-dedication-december-2026/">Oak Ridge’s separate Lux deployment</a> illustrates scale, while <a href="https://bitcoinversus.tech/2026/12/18/ibm-swe-kernel-bench-gpu-optimization-h100-december-2026/">IBM’s GPU-kernel benchmark</a> shows how much measured results depend on the software task.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://twitter.com/Physion_Labs/status/2134035259054510302","type":"rich","providerNameSlug":"twitter","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-twitter wp-block-embed-twitter"><div class="wp-block-embed__wrapper">
+https://twitter.com/Physion_Labs/status/2134035259054510302
+</div><figcaption class="wp-element-caption"><em>Physion Labs’ announcement summarizes results from the testing published by AMD. The article compares two engines and names the accelerator, model and node size. The post is the testing company’s account, not an independent replication.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Throughput is an operating metric, not a price quote. A team comparing dollars per unit of training would also need the hourly node rate, reserved capacity terms and an estimate of productive time. The result can shift when jobs spend more time checkpointing or recovering from failures. A shorter training run also says little about the quality of the resulting model unless the comparison controls the data order, optimization settings and target criterion. Collecting power readings during the run would allow an energy-per-token comparison as well.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Featured image: AI-generated editorial illustration, not documentary photography.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
