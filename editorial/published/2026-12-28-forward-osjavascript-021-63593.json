@@ -1,0 +1,114 @@
+{
+  "wordpress_id": 63593,
+  "title": "OSJavaScript.021: Set.symmetricDifference() — Identify Missing and Unexpected Inventory IDs",
+  "url": "https://bitcoinversus.tech/2026/12/28/osjavascript-021-set-symmetricdifference-missing-unexpected-inventory-ids/",
+  "publication_utc": "2026-12-29T02:02:32",
+  "rotation": "forward education",
+  "lesson_code": "OSJavaScript.021",
+  "subject": "javascript",
+  "canonical_prompt": "e9417f3706fe443e905c1ae4b038f889e7ed4977",
+  "lie_tracker": "46f533191b8159b6e0e542c08b4429060d618d16",
+  "prerequisite_verified": {
+    "wordpress_id": 61609,
+    "code": "OSJavaScript.020",
+    "techcert_opencert_exact_archive": "a28c2968e10f2b5d58fceb77df981d4dc79c493c"
+  },
+  "curriculum_reconciliation": {
+    "techcert_registry": "43bce22a2696430229066ec052cae8dd3b2b40eb",
+    "opencert_registry": "3632a6c3ee24a64d3b99827bbc557d8b6f386410",
+    "exact_next": "OSJavaScript.021",
+    "no_exact_candidate_or_topic_matches": "WP all publish/draft/pending/future and GitHub search",
+    "index": "Both curriculum INDEX and track README reviewed; index historical legacy inventory, authoritative current directional registries agree with actual WP and previous exact archive.",
+    "chef_011": "Actual #60389 dated Dec19, unrelated to chosen forward track."
+  },
+  "sources": [
+    "https://tc39.es/ecma262/2026/multipage/keyed-collections.html#sec-set.prototype.symmetricdifference",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/symmetricDifference"
+  ],
+  "body_code": "const assert = require('node:assert/strict');\n\nconst expected = new Set(['p1', 'p2', 'p3', 'p2']);\nconst observed = new Set(['p3', 'p4', 'p1', 'p5']);\n\nconst unmatched = expected.symmetricDifference(observed);\nconst missing = expected.difference(observed);\nconst unexpected = observed.difference(expected);\n\nassert.deepEqual([...unmatched], ['p2', 'p4', 'p5']);\nassert.deepEqual([...missing], ['p2']);\nassert.deepEqual([...unexpected], ['p4', 'p5']);\nassert.deepEqual([...expected], ['p1', 'p2', 'p3']);\nassert.deepEqual([...observed], ['p3', 'p4', 'p1', 'p5']);\nassert.equal(expected.symmetricDifference(expected).size, 0);\nassert.deepEqual([...expected.symmetricDifference(new Set())],\n  [...expected]);\nassert.deepEqual([...observed.symmetricDifference(expected)],\n  ['p4', 'p5', 'p2']);\n\nconsole.log('Unmatched: ' + [...unmatched].join(', '));\nconsole.log('Missing: ' + [...missing].join(', '));\nconsole.log('Unexpected: ' + [...unexpected].join(', '));\nconsole.log('Expected count: ' + expected.size);\nconsole.log('Observed count: ' + observed.size);\nconsole.log('All eight assertions passed.');",
+  "runtime": "Node.js v24.24.0, node --check succeeded and execution exit 0",
+  "assertions": 8,
+  "stdout_lines": 6,
+  "stdout": "Unmatched: p2, p4, p5\nMissing: p2\nUnexpected: p4, p5\nExpected count: 3\nObserved count: 4\nAll eight assertions passed.",
+  "public_code_exact": true,
+  "public_output_exact": true,
+  "worked_answers": 5,
+  "objectives_prerequisites_definitions_troubleshooting": true,
+  "body_tables": 0,
+  "body_diagrams": 0,
+  "body_qr": 0,
+  "global_footer_unchanged": true,
+  "cover": {
+    "id": 63592,
+    "dimensions": [
+      1200,
+      630
+    ],
+    "format": "WebP",
+    "source": "AI-generated conceptual",
+    "sha256": "dbc0d639c8e11e208b3c6fa3a696b2bdd13d9440c399a953022803d242ae5009"
+  },
+  "photo": {
+    "id": 63591,
+    "source": "https://commons.wikimedia.org/wiki/File:EthernetSwitch.jpg",
+    "credit": "Raysonho @ Open Grid Scheduler / Grid Engine",
+    "license": "CC0 1.0",
+    "sha256": "54f364b0ac4032915af0ab4fcbbbcbf73b6a00ac1417e15451a05f00c1e51bcd"
+  },
+  "watermark": "Exact #34354 downloaded approved original 2172x724, applied once bottom-left to both; inspected decoded local visuals, served original hashes exact",
+  "video": {
+    "url": "https://www.youtube.com/watch?v=MGFO4PQmDPk",
+    "official": "Chrome for Developers",
+    "oembed": 200,
+    "actual_native_play_control": true
+  },
+  "social_embed": {
+    "url": "https://www.reddit.com/r/learnjavascript/comments/1sf4u5l",
+    "actual_native_iframe": true
+  },
+  "internal_links": [
+    {
+      "url": "https://bitcoinversus.tech/2026/12/21/osjavascript-020-set-intersection-unique-identifiers/",
+      "http": 200
+    },
+    {
+      "url": "https://bitcoinversus.tech/2026/11/18/osjavascript-006-javascript-arrays-indexing-length-mutation-copying/",
+      "http": 200
+    },
+    {
+      "url": "https://bitcoinversus.tech/2026/12/18/osjavascript-018-javascript-map-object-identity-missing-keys/",
+      "http": 200
+    },
+    {
+      "url": "https://bitcoinversus.tech/2026/12/19/osjavascript-019-weakmap-object-keys-private-metadata-garbage-collection/",
+      "http": 200
+    }
+  ],
+  "public_http": 200,
+  "canonical": "https://bitcoinversus.tech/2026/12/28/osjavascript-021-set-symmetricdifference-missing-unexpected-inventory-ids/",
+  "headline": "OSJavaScript.021: Set.symmetricDifference() — Identify Missing and Unexpected Inventory IDs",
+  "og_cover": "js-symmetric-difference-cover.webp",
+  "public_category_placement": "actual exact URL present Tech Docs and Computer Programming, both HTTP200",
+  "categories": [
+    44329,
+    5812,
+    2509703,
+    6
+  ],
+  "raw_exact": true,
+  "subscriber_email": false,
+  "shares_queued": 3,
+  "share_once": true,
+  "x": "not attempted, budget exhausted; no unauthorized linkless distribution",
+  "source_archive_path": "archive/2026/12/28/63593-osjavascript-021-set-symmetricdifference-missing-unexpected-inventory-ids.gutenberg.html",
+  "archive_blob": "1b670966c34a8c9a4176d06c306fe39b14707445",
+  "archive_commits": {
+    "1freetech/Bitcoinversus.tech": "5569b52460dbf89311aa46dd99142e479030fe8e",
+    "1freetech/techcert": "16778e45f19682c51d9da9f3f564974d112c6554",
+    "1freetech/opencert.tech": "fa4098af4c65ec822597c510b4b337597e449148"
+  },
+  "limitations": [
+    "Mobile viewport and exhaustive historical image comparison not independently tested.",
+    "Jetpack shares queued; individual delivery not independently verified."
+  ]
+}
