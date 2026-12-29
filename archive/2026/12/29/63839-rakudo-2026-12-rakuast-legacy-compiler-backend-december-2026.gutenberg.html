@@ -1,0 +1,53 @@
+<!-- wp:paragraph -->
+<p>The Raku programming language has reached a major compiler milestone. Rakudo 2026.12, <a href="https://github.com/rakudo/rakudo/releases/tag/2026.12">released December 26</a> by maintainer Will Coleda, removes the compiler's original implementation path and makes RakuAST the sole foundation for bootstrapping the compiler. The change completes a transition that became the default in September, eliminating the option to revert to the earlier implementation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Compiler architecture matters even when applications appear unchanged. A compiler turns source code into a representation that can be analyzed, transformed and ultimately executed. An abstract syntax tree, or AST, describes the structure of a program in a form that software can traverse. RakuAST gives Rakudo a structured representation of Raku code, rather than obliging maintainers to preserve two competing ways of handling the same language constructs.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=rSP_GgcHQ0Q","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=rSP_GgcHQ0Q
+</div><figcaption class="wp-element-caption"><em>Bruce Gray introduces Raku in this instructional session hosted by the Perl and Raku Conference. The tutorial predates this release and demonstrates the language that Rakudo implements. Its examples provide context for distinguishing changes to a compiler from changes to the language itself.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A compiler migration, not a new language edition</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The distinction between implementation and language specification is important. The September <a href="https://rakudo.org/post/announce-rakudo-release-2026.09">2026.09 announcement</a> described the switch to RakuAST as an important prerequisite for a future language version. December's signed release tag completes removal of the earlier path, so the environment variable that previously selected RakuAST is no longer needed. This does not mean that December's release makes language level 6.e the default: the release retains support for 6.c and 6.d, with 6.d still the default. The development team targets March 2027 for making 6.e the default, a plan rather than a completed milestone.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The change is comparable in principle to <a href="https://bitcoinversus.tech/2026/12/25/rust-1-101-cargo-function-optimization-reproducible-builds-december-2026/">Rust's continuing compiler optimization</a> work: improvements to the implementation can change build behavior while the language's compatibility commitments remain distinct. Another recent example, <a href="https://bitcoinversus.tech/2026/12/24/bun-1-5-javascript-typescript-native-executables-december-2026/">Bun's native executable compilation</a>, illustrates how a particular toolchain changes deployment capabilities without redefining every language construct.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63837,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/rakudo-fosdem-larry-wall-2015.webp" alt="Larry Wall with Camelia at FOSDEM 2015" class="wp-image-63837"/><figcaption class="wp-element-caption"><em>Larry Wall stands beside Camelia at FOSDEM in 2015, before Raku's renaming. The image captures the language's historical roots, rather than the December 2026 release itself. Photograph: <a href="https://commons.wikimedia.org/wiki/File:FOSDEM_2015_Larry_Wall_and_Camelia_the_Perl6_logo.jpg">Klapi, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, resized and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Runtime fixes and compatibility testing</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The December release also improves conversion of floating-point values into text in MoarVM, adds search variants that accept multiple strings, and addresses a sequence-rotation edge case. These are targeted improvements rather than evidence of a universal speed increase. Elizabeth Mattijsen's <a href="https://raku-advent.blog/2026/12/25/day-25-raku-2026-review/">year-end review</a> explains the extensive work on RakuAST and the ecosystem testing that accompanied the migration. Runtime changes should be measured with the actual workload, just as recent <a href="https://bitcoinversus.tech/2026/12/26/ruby-4-1-ractor-local-garbage-collection-zjit-december-2026/">Ruby garbage collection and concurrency improvements</a> require careful comparison of specific benchmark conditions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For maintainers, the practical concern is whether existing modules behave consistently under the new implementation. Automated regression checks should cover numeric formatting, text normalization, sequence operations and code generation when those features are used. Testing ordinary command-line text processing against fixed inputs is one useful method, as illustrated by the recent <a href="https://bitcoinversus.tech/2026/12/29/gnu-coreutils-913-linux-text-processing-speedups-december-2026/">GNU Coreutils release</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/rakulang/comments/jxbakm/introducing_rakuplay_project/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/rakulang/comments/jxbakm/introducing_rakuplay_project/
+</div><figcaption class="wp-element-caption"><em>A developer's 2020 community announcement describes RakuPlay, a version-selectable environment for running Raku snippets. It illustrates the value of comparing behavior between compiler versions. The discussion is historical context, not evidence about the December 2026 release or the service's current availability.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Rakudo's latest release therefore marks a structural simplification rather than a wholesale language upgrade. Removing the older compiler path can reduce the burden of maintaining parallel implementations and concentrate testing on the architecture intended for future releases. Whether individual applications benefit from performance improvements remains a question for measured workloads. The next scheduled language-level transition is a distinct future milestone.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
