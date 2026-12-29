@@ -1,0 +1,92 @@
+{
+  "wordpress_id": 63820,
+  "lesson": "OSCuda.001",
+  "title": "OSCuda.001: GPU Execution Model — Threads, Blocks and Grids",
+  "url": "https://bitcoinversus.tech/2026/12/29/oscuda-001-gpu-execution-model-threads-blocks-grids/",
+  "published_at_utc": "2026-12-29T10:44:38Z",
+  "rotation": {
+    "type": "editor-requested inaugural lesson, new track",
+    "next": "OSCuda.002 CUDA C++ Toolchain and First Device Kernel",
+    "registration": "Root updates both curriculum/lesson registries after verified publication. No scheduled lesson or news cursor consumed."
+  },
+  "canonical_prompt": {
+    "version": "v16.9 FULL",
+    "sha": "e9417f3706fe443e905c1ae4b038f889e7ed4977"
+  },
+  "lie_tracker": "46f533191b8159b6e0e542c08b4429060d618d16",
+  "dedup": "All active WP statuses exact OSCuda empty; combined GitHub OSCuda no matches before registration; both prior lesson registries lacked OSCuda. Linked existing non-lesson Oct11 CUDA overview; original CPU model not duplicate.",
+  "sources": [
+    "https://docs.nvidia.com/cuda/archive/13.4.2/cuda-programming-guide/01-introduction/programming-model.html",
+    "https://docs.nvidia.com/cuda/archive/13.4.3/cuda-programming-guide/02-basics/writing-cuda-kernels.html",
+    "https://docs.nvidia.com/cuda/archive/13.3.0/cuda-programming-guide/02-basics/intro-to-cuda-cpp.html"
+  ],
+  "lab": {
+    "type": "CPU-host simulation only; no nvcc or nvidia-smi available. No actual GPU run/benchmark claimed.",
+    "compiler": "g++ Debian 14.2.0-19 14.2.0",
+    "command": "g++ -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=undefined index_model.cpp -o index_model && ./index_model",
+    "assertions_passed": 6,
+    "stdout_lines": 4,
+    "stdout": "Blocks: 2\nLaunched logical threads: 8\nOutput: 11 22 33 44 55\nChecks passed: 6\n",
+    "exit": 0,
+    "exact_source": "#include <cstddef>\n#include <iostream>\n#include <stdexcept>\n#include <vector>\n\nusing Size = std::size_t;\n\nSize blocks_for(Size n, Size threads) {\n    if (threads == 0) {\n        throw std::invalid_argument(\"zero block size\");\n    }\n    return n / threads + (n % threads != 0);\n}\n\nstd::vector<int> add_model(const std::vector<int>& a,\n                           const std::vector<int>& b,\n                           Size threads) {\n    if (a.size() != b.size()) {\n        throw std::invalid_argument(\"size mismatch\");\n    }\n\n    std::vector<int> c(a.size());\n    const Size blocks = blocks_for(a.size(), threads);\n    for (Size block = 0; block < blocks; ++block) {\n        for (Size thread = 0; thread < threads; ++thread) {\n            const Size i = block * threads + thread;\n            if (i < a.size()) {\n                c[i] = a[i] + b[i];\n            }\n        }\n    }\n    return c;\n}\n\nint main() {\n    const std::vector<int> a{1, 2, 3, 4, 5};\n    const std::vector<int> b{10, 20, 30, 40, 50};\n    const std::vector<int> expected{11, 22, 33, 44, 55};\n\n    int checks = 0;\n    auto require = [&](bool ok) {\n        if (!ok) throw std::runtime_error(\"check failed\");\n        ++checks;\n    };\n\n    require(blocks_for(5, 4) == 2);\n    require(blocks_for(8, 4) == 2);\n    require(blocks_for(0, 4) == 0);\n    require(add_model(a, b, 4) == expected);\n    require(add_model({}, {}, 4).empty());\n    bool rejected = false;\n    try {\n        (void)blocks_for(5, 0);\n    } catch (const std::invalid_argument&) {\n        rejected = true;\n    }\n    require(rejected);\n\n    std::cout << \"Blocks: \" << blocks_for(5, 4) << '\\n';\n    std::cout << \"Launched logical threads: 8\\n\";\n    std::cout << \"Output:\";\n    for (int x : add_model(a, b, 4)) std::cout << ' ' << x;\n    std::cout << \"\\nChecks passed: \" << checks << '\\n';\n}\n",
+    "worked_answers": 5
+  },
+  "verification": {
+    "wordpress_exact_body": true,
+    "public_http": 200,
+    "public_h1_canonical_og": true,
+    "lesson_categories": [
+      44329,
+      5812,
+      2509703,
+      6
+    ],
+    "actual_terms": [
+      "computer programming",
+      "Information Technology",
+      "Tech Docs",
+      "technology"
+    ],
+    "programming_category": true,
+    "tech_docs_category": true,
+    "desktop_native_video_play_control": true,
+    "official_video": "IzU4AVcMFys",
+    "native_reddit": "1wfh1gt",
+    "internal_http200": 4,
+    "featured_media": 63817,
+    "photo_media": 63816,
+    "hosted_bytes_exact_all": true,
+    "approved_mark": 34354,
+    "mark_count_each": 1,
+    "cover_dimensions": [
+      1200,
+      630
+    ],
+    "cover_provenance": "original generated conceptual GPU board",
+    "photo_provenance": "Mickael Courtiade, NVIDIA GPU, CC BY 2.0, cropped/watermarked/credited",
+    "no_body_qr": true,
+    "no_table": true,
+    "no_diagram": true,
+    "manual_playback": "NOT APPLICABLE — editor suspended",
+    "subscriber_email_off": true,
+    "social_queued": 3,
+    "actual_social_delivery": "unverified",
+    "x": "no outbound attempt; entitlement/quota separate"
+  },
+  "media_hashes": {
+    "cover": "5ab55dfc662d6a68cfa554a6392ef39d3cb8e7645543e73453e14a83e6d20742",
+    "photo": "c0d02234b71eca6a833fb0619d1eebb42c7c35964dd1c3bc740208a21d226821"
+  },
+  "source_archive": "archive/2026/12/29/63820-oscuda-001-gpu-execution-model-threads-blocks-grids.gutenberg.html",
+  "source_archive_blob": "e14aaa3b6f37c14ab1cdbc80a8628a04ef4e54f8",
+  "source_commits": {
+    "1freetech/Bitcoinversus.tech": "812091a170c40c4490fcd1947e654cd41796de0a",
+    "1freetech/techcert": "e10db37c5175e711f1cea7ac27c20f15814c55bd",
+    "1freetech/opencert.tech": "6b563f6f6f8d2eddd978c85dc26bb6d4c9e3e1c8"
+  },
+  "limitations": [
+    "Host-only execution model, not GPU kernel compilation; no GPU device or toolkit present.",
+    "Independent mobile and exhaustive historical cover comparisons not tested.",
+    "Three Jetpack shares queued once, individual delivery unverified; X not attempted. Sitewide template QR remains unchanged; no lesson-body QR inserted."
+  ]
+}
