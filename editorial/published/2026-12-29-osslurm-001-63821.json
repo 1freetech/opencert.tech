@@ -1,0 +1,219 @@
+{
+  "governance": "Content Engineer v16.9 FULL",
+  "rotation": "Independent editor-requested OSSlurm foundational lesson; no primary, hourly or shared curriculum cursor modified",
+  "course": "OSSlurm",
+  "number": 1,
+  "next": "OSSlurm.002 — Partitions, Node States and sinfo",
+  "wordpress": {
+    "id": 63821,
+    "slug": "osslurm-001-introduction-slurm-job-scheduling",
+    "status": "publish",
+    "date": "2026-12-29T05:46:18",
+    "link": "https://bitcoinversus.tech/2026/12/29/osslurm-001-introduction-slurm-job-scheduling/",
+    "categories": [
+      5812,
+      34922710,
+      2509703,
+      6
+    ],
+    "tags": [
+      2674,
+      35317304,
+      103084
+    ],
+    "featured_media": 63818,
+    "meta": {
+      "_jetpack_dont_email_post_to_subs": true,
+      "jetpack_publicize_feature_enabled": true,
+      "jetpack_social_post_already_shared": true,
+      "advanced_seo_description": "Learn how Slurm schedules jobs, how to request cluster resources, and how to submit, monitor and cancel a small batch script.",
+      "jetpack_seo_html_title": "OSSlurm.001: Introduction to Slurm Job Scheduling",
+      "jetpack_seo_noindex": false,
+      "jetpack_seo_schema_type": "article"
+    },
+    "title": "OSSlurm.001: Introduction to Slurm Job Scheduling",
+    "content": "<!-- wp:paragraph -->\n<p>A high-performance computing (HPC) cluster combines multiple machines to process scientific simulations, data analysis and other demanding calculations. Several users may need the same processors and memory at once. Slurm is a workload manager that schedules requests according to shared resources and local policy. Rather than starting a lengthy simulation directly on a login server, a user submits a job to the scheduler.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Learning objectives</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>By the end of this super-fundamental lesson, you will distinguish login nodes from compute nodes, define a job and a partition, request a small resource allocation, submit a batch script, interpret common queue states and cancel only your own example job when necessary.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Prerequisites: <a href=\"https://bitcoinversus.tech/2026/10/10/osbash-002-commands-paths-pwd-ls-cd-absolute-relative-paths-path/\">Bash commands and paths</a>, <a href=\"https://bitcoinversus.tech/2026/10/15/osbash-003-variables-expansion-assignment-parameter-expansion-quoting-environment-command-substitution/\">variables and quoting</a>, and a text editor. A real cluster requires an authorized account and site-specific Slurm configuration. Without access, the local shell exercise teaches the structure of the script.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">What Slurm manages</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A <strong>node</strong> is a computing resource that may contain central processing units (CPUs), memory and other devices. A <strong>login node</strong> provides access for editing files and submitting jobs. A <strong>compute node</strong> executes scheduled work. A <strong>partition</strong> groups nodes and defines constraints such as time limits and eligible users. A <strong>job</strong> is a resource request for a specified interval; a <strong>job step</strong> is an execution within an allocation. The <a href=\"https://slurm.schedmd.com/quickstart.html\">SchedMD quick-start guide</a> explains these elements.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The scheduler considers resources, priority and restrictions. Submission does not imply immediate execution; jobs can remain pending until eligible resources are available. A task is a unit of parallel execution, while a CPU requested per task is a processor resource for that task. Request only what the program needs.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>HPC2N’s <a href=\"https://www.youtube.com/watch?v=GA3xZ-eG6yk\">introduction to the Slurm batch scheduler</a> covers common commands and resource allocation.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=GA3xZ-eG6yk\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=GA3xZ-eG6yk\n</div><figcaption class=\"wp-element-caption\"><em>HPC2N presents a structured introduction to Slurm in the NAISS training course on running jobs on HPC systems. It explains scheduling and common user commands. The demonstrations use a training environment; available partitions and limits differ by cluster.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:image {\"id\":63819,\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/12/osslurm-001-body-20261229.webp\" alt=\"Server racks in the NOIRLab Headquarters computer server room\" class=\"wp-image-63819\"/><figcaption class=\"wp-element-caption\"><em>Server racks at NOIRLab headquarters in Tucson illustrate the physical machines behind shared scientific computing. A scheduler manages logical requests against available hardware according to site policies. The photograph does not establish that the photographed machines run Slurm. Photo: NOIRLab/NSF/AURA/T. Slovinský, <a href=\"https://commons.wikimedia.org/wiki/File:NOIRLab_HQ_Server_Racks_(6V6A0395-CC).jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>; resized and watermarked.</em></figcaption></figure>\n<!-- /wp:image -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">A first batch script</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>A <strong>batch script</strong> is a file containing shell commands and optional resource requests. Save the following lines in <code>hello.slurm</code>. The <code>#SBATCH</code> directives are interpreted by Slurm during submission; Bash treats them as comments. The example requests one task, one CPU per task, two minutes of elapsed running time and 128 mebibytes (MiB) of memory; your site may require a specific account, partition or minimum allocation. See the <a href=\"https://slurm.schedmd.com/sbatch.html\">sbatch reference</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>#!/bin/bash</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>#SBATCH --job-name=hello-slurm</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>#SBATCH --ntasks=1</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>#SBATCH --cpus-per-task=1</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>#SBATCH --time=00:02:00</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>#SBATCH --mem=128M</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>#SBATCH --output=hello-%j.out</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>printf 'hello from the payload\\n'</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>printf 'requested work: one task\\n'</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The <code>--output</code> directive specifies the output filename. Slurm replaces <code>%j</code> with the assigned job ID. <code>printf</code> writes the two lines to standard output. For output streams, see <a href=\"https://bitcoinversus.tech/2026/12/18/osbash-019-bash-redirection-stdout-stderr-descriptor-order/\">Bash redirection</a>.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Local exercise: check syntax and run only the Bash payload. The <code>-n</code> flag checks shell syntax without executing the script. Bash ignores resource requests when run directly and does not submit a Slurm job.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>bash -n hello.slurm</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>bash hello.slurm</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The local check with GNU Bash 5.2.37 on Linux returned exit status 0 and printed two lines:</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>hello from the payload</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>requested work: one task</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>No Slurm client was installed in the test environment. The following cluster operations and resulting queue or filename behavior are expectations from SchedMD documentation, not a live cluster test.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Submit and monitor a real job</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>On an authorized training cluster, submit the file from your working directory. The <code>sbatch</code> command sends a batch request to Slurm. A successful response normally includes a numerical job ID; it does not establish that the payload has run.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>sbatch hello.slurm</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>Use <code>squeue</code> to display jobs. The <code>--me</code> option limits the listing to your jobs. A pending job (<code>PD</code> in the default short state column) awaits scheduling; a running job (<code>R</code>) is actively using an allocation. A completed job may disappear from the active queue before you query it.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>squeue --me</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The <code>sacct</code> command reports accounting information where the site enables accounting. Replace <code>12345</code> with your actual job ID; the number is illustrative only.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>sacct -j 12345 --format=JobID,State,Elapsed</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>After successful completion the file would be named <code>hello-12345.out</code> if the illustrative ID really were 12345. Inspect the actual output file using your own job ID. A <code>COMPLETED</code> state indicates successful job completion; always verify program output. Review <a href=\"https://bitcoinversus.tech/2026/11/29/osbash-008-bash-pipelines-pipefail-pipestatus-reliable-error-handling/\">Bash pipelines and error handling</a> for exit status.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The <a href=\"https://www.youtube.com/watch?v=QBQmrkVjDE4\">CÉCI and CISM HPC workload-manager training</a> demonstrates submission scripts and monitoring.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=QBQmrkVjDE4\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=QBQmrkVjDE4\n</div><figcaption class=\"wp-element-caption\"><em>CÉCI and CISM HPC provide a practical session on preparing scripts, requesting resources and monitoring jobs. The session also introduces advanced parallel workloads. Follow your own cluster policies rather than copying site-specific partition names.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph -->\n<p>A <a href=\"https://www.reddit.com/r/HPC/comments/1fabcyj/\">community discussion in r/HPC</a> illustrates the distinction between submitting a batch script and launching steps inside an allocation. The SchedMD manuals are authoritative for command behavior.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/HPC/comments/1fabcyj/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/HPC/comments/1fabcyj/\n</div><figcaption class=\"wp-element-caption\"><em>A beginner asks how srun and salloc relate in HPC workflows. Responses discuss the separation between submission and execution. The thread reinforces a common conceptual question; verify site-specific advice against cluster documentation.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Safety and troubleshooting</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>Do not run prolonged workloads on login nodes or submit work to another person's account. Check the site guide before changing memory, time, account or partition settings. If the queue reports a pending reason, read it before changing the script. If the job fails, inspect output, accounting state and exit status; do not repeatedly resubmit a failing job.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>To cancel only your own pending or running example, replace the illustrative ID with the actual ID returned by submission. Verify the job belongs to you before canceling. The <a href=\"https://slurm.schedmd.com/scancel.html\">scancel reference</a> explains cancellation and authorization.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><code>scancel 12345</code></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p>The <a href=\"https://www.youtube.com/watch?v=U42qlYkzP9k\">BYU Supercomputing introduction to Slurm tools</a> demonstrates submission, queue inspection and cancellation.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=U42qlYkzP9k\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=U42qlYkzP9k\n</div><figcaption class=\"wp-element-caption\"><em>BYU Supercomputing demonstrates basic Slurm commands for submitting, monitoring and canceling jobs. The video predates current releases, so consult current command references for flags. The central concepts of job identifiers and targeted cancellation remain useful.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Practice exercises and worked answers</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p><strong>1. Why avoid running a lengthy simulation on a login node?</strong></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>Answer:</strong> A login node is a shared access machine used for file management and submission; a compute node executes allocated workloads. Using Slurm to request compute nodes protects interactive access and respects scheduling policy.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>2. What does a partition represent?</strong></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>Answer:</strong> A partition is a logical grouping of compute nodes with scheduling limits and access rules. It can contain multiple nodes and may overlap other partitions; it is not necessarily one physical server.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>3. How many CPUs does a job with two tasks and three CPUs per task request?</strong></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>Answer:</strong> A task is a unit of execution; a CPU per task is a processor resource assigned to each task. Multiplying 2 tasks × 3 CPUs/task gives 6 CPU resources. The request does not prove the program uses all six.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>4. What does PD mean in squeue?</strong></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>Answer:</strong> squeue is Slurm's queue-display command. PD stands for pending: the scheduler has not started the job. Availability, priority and partition constraints can delay execution; submission does not guarantee immediate start.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>5. Does running bash hello.slurm locally validate the allocation?</strong></p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><strong>Answer:</strong> Bash is a command interpreter; it treats #SBATCH lines as comments. Local execution verifies only the shell payload. sbatch is Slurm's batch-submission utility and requests actual scheduler-managed resources.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Next steps</h2>\n<!-- /wp:heading -->\n\n<!-- wp:paragraph -->\n<p>The next lesson covers partitions, node states and resource selection with <a href=\"https://slurm.schedmd.com/sinfo.html\">sinfo</a>. Review the <a href=\"https://slurm.schedmd.com/squeue.html\">squeue documentation</a> and <a href=\"https://slurm.schedmd.com/sacct.html\">sacct reference</a> before using an authorized cluster.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: original AI-generated editorial illustration of a computing environment, not an actual Slurm installation.</em></p>\n<!-- /wp:paragraph -->",
+    "excerpt": "Learn how Slurm schedules jobs, how to request cluster resources, and how to submit, monitor and cancel a small batch script."
+  },
+  "dedup": "No OSSlurm in both TC/OC pre-registration indices, no WP published/draft/pending search results.",
+  "sources": [
+    "https://slurm.schedmd.com/quickstart.html",
+    "https://slurm.schedmd.com/sbatch.html",
+    "https://slurm.schedmd.com/squeue.html",
+    "https://slurm.schedmd.com/sacct.html",
+    "https://slurm.schedmd.com/scancel.html",
+    "https://slurm.schedmd.com/sinfo.html"
+  ],
+  "lab": {
+    "script": "#!/bin/bash\n#SBATCH --job-name=hello-slurm\n#SBATCH --ntasks=1\n#SBATCH --cpus-per-task=1\n#SBATCH --time=00:02:00\n#SBATCH --mem=128M\n#SBATCH --output=hello-%j.out\nprintf 'hello from the payload\\n'\nprintf 'requested work: one task\\n'\n",
+    "environment": "Linux GNU Bash 5.2.37, no sbatch detected",
+    "syntaxExit": 0,
+    "payloadExit": 0,
+    "stdout": [
+      "hello from the payload",
+      "requested work: one task"
+    ],
+    "liveSlurm": "not tested, expected commands explicitly labeled"
+  },
+  "media": [
+    {
+      "k": "cover",
+      "id": 63818,
+      "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/osslurm-001-cover-20261229.webp",
+      "sha": "67c87512ab7fa06bc2f7488a4c9983faa760b0a53197ebf7e48b40cfed7cd570",
+      "error": false
+    },
+    {
+      "k": "body",
+      "id": 63819,
+      "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/osslurm-001-body-20261229.webp",
+      "sha": "78c0779aa526e19880e26f0928a2e837b42a3efeb820d18dbeed74f5f2fe8042",
+      "error": false
+    }
+  ],
+  "originalCover": {
+    "id": 63815,
+    "sha256": "1c2f9b6a8cb7c55ace6be691be62fdd170c07c3a8245c779617072b732603b21"
+  },
+  "photoSource": {
+    "url": "https://noirlab.edu/public/media/archives/images/large/6V6A0395-CC.jpg",
+    "sha256": "f5ece183ddaf7cbbab1dd3f80a15f1e51fb0af62b8de3da611213b3d901bd6a3",
+    "license": "CC BY 4.0",
+    "credit": "NOIRLab/NSF/AURA/T. Slovinský"
+  },
+  "watermark": {
+    "id": 34354,
+    "sha256": "2bcd079133f8132731679e12769a855759e117be268fb8e6153f7ee888827248",
+    "exactOnce": true,
+    "visuallyInspected": true
+  },
+  "hostedAssets": [
+    {
+      "id": 63818,
+      "status": 200,
+      "hashSame": true,
+      "dimensions": [
+        1200,
+        630
+      ],
+      "format": "WEBP"
+    },
+    {
+      "id": 63819,
+      "status": 200,
+      "hashSame": true,
+      "dimensions": [
+        1320,
+        880
+      ],
+      "format": "WEBP"
+    }
+  ],
+  "videos": [
+    {
+      "id": "GA3xZ-eG6yk",
+      "source": "HPC2N",
+      "oembed": 200
+    },
+    {
+      "id": "QBQmrkVjDE4",
+      "source": "CECI and CISM HPC",
+      "oembed": 200
+    },
+    {
+      "id": "U42qlYkzP9k",
+      "source": "BYUSupercomputing",
+      "oembed": 200
+    }
+  ],
+  "reddit": {
+    "id": "1fabcyj",
+    "directOembed": "403",
+    "nativeActualDesktop": true,
+    "verifiedTitle": "New to using HPC on SLURM"
+  },
+  "internal": [
+    {
+      "url": "https://bitcoinversus.tech/2026/10/10/osbash-002-commands-paths-pwd-ls-cd-absolute-relative-paths-path/",
+      "status": 200,
+      "canonical": "https://bitcoinversus.tech/2026/10/10/osbash-002-commands-paths-pwd-ls-cd-absolute-relative-paths-path/",
+      "h1": "OSBash.002: Commands and Paths — pwd, ls, cd, Absolute Paths, Relative Paths, and PATH"
+    },
+    {
+      "url": "https://bitcoinversus.tech/2026/10/15/osbash-003-variables-expansion-assignment-parameter-expansion-quoting-environment-command-substitution/",
+      "status": 200,
+      "canonical": "https://bitcoinversus.tech/2026/10/15/osbash-003-variables-expansion-assignment-parameter-expansion-quoting-environment-command-substitution/",
+      "h1": "OSBash.003: Variables and Expansion — Assignment, $name, ${name}, Quoting, Environment Variables, and Command Substitution"
+    },
+    {
+      "url": "https://bitcoinversus.tech/2026/12/18/osbash-019-bash-redirection-stdout-stderr-descriptor-order/",
+      "status": 200,
+      "canonical": "https://bitcoinversus.tech/2026/12/18/osbash-019-bash-redirection-stdout-stderr-descriptor-order/",
+      "h1": "OSBash.019: Bash Redirection — Standard Output, Standard Error and Why Order Matters"
+    },
+    {
+      "url": "https://bitcoinversus.tech/2026/11/29/osbash-008-bash-pipelines-pipefail-pipestatus-reliable-error-handling/",
+      "status": 200,
+      "canonical": "https://bitcoinversus.tech/2026/11/29/osbash-008-bash-pipelines-pipefail-pipestatus-reliable-error-handling/",
+      "h1": "OSBash.008: Bash Pipelines — pipefail, PIPESTATUS and Reliable Error Handling"
+    }
+  ],
+  "qa": {
+    "exactSaved": true,
+    "finalPublic": {
+      "status": 200,
+      "canonical": true,
+      "h1": true,
+      "videoIds": [
+        "GA3xZ-eG6yk",
+        "QBQmrkVjDE4",
+        "U42qlYkzP9k"
+      ],
+      "reddit": true,
+      "captionCorrect": true,
+      "oldCaptionAbsent": true,
+      "bodyQRAbsent": true,
+      "cover": true,
+      "bodyPhoto": true
+    },
+    "desktopBeforeNarrowCaptionAndQRCorrection": {
+      "viewport": [
+        1363,
+        936
+      ],
+      "videoFrames": 3,
+      "redditFrame": 1,
+      "coverAndPhotoLoaded": true,
+      "answers": 5,
+      "twoVisibleSocialRows": true,
+      "overflow": false
+    },
+    "finalAfterCorrection": "Exact saved body and signed-out HTTP checked after correcting caption and removing article QR block. Global site footer untouched.",
+    "mobile": "not independently tested",
+    "manualPlayback": "suspended per §62; not claimed",
+    "smartChart": "not applicable, no chart/table/diagram",
+    "bodyQR": "absent",
+    "subscriberEmailOff": true,
+    "jetpackConnectedPlatforms": [
+      "Facebook",
+      "Threads",
+      "LinkedIn"
+    ],
+    "jetpackAlreadySharedFlag": true,
+    "individualSocialDelivery": "unverified; no duplicate re-share",
+    "x": "link entitlement blocker; no X attempt"
+  },
+  "curriculum": {
+    "recommendedNext": [
+      ".002 Partitions, node states and sinfo",
+      ".003 Resource requests, memory and wall time",
+      ".004 Batch scripts and output files",
+      ".005 Job states and pending reasons",
+      ".006 Interactive allocations and srun",
+      ".007 Accounting with sacct",
+      ".008 Dependencies",
+      ".009 Job arrays",
+      ".010 Troubleshooting and responsible resource use"
+    ]
+  }
+}
