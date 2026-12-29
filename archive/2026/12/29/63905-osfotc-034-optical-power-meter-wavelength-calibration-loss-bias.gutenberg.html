@@ -1,0 +1,165 @@
+<!-- wp:paragraph -->
+<p>An optical power meter can produce a stable, repeatable number that is nevertheless wrong. A technician who changes the meter's calibration wavelength between recording a reference and measuring a fiber can introduce an apparent loss unrelated to the cable itself. Building on <a href="https://bitcoinversus.tech/2026/10/04/osfotc-002-optical-power-meter-basics-dbm-wavelength-reference-levels-receive-power/">optical power meter fundamentals</a>, the lesson quantifies the effect and shows how to reject invalid measurements instead of modifying a network to chase a measurement artifact.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>After completing the lesson, students should calculate absolute optical-power bias, distinguish systematic from random measurement errors, explain cancellation in a ratio, identify mismatched measurement records, and establish a safe repeatable wavelength-specific reference. Prerequisites are logarithms, dB and dBm, and the <a href="https://bitcoinversus.tech/2026/12/11/osfotc-025-optical-loss-reference-methods-measurement-boundaries/">one-, two- and three-cord reference methods</a>. Use a calculator or Python 3; no energized optical equipment is needed for the computational exercise.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Detector responsivity and calibration</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Responsivity is the electrical output of a photodetector per unit incident optical power at a specified wavelength, often expressed in amperes per watt (A/W). Detector response varies across the spectrum. A meter uses its selected calibration setting to convert the electrical reading into an estimate of optical power. Selecting 1550 nm does not make the light 1550 nm and does not measure the source wavelength. The <a href="https://www.thefoa.org/tech/ref/testing/test/power.html">Fiber Optic Association's optical-power reference</a> explains wavelength-dependent calibration and traceability.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Absolute power in dBm is 10 log₁₀(P/1 mW). Insertion loss in dB is 10 log₁₀(Pref/Ptest), or reference dBm minus test dBm, when measured across a defined reference boundary. Systematic bias is a consistent deviation caused by an instrument or setup condition; collecting more samples does not remove it. Random uncertainty describes variation between repeated measurements. The <a href="https://thefoa.org/tech/ref/testing/accuracy/accuracy.html">FOA measurement-accuracy guidance</a> explains why reference and measurement wavelength settings must match.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.youtube.com/watch?v=Fd9RhGafSWE">FOA lecture on testing optical power</a> introduces the measurement units, instrument and calibration concepts underlying the numerical model below.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Fd9RhGafSWE","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Fd9RhGafSWE
+</div><figcaption class="wp-element-caption"><em>The Fiber Optic Association's Lecture 14 explains optical-power measurement and calibration. Students should distinguish the power measured by the detector from the wavelength setting used to convert the detector response. A calibration setting is not a spectrum analyzer.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: identical and different calibration factors</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Assume a single stable source and an illustrative meter scale factor k, defined as indicated power divided by true power. Suppose the correct setting gives k = 1.00 and an incorrect setting gives k = 0.80. These synthetic factors are not specifications for any commercial meter. With a true 1 mW reference and 0.5 mW test power, the true loss is 10 log₁₀(2) ≈ 3.01 dB.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>If both readings use the same incorrect factor, the ratio becomes (0.8 × 1)/(0.8 × 0.5) = 2. The calculated loss remains 3.01 dB under the simplified linear model, although each absolute reading is biased by 10 log₁₀(0.8) ≈ −0.97 dB. If the reference uses the correct factor and the test uses the wrong factor, the ratio becomes 1/0.4 = 2.5 and the apparent loss becomes 3.98 dB. The additional 0.97 dB is measurement bias rather than physical attenuation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The general relationship is indicated loss = true loss + 10 log₁₀(kref/ktest). Cancellation requires the same source wavelength, constant scale factor, linear detector response, comparable coupling, and stable conditions. Real broadband sources, detector saturation, different source wavelengths and reference-connection changes can violate those assumptions. Matching an incorrect setting is not acceptable certification practice.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63904,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osfotc-034-photo.webp" alt="Handheld optical power meter with wavelength selection button" class="wp-image-63904"/><figcaption class="wp-element-caption"><em>A real handheld optical power meter has an operator-selectable wavelength control. The display reports optical power, not independently measured wavelength. The example is illustrative; consult the instrument's actual specifications. Photo: <a href="https://commons.wikimedia.org/wiki/File:Optical_power_meter.jpg">Shyamal, Wikimedia Commons, 2021</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and branded, adaptation under CC BY-SA 4.0.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safe field procedure and troubleshooting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use only an approved isolated training fiber or an authorized service window. Never look into a fiber or optical port, even when light is not visible. Verify source status using approved procedures, follow the instrument's optical input limit, and collect broken fiber into the designated sharps container. Before mating any test cords, confirm polish compatibility using <a href="https://bitcoinversus.tech/2026/12/19/osfotc-033-apc-upc-connectors-geometry-inspection-safe-mating/">APC and UPC connector guidance</a>; inspect and clean connector end faces using approved equipment.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Identify the actual source or specified test wavelength from authoritative equipment and job documentation. Select the corresponding calibrated meter setting and record source model, nominal wavelength, reference method, reference power, test cord IDs and time. Establish a new reference at each required wavelength. Do not change the launch cord or meter settings during a measurement sequence. Repeat the reference check after a run following the <a href="https://bitcoinversus.tech/2026/12/18/osfotc-032-optical-loss-reference-check-drift/">reference drift lesson</a>; quarantine results when the check exceeds the job's acceptance tolerance.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A community <a href="https://www.reddit.com/r/FiberOptics/comments/1coch1h/">fiber technician discussion about uncommon SFP wavelengths</a> illustrates why the available meter presets may not match an optical transceiver. Use the manufacturer's wavelength and uncertainty specifications or a suitable wavelength-selective instrument; do not substitute a nearby preset and call the result calibrated. Never use a broadband meter to claim an individual wavelength's power when multiple optical channels reach its detector.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/FiberOptics/comments/1coch1h/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/FiberOptics/comments/1coch1h/
+</div><figcaption class="wp-element-caption"><em>A technician asks how to measure SFP wavelengths not available as meter presets. The discussion illustrates a real field question, not a calibration authority. Follow instrument specifications and the approved test plan before accepting results.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical computational exercise</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Run the following Python model using synthetic data only. It calculates the effect of calibration factors, checks four expected numerical relationships and rejects an invalid zero-power logarithm. The simulation establishes mathematical behavior, not actual equipment performance.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>from math import log10, isclose
+
+def dbm(mw):
+    if mw &lt;= 0:
+        raise ValueError("power must be positive")
+    return 10 * log10(mw)
+
+def indicated(mw, factor=1.0):
+    return dbm(mw * factor)
+
+def loss(reference_mw, test_mw, reference_factor=1.0, test_factor=1.0):
+    return indicated(reference_mw, reference_factor) - indicated(test_mw, test_factor)
+
+ref, test = 1.0, 0.5
+correct = loss(ref, test)
+same_wrong = loss(ref, test, 0.8, 0.8)
+mixed = loss(ref, test, 1.0, 0.8)
+bias = indicated(1.0, 0.8) - dbm(1.0)
+assert isclose(correct, 3.010299956639812)
+assert isclose(same_wrong, correct)
+assert isclose(mixed, 3.979400086720376)
+assert isclose(bias, -0.969100130080564)
+try:
+    dbm(0)
+except ValueError:
+    pass
+else:
+    raise AssertionError("zero power was accepted")
+print(f"Correct loss: {correct:.2f} dB")
+print(f"Same factor loss: {same_wrong:.2f} dB")
+print(f"Mixed factor loss: {mixed:.2f} dB")
+print(f"Absolute bias: {bias:.2f} dB")</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Expected output</h2>
+<!-- /wp:heading -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Correct loss: 3.01 dB
+Same factor loss: 3.01 dB
+Mixed factor loss: 3.98 dB
+Absolute bias: -0.97 dB</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Do not use the synthetic 0.8 factor as an equipment correction. In a field record where the source or meter setting is wrong or undocumented, discard the affected result, correct the setup, establish a fresh reference, repeat the test and retain the invalid-run record for traceability.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. Calculate absolute bias.</strong> A hypothetical scale factor of 0.9 means the reported linear optical power is 90% of the true value. What is the dB bias? <strong>Answer:</strong> 10 log₁₀(0.9) ≈ −0.46 dB. Bias is the difference between indicated and actual value, expressed here in logarithmic units.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. Compute insertion loss.</strong> A 0 dBm reference and −4 dBm test reading yield what loss? <strong>Answer:</strong> 0 − (−4) = 4 dB. Insertion loss is the reduction of power across the specified optical path.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Determine cancellation.</strong> Both readings use an identical erroneous factor 0.9. Under the ideal model, how is the ratio affected? <strong>Answer:</strong> The common multiplicative factor cancels from Pref/Ptest. Relative loss remains mathematically unchanged, but the two absolute readings remain biased; the test remains noncompliant if the wavelength setting is wrong.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. Diagnose a changed setting.</strong> Reference factor 1.0 and test factor 0.5: how much extra apparent loss occurs? <strong>Answer:</strong> 10 log₁₀(1/0.5) = 3.01 dB. Apparent loss is the reported reduction and may differ from real attenuation because of systematic setup error.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. Select an instrument.</strong> A meter lacks the wavelength prescribed by the test plan. What should the technician do? <strong>Answer:</strong> Stop acceptance testing until a suitable calibrated meter or approved documented method is available. Calibration establishes the relationship between instrument indication and traceable reference values for specified conditions; a guessed wavelength correction is not equivalent.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A dependable optical loss result requires controlled reference and measurement conditions, a calibrated wavelength setting and traceable records. The mathematical exercise explains why a consistent error may disappear from a relative reading while a changed setting can produce a false failure. A technician should preserve the measurement boundary, record the real wavelength and retest questionable results rather than alter an otherwise functioning link.</p>
+<!-- /wp:paragraph -->
