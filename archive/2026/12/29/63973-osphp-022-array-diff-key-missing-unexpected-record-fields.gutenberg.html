@@ -1,0 +1,183 @@
+<!-- wp:paragraph -->
+<p>Monitoring systems frequently receive associative PHP arrays representing records from sensors, inventories or forms. A record can contain fields that were not expected, omit required fields, or include a known field with a null value. Treating all three situations as identical produces unreliable validation. The <a href="https://www.php.net/manual/en/function.array-diff-key.php">array_diff_key()</a> function lets developers separate the absence of a key from the value attached to it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Complete <a href="https://bitcoinversus.tech/2026/12/21/osphp-021-array-intersect-key-approved-key-set/">OSPHP.021</a> on key intersection and review <a href="https://bitcoinversus.tech/2026/12/19/osphp-020-array-filter-array-map-preserved-keys-transformed-values/">OSPHP.020</a> on preserving keys through array operations. Use a local PHP CLI, basic functions and associative arrays. The exercise uses PHP 8 syntax and requires no web server or external input.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Explain directional key difference and compare it with key intersection.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Identify missing required keys and unexpected observed keys independently.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Distinguish absent keys from present keys with a null value.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Use strict comparisons to verify actual PHP arrays and produce readable diagnostics.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Key terminology</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Associative array:</strong> an ordered collection of key–value entries. A key identifies each entry; a value holds its data. <strong>Schema:</strong> the expected structure of a record, including required and optional fields. <strong>Key difference:</strong> entries of the first array whose keys are absent from every subsequent input array. <strong>Key intersection:</strong> entries of the first array whose keys occur in all comparison arrays. <strong>Null:</strong> a value representing absence of a supplied value, distinct from the absence of the key itself.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>In the official PHP manual, <code>array_diff_key($a, $b)</code> returns entries originating in <code>$a</code> whose keys are not found in <code>$b</code>. Their original values and key order remain intact. Reversing the arguments changes the result. By contrast, <a href="https://www.php.net/manual/en/function.array-intersect-key.php">array_intersect_key()</a> retains the shared keys, with the first array still providing the values.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=0wn1XLvL55Q","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=0wn1XLvL55Q
+</div><figcaption class="wp-element-caption"><em>Webslesson introduces the PHP array_diff_key() function using a beginner-friendly example. The lesson distinguishes comparison by keys from comparison by values. The examples below extend the same principle to required and unexpected record fields.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab: inspect monitoring record fields</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A station expects rack, temp_c and status. Its incoming record contains rack, temp_c with a null value, and serial. The expected map uses true as a placeholder for required keys; the values of that map are irrelevant to the difference operation. The observed map contains measurements and identifiers. Compare the expected record against the observed record to identify missing fields, then reverse the arguments to identify extra fields.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Save the following complete script as <code>fixture.php</code>. Run <code>php -l fixture.php</code> to check syntax, then <code>php fixture.php</code>. Keep the input synthetic. The explicit check function throws an exception if a result differs from its expected value, so the tests do not rely on configuration-dependent assertion behavior.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;?php
+declare(strict_types=1);
+
+$expected = ['rack' =&gt; true, 'temp_c' =&gt; true, 'status' =&gt; true];
+$observed = ['rack' =&gt; 'A12', 'temp_c' =&gt; null, 'serial' =&gt; 'S100'];
+
+$missing = array_diff_key($expected, $observed);
+$unexpected = array_diff_key($observed, $expected);
+$known = array_intersect_key($observed, $expected);
+
+function check(bool $ok, string $label): void {
+    if (!$ok) {
+        throw new RuntimeException("Failed: $label");
+    }
+}
+
+check($missing === ['status' =&gt; true], 'missing');
+check($unexpected === ['serial' =&gt; 'S100'], 'unexpected');
+check($known === ['rack' =&gt; 'A12', 'temp_c' =&gt; null], 'known');
+check(array_key_exists('temp_c', $observed), 'null is present');
+check(!isset($observed['temp_c']), 'isset ignores null');
+check(array_diff_key(['rack' =&gt; 1], ['rack' =&gt; 99]) === [], 'values ignored');
+check(array_diff_key([2 =&gt; 'a'], []) === [2 =&gt; 'a'], 'key preserved');
+check(array_diff_key([], $expected) === [], 'empty first array');
+
+echo 'Missing: ', implode(', ', array_keys($missing)), PHP_EOL;
+echo 'Unexpected: ', implode(', ', array_keys($unexpected)), PHP_EOL;
+echo 'Recognized: ', implode(', ', array_keys($known)), PHP_EOL;
+echo 'temp_c present: ', array_key_exists('temp_c', $observed) ? 'yes' : 'no', PHP_EOL;
+echo 'Checks: 8 passed', PHP_EOL;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Expected output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Missing: status
+Unexpected: serial
+Recognized: rack, temp_c
+temp_c present: yes
+Checks: 8 passed</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The exact program was executed using PHP 8.4.27 CLI. The syntax check passed, eight explicit checks passed, and the five displayed output lines matched. The process exited with status zero. The successful tests establish behavior for the supplied fixtures, not correctness for every possible record schema.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63971,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/php-developer-context-photo.webp" alt="Historical photograph of PHP code on laptop" class="wp-image-63971"/><figcaption class="wp-element-caption"><em>A contextual photograph of PHP source code displayed on a laptop. Applications built with PHP frequently receive and transform keyed records. The photograph is not an image of the lab's test run. Source: <a href="https://commons.wikimedia.org/wiki/File:Computer_developer.jpg">Wikimedia Commons/PxHere</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>; reduced and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and validation boundaries</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A key with a null value is present according to <a href="https://www.php.net/manual/en/function.array-key-exists.php">array_key_exists()</a>. PHP's <code>isset()</code> returns false when a key is missing or its value is null. Therefore, a required reading can be present but invalid. Check existence separately from type, range and nullability. Do not use the difference function as a substitute for content validation or authorization.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Multiple comparison arrays remove any key found in at least one of those arrays. Nested records require a separate comparison at each level; a top-level field match establishes nothing about its child keys. Numeric keys survive the difference operation rather than being renumbered; review <a href="https://bitcoinversus.tech/2026/12/12/osphp-015-array-is-list-sequential-keys-json-shape/">OSPHP.015 on sequential keys and JSON shape</a> before serializing a sparse result. Do not use unreviewed input directly in database queries, file paths or commands. Keep production identifiers and private telemetry out of publicly shared debug output.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.reddit.com/r/PHPhelp/comments/xj6aw1/">PHPhelp discussion on comparing only array keys</a> illustrates why value comparison and membership testing are separate operations. For more complex transformations, review <a href="https://bitcoinversus.tech/2026/12/17/osphp-019-array-reduce-initial-state-running-totals-empty-inputs/">OSPHP.019 on reducing arrays</a> rather than conflating key difference with aggregation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/PHPhelp/comments/xj6aw1/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/PHPhelp/comments/xj6aw1/
+</div><figcaption class="wp-element-caption"><em>A PHP community question asks how to compare arrays by their keys rather than their values. The discussion distinguishes a key-focused operation from a value-focused comparison. The official PHP reference remains authoritative for the function's semantics.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>What is the result of <code>array_diff_key(['a' =&gt; 5, 'b' =&gt; 9], ['b' =&gt; 0])</code>?</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>What changes if the two arguments in the first exercise are reversed?</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Why is temp_c not listed as missing even though its value is null?</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>What result does <code>array_diff_key([3 =&gt; 'x'], [])</code> produce, and why could its JSON shape matter?</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>If a required field is present but contains an invalid type, can key difference determine whether it is usable?</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked solutions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><code>['a' =&gt; 5]</code>. Directional key difference keeps entries from the first array whose keys are absent from the second. Since b exists in both arrays, it is removed regardless of the different associated values.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>The result is <code>[]</code>. Reversing the arguments changes the comparison direction; the new first array has only b, and b exists in the other array. An empty array means there are no unmatched entries in the first input, not necessarily that the two inputs have identical values.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Null is an actual PHP value. The key temp_c occurs in both arrays, so it is not missing. <code>array_key_exists()</code> checks membership even when the corresponding value is null, while <code>isset()</code> rejects null.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><code>[3 =&gt; 'x']</code>. The original numeric key remains 3. A sparse array lacks contiguous zero-based numeric keys; JSON encoding can represent such an array as an object rather than an array. Choose explicitly whether to retain keys or reindex them.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>No. A schema defines field names and allowed data types. Key difference only checks whether field names are present. A separate validator must examine each present value, including nullability, expected type and measurement bounds.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Summary</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Directional key difference is useful for diagnosing structural discrepancies without overwriting or discarding the original readings. Use the expected and observed maps in both directions, then inspect known values separately. That separation makes record validation understandable, testable and safer to maintain.</p>
+<!-- /wp:paragraph -->
