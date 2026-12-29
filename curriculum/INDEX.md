@@ -74,3 +74,10 @@ The captured inventory contains 2835 published WordPress posts. 625 educational 
 OSRTC.005 currently differs from its earlier repaired archive. The published source is preserved in the track folder; earlier Gutenberg and metadata are retained in the historical archive. Publication/video QA remains separate from this source synchronization.
 
 OSREC.005 has two unique published sources (posts 21565 and 21571); both are preserved and the numbering conflict is recorded without deleting unique content.
+
+## New curriculum tracks — December 29, 2026
+
+The historical 626-item snapshot above is preserved. These two new active tracks have independently verified inaugural lessons; the current shared rotation has 45 registered subjects (existing eligibility rules apply).
+
+- [OSSlurm — HPC workload management](lessons/slurm/README.md)
+- [OSCuda — GPU computing](lessons/cuda/README.md)
