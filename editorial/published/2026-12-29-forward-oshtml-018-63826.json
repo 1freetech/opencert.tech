@@ -1,0 +1,91 @@
+{
+  "wordpress_id": 63826,
+  "lesson": "OSHTML.018",
+  "title": "OSHTML.018: FormData Event — Extend and Filter Form Entries",
+  "url": "https://bitcoinversus.tech/2026/12/29/oshtml-018-formdata-event-extend-filter-form-entries/",
+  "published_at_utc": "2026-12-29T11:07:59Z",
+  "rotation": {
+    "type": "scheduled forward 3 AM Pacific",
+    "previous": "OSJavaScript.021 #63593",
+    "next": "OSPHP.022 pending duplicate preflight",
+    "reverse": "OSFOTC.034 unchanged",
+    "manual_tracks": "OSCuda.001 #63820 and OSSlurm.001 #63821 already complete separately; next .002 each unchanged",
+    "bitcoin_guard": "Latest six includes #63799 and #63743; lesson eligible and news alternation unchanged."
+  },
+  "canonical_prompt": {
+    "version": "v16.9 FULL",
+    "sha": "a152e1a91d2a5a64a86477ac85ac3a5a83089e9e"
+  },
+  "lie_tracker": "LT-0247 corrected and exact readback; MASTER commit a808d7caa9877f87ba927977bdc95907b8be5393, blob f634bdb98f6cdf4c081137c3ad814d1605da3a92",
+  "dedup": "Exact OSHTML.018 WP all active statuses empty; combined GitHub no actual source; .017 #61608 verified prior in both registries, course and related titles distinct.",
+  "sources": [
+    "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html",
+    "https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/formdata_event",
+    "https://developer.mozilla.org/en-US/docs/Web/API/FormData"
+  ],
+  "lab": {
+    "runtime": "Headless Chromium 158.0.8127.0 @sparticuz/chromium and Playwright-core, local file only",
+    "built_in_checks": 8,
+    "fixture_stdout_lines": 4,
+    "fixture_stdout": "Tags: power,network,reviewed\nIntent: save\nSource: training-lab\nChecks passed: 8",
+    "additional_browser_checks": "Exact output matched; Save click local JSON exact six entries; no uncaught page errors. No actual network submission; preventDefault.",
+    "code": "<!doctype html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>FormData event lab</title>\n<form id=\"ticket\">\n  <label>Asset ID <input name=\"asset\" value=\"rack-07\" required></label>\n  <label><input type=\"checkbox\" name=\"tag\" value=\"power\" checked> Power</label>\n  <label><input type=\"checkbox\" name=\"tag\" value=\"network\" checked> Network</label>\n  <label>Internal note <input name=\"internal\" value=\"local-only\"></label>\n  <input name=\"disabledField\" value=\"skip\" disabled>\n  <button id=\"save\" name=\"intent\" value=\"save\">Save</button>\n</form>\n<pre id=\"result\" aria-live=\"polite\"></pre>\n<script>\nconst form = document.querySelector(\"#ticket\");\nconst save = document.querySelector(\"#save\");\nconst result = document.querySelector(\"#result\");\nlet eventCount = 0;\nlet checks = 0;\n\nfunction check(test) {\n  if (!test) throw new Error(\"Check failed\");\n  checks += 1;\n}\n\nform.addEventListener(\"formdata\", (event) => {\n  eventCount += 1;\n  const data = event.formData;\n  data.set(\"source\", \"training-lab\");\n  data.delete(\"internal\");\n  data.append(\"tag\", \"reviewed\");\n});\n\nform.addEventListener(\"submit\", (event) => {\n  event.preventDefault();\n  const data = new FormData(form, event.submitter);\n  result.textContent = JSON.stringify([...data.entries()]);\n});\n\n// Inspect the entries without submitting to a server.\nconst data = new FormData(form, save);\ncheck(eventCount === 1);\ncheck(data.get(\"asset\") === \"rack-07\");\ncheck(data.get(\"intent\") === \"save\");\ncheck(data.get(\"source\") === \"training-lab\");\ncheck(!data.has(\"internal\"));\ncheck(!data.has(\"disabledField\"));\ncheck(data.getAll(\"tag\").join(\",\") === \"power,network,reviewed\");\ncheck(form.elements.internal.value === \"local-only\");\n\nresult.textContent =\n  \"Tags: \" + data.getAll(\"tag\").join(\",\") + \"\\n\" +\n  \"Intent: \" + data.get(\"intent\") + \"\\n\" +\n  \"Source: \" + data.get(\"source\") + \"\\n\" +\n  \"Checks passed: \" + checks;\n</script>\n</html>",
+    "worked_answers": 5
+  },
+  "verification": {
+    "wordpress_exact_body": true,
+    "public_http": 200,
+    "public_h1_canonical_og": true,
+    "lesson_categories": [
+      44329,
+      2509703,
+      6
+    ],
+    "actual_terms": [
+      "computer programming",
+      "Tech Docs",
+      "technology"
+    ],
+    "programming_category": true,
+    "tech_docs_category": true,
+    "desktop_native_video_play_control": true,
+    "final_video": "JNqFUyIrx2I dcode (original English title, publisher)",
+    "initial_video_corrected": "GzG7vNUKEMY removed, original French title seen, LT-0247",
+    "native_reddit": "1083s8r",
+    "internal_http200": 4,
+    "featured_media": 63824,
+    "photo_media": 63825,
+    "hosted_bytes_exact_all": true,
+    "approved_mark": 34354,
+    "mark_count_each": 1,
+    "cover_dimensions": [
+      1200,
+      630
+    ],
+    "cover_provenance": "original generated conceptual laptop form and developer editor",
+    "photo_provenance": "Martin Vorel, Programming code.jpg, CC BY-SA 4.0, cropped/watermarked/credited, derivative same license",
+    "no_body_qr": true,
+    "no_table": true,
+    "no_diagram": true,
+    "manual_playback": "NOT APPLICABLE — editor suspended",
+    "subscriber_email_off": true,
+    "social_queued": 3,
+    "actual_social_delivery": "unverified",
+    "x": "no outbound attempt; separate entitlement/quota"
+  },
+  "media_hashes": {
+    "cover": "94bde784f15a0cf6ed26751f4a83b5f42e81312a2f6db37fc841993c8d601302",
+    "photo": "f230108482f96fee76a552572e1b5c05a43b38607310457be31b0eaaa5f6ebfb"
+  },
+  "source_archive": "archive/2026/12/29/63826-oshtml-018-formdata-event-extend-filter-form-entries.gutenberg.html",
+  "source_archive_blob": "b714d71dc0ae038cd362bf0b72da69fb78ea78f3",
+  "source_commits": {
+    "1freetech/techcert": "292a2e4a6d527e9c13560514b0e7df680024733c",
+    "1freetech/opencert.tech": "197b1bf7097ae0a1faa7389c5082014e255ddc1b",
+    "1freetech/Bitcoinversus.tech": "b4fc46468f173a404e45eb1c4506a8d3cfe1acde"
+  },
+  "limitations": [
+    "Mobile and exhaustive historical cover comparisons not independently tested.",
+    "Three Jetpack shares queued once, actual individual delivery unverified; outbound X not attempted. Sitewide QR footer unchanged, no lesson body QR."
+  ]
+}
