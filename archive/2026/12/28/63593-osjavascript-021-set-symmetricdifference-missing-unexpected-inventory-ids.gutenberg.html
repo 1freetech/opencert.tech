@@ -1,0 +1,169 @@
+<!-- wp:paragraph -->
+<p>An inventory comparison often needs two answers: what should be present but is missing, and what was detected despite being absent from the expected inventory. JavaScript’s <code>Set.prototype.symmetricDifference()</code> collects both kinds of mismatch in one new collection. It complements <a href="https://bitcoinversus.tech/2026/12/21/osjavascript-020-set-intersection-unique-identifiers/">Set.intersection()</a>, which identifies the members shared by two collections.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>By the end of the lesson, learners should construct sets from synthetic port identifiers, distinguish symmetric difference from ordinary difference and intersection, predict result order, verify that inputs remain unchanged, and report missing and unexpected identifiers separately. Prerequisites are <a href="https://bitcoinversus.tech/2026/11/18/osjavascript-006-javascript-arrays-indexing-length-mutation-copying/">JavaScript arrays</a>, basic membership tests and the preceding set lesson. Use a JavaScript runtime supporting the modern Set methods; the lab runs under Node.js 24.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Key terms</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Set:</strong> a collection that holds unique values. <strong>Membership:</strong> whether a specific value belongs to a collection. <strong>Intersection:</strong> members included in both collections. <strong>Difference:</strong> members present in the first collection but absent from the second. <strong>Symmetric difference:</strong> members belonging to exactly one of the two collections. <strong>Insertion order:</strong> the order in which distinct values were added.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://tc39.es/ecma262/2026/multipage/keyed-collections.html#sec-set.prototype.symmetricdifference">ECMAScript specification</a> defines the operation on an actual Set with a Set or compatible set-like operand. It constructs a separate result, preserving the first collection’s order for unmatched members before appending unmatched members from the other collection in its own order. Although the membership of the result is symmetric, its iteration order can vary when the operands are reversed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=MGFO4PQmDPk","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=MGFO4PQmDPk
+</div><figcaption class="wp-element-caption"><em>Chrome for Developers presents modern Set methods, including operations for comparing and merging unique values. The overview connects collection methods with ordinary data-processing tasks. The following lab isolates the symmetric difference and separates the two directions of mismatch.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A synthetic inventory audit</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Suppose an engineer has an approved list of port labels and an independently collected list of observed labels. Port p2 appears twice in the approved list, but converting it to a Set removes the duplicate. Port p2 is missing from the observed list, whereas ports p4 and p5 are unexpected. The shared identifiers p1 and p3 are excluded from symmetric difference.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63591,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/javascript-inventory-switch-photo.webp" alt="Ethernet switch with connected cables in a genuine archival photograph" class="wp-image-63591"/><figcaption class="wp-element-caption"><em>A real Ethernet switch and connected cables illustrate the kind of equipment represented by inventory identifiers in the synthetic exercise. The exercise works entirely with sample data and does not interact with the photographed switch. Photograph: <a href="https://commons.wikimedia.org/wiki/File:EthernetSwitch.jpg">Raysonho @ Open Grid Scheduler / Grid Engine, Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>; resized and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>A Set uses SameValueZero equality for membership: NaN matches NaN, positive and negative zero are equivalent, and objects match only when they refer to the same instance. Before comparing records represented by objects, extract their stable scalar identifiers rather than relying on field-by-field equality. The earlier <a href="https://bitcoinversus.tech/2026/12/18/osjavascript-018-javascript-map-object-identity-missing-keys/">Map lesson</a> explains object identity in keyed collections; the <a href="https://bitcoinversus.tech/2026/12/19/osjavascript-019-weakmap-object-keys-private-metadata-garbage-collection/">WeakMap lesson</a> extends that identity distinction to object-associated metadata.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Save the following example as <code>inventory.cjs</code>. Run <code>node --check inventory.cjs</code> to inspect syntax, then <code>node inventory.cjs</code> to execute the eight assertions. The fixtures are invented port labels only; no network scanning, configuration changes or production access is required.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>const assert = require('node:assert/strict');
+
+const expected = new Set(['p1', 'p2', 'p3', 'p2']);
+const observed = new Set(['p3', 'p4', 'p1', 'p5']);
+
+const unmatched = expected.symmetricDifference(observed);
+const missing = expected.difference(observed);
+const unexpected = observed.difference(expected);
+
+assert.deepEqual([...unmatched], ['p2', 'p4', 'p5']);
+assert.deepEqual([...missing], ['p2']);
+assert.deepEqual([...unexpected], ['p4', 'p5']);
+assert.deepEqual([...expected], ['p1', 'p2', 'p3']);
+assert.deepEqual([...observed], ['p3', 'p4', 'p1', 'p5']);
+assert.equal(expected.symmetricDifference(expected).size, 0);
+assert.deepEqual([...expected.symmetricDifference(new Set())],
+  [...expected]);
+assert.deepEqual([...observed.symmetricDifference(expected)],
+  ['p4', 'p5', 'p2']);
+
+console.log('Unmatched: ' + [...unmatched].join(', '));
+console.log('Missing: ' + [...missing].join(', '));
+console.log('Unexpected: ' + [...unexpected].join(', '));
+console.log('Expected count: ' + expected.size);
+console.log('Observed count: ' + observed.size);
+console.log('All eight assertions passed.');</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Expected output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Unmatched: p2, p4, p5
+Missing: p2
+Unexpected: p4, p5
+Expected count: 3
+Observed count: 4
+All eight assertions passed.</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Interpreting results and troubleshooting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The symmetric difference provides an overall discrepancy list, while the two ordinary differences identify which side owns each discrepancy. Reversing the symmetric difference operands preserves membership but puts the unexpected identifiers first. An empty result means the two sets hold identical members; it does not prove the original arrays had identical order or duplicate counts.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>If the runtime reports that <code>symmetricDifference</code> is not a function, inspect the installed JavaScript version and consult the <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/symmetricDifference">MDN reference and compatibility information</a>. Use a supported runtime for the lab. When inventories contain records instead of strings, verify identifier spelling, case sensitivity and normalization policy before drawing a conclusion. Do not automatically disconnect ports, delete inventory records or modify infrastructure based on discrepancies alone; validate data sources and obtain the required change approval.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/learnjavascript/comments/1sf4u5l","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/learnjavascript/comments/1sf4u5l
+</div><figcaption class="wp-element-caption"><em>A learner asks about implementing symmetric difference between arrays and receives suggestions involving JavaScript Sets. The discussion provides practical context for choosing unique-value collections. The ECMAScript specification, rather than informal comments, establishes the actual method semantics.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice questions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> If A contains a, b and c, while B contains b and d, what is A.symmetricDifference(B)?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> What does A.symmetricDifference(A) return?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> Why does changing the insertion order of B sometimes change the result order without changing membership?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> Why do independently created objects with identical fields appear as distinct members?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> Which operations separate missing from unexpected IDs, and why should they be retained separately in an audit?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> The result contains a, c and d in that order. Symmetric difference is exclusive membership: a and c belong only to A, and d belongs only to B. The shared member b is omitted.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> An empty Set. An empty collection has no members because no value occurs in exactly one operand when both operands refer to the same membership.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> Insertion order determines iteration order, not whether a value belongs to a Set. The operation keeps unmatched A members first and adds unmatched B members in their existing order. Changing B’s order changes only the order of appended members.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> Object identity distinguishes object references. Separate object instances remain distinct even when their properties contain equal values, so stable primitive identifiers such as strings are better suited for record comparison when field equality is intended.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> Use expected.difference(observed) for missing IDs and observed.difference(expected) for unexpected IDs. Directional difference means membership in the left operand but not the right. Separate lists preserve diagnostic meaning and support careful validation before corrective action.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use symmetric difference to detect disagreement between two collections of unique values. Use ordinary differences when an operator needs separate categories of missing and unexpected records. Validate the input identifiers and interpret the result as a diagnostic signal, not authorization to modify the underlying systems.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: original AI-generated conceptual programming and network-inventory workspace; onscreen details are illustrative, not the executable program.</em></p>
+<!-- /wp:paragraph -->
