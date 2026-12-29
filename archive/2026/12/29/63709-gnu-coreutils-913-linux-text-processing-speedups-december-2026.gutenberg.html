@@ -1,0 +1,73 @@
+<!-- wp:paragraph -->
+<p>GNU released version 9.13 of Coreutils on December 23, bringing performance improvements to several widely used Linux command-line programs. Character counting with <code>wc -m</code> can run up to 14 times faster for ASCII input, according to the project's <a href="https://github.com/coreutils/coreutils/blob/v9.13/NEWS">tagged release notes</a>. Text extraction and duplicated output streams also benefit, while numerous fixes address how basic file operations handle errors.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Coreutils is the collection of programs underlying many shell scripts and interactive administration tasks. Its tools are distinct from the Linux kernel, the shell and distribution-specific utilities; a new upstream version does not automatically mean every installed system has upgraded. Systems such as <a href="https://bitcoinversus.tech/2026/12/26/cachyos-server-edition-cpu-optimized-cloud-images-december-2026/">CachyOS Server Edition</a> depend on a broader software stack, including the distribution's own package selection and update schedule.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63707,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/coreutils-913-speedups-smartchart.webp" alt="Upstream maximum speedups: wc ASCII 14x, wc UTF-8 7x, cut UTF-8 10x, tee 1.6x" class="wp-image-63707"/><figcaption class="wp-element-caption"><em>The SmartChart compares four reported performance maxima from GNU’s December 23 release notes. The values are separate workloads, not a single common benchmark. Actual changes depend on encoding, input characteristics and system bottlenecks; these figures were not independently benchmarked by BitcoinVersus.tech.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why character counting matters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The largest reported speed gains concern specific text-processing paths. When counting characters rather than bytes, wc must accommodate the text encoding. In UTF-8, a character can occupy multiple bytes, so simply reporting file size does not provide the same result. GNU reports a maximum sevenfold improvement for UTF-8 character counting, alongside the fourteenfold improvement for ASCII.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.youtube.com/watch?v=H8vq9QrZJo8">Linux Handbook command tutorial</a> provides context for the different meanings of character, word and line counts. A <a href="https://bitcoinversus.tech/2026/10/08/what-is-a-monospace-font-why-terminals-and-code-editors-use-fixed-width-text/">terminal’s fixed-width display</a> helps align command output for readers, but visual appearance does not determine the underlying encoding. Log producers and processing systems still need compatible assumptions about the input.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=H8vq9QrZJo8","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=H8vq9QrZJo8
+</div><figcaption class="wp-element-caption"><em>Linux Handbook explains practical examples of the wc command, including counts of lines, words and characters. The tutorial predates version 9.13 and is relevant to understanding the command's existing behavior. It does not independently establish the new performance results.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Improvements beyond wc</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The release also reports up to tenfold acceleration for character selection using cut with UTF-8 input. For applications using tee to copy a stream to more than one destination, buffer sizing changes can increase throughput by as much as 1.6 times. The latter matters in pipelines that also save output for subsequent analysis.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Small-file reading is another target. For input with a known size of no more than 4 KiB, cat can now avoid expensive buffer allocation by using a simpler copying path. The change can benefit software that reads small system-information files. Learn how pipelines interact with ordinary <a href="https://bitcoinversus.tech/2026/12/18/osbash-019-bash-redirection-stdout-stderr-descriptor-order/">standard-output and standard-error redirection</a> before changing any script that relies on its output.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63706,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/gnu-linux-workstation-photo.webp" alt="Historic GNU/Linux workstation at a public library" class="wp-image-63706"/><figcaption class="wp-element-caption"><em>A GNU/Linux workstation at the Southeast Steuben County Library, photographed in 2014. Coreutils supplies familiar command-line programs for desktop and server workflows; the image is historical, not evidence of version 9.13 running. Photograph: <a href="https://commons.wikimedia.org/wiki/File:Titan_GNU%2BLinux_Workstation.JPG">Theatre X, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and branded under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Reliability and distribution adoption</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Alongside optimization, the release notes identify corrections to checksum-format detection and several file-operation error paths. GNU also restored expected behavior for certain filesystem access-control-list handling when copying or moving files. Operators should examine the complete upstream notes and test normal workflows, particularly where existing automation relies on exact output or exit behavior.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://packages.gentoo.org/packages/sys-apps/coreutils/changelog">Gentoo package changelog</a> records the addition of Coreutils 9.13 on December 24, providing a concrete example of distribution integration. Package versions differ across systems. Administrators can verify their local installed versions and use the distribution's normal package-update process; critical <a href="https://bitcoinversus.tech/2026/11/08/osbash-006-bash-functions-arguments-scope-exit-codes/">shell functions and exit-code handling</a> warrant regression testing before production updates.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/linux/comments/1ysexvg/gnu_coreutils_913_is_released_speeds_up_character/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/linux/comments/1ysexvg/gnu_coreutils_913_is_released_speeds_up_character/
+</div><figcaption class="wp-element-caption"><em>A <a href="https://www.reddit.com/r/linux/comments/1ysexvg/gnu_coreutils_913_is_released_speeds_up_character/">Linux community discussion</a> responds to the release and examines its character-counting changes. Participants note that storage and upstream data production can limit observed gains. Those comments provide context, while the GNU release notes remain the authority for the stated maxima.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Upstream maxima are not guarantees for every input file or server configuration. Disk throughput, locale, processor features, pipeline bottlenecks and build settings can all change observed runtime. Nevertheless, Coreutils 9.13 demonstrates how optimization of small, frequently invoked programs can improve the efficiency of larger workflows without introducing a new command language or operating system.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: Original AI-generated conceptual Linux administration workspace; displayed terminal output is illustrative.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
