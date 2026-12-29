@@ -1,0 +1,178 @@
+<!-- wp:paragraph -->
+<p>HTML forms collect user input and convert eligible controls into submitted name-value entries. Sometimes an application needs to add metadata, remove a local-only field or modify a submitted value without changing the form controls displayed to the user. The browser’s native formdata event provides a specific point for working with that entry list. The training example builds a local maintenance-ticket form and uses the event to enrich and filter the data without sending any request.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Objectives and Prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>By the end of the lesson, a learner should distinguish a submit event from a formdata event, preserve the initiating submit button, use FormData.set(), append(), delete() and getAll(), and verify eligible form controls using browser assertions. The prerequisites are named form controls, input labels, basic JavaScript event handling and constraint validation. Review <a href="https://bitcoinversus.tech/2026/12/21/oshtml-017-requestsubmit-form-validation-submitter/">OSHTML.017 on requestSubmit()</a> and <a href="https://bitcoinversus.tech/2026/12/19/oshtml-016-constraint-validation-required-pattern-validitystate/">OSHTML.016 on constraint validation</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How the FormData Event Works</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html">HTML Standard</a> defines an entry list as a collection of named values constructed from eligible form controls. A FormData object represents that collection in JavaScript. Its keys may repeat, allowing multiple checkboxes or selections to share one name. A formdata event occurs when the browser constructs the entry list for form submission or when code invokes the FormData constructor with a form. The event exposes the FormData object via event.formData.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A submit event, by contrast, announces an attempt to submit a form after applicable validation. A submit listener can prevent the default navigation or HTTP request. The formdata event is not cancelable; its purpose is to inspect or modify the entry list. Calling new FormData(form) directly is not a validation step, and creating an object does not send an HTTP request. The constructor and event behavior are described by <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/formdata_event">MDN’s formdata event documentation</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=JNqFUyIrx2I","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=JNqFUyIrx2I
+</div><figcaption class="wp-element-caption"><em>The <a href="https://www.youtube.com/watch?v=JNqFUyIrx2I">dcode FormData tutorial</a> demonstrates constructing and sending keyed form data through JavaScript and XMLHttpRequest. It explains the underlying FormData object rather than the complete formdata event in the lesson. The native event adds a separate opportunity to modify constructed entries before transmission.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Set, Append, Delete and the Submitter</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The set() method replaces existing entries with the specified name or creates a new entry if none exists. The append() method adds another entry without replacing earlier values. The delete() method removes all entries under a name. The get() method retrieves the first matching entry and getAll() returns every match in order. Multiple checked boxes with the same name remain distinct entries, as covered in <a href="https://bitcoinversus.tech/2026/12/18/oshtml-015-select-optgroup-multiple-formdata-getall/">OSHTML.015</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63825,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/oshtml-018-formdata-event-photo.webp" alt="Historical close-up of HTML and JavaScript code on monitor" class="wp-image-63825"/><figcaption class="wp-element-caption"><em>A photograph of HTML and JavaScript source code illustrates the web-development environment used to construct and inspect browser forms. The pictured code is historical context, not the source of the lesson’s test fixture. Photograph by <a href="https://commons.wikimedia.org/wiki/File:Programming_code.jpg">Martin Vorel</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; cropped and watermarked, derivative under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The submitter is the button responsible for submission. When constructing FormData inside a submit event, pass event.submitter as the second argument to retain that named button’s value. A named submit button is not normally included when merely constructing FormData(form) without a submitter. Disabled controls and unchecked checkboxes are normally omitted; a control must also have a name to contribute ordinary data entries. <a href="https://bitcoinversus.tech/2026/12/17/oshtml-014-fieldset-disabled-legend-form-data/">OSHTML.014</a> explains the disabled-fieldset rules and its legend exception.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/learnjavascript/comments/1083s8r","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/learnjavascript/comments/1083s8r
+</div><figcaption class="wp-element-caption"><em>A <a href="https://www.reddit.com/r/learnjavascript/comments/1083s8r">JavaScript learner discussion</a> examines extracting input with the FormData constructor and appending additional values. Community questions illustrate why repeated names and omitted controls may surprise beginners. The HTML Standard and MDN are the authoritative references for the browser’s actual behavior.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical Lab: Inspect a Local Maintenance Ticket</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the complete example as formdata.html and open it in a current browser. Only fictional asset and tag values are used. The formdata listener adds a source label, removes the internal note from the constructed entries and appends a review tag. The submit handler prevents normal submission and instead shows the constructed list as text. No network endpoint, credentials or private data are required.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;FormData event lab&lt;/title&gt;
+&lt;form id="ticket"&gt;
+  &lt;label&gt;Asset ID &lt;input name="asset" value="rack-07" required&gt;&lt;/label&gt;
+  &lt;label&gt;&lt;input type="checkbox" name="tag" value="power" checked&gt; Power&lt;/label&gt;
+  &lt;label&gt;&lt;input type="checkbox" name="tag" value="network" checked&gt; Network&lt;/label&gt;
+  &lt;label&gt;Internal note &lt;input name="internal" value="local-only"&gt;&lt;/label&gt;
+  &lt;input name="disabledField" value="skip" disabled&gt;
+  &lt;button id="save" name="intent" value="save"&gt;Save&lt;/button&gt;
+&lt;/form&gt;
+&lt;pre id="result" aria-live="polite"&gt;&lt;/pre&gt;
+&lt;script&gt;
+const form = document.querySelector("#ticket");
+const save = document.querySelector("#save");
+const result = document.querySelector("#result");
+let eventCount = 0;
+let checks = 0;
+
+function check(test) {
+  if (!test) throw new Error("Check failed");
+  checks += 1;
+}
+
+form.addEventListener("formdata", (event) =&gt; {
+  eventCount += 1;
+  const data = event.formData;
+  data.set("source", "training-lab");
+  data.delete("internal");
+  data.append("tag", "reviewed");
+});
+
+form.addEventListener("submit", (event) =&gt; {
+  event.preventDefault();
+  const data = new FormData(form, event.submitter);
+  result.textContent = JSON.stringify([...data.entries()]);
+});
+
+// Inspect the entries without submitting to a server.
+const data = new FormData(form, save);
+check(eventCount === 1);
+check(data.get("asset") === "rack-07");
+check(data.get("intent") === "save");
+check(data.get("source") === "training-lab");
+check(!data.has("internal"));
+check(!data.has("disabledField"));
+check(data.getAll("tag").join(",") === "power,network,reviewed");
+check(form.elements.internal.value === "local-only");
+
+result.textContent =
+  "Tags: " + data.getAll("tag").join(",") + "\n" +
+  "Intent: " + data.get("intent") + "\n" +
+  "Source: " + data.get("source") + "\n" +
+  "Checks passed: " + checks;
+&lt;/script&gt;
+&lt;/html&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The initial page output is shown below. The browser runs eight checks: event dispatch, input preservation, submitter value, added source, removal of local-only entry, disabled control omission, repeated-tag preservation and unchanged original control value. Opening the file executes these checks before the first button click.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Tags: power,network,reviewed
+Intent: save
+Source: training-lab
+Checks passed: 8</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The local HTML fixture was executed in Chromium 158.0.8127.0. All eight built-in checks passed, the four output lines matched, and activating the Save button produced the expected six name-value entries without network submission; no uncaught page errors were reported. The model uses textContent so the displayed JSON is treated as text rather than injected markup.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and Safe Data Handling</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If the listener does not fire, verify the event name is lowercase formdata, attach the listener to the correct form before creating FormData, and check that the constructor receives the form element. If a button value disappears, ensure the submitter is named and passed to the constructor. If repeated values disappear, inspect the difference between set() and append(). Avoid recursively creating FormData(form) inside the formdata listener: it is unnecessary and may trigger safeguards while the browser constructs the entry list.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The client is not a security boundary. A user can modify local HTML, JavaScript and outgoing requests, so removing a field in the browser does not enforce server-side access control. Validate data and authorization on the server and avoid placing secrets or trusted identity claims in hidden or derived fields. If sending FormData through fetch(), allow the browser to generate its multipart content-type boundary rather than manually setting an incomplete header. For the lab, the submit event is prevented and no data leaves the page.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and Worked Answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. Event distinction.</strong> Which event should add a source metadata field? <strong>Answer:</strong> The formdata event. It fires while the entry list is being constructed and exposes the FormData object, allowing entries to be added or removed without editing the controls.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. Repeated entries.</strong> If a FormData object contains tag=power and tag=network, what happens after append("tag","reviewed")? <strong>Answer:</strong> The object contains three entries under tag. The append() method adds another name-value pair instead of replacing the previous entries; getAll("tag") retrieves all three.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Deleting a field.</strong> Does data.delete("internal") clear the displayed input? <strong>Answer:</strong> No. The entry list and the form control are different objects. delete() removes matching entries from FormData; it does not clear the underlying HTML input’s value.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. Submitter.</strong> Why use new FormData(form,event.submitter)? <strong>Answer:</strong> The submitter is the initiating button. Passing it makes the browser include its eligible name-value pair, preserving the intended operation rather than treating all submit buttons as equivalent.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. Security boundary.</strong> Does adding role=admin in a formdata listener grant administrative access? <strong>Answer:</strong> No. Authorization is the server’s decision about which authenticated user is permitted to perform an operation. Client-controlled fields are untrusted inputs and must never establish server permissions by themselves.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Continue Learning</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A reliable form application separates the visible controls, entry construction, validation, submission and server authorization. The formdata event is useful for planned serialization changes; the submit handler controls whether and how the data is transmitted. Before extending the lab, review the <a href="https://developer.mozilla.org/en-US/docs/Web/API/FormData">FormData API reference</a> and keep test records synthetic.</p>
+<!-- /wp:paragraph -->
