@@ -1,0 +1,157 @@
+<!-- wp:paragraph -->
+<p>Optical links can deliver acceptable received power yet still distort a data channel. Repeated wavelength-selective filters attenuate the edges of an optical signal spectrum, reducing usable bandwidth even when the center frequency remains aligned. Building on <a href="https://bitcoinversus.tech/2026/12/19/osfoec-028-chromatic-dispersion-wavelength-length-pulse-spread/">chromatic dispersion budgets</a>, the lesson isolates filtering from dispersion and teaches a practical first-order estimate for civilian fiber-network design.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>After completing the lesson, learners should distinguish center-frequency loss from passband narrowing, calculate the combined half-power bandwidth of aligned filters, and explain why measured filter responses are needed for deployment decisions. Prerequisites include decibels, optical frequency, bandwidth, and basic Python arithmetic.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Key terminology</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Passband:</strong> The optical frequency range a filter transmits with comparatively low attenuation. <strong>FWHM:</strong> Full width at half maximum, the distance between the two frequencies where transmitted power is half its peak, approximately −3.01 dB. <strong>Cascade:</strong> Multiple components in series whose linear power transmission ratios multiply. <strong>WSS:</strong> Wavelength-selective switch, which routes individual spectral channels. <strong>ROADM:</strong> Reconfigurable optical add-drop multiplexer, a node that routes wavelengths without converting every channel to electrical form.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A <a href="https://bitcoinversus.tech/2026/10/11/osfoec-008-roadm-optical-line-systems/">ROADM-based optical line system</a> can pass a channel through multiple WSS stages. A <a href="https://opg.optica.org/abstract.cfm?uri=ofc-2010-OThR1">2010 Optica conference paper</a> identifies filter shape and center-frequency variation as contributors to bandwidth narrowing. The <a href="https://iris.polito.it/bitstream/11583/2996905/2/2024_JLT_filtering_modelling_versione_pubblicata.pdf">Politecnico di Torino research</a> further examines filtering effects in coherent links. The model below assumes identical, perfectly aligned normalized power responses, not equipment specifications.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=P74jXS0E3CU","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=P74jXS0E3CU
+</div><figcaption class="wp-element-caption"><em><a href="https://www.youtube.com/watch?v=P74jXS0E3CU">HUBER+SUHNER engineer Thomas Petigk</a> explains thin-film filter cascades and the difference between long-pass, short-pass and band-pass responses. The tutorial demonstrates why filter shape matters in wavelength multiplexing. Its qualitative explanation supports the narrower quantitative model developed below.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Deriving a cascade bandwidth estimate</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Let B be the individual filter’s full half-power bandwidth in GHz, f its frequency offset from the common center, m a positive integer describing the super-Gaussian profile order, and N the number of identical filters. Define normalized power transmission as T(f) = exp[−ln(2) × (2f/B)^(2m)]. At f = ±B/2, T equals 0.5. Cascading N such filters raises T to the Nth power.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The combined half-power bandwidth is B<sub>N</sub> = B × N<sup>−1/(2m)</sup>. For a Gaussian profile (m = 1), four identical 50 GHz stages produce 25 GHz. A flatter second-order profile (m = 2) needs sixteen identical stages to reach the same width. The model addresses relative spectral narrowing; it does not calculate total insertion loss, <a href="https://bitcoinversus.tech/2026/12/15/osfoec-026-cascaded-optical-amplifier-noise-linear-osnr/">amplifier noise</a>, or receiver bit-error rate.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63683,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/wdm-module-photo.webp" alt="Four-channel CWDM demultiplexer with fiber leads" class="wp-image-63683"/><figcaption class="wp-element-caption"><em>A genuine four-channel CWDM demultiplexer separates wavelength channels. The physical module illustrates wavelength selection, not the specific Gaussian model or a 50 GHz device. Photo: <a href="https://commons.wikimedia.org/wiki/File:WDM_Mux_-Demux_module.jpg">Christophe.Finot, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; resized and branded adaptation under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical laboratory: simulate aligned filters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Run the following program with Python 3. It uses an idealized response rather than equipment measurements; no live optical connection is required. Enter positive filter width, stage count and order. Four assertions and one expected-error check verify the model independently of the five printed lines.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>import math
+
+def width(b_ghz, stages, order):
+    if b_ghz &lt;= 0 or stages &lt; 1 or order &lt; 1:
+        raise ValueError("positive width, stages and order required")
+    return b_ghz * stages ** (-1 / (2 * order))
+
+for n in (1, 2, 4, 8):
+    print(f"{n} stages: {width(50, n, 1):.2f} GHz")
+assert math.isclose(width(50, 1, 1), 50)
+assert math.isclose(width(50, 4, 1), 25)
+assert math.isclose(width(50, 16, 2), 25)
+assert width(50, 8, 3) &gt; width(50, 8, 1)
+try:
+    width(50, 0, 1)
+except ValueError:
+    print("invalid stage count rejected")
+else:
+    raise AssertionError("invalid stage count accepted")</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p><strong>Expected output:</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>1 stages: 50.00 GHz
+2 stages: 35.36 GHz
+4 stages: 25.00 GHz
+8 stages: 17.68 GHz
+invalid stage count rejected</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>A live system requires measured transmission spectra and checks for center-frequency offsets, ripple, polarization and filtering phase. Consult an approved maintenance procedure before injecting a test signal; never inspect an energized fiber directly. Filtering and <a href="https://bitcoinversus.tech/2026/12/19/why-light-pulses-spread-single-mode-fiber/">dispersion-induced pulse spreading</a> are distinct impairments, but both can affect signal recovery.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/FiberOptics/comments/16n6yp4/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/FiberOptics/comments/16n6yp4/
+</div><figcaption class="wp-element-caption"><em><a href="https://www.reddit.com/r/FiberOptics/comments/16n6yp4/">Fiber-network practitioners</a> discuss channel spacing, adjacent-channel isolation and optical filter transitions in a field-oriented DWDM discussion. Their experiences illustrate that implementation and spectral plans vary across equipment. Use vendor specifications and measured responses rather than adopting an informal channel plan.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice questions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> What is the combined width of four aligned 60 GHz Gaussian filters?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> What width remains after sixteen aligned 80 GHz second-order filters?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> For a single filter, what does the half-power width describe?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> Why does a center-frequency power measurement not establish a channel’s usable spectral width?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> What measurements are required before approving a real cascade?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> 30 GHz. A Gaussian profile has m = 1, so the cascade of four series filters reduces the width by √4 = 2.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> 40 GHz. A second-order profile has m = 2, making the exponent −1/4; the fourth root of sixteen is two.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> FWHM is the frequency difference between two half-peak-power points; it describes relative transmission, not absolute received power.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> Center power describes attenuation at a single frequency. A passband spans frequencies, and its edges can be attenuated differently.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> Measure or obtain calibrated spectral transmission curves, including center offsets and ripple, then evaluate a representative end-to-end signal. A calibrated measurement uses a known reference; ripple describes variations within the passband.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use the aligned-filter estimate to understand why spectral margin decreases in a cascade. Treat it as a screening calculation, not a deployment acceptance criterion. Measured filter shapes and receiver performance establish whether a practical optical link can support the intended signal.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: Original AI-generated conceptual optical communications laboratory; displayed instrument trace is illustrative, not measured data.</em></p>
+<!-- /wp:paragraph -->
