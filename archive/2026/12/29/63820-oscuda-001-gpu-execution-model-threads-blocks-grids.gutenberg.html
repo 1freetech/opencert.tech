@@ -1,0 +1,196 @@
+<!-- wp:paragraph -->
+<p>The Open-Source CUDA Training Program begins with the execution model behind NVIDIA GPU computing. CUDA is a parallel-programming platform that allows software to distribute suitable calculations across many GPU threads. Correctly assigning each logical thread a data element is one of the fundamental skills required before developing or optimizing GPU kernels. The lesson builds a small, reproducible C++ model of CUDA indexing that runs without GPU hardware.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning Objectives and Prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>After completing the lesson, a learner should be able to distinguish a CPU host from a GPU device, explain kernels and the thread-block-grid hierarchy, derive a one-dimensional global index, calculate the number of blocks required for an array, prevent out-of-range memory accesses and distinguish a tested host model from actual device execution.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Prerequisites are basic C++ variables, functions, arrays or vectors, integer division, loops and zero-based indexing. A C++17 compiler is sufficient for the practical exercise. A compatible NVIDIA GPU, driver and CUDA Toolkit are required only for later physical GPU execution. The <a href="https://bitcoinversus.tech/2026/10/11/what-is-cuda-how-does-it-work/">CUDA technology overview</a> and <a href="https://bitcoinversus.tech/2026/10/06/easy-tech-read-cpu-vs-gpu-vs-npu-whats-the-difference/">CPU, GPU and NPU comparison</a> provide background on the platform.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Host, Device and Kernel</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The host is the CPU-side program that controls the application. The device is the GPU on which accelerator code can execute. A kernel is a function invoked to perform work on the device; many logical threads can execute its instructions on different data. The NVIDIA <a href="https://docs.nvidia.com/cuda/archive/13.4.2/cuda-programming-guide/01-introduction/programming-model.html">CUDA Programming Guide</a> distinguishes the host’s responsibilities, including data movement and work submission, from the device’s parallel operations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=IzU4AVcMFys","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=IzU4AVcMFys
+</div><figcaption class="wp-element-caption"><em>NVIDIA’s <a href="https://www.youtube.com/watch?v=IzU4AVcMFys">Intro to CUDA</a> explains the platform’s parallel computing architecture and programming model. The introductory concepts remain relevant even though the presentation dates to 2011. Current toolkit and hardware requirements should be checked against NVIDIA’s documentation instead of relying on historical installation instructions.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>A thread is an individual logical execution context. A thread block is a group of logical threads that can cooperate through block-local synchronization and shared memory. A grid is the collection of blocks dispatched for a kernel launch. The hardware schedules blocks on streaming multiprocessors (SMs), which are groups of execution resources inside NVIDIA GPUs. Threads are scheduled in groups called warps, normally 32 threads in NVIDIA’s CUDA execution model; a warp is not the same as a block. The <a href="https://bitcoinversus.tech/2026/10/14/cpu-cores-threads-ghz-explained/">CPU cores and threads reference</a> helps distinguish these logical concepts from physical processing resources.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":63816,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/oscuda-001-photo-gpu-execution-model.webp" alt="Historical NVIDIA G96 GPU package and circuit traces" class="wp-image-63816"/><figcaption class="wp-element-caption"><em>A historical NVIDIA G96 graphics processor illustrates a physical GPU package and surrounding printed-circuit-board traces. Logical CUDA threads are program execution contexts, not individual visible components on the board. Photograph by <a href="https://commons.wikimedia.org/wiki/File:NVIDIA_GPU.jpg">Mickael Courtiade</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, cropped and watermarked.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Global Index and Launch Size</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A one-dimensional CUDA kernel uses three built-in values: blockIdx.x is the block number; blockDim.x is the number of threads per block; threadIdx.x is the thread number within its own block. The <a href="https://docs.nvidia.com/cuda/archive/13.4.3/cuda-programming-guide/02-basics/writing-cuda-kernels.html">NVIDIA kernel guide</a> explains how their combination identifies the position in the full grid. The global index is blockIdx.x multiplied by blockDim.x, plus threadIdx.x. All indices begin at zero.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For five elements with four logical threads per block, the number of blocks is two: divide five by four using integer division and add one because the remainder is nonzero. The first block generates indices 0–3 and the next generates 4–7. Index 4 is valid, while 5, 6 and 7 are outside the array. A bounds guard, a condition that checks whether the index is less than the array length before accessing memory, prevents invalid reads and writes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>CUDA syntax for a one-dimensional launch uses three angle brackets to specify blocks and threads. For example, add&lt;&lt;&lt;2, 4&gt;&gt;&gt;(...) would request two blocks with four logical threads each; the syntax is illustrative and is not the host-model program below. The global index in the model uses ordinary loop counters in place of the CUDA built-in values. Blocks should not depend on an assumed execution order, because device scheduling is not required to follow the sequential order used by the model.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/CUDA/comments/1wfh1gt","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/CUDA/comments/1wfh1gt
+</div><figcaption class="wp-element-caption"><em>A <a href="https://www.reddit.com/r/CUDA/comments/1wfh1gt">CUDA developer community discussion</a> describes why beginners benefit from understanding kernels and the grid hierarchy before tackling memory and synchronization. The discussion provides learning context rather than authoritative technical specification. NVIDIA’s programming guide remains the primary reference for implementation details.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical Lab: Model GPU Indexing on a CPU</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the following C++ source as index_model.cpp. The exercise executes entirely on a CPU, models the logical grid and deliberately tests a non-divisible array length. It does not measure GPU performance, compile a CUDA kernel or require access to a physical GPU. For a general-use vector-addition example, use integers small enough to avoid signed overflow.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;vector&gt;
+
+using Size = std::size_t;
+
+Size blocks_for(Size n, Size threads) {
+    if (threads == 0) {
+        throw std::invalid_argument("zero block size");
+    }
+    return n / threads + (n % threads != 0);
+}
+
+std::vector&lt;int&gt; add_model(const std::vector&lt;int&gt;&amp; a,
+                           const std::vector&lt;int&gt;&amp; b,
+                           Size threads) {
+    if (a.size() != b.size()) {
+        throw std::invalid_argument("size mismatch");
+    }
+
+    std::vector&lt;int&gt; c(a.size());
+    const Size blocks = blocks_for(a.size(), threads);
+    for (Size block = 0; block &lt; blocks; ++block) {
+        for (Size thread = 0; thread &lt; threads; ++thread) {
+            const Size i = block * threads + thread;
+            if (i &lt; a.size()) {
+                c[i] = a[i] + b[i];
+            }
+        }
+    }
+    return c;
+}
+
+int main() {
+    const std::vector&lt;int&gt; a{1, 2, 3, 4, 5};
+    const std::vector&lt;int&gt; b{10, 20, 30, 40, 50};
+    const std::vector&lt;int&gt; expected{11, 22, 33, 44, 55};
+
+    int checks = 0;
+    auto require = [&amp;](bool ok) {
+        if (!ok) throw std::runtime_error("check failed");
+        ++checks;
+    };
+
+    require(blocks_for(5, 4) == 2);
+    require(blocks_for(8, 4) == 2);
+    require(blocks_for(0, 4) == 0);
+    require(add_model(a, b, 4) == expected);
+    require(add_model({}, {}, 4).empty());
+    bool rejected = false;
+    try {
+        (void)blocks_for(5, 0);
+    } catch (const std::invalid_argument&amp;) {
+        rejected = true;
+    }
+    require(rejected);
+
+    std::cout &lt;&lt; "Blocks: " &lt;&lt; blocks_for(5, 4) &lt;&lt; '\n';
+    std::cout &lt;&lt; "Launched logical threads: 8\n";
+    std::cout &lt;&lt; "Output:";
+    for (int x : add_model(a, b, 4)) std::cout &lt;&lt; ' ' &lt;&lt; x;
+    std::cout &lt;&lt; "\nChecks passed: " &lt;&lt; checks &lt;&lt; '\n';
+}
+</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Compile and execute with a C++17 compiler. The example was compiled and executed using GCC 14.2 with strict warning flags and the undefined-behavior sanitizer. Six runtime checks passed and the executable generated the four output lines shown below.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>g++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+    -fsanitize=undefined index_model.cpp -o index_model
+./index_model</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Blocks: 2
+Launched logical threads: 8
+Output: 11 22 33 44 55
+Checks passed: 6</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The helper calculates a ceiling division without adding the block size to the problem size, handles empty input, and rejects a zero block size. The addition function rejects mismatched array lengths and checks each index before writing to the result. Two nested loops enumerate all logical threads; the result must match an ordinary element-by-element CPU addition. The model deliberately omits physical scheduling, warps, device allocation, transfers, synchronization and execution timing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safety and Troubleshooting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Keep the first exercises on small synthetic arrays, review all indices before memory access, and compile with warnings enabled. In an actual CUDA application, validate the hardware and driver, check return values from runtime APIs, inspect the kernel launch status and synchronize when checking execution errors or reading results. A kernel launch can return to the host before device work completes. On a shared server, use only GPUs assigned by the scheduler, obey memory and execution limits, and do not install or replace drivers without administrator authorization. A compatible compiler does not establish that a specific GPU program ran successfully. The separate <a href="https://bitcoinversus.tech/2026/11/05/tornadovm-8-tc-java-gpu-compiler-replaces-graal-cuda-opencl-metal/">TornadoVM accelerator compiler article</a> illustrates a different software layer for GPU execution.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and Worked Answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. Calculate the index.</strong> A thread has blockIdx.x = 3, blockDim.x = 8 and threadIdx.x = 2. Which array position does it own? <strong>Answer:</strong> 3 × 8 + 2 = 26. A global index identifies the zero-based data position across all blocks; threadIdx.x alone only identifies a thread inside one block.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. Size a grid.</strong> How many blocks of 128 threads are required for 1,000 elements? <strong>Answer:</strong> Eight blocks. Ceiling division rounds any nonzero remainder upward: seven blocks cover 896 elements and the eighth extends the logical launch to 1,024 threads.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Count guarded threads.</strong> In the preceding example, how many logical threads must skip the array access? <strong>Answer:</strong> 24 threads, because 1,024 launched positions minus 1,000 valid positions equals 24. A bounds guard prevents those threads from accessing positions that do not exist.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. Distinguish warps from blocks.</strong> With a 128-thread block and a warp size of 32, how many warps comprise the block? <strong>Answer:</strong> Four warps. A warp is a hardware scheduling group of logical threads; a block is a programmer-defined cooperation group and may contain multiple warps.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. Explain the lab limitation.</strong> Why does the sequential C++ model not establish CUDA GPU performance? <strong>Answer:</strong> It simulates logical index mapping on the host. Device execution means running a compiled kernel on a physical GPU with its own scheduling, memory access, transfer and timing behavior. Only a real device run can establish device-specific correctness and performance measurements.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Continue Learning</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The next lesson, OSCuda.002, will introduce the CUDA C++ toolchain, device availability and a first device kernel. The key prerequisite is understanding the relationship between logical thread coordinates and array bounds. Consult NVIDIA’s <a href="https://docs.nvidia.com/cuda/archive/13.3.0/cuda-programming-guide/02-basics/intro-to-cuda-cpp.html">CUDA C++ introduction</a> before moving to device-side compilation.</p>
+<!-- /wp:paragraph -->
