@@ -1,0 +1,79 @@
+<!-- wp:paragraph -->
+<p>Tenstorrent’s Atlantis processor platform has reached a new stage of Linux integration. On November 30, <a href="https://www.phoronix.com/news/Tenstorrent-Atlantis-Linux-DT">Phoronix reported</a> that initial Device Tree changes had been queued in Tenstorrent’s kernel development branch for the forthcoming Linux 7.5 merge window. The development concerns an eight-core RISC-V system-on-chip created with CoreLab Technology, rather than another accelerator designed exclusively for neural-network computation. Our <a href="https://bitcoinversus.tech/2026/11/29/nextsilicon-arbel-risc-v-sc26-test-chip-64-128-core-server-cpu-2026/">coverage of NextSilicon’s Arbel processor</a> examined another route toward general-purpose RISC-V computing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A November 30 Reddit discussion relayed the kernel-development milestone. The underlying <a href="https://lore-kernel.gnuweeb.org/linux-riscv/20261127061432.17306-1-joel@jms.id.au/">six-patch submission dated November 27</a> establishes the actual scope of the work:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Ubuntu_ES18011979/comments/1y9jsbm/linux_75_avanza_para_incluir_soporte_inicial_de/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Ubuntu_ES18011979/comments/1y9jsbm/linux_75_avanza_para_incluir_soporte_inicial_de/
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Eight cores built around an open instruction set</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The Atlantis SoC incorporates eight Ascalon-XG cores implementing the RVA23 profile. RISC-V specifies the instructions software can execute, while a processor designer determines how the hardware executes them. Tenstorrent’s <a href="https://tenstorrent.com/en/ip/risc-v-cpu">Ascalon architecture documentation</a> describes a 64-bit superscalar, out-of-order design. Such a core can exploit independent operations while waiting for earlier instructions to finish, subject to data dependencies and available execution resources.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The November 27 <a href="https://lore-kernel.gnuweeb.org/linux-riscv/20261127061432.17306-3-joel@jms.id.au/T/">hardware description patch</a> specifies a 64 KiB instruction cache and 256 KiB data cache per core, alongside a shared 12 MiB last-level cache. The larger first-level data cache can hold more frequently accessed operands before the processor must access a slower cache or main memory. Capacity alone, however, does not establish cache latency or application performance.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":38127,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/11/tenstorrent-atlantis-l1-cache-smartchart.png" alt="Per-core L1 instruction cache 64 KiB and data cache 256 KiB." class="wp-image-38127" /><figcaption class="wp-element-caption">SmartChart: specified first-level cache capacities, not benchmark results. Source: November 27 Linux RISC-V patch series.</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Phoronix reports a 12 nm TSMC manufacturing process and a 50 W thermal design power rating for the platform. A thermal design rating is not measured workload power consumption. Readers comparing alternative processor designs should also consider our <a href="https://bitcoinversus.tech/2026/11/29/andes-cuzco-risc-v-server-processor-development-ai-priorities-november-2026/">report on Andes’ Cuzco development strategy</a> and its different commercial objectives.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why upstream Linux support matters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A Device Tree describes a machine’s hardware topology to the operating system. It identifies processor cores, interrupt controllers, memory-mapped devices and other resources through structured properties. The kernel can use those descriptions to associate devices with suitable drivers without embedding a separate board-specific configuration into every build.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The submitted Atlantis changes establish basic processor, interrupt and serial-console support for an internal development platform. The authors report boot testing in QEMU and on internal systems. Additional timer binding work remains separate, and peripheral support will require further development. Our <a href="https://bitcoinversus.tech/2026/11/30/freebsd-15-2-rc1-ec2-iommu-cross-build-pkgbase-november-2026/">recent FreeBSD coverage</a> demonstrates the related importance of platform-specific boot and I/O support.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Tenstorrent’s earlier RISC-V Summit presentation explains the Ascalon roadmap and development ecosystem:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=1CO3GdLV_7Q","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=1CO3GdLV_7Q
+</div></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Emulation provides a parallel development path</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.qemu.org/docs/master/system/riscv/tt_atlantis.html">QEMU Atlantis documentation</a> lists an eight-core CPU cluster, interrupt architecture and serial interfaces. Its model currently lacks a PCI host bridge, meaning developers requiring storage during boot must use an initial RAM filesystem. Emulation helps software teams prepare and debug code ahead of broad hardware availability, but it cannot substitute for physical power, timing or reliability measurements.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The effort complements developments such as the <a href="https://bitcoinversus.tech/2026/11/27/turandot-europe-285-million-risc-v-automotive-processors-seven-silicon-demonstrators-2026/">European automotive RISC-V program</a>. For Atlantis, the next meaningful milestones are acceptance into upstream Linux, wider peripheral enablement and reproducible tests on physical boards. The queued changes establish progress toward operating-system compatibility, not proof of a shipping product or a completed Linux 7.5 integration.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>We volunteer daily to ensure the credibility of the information on the platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":24043,"sizeSlug":"medium","linkDestination":"none"} -->
+<figure class="wp-block-image size-medium"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png" alt="Bitcoin donation QR code for 5,000 sats." class="wp-image-24043" /></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p><em>Featured image: AI-generated editorial illustration, not documentary photography.</em></p>
+<!-- /wp:paragraph -->
