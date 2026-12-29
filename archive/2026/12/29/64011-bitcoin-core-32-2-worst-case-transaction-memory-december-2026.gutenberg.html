@@ -1,0 +1,57 @@
+<!-- wp:paragraph -->
+<p>Bitcoin Core 32.2 became available on December 29 as a maintenance release of the open-source Bitcoin full-node software. The stable release incorporates a witness-storage change <a href="https://bitcoinversus.tech/2026/12/06/bitcoin-core-witness-memory-28-to-1-6-bytes-per-weight-unit-december-2026/">previously reported on December 6</a>, and restores a wallet interchange format in the graphical interface. The <a href="https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-32.2.md">release notes</a> also describe improvements to wallet interoperability, index persistence and networking. The changes concern node implementation rather than a new Bitcoin consensus rule.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Bitcoin transactions carry inputs and outputs, and witness data can contain the signatures and other information needed to validate spending conditions. Bitcoin Core must represent those objects in memory during validation. Memory consumption depends partly on the software’s choice of data structures and allocation strategy, not just the amount of serialized transaction data transferred across the network.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64009,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/core-32-2-memory-smartchart.webp" alt="Vertical chart compares approximately 28 versus 1.6 allocated bytes per weight unit." class="wp-image-64009"/><figcaption class="wp-element-caption"><em>The previously reported developer’s estimate in pull request 36895 compares two representations in the stated worst case; version 32.2 now ships that change. Estimated allocated memory falls from approximately 28 to 1.6 bytes per weight unit, a reduction of roughly 94.3%. The figures do not describe total node memory or typical transaction workloads.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A smaller in-memory representation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://github.com/bitcoin/bitcoin/pull/36895">developer’s earlier engineering proposal</a>, incorporated in the stable release, replaces the nested witness representation with serialized storage. The proposal reports a reduction in the CScriptWitness object from 24 to 8 bytes and in the CTxIn object from 112 to 96 bytes for its evaluated configuration. Those are implementation-specific object sizes, not universal measurements across every compiler or architecture. Allocated memory also includes overhead outside the fixed size of an individual object.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The distinction matters when examining resource efficiency in decentralized systems. A software optimization can change memory pressure without altering the rules under which a transaction is accepted. Similar tradeoffs arise in general-purpose <a href="https://bitcoinversus.tech/2026/12/19/glibc-realloc-small-buffer-shrinks-c-memory-allocation/">C memory allocation</a>, where internal storage decisions influence application behavior. Smaller memory footprints may entail different processing costs; the developers’ estimates should not be treated as independent benchmarks of overall validation throughput.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=S6SUgWr97lA","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=S6SUgWr97lA
+</div><figcaption class="wp-element-caption"><em>Manning Publications presents an earlier explanation of verifying Bitcoin Core software and running a full node. The video provides operational background rather than coverage of version 32.2. Operators should consult current release documentation for version-specific requirements.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Wallet interchange and index persistence</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The release restores version-zero partially signed Bitcoin transaction (PSBT) exports from the graphical interface. Bitcoin Core 32.1 had introduced PSBT version two for its external signer backend; the notes state that compatible Hardware Wallet Interface software, version 2.1.0 or later, is needed for that backend. The hardware wallet itself does not necessarily have to implement PSBTv2. Separately, the recently discussed <a href="https://bitcoinversus.tech/2026/12/29/bitcoin-p2mr-psbt-wallet-interop-draft-bip-360-december-2026/">BIP 360 PSBT-field proposal</a> remains a proposal, not a feature announced by Bitcoin Core 32.2.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64010,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/core-node-context-pi-photo.webp" alt="Raspberry Pi 4 Model B single-board computer." class="wp-image-64010"/><figcaption class="wp-element-caption"><em>A Raspberry Pi 4 illustrates the class of compact computers that enthusiasts may use in node projects. The photographed device is not the hardware used to establish the developer’s memory estimates. Photo: Laserlicht, Wikimedia Commons, CC BY-SA 4.0; resized and marked.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The maintenance notes also describe preserving index progress on early flushes. Indexing provides useful lookup structures alongside the validated chain state, and better persistence can reduce unnecessary repeated work. Reliability improvements in independent Bitcoin software deserve the same careful distinction between implementation and protocol as the earlier <a href="https://bitcoinversus.tech/2026/12/28/nexuspool-core-1-0-bitcoin-mining-pool-restart-block-delivery-december-2026/">NexusPool restart and block-delivery reporting</a>. Full nodes, mining pools and <a href="https://bitcoinversus.tech/2026/12/29/blockstream-enterprise-bitcoin-lightning-swaps-lqwd-pilot-december-2026/">Lightning infrastructure</a> perform different roles.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Bitcoin/comments/1wiro18/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Bitcoin/comments/1wiro18/
+</div><figcaption class="wp-element-caption"><em>An earlier community discussion examines whether a wallet actually relies on the Bitcoin Core node its operator runs. The discussion illustrates why wallet and node interoperability matter. It is contextual community commentary, not evidence of the new release.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Operators can consult the <a href="https://bitcoincore.org/bin/bitcoin-core-32.2/">official binary archive</a> and <a href="https://github.com/bitcoin/bitcoin/releases/tag/v32.2">tagged release</a> for available distributions. Version 32.2 highlights how improvements to resource management, compatibility and persistence can support node software without claiming to change Bitcoin’s underlying validation rules. The reported allocation reduction warrants attention, but broader performance claims require reproducible whole-node testing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
