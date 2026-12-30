@@ -1,0 +1,170 @@
+<!-- wp:paragraph -->
+<p>A directory tree, dependency graph or equipment inventory may represent relationships whose depth is not known in advance. A recursive common table expression (CTE) lets SQL follow those relationships without writing a fixed number of joins. This lesson uses SQLite to separate two useful questions: which nodes can be reached, and which routes lead to those nodes?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>After this lesson you will be able to identify the initial and recursive terms of a CTE, distinguish UNION from UNION ALL, bound the traversal, reject repeated nodes within an individual path, and obtain reproducible results. Review <a href="https://bitcoinversus.tech/2026/12/01/ossql-009-common-table-expressions-with-named-queries-chained-results/">ordinary CTEs in OSSQL.009</a>, <a href="https://bitcoinversus.tech/2026/11/08/ossql-006-inner-left-joins-missing-matches/">INNER JOIN in OSSQL.006</a>, and <a href="https://bitcoinversus.tech/2026/10/15/ossql-004-order-by-sorting-rows-asc-desc-multiple-columns-null-placement/">ORDER BY in OSSQL.004</a>. A local Python 3 interpreter with its standard sqlite3 module is sufficient.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Key terms</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Anchor:</strong> the nonrecursive SELECT that supplies starting rows. <strong>Recursive term:</strong> a SELECT that reads the CTE and produces more rows. <strong>Node:</strong> an identifier for an item in a relationship graph. <strong>Edge:</strong> a directed relationship from one node to another. <strong>Depth:</strong> the number of traversed links from the starting node. <strong>Cycle:</strong> a route returning to a node already visited on that same route. <strong>Path:</strong> the sequence of node identifiers visited.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64233,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/ossql-022-crew-developer-context.webp" alt="Programmer at a laptop" class="wp-image-64233"/><figcaption class="wp-element-caption"><em>A developer works with a laptop-based coding environment. SQLite is particularly suitable for small local exercises because the database can remain entirely in memory. Photo: Crew, <a href="https://commons.wikimedia.org/wiki/File:Programmer_at_work_(Unsplash).jpg">Wikimedia Commons</a>, CC0; resized and watermarked.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Reachability versus paths</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The official <a href="https://www.sqlite.org/lang_with.html">SQLite WITH clause reference</a> describes recursive query processing and graph traversal. In the reachability example below, UNION compares complete output rows, so with only node in the CTE, a previously encountered node is not expanded twice. In the path example, UNION ALL keeps distinct routes to the same destination. Adding depth or path to the row changes what counts as a duplicate; plain UNION is therefore not a general substitute for a cycle guard.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=sf_V8NC58gg","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=sf_V8NC58gg
+</div><figcaption class="wp-element-caption"><em>Aaron Francis demonstrates a SQLite recursive CTE for filling gaps in an order sequence. The example uses the same anchor-and-recursion structure explored in this graph exercise. It is an alternative use case, not the source of the lab code below.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab: safe graph traversal</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The synthetic directed graph contains six relationships, including a loop between nodes 2 and 4. An in-memory database prevents the example from modifying real data. The recursive term follows each matching child; its depth guard limits link count, while the slash-delimited string prevents a node already on the current route from appearing again. The separators ensure that node 2 does not accidentally match node 12. Save the following as lab.py and run <code>python lab.py</code>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE edge(parent INTEGER, child INTEGER,
+                  PRIMARY KEY(parent, child));
+INSERT INTO edge VALUES
+  (1,2),(1,3),(2,4),(3,4),(4,2),(4,5);
+""")
+
+reach_sql = """
+WITH RECURSIVE reach(node) AS (
+    SELECT 1
+    UNION
+    SELECT e.child
+    FROM reach AS r JOIN edge AS e ON e.parent = r.node
+)
+SELECT node FROM reach ORDER BY node;
+"""
+
+path_sql = """
+WITH RECURSIVE walk(node, depth, path) AS (
+    SELECT 1, 0, '/1/'
+    UNION ALL
+    SELECT e.child, w.depth + 1,
+           w.path || e.child || '/'
+    FROM walk AS w JOIN edge AS e ON e.parent = w.node
+    WHERE w.depth &lt; ?
+      AND instr(w.path, '/' || e.child || '/') = 0
+)
+SELECT node, depth, path FROM walk
+ORDER BY depth, path;
+"""
+
+reachable = [row[0] for row in db.execute(reach_sql)]
+paths = db.execute(path_sql, (3,)).fetchall()
+limited = db.execute(path_sql, (2,)).fetchall()
+
+assert reachable == [1, 2, 3, 4, 5]
+assert len(paths) == 8
+assert sum(node == 4 for node, _, _ in paths) == 2
+assert all(len(p.strip('/').split('/')) ==
+           len(set(p.strip('/').split('/'))) for _, _, p in paths)
+assert max(depth for _, depth, _ in paths) == 3
+assert len(limited) == 5
+assert db.execute(path_sql, (0,)).fetchall() == [(1, 0, '/1/')]
+print("Reachable:", reachable)
+print("Depth 3 paths:", len(paths))
+print("Paths ending at 4:", sum(n == 4 for n, _, _ in paths))
+print("Depth 2 paths:", len(limited))
+print("All routes are cycle-free.")
+db.close()</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Expected output</h2>
+<!-- /wp:heading -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Reachable: [1, 2, 3, 4, 5]
+Depth 3 paths: 8
+Paths ending at 4: 2
+Depth 2 paths: 5
+All routes are cycle-free.</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The exact example was executed using Python 3.12.16 and SQLite 3.55.0 with seven assertions, five output lines and exit status zero. The depth limit includes the depth-zero anchor, so three links can produce four visited nodes. These are synthetic results, not measurements from a production network.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and safe use</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An unexpectedly long query may indicate cycles or excessive branching. Keep a depth limit, inspect the data, and choose a sensible overall row budget for larger graphs. A depth limit alone can still produce repeated nodes and a large number of paths. Use an outer SELECT for aggregates or window functions instead of the recursive term; review <a href="https://bitcoinversus.tech/2026/12/19/ossql-021-sqlite-window-frames-rows-groups-exclude-group/">OSSQL.021 window frames</a> for related analytic operations. Specify final ORDER BY because queue traversal order is not a reliable presentation order.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/SQL/comments/1fizmei/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/SQL/comments/1fizmei/
+</div><figcaption class="wp-element-caption"><em>Learners discuss the placement of a recursive reference in a SQLite query. The post illustrates a common point of confusion when moving from ordinary CTEs to self-reference. Use SQLite's reference documentation rather than assuming all suggested syntax works on every SQL engine.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. Identify the anchor and recursive term in reach_sql. 2. Explain why node 4 occurs twice in the path result but only once in reachability. 3. Predict the output depth-zero path count. 4. Explain why plain UNION with a changing path is insufficient to stop a cycle. 5. Explain why the final ORDER BY does not control the recursive query's internal work order.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. The <strong>anchor</strong> is SELECT 1, which seeds the result. The <strong>recursive term</strong> joins the current CTE row to edges whose parent is that row's node. This produces its children.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>2. <strong>Reachability</strong> asks which distinct identifiers can be reached. Node 4 appears via 1→2→4 and 1→3→4. UNION deduplicates the one-column node row; a <strong>path</strong> preserves the route and UNION ALL retains both.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>3. <strong>Depth</strong> counts traversed links, so a limit of zero retains only the initial row (1, 0, '/1/'). The final assertion confirms one path.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>4. A <strong>cycle</strong> revisits a node on the same route. If depth or path differs, UNION's whole-row comparison can regard every repetition as new. The explicit <code>instr</code> guard rejects a repeated node; the depth cap is a separate termination bound.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>5. <strong>ORDER BY</strong> on the enclosing SELECT sorts the completed output for the reader. SQLite can separately use ordering in the recursive term to influence processing, but the final sort neither selects the next internal row nor removes duplicates.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Recursive CTEs extend SQL from fixed-depth queries to variable-depth relationship traversal. Choose whether the result represents unique nodes or distinct paths, include explicit cycle and capacity limits where needed, and verify the behavior using a small synthetic fixture before using the query on real data.</p>
+<!-- /wp:paragraph -->
