@@ -1,0 +1,158 @@
+<!-- wp:paragraph -->
+<p>A rack power dashboard may report a 10 kW sample while its 15-minute demand display reads 6 kW. Both can be correct. The sample reflects power measured over a short period, whereas demand represents energy consumption divided by an established interval. Technicians must distinguish these values when documenting equipment behavior; neither is a substitute for the applicable electrical protection or operating limit.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>After this lesson, learners can distinguish kW from kWh, calculate interval demand from time-weighted records, identify missing measurements, and communicate meter limitations. Review <a href="https://bitcoinversus.tech/2026/12/19/osdctc-032-kw-kva-rack-power-factor-meter-interpretation/">OSDCTC.032 on kW, kVA and power factor</a> and <a href="https://bitcoinversus.tech/2026/12/18/osdctc-031-reading-energy-counters-kwh-meter-reset/">OSDCTC.031 on energy counters</a>. Basic arithmetic and optional Python 3 are sufficient.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Definitions: three different readings</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Real power (kW)</strong> is the rate of electrical energy use. <strong>Energy (kWh)</strong> is the amount consumed over time. <strong>Interval demand (kW)</strong> is average power calculated over a specified window. <strong>Sample peak</strong> is the largest recorded power measurement in a dataset; an unrecorded transient could be higher. <strong>Peak demand</strong> is the maximum interval demand over the applicable recording or billing period. Schneider Electric’s <a href="https://meterinsights.schneider-electric.com/help/learning-about-peak-demand-charges">metering guide</a> distinguishes demand from cumulative energy, and its <a href="https://www.productinfo.schneider-electric.com/pm2100/5afb1fab46e0fb00011e440d/PM2100%20series%20User%20Manual/English/NHA2779002-11_EN.pdf#page=69">PM2100 manual</a> describes fixed and rolling demand intervals. Actual meter settings vary.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Kgx1d8L6IkY","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Kgx1d8L6IkY
+</div><figcaption class="wp-element-caption"><em>Legrand Data Center Solutions explains advanced rack-PDU metering, including minimum, maximum and average readings. These measurements serve different purposes. The video provides equipment context rather than measurements for the numerical exercise below.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: a fifteen-minute window</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>For three consecutive five-minute periods with average powers of 4, 10 and 4 kW, calculate energy as each average power multiplied by its duration in hours. Total energy = (4 + 10 + 4) × 5/60 = 1.50 kWh. Divide 1.50 kWh by 0.25 hours to obtain 6.00 kW demand. By contrast, a steady 6 kW throughout consumes exactly the same energy and produces the same demand, but has a lower recorded peak. The values are simulated, not observations from a production site.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64198,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osdctc033-photo.webp" alt="Red and blue power distribution units in a server rack" class="wp-image-64198"/><figcaption class="wp-element-caption"><em>This archival photograph shows color-coded power distribution units on opposite sides of a server rack. Meter locations and feed identities must be checked before interpreting an aggregate display. Photograph: <a href="https://commons.wikimedia.org/wiki/File:Schleifenbauer_PDU_Power_Distribution_Unit_in_operation.jpg">Schleifenbauer</a>, October 19, 2022, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and marked, derivative under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>When a meter exports readings with unequal duration, weight them by time rather than taking a simple mean. For 14 minutes at 4 kW and one minute at 10 kW, the time-weighted demand is (4 × 14 + 10 × 1)/15 = 4.40 kW. The unweighted mean of 7 kW would be wrong. For A/B metering, review <a href="https://bitcoinversus.tech/2026/10/29/rack-pdu-load-balancing-ab-feed-verification-metering-capacity-limits/">rack PDU load balancing</a>; avoid double counting upstream and downstream readings. Preserve timestamps, meter units, feed identifiers and interval definitions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab: calculate demand from offline records</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Run the following self-contained Python 3 exercise against synthetic interval-average power records. It checks the arithmetic, rejects invalid durations and mismatched inputs, and never communicates with equipment. The rows represent contiguous intervals with known duration; a logger gap must be detected from timestamps before entering the records. Do not silently fill missing values with zero.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>from math import isclose, isfinite
+
+def demand(kw, minutes):
+    if len(kw) != len(minutes) or not kw:
+        raise ValueError("missing or unequal records")
+    if any(not isfinite(x) or x &lt; 0 for x in kw):
+        raise ValueError("invalid power")
+    if any(not isfinite(t) or t &lt;= 0 for t in minutes):
+        raise ValueError("invalid duration")
+    energy = sum(p*t/60 for p,t in zip(kw, minutes))
+    return energy, energy/(sum(minutes)/60)
+
+a = demand([4, 10, 4], [5, 5, 5])
+b = demand([6, 6, 6], [5, 5, 5])
+c = demand([4, 10], [14, 1])
+assert isclose(a[0], 1.5)
+assert isclose(a[1], 6)
+assert a == b
+assert isclose(c[1], 4.4)
+assert max([4, 10, 4]) == 10
+for p,t in [([4,10],[5]), ([4], [0])]:
+    try:
+        demand(p,t)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("invalid input accepted")
+print(f"Interval A: {a[0]:.2f} kWh, {a[1]:.2f} kW")
+print(f"Interval B: {b[0]:.2f} kWh, {b[1]:.2f} kW")
+print(f"A sample peak: {max([4,10,4]):.2f} kW")
+print(f"Unequal-duration mean: {c[1]:.2f} kW")
+print("Invalid records rejected")</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Expected output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Interval A: 1.50 kWh, 6.00 kW
+Interval B: 1.50 kWh, 6.00 kW
+A sample peak: 10.00 kW
+Unequal-duration mean: 4.40 kW
+Invalid records rejected</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The exercise executed using Python 3.12.16, including five assertions and two expected-error cases, and produced the five output lines shown. It demonstrates interval arithmetic and input validation, not actual PDU behavior or instrument accuracy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/datacenter/comments/135rcld/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/datacenter/comments/135rcld/
+</div><figcaption class="wp-element-caption"><em>A data-center community discussion compares metering at different levels of the electrical distribution system. The discussion illustrates why the source of a reading matters. Its comments are informal experience rather than an electrical standard or a basis for changing equipment settings.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safety and reporting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use only approved read-only monitoring systems for this exercise. Do not open panels, change protection settings, energize equipment, reset billing counters or intentionally force a load spike. An average below a limit does not establish that equipment is safe or that every phase, conductor or protective device was within its requirements. Follow local operating procedures, use qualified personnel for electrical investigations, and apply the safe escalation principles in <a href="https://bitcoinversus.tech/2026/12/15/osdctc-030-rack-bonding-inspection-continuity-records/">OSDCTC.030</a>. Preserve the original export and note gaps, timestamp alignment and whether values are samples or complete interval averages.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>Calculate energy and demand for 15 minutes at 8 kW.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Find average demand for five minutes at 12 kW followed by ten minutes at 3 kW.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Compare recorded peaks and demand for the two fifteen-minute sequences in the example.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Explain why a missing five-minute record must not be treated as zero.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Explain why a 6 kW demand value cannot establish that the electrical installation stayed within its operating limits.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>2.00 kWh; 8.00 kW.</strong> Energy is power multiplied by elapsed hours. Divide two kWh by 0.25 hours for interval demand.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>6.00 kW.</strong> Time-weighted averaging means each reading contributes in proportion to its duration. (12 × 5 + 3 × 10)/15 = 6 kW.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>10 kW versus 6 kW recorded peak; both 6 kW demand.</strong> Sample peak is the highest retained observation, while demand is the average over the whole interval.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>The window is incomplete.</strong> A data gap represents unknown consumption, not zero consumption. Flag the interval and recover the missing record or report it as unavailable.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Demand smooths short-duration changes.</strong> A protective limit is a requirement of the applicable equipment and installation, not simply the average kW during a demand window. Refer the discrepancy to qualified personnel using the approved procedure.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Summary</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Determine what the meter measures, align the timestamps and use duration-weighted arithmetic. Report sample peaks separately from interval demand and cumulative energy. These distinctions help technicians write accurate incident and capacity records without making unsupported safety conclusions.</p>
+<!-- /wp:paragraph -->
