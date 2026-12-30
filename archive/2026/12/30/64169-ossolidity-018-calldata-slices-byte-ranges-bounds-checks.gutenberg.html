@@ -1,0 +1,109 @@
+<!-- wp:paragraph -->
+<p>Solidity provides a compact syntax for selecting a continuous range of bytes from read-only function input. The technique is useful when a contract must inspect a defined segment of a longer application message. This lesson builds on <a href="https://bitcoinversus.tech/2026/12/20/ossolidity-017-data-locations-storage-memory-calldata-arrays/">OSSolidity.017, Data Locations</a> and teaches how to select a range safely without confusing an array slice with a mutable copy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Before beginning, review function parameter types and <a href="https://bitcoinversus.tech/2026/12/12/ossolidity-012-abi-encoding-dynamic-value-boundaries/">ABI encoding boundaries</a>. By the end, learners should distinguish calldata from memory, calculate the length of a slice, interpret its relative indices, and reject invalid or empty ranges when a byte must be read.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Calldata</strong> is a read-only data location containing input to a function. A <strong>slice</strong> exposes a continuous range of elements, while a <strong>bound</strong> identifies its beginning or end. In Solidity, a range written as <code>data[start:end]</code> includes the element at <code>start</code> but excludes the element at <code>end</code>. Its length is therefore <code>end - start</code>. As documented in <a href="https://docs.soliditylang.org/en/v0.8.30/types.html#array-slices">Solidity 0.8.30's array-slice reference</a>, supported slice expressions operate on calldata arrays.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=LTh58SFEYqE","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=LTh58SFEYqE
+</div><figcaption class="wp-element-caption"><em>Smart Contract Programmer explains decoding byte data into Solidity types. This is useful background for interpreting a selected byte range; raw payload slicing and ABI decoding are distinct operations.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:image {"id":64168,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/solidity-programmer.webp" alt="Programmer typing code on a laptop" class="wp-image-64168"/><figcaption class="wp-element-caption"><em>A programmer working at a laptop, from <a href="https://commons.wikimedia.org/wiki/File:ComputerProgrammer.jpg">Free-Photos via Pixabay/Wikimedia Commons, CC0</a>. Contextual photograph, cropped and branded; the screen is not the lesson's Solidity code.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab: inspect a byte window</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Create <code>SliceLab.sol</code> in <a href="https://remix.ethereum.org/">Remix</a> and compile with Solidity 0.8.30. Deploy only to an isolated local or browser VM with simulated accounts. This pure example neither transfers assets nor modifies contract state. The first function returns a selected byte sequence as memory data; the second returns its first byte after requiring the range to be nonempty.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.30;
+
+contract SliceLab {
+    function window(bytes calldata data, uint256 start, uint256 end)
+        external pure returns (bytes memory)
+    {
+        require(start &lt;= end &amp;&amp; end &lt;= data.length, "bounds");
+        return data[start:end];
+    }
+
+    function firstByte(bytes calldata data, uint256 start, uint256 end)
+        external pure returns (bytes1)
+    {
+        require(start &lt; end &amp;&amp; end &lt;= data.length, "bounds");
+        bytes calldata viewOfData = data[start:end];
+        return viewOfData[0];
+    }
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Use the hexadecimal input <code>0x1122334455</code>. Each pair of hexadecimal characters represents one byte, so its length is five, not ten. Enter the requested integer arguments in Remix or an equivalent local testing interface. The exact contract above was compiled and deployed in a local Ganache EVM configured for Shanghai, with Solidity 0.8.30 and ethers 6.17.0. The following results were observed:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>window(1,4): 0x223344
+window(2,2): 0x
+window(0,5): 0x1122334455
+firstByte(2,5): 0x33
+Invalid range checks: 3 rejected</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The three rejected cases were <code>window(4,2)</code>, <code>window(0,6)</code>, and <code>firstByte(2,2)</code>. Explicit checks return a recognizable revert reason rather than allowing an invalid range to reach a slice or index operation. The <a href="https://bitcoinversus.tech/2026/12/07/ossolidity-009-custom-errors-typed-revert-data-input-validation/">custom-errors lesson</a> explains other ways to convey validation failures. A range can be empty and still valid for copying, but attempting to read its first element cannot succeed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/solidity/comments/pt60bc/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/solidity/comments/pt60bc/
+</div><figcaption class="wp-element-caption"><em>A Solidity community question asks how to extract part of a packed byte sequence. This is a useful application of byte boundaries, but the discussion predates the compiler used in this lesson and should not replace the current documentation.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Do not assume the returned <code>bytes memory</code> is a writable alias for the original calldata. The selected input is read-only. If the range represents a protocol message, also validate its expected format before interpreting it. In particular, a four-byte prefix is not automatically a valid function selector; <a href="https://bitcoinversus.tech/2026/12/11/ossolidity-011-receive-fallback-calldata-selectors-payability/">OSSolidity.011</a> explains selectors and dispatch boundaries. Do not deploy this educational fixture to a public network or use it to parse financial transactions without a protocol-specific review.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. What does <code>data[1:4]</code> return for 0x1122334455?</strong> Answer: 0x223344. An end-exclusive range includes indices 1, 2 and 3, but not index 4.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. What does <code>data[2:2]</code> return?</strong> Answer: empty bytes, represented as 0x. A zero-length slice has equal starting and ending bounds.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Why is <code>viewOfData[0]</code> equal to 0x33 for the range [2:5]?</strong> Answer: slice-relative indexing counts from the beginning of the selected region, so relative index zero identifies original index two.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. Why reject <code>window(0,6)</code>?</strong> Answer: the array contains five bytes. A bounds check verifies that the exclusive ending index does not exceed its length, preventing an out-of-range operation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. Why can window accept equal bounds while firstByte cannot?</strong> Answer: a pure function can return an empty byte sequence, but indexing requires an existing element. A pure function reads no contract state and makes no state changes; neither function permits unsafe indexing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The distinction between a range, its relative index and a returned memory value is central to predictable Solidity byte handling. Establishing explicit boundaries before parsing input also makes contracts easier to test and understand.</p>
+<!-- /wp:paragraph -->
