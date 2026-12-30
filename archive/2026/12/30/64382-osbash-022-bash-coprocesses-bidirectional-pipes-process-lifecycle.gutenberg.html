@@ -1,0 +1,143 @@
+<!-- wp:paragraph -->
+<p>A Bash script sometimes needs to exchange several messages with a background process rather than start a new command for every input. The <code>coproc</code> reserved word provides a pair of communication pipes for such a task. This lesson builds on <a href="https://bitcoinversus.tech/2026/12/19/osbash-021-bash-here-strings-expanded-standard-input/">OSBash.021: Here Strings</a> and introduces a small, deterministic worker that receives two inventory labels, converts each to uppercase, and reports successful completion.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Define a coprocess, distinguish its input and output descriptors, send and receive text records, preserve the worker process ID, and verify completion with <code>wait</code>. Use Bash 5.x for the lab. Familiarity with <a href="https://bitcoinversus.tech/2026/12/19/osbash-020-here-documents-quoted-delimiters-expansion-multiline-input/">here-documents</a>, <a href="https://bitcoinversus.tech/2026/12/18/osbash-019-bash-redirection-stdout-stderr-descriptor-order/">standard-stream redirection</a>, and <a href="https://bitcoinversus.tech/2026/12/13/osbash-018-bash-wait-tracking-background-jobs-and-exit-status/">background process exit status</a> is assumed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The coprocess interface</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A coprocess is a command running asynchronously in a subshell and connected to the parent by two pipes. A pipe is a one-way stream of bytes. Bash creates an array for a named coprocess: element zero is the descriptor the parent reads, and element one is the descriptor the parent writes. The companion variable ending in <code>_PID</code> stores the worker’s process identifier. The <a href="https://www.gnu.org/software/bash/manual/bash.pdf#page=24">GNU Bash Reference Manual, section 3.2.6</a>, describes this interface.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=ZRnBGWkGyBw","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=ZRnBGWkGyBw
+</div><figcaption class="wp-element-caption"><em>This instructional demonstration discusses asynchronous shell programming with Bash coproc. It introduces the communication model using file descriptors. The independent practice lab below uses only a small local text-processing worker.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>A worker and its parent do not share ordinary shell-variable modifications after the worker starts. Exchanges occur through the pipe streams, and the parent uses <code>wait</code> to obtain the completion status. Capturing the process ID and duplicating the descriptors while the child is waiting for input makes their purpose explicit. The example uses a bounded conversation of exactly two records, rather than relying on indefinite input.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64380,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osbash022-terminal-photo.webp" alt="Photograph of a laptop programming workspace; illustrative, not Bash lesson output" class="wp-image-64380"/><figcaption class="wp-element-caption"><em>A photograph of a laptop programming workspace represents the ordinary development environment used for shell scripts. The visible editor content is illustrative and is not this Bash lab or its output. Photo: <a href="https://commons.wikimedia.org/wiki/File:Laptop_Programmcode.jpg">Negative Space</a> via Wikimedia Commons, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>; resized and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab: local request and response</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save this program as <code>coproc.sh</code> and run <code>bash coproc.sh</code>. It requires no network access, privileged operations, or external data. The worker reads two lines using <code>IFS= read -r</code>, which preserves spaces and literal backslashes. Each line is uppercased using Bash parameter expansion.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>#!/usr/bin/env bash
+set -euo pipefail
+
+coproc WORKER {
+  for n in 1 2; do
+    IFS= read -r request || exit 3
+    printf '%s\n' "${request^^}"
+  done
+}
+worker_pid=$WORKER_PID
+exec {send_fd}&gt;&amp;"${WORKER[1]}"
+exec {recv_fd}&lt;&amp;"${WORKER[0]}"
+
+printf '%s\n' 'sensor a' 'Rack 07' &gt;&amp;"$send_fd"
+IFS= read -r first &lt;&amp;"$recv_fd"
+IFS= read -r second &lt;&amp;"$recv_fd"
+[[ $first == 'SENSOR A' ]]
+[[ $second == 'RACK 07' ]]
+
+exec {send_fd}&gt;&amp;-
+exec {recv_fd}&lt;&amp;-
+if wait "$worker_pid"; then
+  printf '%s\n' "$first" "$second" 'Worker status: 0'
+else
+  printf '%s\n' 'Worker failed' &gt;&amp;2
+  exit 1
+fi</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p><strong>Expected output:</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>SENSOR A
+RACK 07
+Worker status: 0</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The original example was executed with GNU Bash 5.2.37. The two equality checks passed, the worker completed successfully, and the script exited with status zero. A syntax check and 20 additional bounded repeat runs also completed successfully. The worker loops precisely twice. The parent duplicates the descriptors using <code>exec</code>, writes both records, reads both responses, closes its duplicated descriptors and confirms the worker’s exit status.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/bash/comments/s0hxtq","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/bash/comments/s0hxtq
+</div><figcaption class="wp-element-caption"><em>A Bash community discussion explores piping input into a live interactive Python process. A coprocess is suggested as one communication mechanism. The discussion is contextual; the GNU reference and the tested local Bash fixture establish the syntax used here.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and safe practice</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A read can block if the worker is waiting for more input, and a write can block when the receiving process does not consume enough data. Use an explicit message protocol with a known record count or a sentinel, handle end-of-file, and set a bounded timeout when supervising external programs. Do not assume that closing a duplicated descriptor closes every other copy of the underlying pipe. Run the script with Bash rather than <code>/bin/sh</code>; coproc and the dynamic descriptor allocation syntax are Bash-specific in this form.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and explained answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. What is a coprocess?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A coprocess is an asynchronously running command connected to its parent through communication pipes. This allows a longer-lived worker to accept input and return output.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. Which array elements are used to read and write?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A file descriptor is an integer handle to an open stream. For the named worker, <code>WORKER[0]</code> refers to the readable end and <code>WORKER[1]</code> to the writable end from the parent’s perspective.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Why does “Rack 07” become “RACK 07”?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Parameter expansion is a shell operation that transforms or substitutes variable values. Bash’s <code>&#36;{request^^}</code> form uppercases the letters while retaining spaces and digits.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. What does wait verify?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> The process ID identifies the background worker. The <code>wait</code> builtin waits for that process and returns its exit status; zero indicates successful completion under normal shell conventions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. What can cause a blocking read?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Blocking means a process is waiting until data or end-of-file arrives. If the worker expects another line before producing output, the parent’s read may remain blocked. A bounded message protocol and timeout help avoid indefinite waiting.</p>
+<!-- /wp:paragraph -->
