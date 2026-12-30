@@ -1,0 +1,215 @@
+<!-- wp:paragraph -->
+<p>A chilled-water storage tank allows a cooling plant to separate the time when cooling energy is produced from the time when it is needed. It can supplement operating chillers during peak demand periods or provide a short-term thermal buffer. Its ability to absorb heat is finite, however, and cannot be inferred from tank volume alone. The accessible temperature range, usable water fraction, actual cooling demand and discharge-rate constraints determine how much cooling can be delivered.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites and objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>This lesson builds on <a href="https://bitcoinversus.tech/2026/12/19/osdcec-031-cooling-load-water-flow-mass-rate-heat-capacity-delta-t/">OSDCEC.031: Cooling Load From Water Flow</a> and the distinction between thermal power and thermal energy. By the end, you should be able to:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>Convert tank volume and temperature difference into ideal stored thermal energy.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Apply a stated usable fraction to estimate accessible stored energy.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Estimate autonomy for a constant cooling demand, and identify the assumptions that limit it.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Validate the arithmetic using an offline Python model and reject invalid inputs.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Explain why stored thermal energy is not usable electrical energy.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Key terms</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Sensible heat:</strong> energy absorbed or released when a material changes temperature without changing phase.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Thermal energy storage (TES):</strong> equipment that retains a temperature or phase condition for later thermal use.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Thermal stratification:</strong> separation of warmer and cooler water into layers due to density differences; the intermediate transition zone is the thermocline.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Usable fraction:</strong> an assumed or measured portion of theoretical storage capacity that can satisfy the required delivery conditions.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Cooling autonomy:</strong> the estimated duration for which a specified thermal load can be supported by available storage, given stated assumptions.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Calculate energy before duration</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://handbook.ashrae.org/handbooks/S24/SI/S24_ch50/S24_Ch50_si.aspx">ASHRAE Handbook thermal storage chapter</a> relates chilled-water storage capacity to volume and temperature difference, with system sizing informed by the load profile. For a simple calculation using water near ordinary chilled-water temperatures, approximate density as 1,000 kg/m³ and specific heat as 4.186 kJ/(kg·°C). A temperature difference in degrees Celsius has the same numerical magnitude as a temperature difference in kelvins.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Ideal stored energy:</strong> E = V × ρ × cₚ × ΔT ÷ 3,600, in kWh thermal. V is volume in cubic meters, ρ is density in kg/m³, cₚ is heat capacity in kJ/(kg·°C), and ΔT is the accessible temperature difference in °C. Division by 3,600 converts kJ to kWh.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Usable energy:</strong> Eᵤ = E × f, where f is the usable fraction (greater than zero and no more than one). <strong>Duration:</strong> t = Eᵤ ÷ Q, where Q is a constant cooling load in kW thermal. An estimate using stored energy divided by electrical chiller input power would confuse different quantities.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=kSn1RWXSY0o","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=kSn1RWXSY0o
+</div><figcaption class="wp-element-caption"><em>Trane Commercial Education and Training discusses thermal storage as part of its Engineers Newsletter Live program. The professional presentation addresses cooling and heating applications. Use the lesson’s stated assumptions, rather than treating a different system’s performance as a universal result.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked example: 500 m³ of chilled water</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Consider a hypothetical storage tank containing 500 m³ of water with an accessible six-degree temperature difference, 80% usable energy and a constant 600 kW thermal load. Ideal capacity is 500 × 1,000 × 4.186 × 6 ÷ 3,600 = 3,488.33 kWh thermal. Usable capacity is 2,790.67 kWh thermal; estimated duration is 2,790.67 ÷ 600 = 4.65 hours. The 80% fraction is an illustrative assumption, not a manufacturer's guaranteed efficiency.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.energy.gov/sites/default/files/2024-07/best-practice-guide-data-center-design_0.pdf">U.S. Department of Energy’s data-center design guide</a> recognizes thermal storage for cooling applications. Distinguish stored energy from the maximum rate at which equipment can deliver cooling. Even if the tank contains enough energy, a heat exchanger, pump or control limit could prevent it from delivering the required 600 kW thermal. A reduced temperature difference also reduces stored energy; revisit <a href="https://bitcoinversus.tech/2026/12/12/osdcec-026-chilled-water-low-delta-t-flow-load/">OSDCEC.026: Chilled-Water Low Delta-T</a> and <a href="https://bitcoinversus.tech/2026/11/28/osdcec-019-heat-exchanger-approach-lmtd-thermal-capacity/">OSDCEC.019: Heat Exchanger Engineering</a> for those distinctions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64046,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osdcec032-princeton-storage-tanks.webp" alt="Thermal storage tanks at Princeton University’s TIGER plant." class="wp-image-64046"/><figcaption class="wp-element-caption"><em>Princeton University’s TIGER facility uses thermal-storage tanks in its campus heating and cooling system. The <a href="https://facilities.princeton.edu/projects/tiger">university’s project description</a> explains how stored water can support cooling and heating at advantageous times. The photograph is contextual, not the 500 m³ hypothetical example. Photo: DutchTreat / <a href="https://commons.wikimedia.org/wiki/File:TIGER-Plant-06-193647713.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized or marked, derivative under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Offline Python lab</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use Python 3.12 or newer. Save the following as <code>storage.py</code> and run <code>python storage.py</code> on a local computer. The exercise uses modeled values only, no site telemetry or equipment control. All values are positive finite inputs; the usable fraction is bounded to (0, 1].</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>from math import isclose, isfinite
+
+def estimate(volume_m3, delta_c, usable_fraction, load_kw):
+    vals = (volume_m3, delta_c, usable_fraction, load_kw)
+    if not all(isfinite(x) for x in vals):
+        raise ValueError("Inputs must be finite.")
+    if volume_m3 &lt;= 0 or delta_c &lt;= 0 or load_kw &lt;= 0:
+        raise ValueError("Volume, delta T and load must be positive.")
+    if not 0 &lt; usable_fraction &lt;= 1:
+        raise ValueError("Usable fraction must be in (0, 1].")
+    ideal_kwh = volume_m3 * 1000 * 4.186 * delta_c / 3600
+    usable_kwh = ideal_kwh * usable_fraction
+    return ideal_kwh, usable_kwh, usable_kwh / load_kw
+
+ideal, usable, hours = estimate(500, 6, 0.8, 600)
+assert isclose(ideal, 3488.333333333333)
+assert isclose(usable, 2790.6666666666665)
+assert isclose(hours, 4.651111111111111)
+assert isclose(estimate(500, 3, 0.8, 600)[2], hours / 2)
+assert isclose(estimate(500, 6, 0.8, 1200)[2], hours / 2)
+assert isclose(estimate(1000, 6, 0.8, 600)[2], hours * 2)
+for bad in [(500, 0, 0.8, 600), (500, 6, 1.2, 600)]:
+    try:
+        estimate(*bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Invalid input was accepted.")
+print(f"Ideal: {ideal:.2f} kWh thermal")
+print(f"Usable: {usable:.2f} kWh thermal")
+print(f"Autonomy: {hours:.2f} hours")
+print(f"Half delta T: {estimate(500, 3, 0.8, 600)[2]:.2f} hours")
+print("Validation: 6 assertions and 2 error checks passed")</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p><strong>Expected output</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Ideal: 3488.33 kWh thermal
+Usable: 2790.67 kWh thermal
+Autonomy: 4.65 hours
+Half delta T: 2.33 hours
+Validation: 6 assertions and 2 error checks passed</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The six assertions check the base calculation and proportional effects of temperature difference, cooling load and volume. Two exception cases check zero temperature difference and a usable fraction above 100%. A production tool would additionally incorporate time-varying loads, temperature-dependent fluid properties, measured heat losses, supply-temperature limits and uncertainty. Review <a href="https://bitcoinversus.tech/2026/12/18/osdcec-030-cooling-sensor-uncertainty-small-temperature-rise/">OSDCEC.030: Cooling Sensor Error</a> before interpreting measurement-derived results.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/MEPEngineering/comments/1h4vj83","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/MEPEngineering/comments/1h4vj83
+</div><figcaption class="wp-element-caption"><em>MEP engineering community members discuss thermal storage for off-peak cooling in different markets. The discussion is anecdotal rather than a design standard. It highlights that storage can shift electricity demand without guaranteeing reduced total energy consumption.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safety and troubleshooting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Do not change chiller, pump, pressure, valve or temperature setpoints to test the example. Actual cooling-plant operation requires approved procedures and qualified staff. Unexpectedly low usable capacity may reflect a reduced temperature difference, mixing, insufficient flow, sensor error or discharge hardware limits. Evaluate logged measurements through authorized engineering review rather than bypassing protective controls. The <a href="https://www.energy.gov/cmei/femp/cooling-water-efficiency-opportunities-federal-data-centers">DOE cooling-water efficiency guidance</a> cautions that thermal storage does not automatically mean water or energy savings.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice questions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>A 250 m³ tank has ΔT = 6°C and a usable fraction of 0.8. What are ideal and usable capacities?</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>The original 500 m³ example supplies 1,200 kW thermal. What is estimated autonomy?</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>The accessible ΔT falls from 6°C to 3°C with all other base inputs unchanged. What happens to autonomy?</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>A tank has 2,790.67 kWh thermal usable, but its maximum discharge rate is 450 kW thermal. Can it independently support 600 kW thermal?</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Why does a tank containing 2,790.67 kWh thermal not represent an electrical battery containing 2,790.67 kWh?</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>1,744.17 kWh ideal; 1,395.33 kWh usable.</strong> Sensible capacity scales with water volume at fixed heat capacity and temperature difference. Multiply ideal capacity by the usable fraction, which here represents the assumed accessible portion.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>2.33 hours.</strong> Thermal load is a rate of heat absorption in kW thermal. Divide 2,790.67 kWh thermal by 1,200 kW thermal. Doubling constant load halves autonomy when stored energy is unchanged.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>2.33 hours, half the original duration.</strong> Accessible delta-T is the temperature difference available within the delivery-temperature constraints. Halving that difference halves ideal and usable capacity in the constant-property model.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>No.</strong> Discharge rate is the maximum thermal power that can be delivered. A 450 kW thermal limit is below the 600 kW thermal demand even though stored energy is substantial. Another cooling source would be required to cover the shortfall.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Thermal energy measures heat absorption capacity, not electrical work available to electrical loads.</strong> Electrical batteries supply electrical energy through electrical equipment; cooling storage provides a thermal service and typically relies on circulation and heat-transfer hardware.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Summary</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Calculate storage energy, apply the usable fraction, and compare it with the intended thermal load. Verify the thermal delivery rate and required supply temperature independently. Storage can shift or bridge cooling demand, but autonomy remains conditional on discharge equipment, actual load and the accessible temperature range.</p>
+<!-- /wp:paragraph -->
