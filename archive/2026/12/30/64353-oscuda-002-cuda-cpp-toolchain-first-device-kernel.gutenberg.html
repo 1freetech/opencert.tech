@@ -1,0 +1,220 @@
+<!-- wp:paragraph -->
+<p>Learning the CUDA C++ toolchain bridges ordinary CPU programming and the execution of a function on an NVIDIA GPU. The previous lesson, <a href="https://bitcoinversus.tech/2026/12/29/oscuda-001-gpu-execution-model-threads-blocks-grids/">OSCuda.001</a>, established how threads, blocks and grids assign work. This lesson develops a small program that transforms five integer values in device memory and compares the returned output with an independent reference. The same source includes a CPU-only path so the arithmetic can be checked on equipment without a CUDA-capable GPU.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning Objectives and Prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>After completing this lesson, the learner should be able to distinguish the NVIDIA driver from the CUDA Toolkit; explain how the nvcc compiler driver handles host and device code; allocate, copy and free device memory; launch a kernel with a suitable execution configuration; check launch and execution errors; and validate output against known expected values. Prerequisites include basic C++17, integer arithmetic, arrays, pointers and command-line compiling. The <a href="https://bitcoinversus.tech/2026/12/18/oscpp-049-cpp20-to-array-preserve-element-count/">OSC++ lesson on array element counts</a> provides additional context for contiguous storage.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The CUDA Toolchain</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The CUDA Toolkit supplies compiler tools, libraries and headers. NVIDIA’s driver enables software to communicate with supported GPU hardware. The <a href="https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/">nvcc compiler driver</a> coordinates the compilation of code intended for the CPU with code intended for the GPU. A successful compilation is not proof that the resulting program can execute on every device; compatible hardware, driver and toolkit versions remain essential.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>On an authorized Linux environment with the NVIDIA driver and Toolkit already installed, inspect the device and compiler separately. The driver utility <code>nvidia-smi</code> reports device availability and driver information; its displayed CUDA version is not necessarily the installed Toolkit version. The command <code>nvcc --version</code> identifies the compiler version. Use NVIDIA’s official <a href="https://docs.nvidia.com/cuda/cuda-installation-guide-linux/">installation guide</a> for supported operating-system and driver combinations rather than installing an arbitrary release.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>nvidia-smi
+nvcc --version</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=kTWoGCSugB4","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=kTWoGCSugB4
+</div><figcaption class="wp-element-caption"><em>NVIDIA Developer’s Modern CUDA C++ class introduces implementing algorithms with CUDA kernels. The official instructional video provides additional context for separating host and device execution. The small exercise below uses an explicit memory-allocation path so each step remains visible to a beginner.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Key Terms</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Host:</strong> the CPU execution context controlling the program. <strong>Device:</strong> the GPU targeted by CUDA. <strong>Kernel:</strong> a device-side function launched across a grid of threads. <strong>Device memory:</strong> storage allocated for GPU access. <strong>Synchronization:</strong> waiting for specified asynchronous work to finish. <strong>Runtime error:</strong> an execution failure returned by the CUDA runtime API. The difference between CPU and GPU architecture is explained in the <a href="https://bitcoinversus.tech/2026/12/06/cpu-gpu-npu-tpu-qpu-opu-six-computing-architectures-explained/">computing architectures overview</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64351,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/oscuda-002-gpu-workstation-context.webp" alt="Photograph of a GeForce RTX 2060 Super installed in a small desktop PC" class="wp-image-64351"/><figcaption class="wp-element-caption"><em>A photograph of an NVIDIA GeForce RTX 2060 Super inside a desktop system illustrates the type of discrete device that can run compatible CUDA software. This photograph does not show the computer used to test the lesson. Photo: <a href="https://commons.wikimedia.org/wiki/File:Graphics_Card_Upgrading_-_49259431802.jpg">keijiro-tk, Wikimedia Commons</a>, CC0, resized and marked.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical Lab: Calibrate Five Integer Samples</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Create a file named <code>calibrate.cu</code>. The exercise applies the transformation y = 2x + 1 to five small integer sample values. It illustrates a simple independent per-element operation, not a real sensor-calibration algorithm. The values are deliberately small enough to avoid integer overflow. The program uses fixed-size contiguous storage, which relates to the <a href="https://bitcoinversus.tech/2026/12/11/oscpp-045-span-contiguous-views-subranges-lifetime/">OSC++ lesson on memory views and storage lifetime</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>#include &lt;array&gt;
+#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+
+#ifdef __CUDACC__
+#include &lt;cuda_runtime.h&gt;
+#define HD __host__ __device__
+#else
+#define HD
+#endif
+
+HD int calibrate(int value) {
+    return 2 * value + 1;
+}
+
+#ifdef __CUDACC__
+__global__ void calibrate_kernel(int* data, int count) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i &lt; count) data[i] = calibrate(data[i]);
+}
+
+void check(cudaError_t result, const char* action) {
+    if (result != cudaSuccess) {
+        std::cerr &lt;&lt; action &lt;&lt; ": "
+                  &lt;&lt; cudaGetErrorString(result) &lt;&lt; '\n';
+        std::exit(EXIT_FAILURE);
+    }
+}
+#endif
+
+int main() {
+    std::array&lt;int, 5&gt; values{-2, 0, 1, 4, 7};
+    const std::array&lt;int, 5&gt; expected{-3, 1, 3, 9, 15};
+#ifdef __CUDACC__
+    int *device = nullptr;
+    const int n = static_cast&lt;int&gt;(values.size());
+    const auto bytes = values.size() * sizeof(int);
+    check(cudaMalloc(reinterpret_cast&lt;void**&gt;(&amp;device), bytes),
+          "allocate device memory");
+    check(cudaMemcpy(device, values.data(), bytes,
+                     cudaMemcpyHostToDevice), "copy to device");
+    constexpr int threads = 32;
+    int blocks = (n + threads - 1) / threads;
+    calibrate_kernel&lt;&lt;&lt;blocks, threads&gt;&gt;&gt;(device, n);
+    check(cudaGetLastError(), "launch kernel");
+    check(cudaDeviceSynchronize(), "finish kernel");
+    check(cudaMemcpy(values.data(), device, bytes,
+                     cudaMemcpyDeviceToHost), "copy to host");
+    check(cudaFree(device), "free device memory");
+    std::cout &lt;&lt; "CUDA device path\n";
+#else
+    for (int&amp; value : values) value = calibrate(value);
+    std::cout &lt;&lt; "CPU reference path\n";
+#endif
+    if (values != expected) {
+        std::cerr &lt;&lt; "Unexpected output\n";
+        return EXIT_FAILURE;
+    }
+    for (int value : values) std::cout &lt;&lt; value &lt;&lt; ' ';
+    std::cout &lt;&lt; "\n5 values verified\n";
+    return EXIT_SUCCESS;
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Compile and Run</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>On a CUDA-equipped computer, compile and execute the device path with the following commands. The <code>__CUDACC__</code> condition selects CUDA syntax when nvcc compiles the file. The CPU path omits those CUDA-specific declarations and can instead be tested with a standard C++ compiler. Do not run a GPU lab on a production system without the appropriate authorization, tooling and resource allocation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>nvcc -std=c++17 calibrate.cu -o calibrate_gpu
+./calibrate_gpu</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Expected output on a compatible GPU, if compilation and execution succeed:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>CUDA device path
+-3 1 3 9 15
+5 values verified</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>On a system without CUDA, the CPU reference path can be compiled independently from the same file:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>g++ -x c++ -std=c++17 -Wall -Wextra -Werror -pedantic \
+  -fsanitize=undefined calibrate.cu -o calibrate_host
+./calibrate_host</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Observed CPU-reference output using GCC 14.2, including the exact five-value comparison and exit status zero:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>CPU reference path
+-3 1 3 9 15
+5 values verified</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The CPU branch was compiled and executed successfully with strict compiler diagnostics and undefined-behavior sanitization. A CUDA compiler and GPU were not available in the test environment. The GPU branch is an illustrative, source-reviewed implementation, not an independently compiled or measured GPU run. It should be validated on supported CUDA hardware before being used as evidence of device execution.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How the Device Path Works</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>First, <code>cudaMalloc</code> reserves device memory for the five integers. The host-to-device copy initializes that memory with the input array. The kernel launch requests one block with 32 threads; threads with indices zero through four compute the calibration, while the remaining 27 make no memory access because of the bounds condition. The launch-check and synchronization calls distinguish an immediate execution-configuration failure from an error encountered during device execution. A final device-to-host copy retrieves the values, and the allocation is released. On a failure, this tiny demonstration terminates the process; larger applications should use resource-owning objects or structured cleanup to release allocations safely even when subsequent calls fail.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/CUDA/comments/x2b06c","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/CUDA/comments/x2b06c
+</div><figcaption class="wp-element-caption"><em>CUDA learners discuss passing vector data to a kernel and the distinction between host containers and device-accessible storage. The discussion is community context, not a replacement for the official runtime guidance. The exercise uses explicit allocation and transfer operations to demonstrate that distinction.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and Safety</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If nvcc is unavailable, verify the installation and command search path rather than assume that a working driver also installed the Toolkit. If a binary compiles but no CUDA device is available, inspect the driver and GPU compatibility. For an invalid launch or device-side error, verify bounds, buffer size, allocation success and synchronization using the <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/intro-to-cuda-cpp.html">CUDA C++ programming guide</a>. Keep test inputs small; a functional five-value demonstration does not establish speedup over the CPU.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and Worked Answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. What is the role of nvcc?</strong> The compiler driver orchestrates compilation of host C++ and device CUDA instructions, integrating the results into an executable with the necessary runtime support.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. Why does five elements and 32 threads require one block?</strong> A block is a group of threads. Rounding up five divided by 32 gives one block. Only five threads access the array, while the other 27 return without accessing data.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. What are the expected outputs for inputs −2 and 7?</strong> Substitution into y = 2x + 1 gives −3 and 15. The transformation is an arithmetic mapping, not a measured calibration.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. Why synchronize after the kernel launch?</strong> A kernel launch can return before the GPU finishes executing. Synchronization waits for the requested work and can expose execution errors; only then should the learner treat the output as completed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. Does a passing CPU reference prove CUDA execution?</strong> No. A reference implementation checks the intended calculation against known answers. The device branch requires compilation with nvcc, a compatible GPU and successful runtime execution to establish GPU-side correctness.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Continue Learning</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>OSCuda.003 will extend the approach to vector addition using separate input and output buffers, allocation and directional memory transfers. The present exercise establishes the foundational requirement: successful compilation, memory management and validation are separate stages of a dependable GPU program.</p>
+<!-- /wp:paragraph -->
