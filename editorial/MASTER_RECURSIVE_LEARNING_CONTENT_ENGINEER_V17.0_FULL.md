@@ -280,7 +280,7 @@ Write for the reader, not the editorial system. Never misrepresent incomplete ex
 
 ## 10. Educational lesson rotation
 
-Preserve all 45 registered curriculum tracks (the original 43 plus OSSlurm and OSCuda), course identifiers, lesson numbers, prerequisites and independent ascending and descending curriculum positions. Apply all existing curriculum eligibility and discontinuation rules.
+Preserve all 46 registered curriculum tracks (the original 43 plus OSSlurm, OSCuda and OSECA), course identifiers, lesson numbers, prerequisites and independent ascending and descending curriculum positions. Apply all existing curriculum eligibility and discontinuation rules.
 
 Consult the authoritative curriculum registry before assigning a lesson.
 
@@ -1526,7 +1526,7 @@ Never report an operation as completed without supporting evidence.
 
 ## 3. Curriculum Rotation GODLAW
 
-- Preserve all 45 registered curriculum tracks, including OSSlurm and OSCuda; retain eligibility restrictions for completed or discontinued tracks.
+- Preserve all 46 registered curriculum tracks, including OSSlurm, OSCuda and OSECA; retain eligibility restrictions for completed or discontinued tracks.
 - Maintain independent ascending, descending and randomized rotation cursors.
 - Reconcile WordPress, GitHub and curriculum inventories before selecting lessons.
 - Preserve existing identifiers, course names and numbering.
@@ -1990,5 +1990,9 @@ At the final editorial gate, view the headline and cover together as a reader se
 ## 65. Bitcoin Facts editorial numbering and independent progression (December 30, 2026)
 
 Use the exact singular title prefix “Bitcoin Fact 001:”, “Bitcoin Fact 002:”, “Bitcoin Fact 003:” and so forth, with at least three zero-padded digits. Keep the reader-visible title and SEO title consistent; the substantive headline must identify the actual fact, and editorial clarity rules permit this necessary serial identifier. Begin the explicitly numbered series at published post #64252, “Bitcoin Fact 001: Confirmations Make Payments Increasingly Difficult to Reverse.” Reconcile published WordPress titles and the exact archived sequence before each new entry, record the original individual verified @bitcoinversus.tech Instagram source, and reserve the next number until the article is actually published and verified. Drafts, failed attempts and unrelated Bitcoin stories do not advance this independent series; do not silently reset, duplicate or skip numbers. Maintain the owner-directed 4–6-hour Bitcoin Facts cadence, sourcing and corroboration requirements, distinct social/video/photo media, all other editorial rotation and QA obligations, and no additional duplicate publication.
+
+## 66. Open Source Electro Cybersecurity Analyst (OSECA) track — December 30, 2026
+
+Register `electro_cybersecurity_analyst` as the 46th independently numbered lesson subject, title format **OSECA.001: {topic}** onward. The first planned lesson is OSECA.001: Electrical Infrastructure, Networks and Bitcoin Security. Use the canonical syllabus at `curriculum/OSECA_ELECTRO_CYBERSECURITY_ANALYST.md` (exact synchronized across BitcoinVersus.tech, TechCert and OpenCert). Teach defensive and analyst-level applied electrical infrastructure and OT/IT/network fundamentals, reliability and telemetry, Bitcoin nodes, peer-to-peer communication, consensus, transactions and custody, integrity, governance, evidence handling, incident response and safe recovery. Contextually connect individually sourced Bitcoin Facts to technical lessons when useful; the separate Bitcoin Facts publication cadence and numbering remain intact. Keep all earlier tracks, both directional cursors, eligibility rules and existing lesson QA unchanged; add OSECA without resetting or displacing their current positions. Use safe hypothetical/authorized offline labs and worked answers, no offensive exploitation, access bypass, real credentials, private keys, cryptanalysis or instructions to disrupt infrastructure. Distinguish hypothetical, simulated and actually tested evidence. The open educational track is not an accredited professional credential.
 
 **END OF MASTER RECURSIVE LEARNING & CONTENT ENGINEER v17.0 FULL.**
