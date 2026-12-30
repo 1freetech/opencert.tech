@@ -1,11 +1,11 @@
 # OSECA — Open Source Electro Cybersecurity Analyst
 
-**Status:** Active curriculum track, inaugural lesson pending. **Title format:** `OSECA.001: {topic}`, then `OSECA.002` and onward; never reuse numbers. This is an open educational series, not a representation of accredited or vendor-issued certification.
+**Status:** Active curriculum track, inaugural lesson pending. **Title format:** `OSECA.001: {topic}`, then `OSECA.002` and onward through `OSECA.999`; never reuse numbers. This is an open educational series, not a representation of accredited or vendor-issued certification.
 
 ## Purpose
 Develop defensive analysts who understand the relationships among physical electrical infrastructure, data-center and mining operations, networks, firmware, operational technology, and Bitcoin's public protocol. Connect verified Bitcoin Facts articles to deeper applied technical concepts without replacing the independent Bitcoin Facts publication cycle or existing networking/electrical lessons.
 
-## Core sequence (proposed roadmap, not published lessons)
+## Opening 16-lesson sequence (of 999 planned sequential entries; not a limit or published count)
 | Lesson | Topic | Learning outcome |
 | --- | --- | --- |
 | OSECA.001 | Electrical Infrastructure, Networks and Bitcoin Security | Identify the assets, trust boundaries, and confidentiality, integrity, availability and safety requirements of a hypothetical mining/data-center system. |
@@ -32,5 +32,7 @@ Develop defensive analysts who understand the relationships among physical elect
 - [Bitcoin Fact 001 — Confirmations](https://bitcoinversus.tech/2026/12/30/bitcoin-facts-confirmations-payment-finality-december-2026/)
 
 Each actual publication must follow Content Engineer v17.0 FULL, use independently corroborated primary references and authentic relevant instructional embeds, meaningful distinct media, source-linked narrative, five worked questions and a safe reproducible exercise where appropriate. Use only fictional or authorized offline data; test deterministic examples and clearly distinguish simulation, observation, and physical measurements. Do not teach offensive exploitation, bypassing access controls, key extraction, cryptanalysis, or procedures that would disrupt critical infrastructure; focus on prevention, analyst interpretation, detection, evidence handling, escalation and safe recovery. Never ask learners to use production credentials, real seed words, live-system scans or unauthorized controls. Actual lessons are copied and verified across BitcoinVersus.tech, TechCert, and OpenCert; preserve both independent direction cursors, all previous tracks and the Bitcoin Facts sequence.
+
+After .016, continue the curriculum in sequential lessons through .999 using progressively deeper, nonduplicative defensive analyst topics, applied case studies and lab-based exercises; do not treat the opening roadmap as a course endpoint. Discover and verify each later topic against current standards, prior lessons and the shared registry.
 
 **Next:** OSECA.001, not published yet.
