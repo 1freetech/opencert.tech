@@ -1,0 +1,122 @@
+{
+  "wordpress_id": 64353,
+  "lesson": "OSCuda.002",
+  "title": "OSCuda.002: CUDA C++ Toolchain and First Device Kernel",
+  "url": "https://bitcoinversus.tech/2026/12/30/oscuda-002-cuda-cpp-toolchain-first-device-kernel/",
+  "published_at_utc": "2026-12-30T18:09:29Z",
+  "direction": "reverse",
+  "canonical_rules_sha": "b66b1521118eb6e6d7f3b21fee4d66d769fd51fc",
+  "prior_lesson": {
+    "id": 63820,
+    "archive_blob": "e14aaa3b6f37c14ab1cdbc80a8628a04ef4e54f8",
+    "all_three_verified": true
+  },
+  "preflight": "Both directional ledgers verified reverse OSCuda.002, forward OSBash.020; 46 tracks preserved, no duplicate title/code.",
+  "sources": [
+    "https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/",
+    "https://docs.nvidia.com/cuda/cuda-installation-guide-linux/",
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/intro-to-cuda-cpp.html"
+  ],
+  "lab": {
+    "exact_source": "#include <array>\n#include <cstdlib>\n#include <iostream>\n\n#ifdef __CUDACC__\n#include <cuda_runtime.h>\n#define HD __host__ __device__\n#else\n#define HD\n#endif\n\nHD int calibrate(int value) {\n    return 2 * value + 1;\n}\n\n#ifdef __CUDACC__\n__global__ void calibrate_kernel(int* data, int count) {\n    int i = blockIdx.x * blockDim.x + threadIdx.x;\n    if (i < count) data[i] = calibrate(data[i]);\n}\n\nvoid check(cudaError_t result, const char* action) {\n    if (result != cudaSuccess) {\n        std::cerr << action << \": \"\n                  << cudaGetErrorString(result) << '\\n';\n        std::exit(EXIT_FAILURE);\n    }\n}\n#endif\n\nint main() {\n    std::array<int, 5> values{-2, 0, 1, 4, 7};\n    const std::array<int, 5> expected{-3, 1, 3, 9, 15};\n#ifdef __CUDACC__\n    int *device = nullptr;\n    const int n = static_cast<int>(values.size());\n    const auto bytes = values.size() * sizeof(int);\n    check(cudaMalloc(reinterpret_cast<void**>(&device), bytes),\n          \"allocate device memory\");\n    check(cudaMemcpy(device, values.data(), bytes,\n                     cudaMemcpyHostToDevice), \"copy to device\");\n    constexpr int threads = 32;\n    int blocks = (n + threads - 1) / threads;\n    calibrate_kernel<<<blocks, threads>>>(device, n);\n    check(cudaGetLastError(), \"launch kernel\");\n    check(cudaDeviceSynchronize(), \"finish kernel\");\n    check(cudaMemcpy(values.data(), device, bytes,\n                     cudaMemcpyDeviceToHost), \"copy to host\");\n    check(cudaFree(device), \"free device memory\");\n    std::cout << \"CUDA device path\\n\";\n#else\n    for (int& value : values) value = calibrate(value);\n    std::cout << \"CPU reference path\\n\";\n#endif\n    if (values != expected) {\n        std::cerr << \"Unexpected output\\n\";\n        return EXIT_FAILURE;\n    }\n    for (int value : values) std::cout << value << ' ';\n    std::cout << \"\\n5 values verified\\n\";\n    return EXIT_SUCCESS;\n}\n",
+    "command": "g++ -x c++ -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=undefined calibrate.cu -o calibrate_host && ./calibrate_host",
+    "compiler": "GCC 14.2.0 Debian 14.2.0-19",
+    "cpu_expected_and_observed": [
+      -3,
+      1,
+      3,
+      9,
+      15
+    ],
+    "stdout": "CPU reference path\n-3 1 3 9 15 \n5 values verified\n",
+    "stdout_lines": 3,
+    "exit": 0,
+    "checks": "one array equality checks all five outputs, not five separate assertions",
+    "gpu": "nvcc, nvidia-smi, GPU absent. Device branch explicitly uncompiled/unexecuted; CPU reference only."
+  },
+  "worked_answers": 5,
+  "dedup": [
+    {
+      "id": 64235,
+      "matched": false
+    },
+    {
+      "id": 64200,
+      "matched": false
+    },
+    {
+      "id": 64169,
+      "matched": false
+    },
+    {
+      "id": 64154,
+      "matched": false
+    },
+    {
+      "id": 64047,
+      "matched": false
+    },
+    {
+      "id": 64011,
+      "matched": false
+    },
+    {
+      "id": 63973,
+      "matched": false
+    },
+    {
+      "id": 63933,
+      "matched": false
+    },
+    {
+      "id": 63905,
+      "matched": false
+    },
+    {
+      "id": 63839,
+      "matched": false
+    }
+  ],
+  "assets": [
+    {
+      "id": 64352,
+      "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/oscuda-002-toolchain-first-device-kernel-cover.webp",
+      "sha256": "06186287cc876e21191c91c7941fedbae586afac9d7fbf55b2cdaff2672d214f",
+      "dimensions": [
+        1200,
+        630
+      ],
+      "watermark_id": 34354,
+      "public_original_http": 200,
+      "exact_bytes": true
+    },
+    {
+      "id": 64351,
+      "url": "https://bitcoinversus.tech/wp-content/uploads/2026/12/oscuda-002-gpu-workstation-context.webp",
+      "sha256": "d354b3595944222f65907fb87cdfa31d82c33d9baea48259ba2f7db443df280b",
+      "dimensions": [
+        1200,
+        800
+      ],
+      "watermark_id": 34354,
+      "public_original_http": 200,
+      "exact_bytes": true
+    }
+  ],
+  "photo_credit": "keijiro-tk, Wikimedia Commons CC0",
+  "verification": {
+    "wordpress_exact_body": true,
+    "public_http200": true,
+    "public_h1": true,
+    "public_canonical_url": true,
+    "public_html_code_and_embed_ids": true,
+    "desktop_player_visual": "not verified; browser generic site error, one retry timed out 300 seconds, environment reattached, browser kernel reset. Independent terminal confirms HTTP200 and correct article.",
+    "four_internal_http200": true,
+    "no_body_qr_table_diagram": true,
+    "manual_playback_suspended": true,
+    "mobile_test": false,
+    "subscriber_email": false,
+    "social": "held pending visual gate",
+    "rotation": "held pending verification or scoped exception"
+  }
+}
