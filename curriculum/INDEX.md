@@ -81,3 +81,8 @@ The historical 626-item snapshot above is preserved. These two new active tracks
 
 - [OSSlurm — HPC workload management](lessons/slurm/README.md)
 - [OSCuda — GPU computing](lessons/cuda/README.md)
+
+
+## New active curriculum track
+
+- [OSECA — Open Source Electro Cybersecurity Analyst](OSECA_ELECTRO_CYBERSECURITY_ANALYST.md): 16 planned introductory lessons, beginning with OSECA.001. No published entries counted yet. Bitcoin Facts remain an independent numbered series.
