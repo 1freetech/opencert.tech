@@ -1,0 +1,465 @@
+{
+  "run": "2026-12-30T05:10:00-08:00",
+  "lane": "embed patrol",
+  "scope": [
+    {
+      "id": 60593,
+      "title": "OSFTC.032: Encoder Index Pulses — Z Channel, Homing and Missing Marks"
+    },
+    {
+      "id": 60592,
+      "title": "OSFEC.029: Q15 RMS — Squaring, Mean Power and Fixed-Point Scaling"
+    },
+    {
+      "id": 60541,
+      "title": "OSHistory.028: The Panic of 1837 — Banknote Redemption, Specie and Credit"
+    },
+    {
+      "id": 38234,
+      "title": "OSBash.009: Bash Arrays — Indexed Arrays, Associative Keys and Safe Expansion"
+    },
+    {
+      "id": 37822,
+      "title": "OSShakespeare.005: Shakespeare Programming — Stacks, Remember, Recall and LIFO"
+    },
+    {
+      "id": 37815,
+      "title": "AT Protocol Schedules December 1 Public Beta for Permissioned Data Across Decentralized Social Apps"
+    },
+    {
+      "id": 60208,
+      "title": "Euro-Area Construction Output Fell 0.4% in October Despite a Civil Engineering Rebound"
+    },
+    {
+      "id": 60207,
+      "title": "Mercedes-AMG Gives the Electric GLC 53 Two Rear-Axle Gears and 330 kW Charging"
+    },
+    {
+      "id": 60165,
+      "title": "FIBA’s Automated Video Approval Framework Puts Ball Tracking, Latency and Uptime to the Test"
+    },
+    {
+      "id": 60164,
+      "title": "Made of Now Brings Digital Art and Motion-Capture Works to the LED Screens at 5 Times Square"
+    },
+    {
+      "id": 60163,
+      "title": "How Tiny Cavities Change the Way Graphene Interacts With Terahertz Light"
+    },
+    {
+      "id": 60162,
+      "title": "WeRide Rolls Out Factory-Built Right-Hand-Drive Robotaxi GXR for Asian Markets"
+    },
+    {
+      "id": 60161,
+      "title": "Rochester Physicists Use Moving Electrons to Synchronize Nuclear Spins Inside Silicon"
+    },
+    {
+      "id": 60160,
+      "title": "U.S. Senators Call for Allied AI Safety Testing Standards and Narrow International Agreements"
+    },
+    {
+      "id": 60159,
+      "title": "PowerCompute Plans Reverse Stock Split as Its Bitcoin Mining Fleet Upgrade Continues"
+    }
+  ],
+  "repairs": [
+    {
+      "id": 60593,
+      "source": "https://www.reddit.com/r/AskElectronics/comments/i9z8kg/",
+      "inserted_block": "<!-- wp:embed {\"url\":\"https://www.reddit.com/r/AskElectronics/comments/i9z8kg/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/AskElectronics/comments/i9z8kg/\n</div><figcaption class=\"wp-element-caption\"><em>An AskElectronics discussion from August 2020 illustrates the uncertainty of identifying an index output from observed waveforms alone. It is community troubleshooting context, not a verified pinout or an instruction to energize equipment; the specific manufacturer datasheet governs. <a href=\"https://www.reddit.com/r/AskElectronics/comments/i9z8kg/\">Original community discussion</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n",
+      "before": "<!-- wp:paragraph --><p>After checking quadrature A and B transitions, a technician may need to establish a repeatable angular reference. An incremental encoder can provide a third signal called <strong>index, Z or home</strong>, typically occurring once per shaft revolution. This is not the same as a full absolute-position code. The lesson follows <a href='https://bitcoinversus.tech/2026/12/18/osftc-031-quadrature-encoder-diagnostics-ab-states-missed-edges/'>OSFTC.031 on missed edges</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:list --><ul class=\"wp-block-list\"><li>Define incremental encoder, quadrature and index channel.</li><li>Describe what a once-per-revolution index mark can establish.</li><li>Differentiate mechanical position, electrical signal state and homing.</li><li>Count expected index pulses in a paper exercise.</li><li>Recognize how noise, wiring and missed edges can produce different faults.</li></ul><!-- /wp:list -->\n\n<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/15/osftc-030-i2c-repeated-start-combined-transactions-register-reads/'>OSFTC.030 on bus timing</a>, <a href='https://bitcoinversus.tech/2026/12/13/osftc-029-i2c-bus-clear-stuck-data-lines-bounded-recovery/'>OSFTC.029 on recovery decisions</a>, and <a href='https://bitcoinversus.tech/2026/12/12/osftc-026-mcu-reset-cause-flags-capture-clear-boot-evidence/'>OSFTC.026 on logging evidence</a>. The exercise is a text simulation, not a motor-start instruction.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">A/B track movement; Z supplies a reference</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>Quadrature</strong> signals A and B are offset in phase, allowing a controller to infer movement direction and incremental count. An <strong>index pulse</strong> is an additional encoder output associated with a reference angular position, commonly one mark per revolution. The exact pulse width, gating relative to A/B, output drive and voltage level depend on the device. <a href='https://www.usdigital.com/news/blog/what-is-encoder-index/'>US Digital</a> explains index-channel functions and homing.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>Homing</strong> means establishing a known reference position within the machine's own coordinate system. Seeing an index pulse alone does not guarantee that a machine is safe to move or that the axis is within its mechanical range. A controller often combines a coarse home switch or controlled motion with an encoder mark. Never use the Z signal as a substitute for an independent safety interlock.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The <a href='https://www.youtube.com/watch?v=CpwGXZX-5Ug'>quadrature encoder demonstration</a> introduces how A/B timing translates rotation into digital transitions. The index channel adds a separate reference event to that signal model.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=CpwGXZX-5Ug\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=CpwGXZX-5Ug\n</div><figcaption class=\"wp-element-caption\"><em>This encoder demonstration illustrates digital state changes associated with incremental shaft motion. Quadrature A and B channels convey relative movement and direction. The optional Z channel marks a reference position but is not a safety-rated home sensor. Verify index timing and electrical levels with the specific encoder datasheet.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practice lab</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A simulated controller receives one index mark for each completed turn. In the example, the mark count is not allowed to substitute for measured angular position; the code only verifies a count relationship.</p><!-- /wp:paragraph -->\n\n<!-- wp:code --><pre class=\"wp-block-code\"><code># Paper simulation, not live machine control\nturns = 3\nindex_events = [1, 1, 1]\nobserved = sum(index_events)\nprint('expected=', turns)\nprint('observed=', observed)\nprint('match=', observed == turns)</code></pre><!-- /wp:code -->\n\n<!-- wp:paragraph --><p>Expected output is <code>expected= 3</code>, <code>observed= 3</code>, and <code>match= True</code>. This confirms the synthetic record has three marks; it does not prove correct shaft direction, absolute position or a functioning physical encoder.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Safety and troubleshooting</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Do not energize, jog or home a production axis to complete this lesson. Follow lockout, guarding and the OEM's approved commissioning process. Index pulses are electronic feedback and may fail through broken cables, electrical noise or mistaken controller configuration. Escalate discrepancies before motion resumes.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>If an index count differs from expected turns, compare timestamps and the A/B record with the encoder's datasheet. A missed Z mark can arise from a sampling or capture problem as well as the device. Conversely, an extra pulse may be bounce or interference. A clean synthetic count does not validate real wiring or thresholds.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Five questions with explained answers</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. What does Z mean on a quadrature encoder?</strong></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>Answer:</strong> Z is commonly the encoder's index or reference channel. It indicates a designated angular mark, often once per revolution.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. Does Z reveal absolute angular position after any restart?</strong></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>Answer:</strong> Not alone. It gives a recurring reference mark. The machine still needs a known homing procedure and direction or count context.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. Why inspect A and B with Z?</strong></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>Answer:</strong> A and B track incremental motion and direction. Correlating them with Z helps assess whether index timing matches the expected shaft movement.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Why is a match in the sample not an encoder certification?</strong></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>Answer:</strong> The sample contains invented events with no electrical waveform, sampling clock, mechanical slip or wiring faults.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Why must a safety switch remain separate?</strong></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>Answer:</strong> A controller index signal is not by itself a safety-rated protective device. Guarding and independent safety functions depend on machine risk assessment.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Sources and continuation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Consult <a href='https://www.usdigital.com/news/blog/what-is-encoder-index/'>US Digital's index explainer</a> and <a href='https://api.usdigital.com/news/blog/what-is-quadrature/'>quadrature background</a>. For fault evidence, revisit <a href='https://bitcoinversus.tech/2026/12/18/osftc-031-quadrature-encoder-diagnostics-ab-states-missed-edges/'>OSFTC.031</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Original AI-generated editorial cover; not an actual photograph of this lab.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "after": "<!-- wp:paragraph --><p>After checking quadrature A and B transitions, a technician may need to establish a repeatable angular reference. An incremental encoder can provide a third signal called <strong>index, Z or home</strong>, typically occurring once per shaft revolution. This is not the same as a full absolute-position code. The lesson follows <a href='https://bitcoinversus.tech/2026/12/18/osftc-031-quadrature-encoder-diagnostics-ab-states-missed-edges/'>OSFTC.031 on missed edges</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Objectives and prerequisites</h2><!-- /wp:heading -->\n\n<!-- wp:list --><ul class=\"wp-block-list\"><li>Define incremental encoder, quadrature and index channel.</li><li>Describe what a once-per-revolution index mark can establish.</li><li>Differentiate mechanical position, electrical signal state and homing.</li><li>Count expected index pulses in a paper exercise.</li><li>Recognize how noise, wiring and missed edges can produce different faults.</li></ul><!-- /wp:list -->\n\n<!-- wp:paragraph --><p>Review <a href='https://bitcoinversus.tech/2026/12/15/osftc-030-i2c-repeated-start-combined-transactions-register-reads/'>OSFTC.030 on bus timing</a>, <a href='https://bitcoinversus.tech/2026/12/13/osftc-029-i2c-bus-clear-stuck-data-lines-bounded-recovery/'>OSFTC.029 on recovery decisions</a>, and <a href='https://bitcoinversus.tech/2026/12/12/osftc-026-mcu-reset-cause-flags-capture-clear-boot-evidence/'>OSFTC.026 on logging evidence</a>. The exercise is a text simulation, not a motor-start instruction.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">A/B track movement; Z supplies a reference</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>Quadrature</strong> signals A and B are offset in phase, allowing a controller to infer movement direction and incremental count. An <strong>index pulse</strong> is an additional encoder output associated with a reference angular position, commonly one mark per revolution. The exact pulse width, gating relative to A/B, output drive and voltage level depend on the device. <a href='https://www.usdigital.com/news/blog/what-is-encoder-index/'>US Digital</a> explains index-channel functions and homing.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>Homing</strong> means establishing a known reference position within the machine's own coordinate system. Seeing an index pulse alone does not guarantee that a machine is safe to move or that the axis is within its mechanical range. A controller often combines a coarse home switch or controlled motion with an encoder mark. Never use the Z signal as a substitute for an independent safety interlock.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The <a href='https://www.youtube.com/watch?v=CpwGXZX-5Ug'>quadrature encoder demonstration</a> introduces how A/B timing translates rotation into digital transitions. The index channel adds a separate reference event to that signal model.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=CpwGXZX-5Ug\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=CpwGXZX-5Ug\n</div><figcaption class=\"wp-element-caption\"><em>This encoder demonstration illustrates digital state changes associated with incremental shaft motion. Quadrature A and B channels convey relative movement and direction. The optional Z channel marks a reference position but is not a safety-rated home sensor. Verify index timing and electrical levels with the specific encoder datasheet.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/AskElectronics/comments/i9z8kg/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/AskElectronics/comments/i9z8kg/\n</div><figcaption class=\"wp-element-caption\"><em>An AskElectronics discussion from August 2020 illustrates the uncertainty of identifying an index output from observed waveforms alone. It is community troubleshooting context, not a verified pinout or an instruction to energize equipment; the specific manufacturer datasheet governs. <a href=\"https://www.reddit.com/r/AskElectronics/comments/i9z8kg/\">Original community discussion</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Practice lab</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>A simulated controller receives one index mark for each completed turn. In the example, the mark count is not allowed to substitute for measured angular position; the code only verifies a count relationship.</p><!-- /wp:paragraph -->\n\n<!-- wp:code --><pre class=\"wp-block-code\"><code># Paper simulation, not live machine control\nturns = 3\nindex_events = [1, 1, 1]\nobserved = sum(index_events)\nprint('expected=', turns)\nprint('observed=', observed)\nprint('match=', observed == turns)</code></pre><!-- /wp:code -->\n\n<!-- wp:paragraph --><p>Expected output is <code>expected= 3</code>, <code>observed= 3</code>, and <code>match= True</code>. This confirms the synthetic record has three marks; it does not prove correct shaft direction, absolute position or a functioning physical encoder.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Safety and troubleshooting</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Do not energize, jog or home a production axis to complete this lesson. Follow lockout, guarding and the OEM's approved commissioning process. Index pulses are electronic feedback and may fail through broken cables, electrical noise or mistaken controller configuration. Escalate discrepancies before motion resumes.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>If an index count differs from expected turns, compare timestamps and the A/B record with the encoder's datasheet. A missed Z mark can arise from a sampling or capture problem as well as the device. Conversely, an extra pulse may be bounce or interference. A clean synthetic count does not validate real wiring or thresholds.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Five questions with explained answers</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p><strong>1. What does Z mean on a quadrature encoder?</strong></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>Answer:</strong> Z is commonly the encoder's index or reference channel. It indicates a designated angular mark, often once per revolution.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>2. Does Z reveal absolute angular position after any restart?</strong></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>Answer:</strong> Not alone. It gives a recurring reference mark. The machine still needs a known homing procedure and direction or count context.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>3. Why inspect A and B with Z?</strong></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>Answer:</strong> A and B track incremental motion and direction. Correlating them with Z helps assess whether index timing matches the expected shaft movement.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>4. Why is a match in the sample not an encoder certification?</strong></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>Answer:</strong> The sample contains invented events with no electrical waveform, sampling clock, mechanical slip or wiring faults.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>5. Why must a safety switch remain separate?</strong></p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><strong>Answer:</strong> A controller index signal is not by itself a safety-rated protective device. Guarding and independent safety functions depend on machine risk assessment.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Sources and continuation</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Consult <a href='https://www.usdigital.com/news/blog/what-is-encoder-index/'>US Digital's index explainer</a> and <a href='https://api.usdigital.com/news/blog/what-is-quadrature/'>quadrature background</a>. For fault evidence, revisit <a href='https://bitcoinversus.tech/2026/12/18/osftc-031-quadrature-encoder-diagnostics-ab-states-missed-edges/'>OSFTC.031</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Original AI-generated editorial cover; not an actual photograph of this lab.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:block {\"ref\":33935} /-->",
+      "verification": {
+        "id": 60593,
+        "exact": true,
+        "metadata": true,
+        "error": false
+      },
+      "public": {
+        "id": 60593,
+        "status": 200,
+        "canonical": [
+          "https://bitcoinversus.tech/2026/12/19/osftc-032-encoder-index-z-pulse-homing-missing-marks/"
+        ],
+        "h1": "OSFTC.032: Encoder Index Pulses — Z Channel, Homing and Missing Marks",
+        "iframes": [
+          "https://www.youtube.com/embed/CpwGXZX-5Ug?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent"
+        ],
+        "embeds": [
+          {
+            "cls": "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio",
+            "links": [],
+            "caption": "This encoder demonstration illustrates digital state changes associated with incremental shaft motion. Quadrature A and B channels convey relative movement and direction. The optio"
+          },
+          {
+            "cls": "wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit",
+            "links": [
+              "https://www.reddit.com/r/AskElectronics/comments/i9z8kg/need_help_identifying_the_type_of_rotary_encoder/",
+              "https://www.reddit.com/user/speadam/",
+              "https://www.reddit.com/r/AskElectronics/",
+              "https://www.reddit.com/r/AskElectronics/comments/i9z8kg/"
+            ],
+            "caption": "An AskElectronics discussion from August 2020 illustrates the uncertainty of identifying an index output from observed waveforms alone. It is community troubleshooting context, not"
+          }
+        ],
+        "images": [
+          "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png?resize=1170%2C1038&ssl=1"
+        ]
+      }
+    },
+    {
+      "id": 38234,
+      "source": "https://www.reddit.com/r/bash/comments/134fbgh/",
+      "inserted_block": "<!-- wp:embed {\"url\":\"https://www.reddit.com/r/bash/comments/134fbgh/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/bash/comments/134fbgh/\n</div><figcaption class=\"wp-element-caption\"><em>A May 2023 Bash community discussion compares quoted and unquoted array expansion using values containing spaces. It illustrates the boundary-preservation problem explored in this lesson; the GNU Bash manual remains authoritative. <a href=\"https://www.reddit.com/r/bash/comments/134fbgh/\">Original community discussion</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n",
+      "before": "<!-- wp:paragraph --><p>Open-Source Bash Programming • Intermediate • Estimated study time: 30 minutes.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Featured image: BitcoinVersus.tech original editorial artwork depicting Bash scripting workstation; conceptual illustration, not documentary photography.</em></p><!-- /wp:paragraph -->\n\n\n\n<!-- wp:paragraph --><p>Infrastructure scripts frequently process lists of devices and associate each identifier with a configuration value. A single space-delimited string cannot reliably preserve a list of names containing spaces. Arrays solve that representation problem. An array stores multiple values without losing where one value ends and the next begins. After studying <a href=\"https://bitcoinversus.tech/2026/11/29/osbash-008-bash-pipelines-pipefail-pipestatus-reliable-error-handling/\">pipeline status and error handling</a>, learners can organize the inputs and outputs of those automation workflows using native Bash collections.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Prerequisites and learning objectives</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Use Bash 4 or later in a local terminal. Bash 3 lacks associative arrays; check the interpreter version with bash --version. Review <a href=\"https://bitcoinversus.tech/2026/10/15/osbash-003-variables-expansion-assignment-parameter-expansion-quoting-environment-command-substitution/\">variables, expansion and quoting</a>. Learners will declare and append indexed arrays, use string-keyed associative arrays, preserve argument boundaries, identify sparse indices and handle missing keys.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Indexed and associative arrays</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Indexed arrays use integer subscripts, starting at zero for ordinary sequential assignments. Associative arrays use nonempty string keys and must be declared with declare -A. The <a href=\"https://www.gnu.org/software/bash/manual/html_node/Arrays.html\">GNU Bash array documentation</a> describes both forms. Quoted expansion with \"${array[@]}\" produces a separate shell argument for each element, retaining spaces inside individual values. Quoted \"${array[*]}\" instead joins the elements into one argument using the first character of IFS. Unquoted expansions can introduce word splitting and pathname expansion.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Dave Eddy demonstrates associative arrays in the following original Bash programming course video:</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=CUBDuDmzFCw\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=CUBDuDmzFCw\n</div><figcaption>Dave Eddy explains string-keyed arrays in his Bash scripting course. <a href=\"https://www.youtube.com/watch?v=CUBDuDmzFCw\">Dave Eddy’s associative-array lesson</a></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Laboratory: simulated rack inventory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Save the following script as inventory.sh in a disposable working directory. It reads no production devices and makes no network requests:</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><pre style=\"background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap\"><code>#!/usr/bin/env bash\nracks=('Rack A' 'Rack B' 'Rack C')\nracks+=('Rack D')\ndeclare -A status=([\"Rack A\"]=ready [\"Rack B\"]=hold [\"Rack C\"]=ready)\nfor rack in \"${racks[@]}\"; do\n    printf '%s: %s\\n' \"$rack\" \"${status[$rack]-unknown}\"\ndone\nprintf 'Count: %s\\n' \"${#racks[@]}\"\nunset 'racks[1]'\nfor index in \"${!racks[@]}\"; do\n    printf '%s=%s\\n' \"$index\" \"${racks[$index]}\"\ndone</code></pre><!-- /wp:html -->\n\n<!-- wp:paragraph --><p>Run the syntax check and execute the script using the following commands:</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><pre style=\"background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap\"><code>bash -n inventory.sh\nbash inventory.sh</code></pre><!-- /wp:html -->\n\n<!-- wp:paragraph --><p>The verified output under GNU Bash 5.2.37 is:</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><pre style=\"background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap\"><code>Rack A: ready\nRack B: hold\nRack C: ready\nRack D: unknown\nCount: 4\n0=Rack A\n2=Rack C\n3=Rack D</code></pre><!-- /wp:html -->\n\n<!-- wp:paragraph --><p>The indexed array defines traversal order. The associative array stores a simulated status for three rack identifiers. The missing Rack D entry receives an explicit fallback through parameter expansion. The single hyphen substitutes unknown only when the element is unset; an existing empty value remains empty. A colon before the hyphen would also substitute for an empty value.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Sparse indices and iteration</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Removing index 1 does not renumber the remaining elements. The length expansion reports the number of assigned elements, not the largest index plus one. Use \"${!racks[@]}\" to retrieve assigned indices instead of assuming every index below the length exists. The earlier <a href=\"https://bitcoinversus.tech/2026/11/02/bash-loops-for-while-until-break-continue-safe-file-iteration/\">Bash loops lesson</a> explains the for construct used here. Associative arrays have no guaranteed insertion order; traverse an independent ordered list when reports require predictable ordering.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The following supplementary video explores key-value dictionaries in Bash:</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=HxGC7SS3WWI\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=HxGC7SS3WWI\n</div><figcaption>The tutorial covers associative arrays as key-value dictionaries. <a href=\"https://www.youtube.com/watch?v=HxGC7SS3WWI\">the key-value dictionary tutorial</a></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>1. Add Rack E without a status. 2. Predict the indices after removing index 0 as well. 3. Explain why quoting the array expansion matters. 4. Assign an empty status to Rack D and predict the resulting output.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>1. Rack E prints with the status unknown. The indexed array controls which rack names the loop visits, but the status dictionary has no entry for Rack E, so the unset-key fallback applies. 2. Indices 2 and 3 remain in the original exercise. The script has already removed index 1. Bash leaves holes in an indexed array rather than renumbering its elements. 3. Quoting the at-sign array expansion passes each element as one argument. That keeps a name like Rack A intact and stops wildcard characters in values from turning into filenames. 4. Rack D prints with a blank status. The key exists, so the unset-only fallback does not apply. The colon-hyphen form also treats an empty value as a reason to use the fallback.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Conclusion</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Arrays preserve structured arguments, while associative arrays provide efficient key-based lookup for shell scripts. Combine predictable traversal with explicit missing-value handling, and consult <a href=\"https://bitcoinversus.tech/2026/11/08/osbash-006-bash-functions-arguments-scope-exit-codes/\">Bash functions and scope</a> before incorporating array processing into reusable automation.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>We volunteer daily to ensure the credibility of the information on the platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":24043,\"sizeSlug\":\"medium\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-medium\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png\" alt=\"BitcoinVersus.Tech donation QR code\" class=\"wp-image-24043\" /></figure><!-- /wp:image -->",
+      "after": "<!-- wp:paragraph --><p>Open-Source Bash Programming • Intermediate • Estimated study time: 30 minutes.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>Featured image: BitcoinVersus.tech original editorial artwork depicting Bash scripting workstation; conceptual illustration, not documentary photography.</em></p><!-- /wp:paragraph -->\n\n\n\n<!-- wp:paragraph --><p>Infrastructure scripts frequently process lists of devices and associate each identifier with a configuration value. A single space-delimited string cannot reliably preserve a list of names containing spaces. Arrays solve that representation problem. An array stores multiple values without losing where one value ends and the next begins. After studying <a href=\"https://bitcoinversus.tech/2026/11/29/osbash-008-bash-pipelines-pipefail-pipestatus-reliable-error-handling/\">pipeline status and error handling</a>, learners can organize the inputs and outputs of those automation workflows using native Bash collections.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Prerequisites and learning objectives</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Use Bash 4 or later in a local terminal. Bash 3 lacks associative arrays; check the interpreter version with bash --version. Review <a href=\"https://bitcoinversus.tech/2026/10/15/osbash-003-variables-expansion-assignment-parameter-expansion-quoting-environment-command-substitution/\">variables, expansion and quoting</a>. Learners will declare and append indexed arrays, use string-keyed associative arrays, preserve argument boundaries, identify sparse indices and handle missing keys.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Indexed and associative arrays</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Indexed arrays use integer subscripts, starting at zero for ordinary sequential assignments. Associative arrays use nonempty string keys and must be declared with declare -A. The <a href=\"https://www.gnu.org/software/bash/manual/html_node/Arrays.html\">GNU Bash array documentation</a> describes both forms. Quoted expansion with \"${array[@]}\" produces a separate shell argument for each element, retaining spaces inside individual values. Quoted \"${array[*]}\" instead joins the elements into one argument using the first character of IFS. Unquoted expansions can introduce word splitting and pathname expansion.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/bash/comments/134fbgh/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\",\"responsive\":true} -->\n<figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/bash/comments/134fbgh/\n</div><figcaption class=\"wp-element-caption\"><em>A May 2023 Bash community discussion compares quoted and unquoted array expansion using values containing spaces. It illustrates the boundary-preservation problem explored in this lesson; the GNU Bash manual remains authoritative. <a href=\"https://www.reddit.com/r/bash/comments/134fbgh/\">Original community discussion</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:paragraph --><p>Dave Eddy demonstrates associative arrays in the following original Bash programming course video:</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=CUBDuDmzFCw\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=CUBDuDmzFCw\n</div><figcaption>Dave Eddy explains string-keyed arrays in his Bash scripting course. <a href=\"https://www.youtube.com/watch?v=CUBDuDmzFCw\">Dave Eddy’s associative-array lesson</a></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Laboratory: simulated rack inventory</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Save the following script as inventory.sh in a disposable working directory. It reads no production devices and makes no network requests:</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><pre style=\"background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap\"><code>#!/usr/bin/env bash\nracks=('Rack A' 'Rack B' 'Rack C')\nracks+=('Rack D')\ndeclare -A status=([\"Rack A\"]=ready [\"Rack B\"]=hold [\"Rack C\"]=ready)\nfor rack in \"${racks[@]}\"; do\n    printf '%s: %s\\n' \"$rack\" \"${status[$rack]-unknown}\"\ndone\nprintf 'Count: %s\\n' \"${#racks[@]}\"\nunset 'racks[1]'\nfor index in \"${!racks[@]}\"; do\n    printf '%s=%s\\n' \"$index\" \"${racks[$index]}\"\ndone</code></pre><!-- /wp:html -->\n\n<!-- wp:paragraph --><p>Run the syntax check and execute the script using the following commands:</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><pre style=\"background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap\"><code>bash -n inventory.sh\nbash inventory.sh</code></pre><!-- /wp:html -->\n\n<!-- wp:paragraph --><p>The verified output under GNU Bash 5.2.37 is:</p><!-- /wp:paragraph -->\n\n<!-- wp:html --><pre style=\"background:transparent;border:0;box-shadow:none;padding:0;white-space:pre-wrap\"><code>Rack A: ready\nRack B: hold\nRack C: ready\nRack D: unknown\nCount: 4\n0=Rack A\n2=Rack C\n3=Rack D</code></pre><!-- /wp:html -->\n\n<!-- wp:paragraph --><p>The indexed array defines traversal order. The associative array stores a simulated status for three rack identifiers. The missing Rack D entry receives an explicit fallback through parameter expansion. The single hyphen substitutes unknown only when the element is unset; an existing empty value remains empty. A colon before the hyphen would also substitute for an empty value.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Sparse indices and iteration</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Removing index 1 does not renumber the remaining elements. The length expansion reports the number of assigned elements, not the largest index plus one. Use \"${!racks[@]}\" to retrieve assigned indices instead of assuming every index below the length exists. The earlier <a href=\"https://bitcoinversus.tech/2026/11/02/bash-loops-for-while-until-break-continue-safe-file-iteration/\">Bash loops lesson</a> explains the for construct used here. Associative arrays have no guaranteed insertion order; traverse an independent ordered list when reports require predictable ordering.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The following supplementary video explores key-value dictionaries in Bash:</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=HxGC7SS3WWI\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} --><figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=HxGC7SS3WWI\n</div><figcaption>The tutorial covers associative arrays as key-value dictionaries. <a href=\"https://www.youtube.com/watch?v=HxGC7SS3WWI\">the key-value dictionary tutorial</a></figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Exercises and answer key</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>1. Add Rack E without a status. 2. Predict the indices after removing index 0 as well. 3. Explain why quoting the array expansion matters. 4. Assign an empty status to Rack D and predict the resulting output.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>1. Rack E prints with the status unknown. The indexed array controls which rack names the loop visits, but the status dictionary has no entry for Rack E, so the unset-key fallback applies. 2. Indices 2 and 3 remain in the original exercise. The script has already removed index 1. Bash leaves holes in an indexed array rather than renumbering its elements. 3. Quoting the at-sign array expansion passes each element as one argument. That keeps a name like Rack A intact and stops wildcard characters in values from turning into filenames. 4. Rack D prints with a blank status. The key exists, so the unset-only fallback does not apply. The colon-hyphen form also treats an empty value as a reason to use the fallback.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Conclusion</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Arrays preserve structured arguments, while associative arrays provide efficient key-based lookup for shell scripts. Combine predictable traversal with explicit missing-value handling, and consult <a href=\"https://bitcoinversus.tech/2026/11/08/osbash-006-bash-functions-arguments-scope-exit-codes/\">Bash functions and scope</a> before incorporating array processing into reusable automation.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p><em>We volunteer daily to ensure the credibility of the information on the platform is Verifiably True. If you would like to support to help further secure the integrity of our research initiative, please scan the QR code below.</em></p><!-- /wp:paragraph -->\n\n<!-- wp:image {\"id\":24043,\"sizeSlug\":\"medium\",\"linkDestination\":\"none\"} --><figure class=\"wp-block-image size-medium\"><img src=\"https://bitcoinversus.tech/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png\" alt=\"BitcoinVersus.Tech donation QR code\" class=\"wp-image-24043\" /></figure><!-- /wp:image -->",
+      "verification": {
+        "id": 38234,
+        "exact": true,
+        "metadata": true,
+        "error": false
+      },
+      "public": {
+        "id": 38234,
+        "status": 200,
+        "canonical": [
+          "https://bitcoinversus.tech/2026/11/30/osbash-009-bash-arrays-indexed-associative-keys-safe-expansion/"
+        ],
+        "h1": "OSBash.009: Bash Arrays — Indexed Arrays, Associative Keys and Safe Expansion",
+        "iframes": [
+          "https://www.youtube.com/embed/CUBDuDmzFCw?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent",
+          "https://www.youtube.com/embed/HxGC7SS3WWI?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent"
+        ],
+        "embeds": [
+          {
+            "cls": "wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit",
+            "links": [
+              "https://www.reddit.com/r/bash/comments/134fbgh/question_why_double_quota_array_can_avoid/",
+              "https://www.reddit.com/user/WallabySlow6599/",
+              "https://www.reddit.com/r/bash/",
+              "https://www.reddit.com/r/bash/comments/134fbgh/"
+            ],
+            "caption": "A May 2023 Bash community discussion compares quoted and unquoted array expansion using values containing spaces. It illustrates the boundary-preservation problem explored in this "
+          },
+          {
+            "cls": "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio",
+            "links": [
+              "https://www.youtube.com/watch?v=CUBDuDmzFCw"
+            ],
+            "caption": "Dave Eddy explains string-keyed arrays in his Bash scripting course.  Dave Eddy’s associative-array lesson"
+          },
+          {
+            "cls": "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio",
+            "links": [
+              "https://www.youtube.com/watch?v=HxGC7SS3WWI"
+            ],
+            "caption": "The tutorial covers associative arrays as key-value dictionaries.  the key-value dictionary tutorial"
+          }
+        ],
+        "images": [
+          "https://i0.wp.com/bitcoinversus.tech/wp-content/uploads/2026/10/bitcoinversus-donation-qr-5000-sats-original.png?resize=1170%2C1038&ssl=1"
+        ]
+      }
+    },
+    {
+      "id": 37815,
+      "source": "https://www.youtube.com/watch?v=D5WVK7KfTAk",
+      "inserted_block": "<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=D5WVK7KfTAk\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=D5WVK7KfTAk\n</div><figcaption class=\"wp-element-caption\"><em>Bluesky developer Dan Abramov discusses AT Protocol architecture in this August 2024 developer interview published by TBD. Its application-development and event-streaming sections explain the earlier public-data model; the recording predates Spaces and does not demonstrate the November 2026 beta. <a href=\"https://www.youtube.com/watch?v=D5WVK7KfTAk\">Original developer interview</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n",
+      "before": "<!-- wp:paragraph --><p>The AT Protocol development team announced on November 13 that its Spaces extension is scheduled to enter public beta on December 1, 2026. The extension introduces permission-controlled data to the distributed network underpinning Bluesky. The <a href=\"https://atproto.com/blog/getting-ready-for-the-spaces-public-beta\">official release plan</a> identifies a coordinated server update rather than an immediate consumer-facing rollout of private accounts. The announcement marks an architectural step beyond the public social network described in our <a href=\"https://bitcoinversus.tech/2024/11/19/culture-jack-dorseys-bluesky-gains-traction-post-election/\">earlier Bluesky coverage</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://bsky.app/profile/atproto.com/post/3n27wnrwfhk25\",\"type\":\"rich\",\"providerNameSlug\":\"bluesky\"} --><figure class=\"wp-block-embed is-type-rich is-provider-bluesky wp-block-embed-bluesky\"><div class=\"wp-block-embed__wrapper\">\nhttps://bsky.app/profile/atproto.com/post/3n27wnrwfhk25\n</div><figcaption class=\"wp-element-caption\">Original AT Protocol Developers announcement, November 13, 2026.</figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:paragraph --><p>Read the <a href=\"https://bsky.app/profile/atproto.com/post/3n27wnrwfhk25\">exact original Bluesky post</a> directly.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Permissioned storage without a global broadcast</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Public AT Protocol records reside on personal data servers (PDSs). Relays aggregate changes from participating servers, making public records available to application developers. A feed or search service can process those events independently of the application where the records originated. Spaces introduces a different distribution boundary: authorized applications synchronize records directly from relevant servers rather than relying on a public relay. The architecture is documented in the <a href=\"https://atproto.com/blog/atproto-spaces-alpha\">August 20 alpha announcement</a> and the <a href=\"https://atproto.com/blog/space-sync\">November 6 synchronization design</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Potential uses include private drafts, bookmarks, subscriber-only articles and shared community records. A space authority manages access. Permissioned distribution does not itself encrypt the data end to end. Authorized parties and hosting services may be able to read records, so developers must evaluate trust boundaries before storing sensitive information. Our <a href=\"https://bitcoinversus.tech/2026/11/29/tencent-octop-memory-portable-ai-agent-context-november-2026/\">analysis of persistent agent memory</a> illustrates a related separation between stored information and the applications consuming it.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Synchronization and interoperability</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The development team intends to preserve familiar Jetstream client semantics for developers working with restricted records. Public data and permissioned data nevertheless follow different synchronization paths. Applications must track access and avoid inadvertently exposing private content through public indexing, logs or notifications. Revoking access cannot guarantee deletion of copies previously obtained by authorized recipients. Security reviews should include authorization failures, cache invalidation and membership changes.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The November 20 <a href=\"https://atproto.com/blog/moderation-in-spaces\">moderation design</a> describes keeping moderation labels associated with the relevant space rather than publishing sensitive references to a global label service. Group authorities can manage membership and remove access. The approach complements the broader challenge of controlling how digital platforms distribute information, explored in our <a href=\"https://bitcoinversus.tech/2026/10/13/facebook-your-algorithm-feed-reels/\">report on Facebook feed controls</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/BlueskySocial/comments/1xvzx12/getting_ready_for_the_spaces_public_beta/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\"} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/BlueskySocial/comments/1xvzx12/getting_ready_for_the_spaces_public_beta/\n</div><figcaption class=\"wp-element-caption\">Community discussion of the announced beta, November 14, 2026; not the original developer announcement.</figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:paragraph --><p>Read the <a href=\"https://www.reddit.com/r/BlueskySocial/comments/1xvzx12/getting_ready_for_the_spaces_public_beta/\">original Reddit discussion</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">What the beta does and does not establish</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Independent coverage by <a href=\"https://bskycheck.com/guide-bluesky-spaces.php\">bskycheck</a>, updated November 24, corroborates the planned December 1 transition and distinguishes permissions from encryption. An independently authored <a href=\"https://discourse.atmosphere.community/t/at-protocol-spaces-a-field-guide-is-out-on-atproto-how/1517\">developer field guide announcement</a> on November 27 documents implementation-oriented material and test vectors. Neither source demonstrates a completed public beta before its scheduled date.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Bluesky and several other hosting providers are expected to deploy the necessary server capabilities. Actual interoperability will depend on compatible implementations, reliable synchronization and correct permission enforcement. The release should therefore be assessed through successful cross-provider tests and documented security behavior rather than the announcement alone. For further context on platform security, see our <a href=\"https://bitcoinversus.tech/2026/11/29/telegram-iphone-ios-security-update-webkit-warning-november-2026/\">coverage of Telegram's iOS security warning</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The beta is an infrastructure milestone for developers. Existing public posts should not be presumed private, and a protocol feature should not be confused with a deployed application feature.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>We volunteer daily to ensure the credibility of the information on our platform is Verifiably True. If you would like to support our independent research, please visit BitcoinVersus.Tech.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: AI-generated editorial illustration, not documentary photography.</em></p>\n<!-- /wp:paragraph -->",
+      "after": "<!-- wp:paragraph --><p>The AT Protocol development team announced on November 13 that its Spaces extension is scheduled to enter public beta on December 1, 2026. The extension introduces permission-controlled data to the distributed network underpinning Bluesky. The <a href=\"https://atproto.com/blog/getting-ready-for-the-spaces-public-beta\">official release plan</a> identifies a coordinated server update rather than an immediate consumer-facing rollout of private accounts. The announcement marks an architectural step beyond the public social network described in our <a href=\"https://bitcoinversus.tech/2024/11/19/culture-jack-dorseys-bluesky-gains-traction-post-election/\">earlier Bluesky coverage</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://bsky.app/profile/atproto.com/post/3n27wnrwfhk25\",\"type\":\"rich\",\"providerNameSlug\":\"bluesky\"} --><figure class=\"wp-block-embed is-type-rich is-provider-bluesky wp-block-embed-bluesky\"><div class=\"wp-block-embed__wrapper\">\nhttps://bsky.app/profile/atproto.com/post/3n27wnrwfhk25\n</div><figcaption class=\"wp-element-caption\">Original AT Protocol Developers announcement, November 13, 2026.</figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:paragraph --><p>Read the <a href=\"https://bsky.app/profile/atproto.com/post/3n27wnrwfhk25\">exact original Bluesky post</a> directly.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Permissioned storage without a global broadcast</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Public AT Protocol records reside on personal data servers (PDSs). Relays aggregate changes from participating servers, making public records available to application developers. A feed or search service can process those events independently of the application where the records originated. Spaces introduces a different distribution boundary: authorized applications synchronize records directly from relevant servers rather than relying on a public relay. The architecture is documented in the <a href=\"https://atproto.com/blog/atproto-spaces-alpha\">August 20 alpha announcement</a> and the <a href=\"https://atproto.com/blog/space-sync\">November 6 synchronization design</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Potential uses include private drafts, bookmarks, subscriber-only articles and shared community records. A space authority manages access. Permissioned distribution does not itself encrypt the data end to end. Authorized parties and hosting services may be able to read records, so developers must evaluate trust boundaries before storing sensitive information. Our <a href=\"https://bitcoinversus.tech/2026/11/29/tencent-octop-memory-portable-ai-agent-context-november-2026/\">analysis of persistent agent memory</a> illustrates a related separation between stored information and the applications consuming it.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.youtube.com/watch?v=D5WVK7KfTAk\",\"type\":\"video\",\"providerNameSlug\":\"youtube\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->\n<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.youtube.com/watch?v=D5WVK7KfTAk\n</div><figcaption class=\"wp-element-caption\"><em>Bluesky developer Dan Abramov discusses AT Protocol architecture in this August 2024 developer interview published by TBD. Its application-development and event-streaming sections explain the earlier public-data model; the recording predates Spaces and does not demonstrate the November 2026 beta. <a href=\"https://www.youtube.com/watch?v=D5WVK7KfTAk\">Original developer interview</a>.</em></figcaption></figure>\n<!-- /wp:embed -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">Synchronization and interoperability</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>The development team intends to preserve familiar Jetstream client semantics for developers working with restricted records. Public data and permissioned data nevertheless follow different synchronization paths. Applications must track access and avoid inadvertently exposing private content through public indexing, logs or notifications. Revoking access cannot guarantee deletion of copies previously obtained by authorized recipients. Security reviews should include authorization failures, cache invalidation and membership changes.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The November 20 <a href=\"https://atproto.com/blog/moderation-in-spaces\">moderation design</a> describes keeping moderation labels associated with the relevant space rather than publishing sensitive references to a global label service. Group authorities can manage membership and remove access. The approach complements the broader challenge of controlling how digital platforms distribute information, explored in our <a href=\"https://bitcoinversus.tech/2026/10/13/facebook-your-algorithm-feed-reels/\">report on Facebook feed controls</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:embed {\"url\":\"https://www.reddit.com/r/BlueskySocial/comments/1xvzx12/getting_ready_for_the_spaces_public_beta/\",\"type\":\"rich\",\"providerNameSlug\":\"reddit\"} --><figure class=\"wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit\"><div class=\"wp-block-embed__wrapper\">\nhttps://www.reddit.com/r/BlueskySocial/comments/1xvzx12/getting_ready_for_the_spaces_public_beta/\n</div><figcaption class=\"wp-element-caption\">Community discussion of the announced beta, November 14, 2026; not the original developer announcement.</figcaption></figure><!-- /wp:embed -->\n\n<!-- wp:paragraph --><p>Read the <a href=\"https://www.reddit.com/r/BlueskySocial/comments/1xvzx12/getting_ready_for_the_spaces_public_beta/\">original Reddit discussion</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:heading --><h2 class=\"wp-block-heading\">What the beta does and does not establish</h2><!-- /wp:heading -->\n\n<!-- wp:paragraph --><p>Independent coverage by <a href=\"https://bskycheck.com/guide-bluesky-spaces.php\">bskycheck</a>, updated November 24, corroborates the planned December 1 transition and distinguishes permissions from encryption. An independently authored <a href=\"https://discourse.atmosphere.community/t/at-protocol-spaces-a-field-guide-is-out-on-atproto-how/1517\">developer field guide announcement</a> on November 27 documents implementation-oriented material and test vectors. Neither source demonstrates a completed public beta before its scheduled date.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>Bluesky and several other hosting providers are expected to deploy the necessary server capabilities. Actual interoperability will depend on compatible implementations, reliable synchronization and correct permission enforcement. The release should therefore be assessed through successful cross-provider tests and documented security behavior rather than the announcement alone. For further context on platform security, see our <a href=\"https://bitcoinversus.tech/2026/11/29/telegram-iphone-ios-security-update-webkit-warning-november-2026/\">coverage of Telegram's iOS security warning</a>.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>The beta is an infrastructure milestone for developers. Existing public posts should not be presumed private, and a protocol feature should not be confused with a deployed application feature.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph --><p>We volunteer daily to ensure the credibility of the information on our platform is Verifiably True. If you would like to support our independent research, please visit BitcoinVersus.Tech.</p><!-- /wp:paragraph -->\n\n<!-- wp:paragraph -->\n<p><em>Featured image: AI-generated editorial illustration, not documentary photography.</em></p>\n<!-- /wp:paragraph -->",
+      "verification": {
+        "id": 37815,
+        "exact": true,
+        "metadata": true,
+        "error": false
+      },
+      "public": {
+        "id": 37815,
+        "status": 200,
+        "canonical": [
+          "https://bitcoinversus.tech/2026/11/29/at-protocol-spaces-permissioned-data-public-beta-december-2026/"
+        ],
+        "h1": "AT Protocol Schedules December 1 Public Beta for Permissioned Data Across Decentralized Social Apps",
+        "iframes": [
+          "https://www.youtube.com/embed/D5WVK7KfTAk?version=3&rel=1&showsearch=0&showinfo=1&iv_load_policy=1&fs=1&hl=en-US&autohide=2&wmode=transparent"
+        ],
+        "embeds": [
+          {
+            "cls": "wp-block-embed is-type-rich is-provider-bluesky wp-block-embed-bluesky",
+            "links": [
+              "https://bsky.app/profile/did:plc:ewvi7nxzyoun6zhxrhs64oiz?ref_src=embed",
+              "https://bsky.app/profile/did:plc:ewvi7nxzyoun6zhxrhs64oiz/post/3n27wnrwfhk25?ref_src=embed"
+            ],
+            "caption": "Original AT Protocol Developers announcement, November 13, 2026."
+          },
+          {
+            "cls": "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio",
+            "links": [
+              "https://www.youtube.com/watch?v=D5WVK7KfTAk"
+            ],
+            "caption": "Bluesky developer Dan Abramov discusses AT Protocol architecture in this August 2024 developer interview published by TBD. Its application-development and event-streaming sections "
+          },
+          {
+            "cls": "wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit",
+            "links": [
+              "https://www.reddit.com/r/BlueskySocial/comments/1xvzx12/getting_ready_for_the_spaces_public_beta/",
+              "https://www.reddit.com/user/dolefun17/",
+              "https://www.reddit.com/r/BlueskySocial/"
+            ],
+            "caption": "Community discussion of the announced beta, November 14, 2026; not the original developer announcement."
+          }
+        ],
+        "images": []
+      }
+    }
+  ],
+  "public_readback": [
+    {
+      "id": 60593,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/12/19/osftc-032-encoder-index-z-pulse-homing-missing-marks/"
+      ],
+      "h1": "OSFTC.032: Encoder Index Pulses — Z Channel, Homing and Missing Marks",
+      "embed_classes": [
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio",
+        "wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"
+      ],
+      "iframe_count": 1,
+      "body_image_count": 1
+    },
+    {
+      "id": 60592,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/12/19/osfec-029-q15-rms-squaring-mean-power-fixed-point-scaling/"
+      ],
+      "h1": "OSFEC.029: Q15 RMS — Squaring, Mean Power and Fixed-Point Scaling",
+      "embed_classes": [
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio",
+        "wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"
+      ],
+      "iframe_count": 1,
+      "body_image_count": 1
+    },
+    {
+      "id": 60541,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/12/19/oshistory-028-panic-1837-banknotes-specie-credit-contraction/"
+      ],
+      "h1": "OSHistory.028: The Panic of 1837 — Banknote Redemption, Specie and Credit",
+      "embed_classes": [
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"
+      ],
+      "iframe_count": 1,
+      "body_image_count": 1
+    },
+    {
+      "id": 38234,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/11/30/osbash-009-bash-arrays-indexed-associative-keys-safe-expansion/"
+      ],
+      "h1": "OSBash.009: Bash Arrays — Indexed Arrays, Associative Keys and Safe Expansion",
+      "embed_classes": [
+        "wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit",
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio",
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"
+      ],
+      "iframe_count": 2,
+      "body_image_count": 1
+    },
+    {
+      "id": 37822,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/11/29/osshakespeare-005-stacks-remember-recall-lifo/"
+      ],
+      "h1": "OSShakespeare.005: Shakespeare Programming — Stacks, Remember, Recall and LIFO",
+      "embed_classes": [
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio",
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"
+      ],
+      "iframe_count": 2,
+      "body_image_count": 1
+    },
+    {
+      "id": 37815,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/11/29/at-protocol-spaces-permissioned-data-public-beta-december-2026/"
+      ],
+      "h1": "AT Protocol Schedules December 1 Public Beta for Permissioned Data Across Decentralized Social Apps",
+      "embed_classes": [
+        "wp-block-embed is-type-rich is-provider-bluesky wp-block-embed-bluesky",
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio",
+        "wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"
+      ],
+      "iframe_count": 1,
+      "body_image_count": 0
+    },
+    {
+      "id": 60208,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/12/19/euro-area-construction-output-october-2026-civil-engineering-eurostat/"
+      ],
+      "h1": "Euro-Area Construction Output Fell 0.4% in October Despite a Civil Engineering Rebound",
+      "embed_classes": [
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube",
+        "wp-block-embed is-type-rich is-provider-bluesky wp-block-embed-bluesky"
+      ],
+      "iframe_count": 1,
+      "body_image_count": 3
+    },
+    {
+      "id": 60207,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/12/19/mercedes-amg-glc-53-electric-two-speed-rear-drive-330kw-december-2026/"
+      ],
+      "h1": "Mercedes-AMG Gives the Electric GLC 53 Two Rear-Axle Gears and 330 kW Charging",
+      "embed_classes": [
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube",
+        "wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"
+      ],
+      "iframe_count": 1,
+      "body_image_count": 2
+    },
+    {
+      "id": 60165,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/12/19/fiba-automated-video-solutions-approval-framework-nyon-december-2026/"
+      ],
+      "h1": "FIBA’s Automated Video Approval Framework Puts Ball Tracking, Latency and Uptime to the Test",
+      "embed_classes": [
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio",
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"
+      ],
+      "iframe_count": 2,
+      "body_image_count": 1
+    },
+    {
+      "id": 60164,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/12/19/disiva-made-of-now-times-square-led-digital-art-december-2026/"
+      ],
+      "h1": "Made of Now Brings Digital Art and Motion-Capture Works to the LED Screens at 5 Times Square",
+      "embed_classes": [
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"
+      ],
+      "iframe_count": 1,
+      "body_image_count": 1
+    },
+    {
+      "id": 60163,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/12/19/how-graphene-terahertz-microcavities-josephson-spectrometer-cornell/"
+      ],
+      "h1": "How Tiny Cavities Change the Way Graphene Interacts With Terahertz Light",
+      "embed_classes": [
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"
+      ],
+      "iframe_count": 1,
+      "body_image_count": 1
+    },
+    {
+      "id": 60162,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/12/19/weride-gxr-right-hand-drive-robotaxi-singapore-hong-kong-december-2026/"
+      ],
+      "h1": "WeRide Rolls Out Factory-Built Right-Hand-Drive Robotaxi GXR for Asian Markets",
+      "embed_classes": [
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"
+      ],
+      "iframe_count": 1,
+      "body_image_count": 1
+    },
+    {
+      "id": 60161,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/12/19/rochester-silicon-nuclear-spin-electron-motion-quantum-control-december-2026/"
+      ],
+      "h1": "Rochester Physicists Use Moving Electrons to Synchronize Nuclear Spins Inside Silicon",
+      "embed_classes": [
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"
+      ],
+      "iframe_count": 1,
+      "body_image_count": 1
+    },
+    {
+      "id": 60160,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/12/19/shaheen-cassidy-allied-ai-safety-testing-diplomacy-december-2026/"
+      ],
+      "h1": "U.S. Senators Call for Allied AI Safety Testing Standards and Narrow International Agreements",
+      "embed_classes": [
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"
+      ],
+      "iframe_count": 1,
+      "body_image_count": 1
+    },
+    {
+      "id": 60159,
+      "status": 200,
+      "canonical": [
+        "https://bitcoinversus.tech/2026/12/19/powercompute-reverse-stock-split-600-asic-fleet-upgrade-december-2026/"
+      ],
+      "h1": "PowerCompute Plans Reverse Stock Split as Its Bitcoin Mining Fleet Upgrade Continues",
+      "embed_classes": [
+        "wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"
+      ],
+      "iframe_count": 1,
+      "body_image_count": 2
+    }
+  ],
+  "remaining": {
+    "body_photo": [
+      60593,
+      60592,
+      60541,
+      38234,
+      37822,
+      37815,
+      60165,
+      60164,
+      60163,
+      60162,
+      60161,
+      60160,
+      60159
+    ],
+    "social": [
+      60541,
+      37822,
+      60165,
+      60164,
+      60163,
+      60162,
+      60161,
+      60160,
+      60159
+    ],
+    "note": "Actual public HTML inspected. Native Reddit block and linked fallback are rendered; iframe interactivity not claimed. Manual playback suspended. No new authentic unique licensed watermark-compatible photo sourced in this pass; no unrelated visuals forced. Historical photo candidates include Commons rotary encoder CC BY4.0 and 1837 LOC public-domain illustration, not yet uploaded."
+  },
+  "next": {
+    "before": "2026-12-19T05:04:02",
+    "skip": 60159
+  },
+  "unchanged": [
+    "title",
+    "slug",
+    "featured_media",
+    "status",
+    "all existing content and embeds"
+  ],
+  "publication_rotation_changed": false
+}
