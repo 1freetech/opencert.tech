@@ -1,0 +1,105 @@
+{
+  "post_id": 64382,
+  "title": "OSBash.022: Bash Coprocesses — Bidirectional Pipes and Process Lifecycle",
+  "url": "https://bitcoinversus.tech/2026/12/30/osbash-022-bash-coprocesses-bidirectional-pipes-process-lifecycle/",
+  "published_at_utc": "2026-12-30T23:04:56Z",
+  "status": "publish",
+  "categories": [
+    44329,
+    5812,
+    2509703,
+    6
+  ],
+  "featured_media": 64381,
+  "body_media": 64380,
+  "editorial_version": "v17.0 FULL",
+  "source": "https://www.gnu.org/software/bash/manual/bash.pdf#page=24",
+  "dedup": "No OSBash.022 or coproc subject duplicate; prior 10 media checked. Forward .020/.021 already published #60479/#61022, exact archives all3.",
+  "prior_archives": [
+    {
+      "id": 60479,
+      "path": "archive/2026/12/19/60479-osbash-020-here-documents-quoted-delimiters-expansion-multiline-input.gutenberg.html",
+      "blob": "ff19801f0fa35151ea042c7ec91b721ec7a10129"
+    },
+    {
+      "id": 61022,
+      "path": "archive/2026/12/19/61022-osbash-021-bash-here-strings-expanded-standard-input.gutenberg.html",
+      "blob": "cb1f20f72da8e85e7e8dd04561103832ded03307"
+    }
+  ],
+  "test": {
+    "runtime": "GNU Bash 5.2.37(1)-release",
+    "syntax": "bash -n exit0",
+    "assertions": 2,
+    "worker_wait": "exit0",
+    "main_exit": 0,
+    "stdout": [
+      "SENSOR A",
+      "RACK 07",
+      "Worker status: 0"
+    ],
+    "additional_bounded_repetitions": 20,
+    "code": "#!/usr/bin/env bash\nset -euo pipefail\n\ncoproc WORKER {\n  for n in 1 2; do\n    IFS= read -r request || exit 3\n    printf '%s\\n' \"${request^^}\"\n  done\n}\nworker_pid=$WORKER_PID\nexec {send_fd}>&\"${WORKER[1]}\"\nexec {recv_fd}<&\"${WORKER[0]}\"\n\nprintf '%s\\n' 'sensor a' 'Rack 07' >&\"$send_fd\"\nIFS= read -r first <&\"$recv_fd\"\nIFS= read -r second <&\"$recv_fd\"\n[[ $first == 'SENSOR A' ]]\n[[ $second == 'RACK 07' ]]\n\nexec {send_fd}>&-\nexec {recv_fd}<&-\nif wait \"$worker_pid\"; then\n  printf '%s\\n' \"$first\" \"$second\" 'Worker status: 0'\nelse\n  printf '%s\\n' 'Worker failed' >&2\n  exit 1\nfi\n"
+  },
+  "media": {
+    "youtube": "https://www.youtube.com/watch?v=ZRnBGWkGyBw",
+    "reddit": "https://www.reddit.com/r/bash/comments/s0hxtq",
+    "photo_source": "https://commons.wikimedia.org/wiki/File:Laptop_Programmcode.jpg",
+    "photo_license": "CC0",
+    "cover_sha256": "c2349f8c5eaf39a8086860554f1158936a2ccf0e152f901556018cac6a296107",
+    "photo_sha256": "018e7968eb94d2121bb976d6788fefd9ee9b2298aa6986256ea9da4907ec6f46",
+    "watermark": "approved #34354 exactly once on each"
+  },
+  "verified": {
+    "exact_wp_body": true,
+    "public_h1": "OSBash.022: Bash Coprocesses — Bidirectional Pipes and Process Lifecycle",
+    "canonical": "https://bitcoinversus.tech/2026/12/30/osbash-022-bash-coprocesses-bidirectional-pipes-process-lifecycle/",
+    "desktop_viewport": [
+      1363,
+      936
+    ],
+    "document_width": 1348,
+    "youtube_play": true,
+    "youtube_frame": [
+      676,
+      380
+    ],
+    "reddit_actual_post": "Pipe into live Python shell",
+    "reddit_frame": [
+      640,
+      316
+    ],
+    "cover_natural": [
+      1200,
+      630
+    ],
+    "cover_rendered": [
+      676,
+      355
+    ],
+    "photo_rendered": [
+      676,
+      451
+    ],
+    "four_internal_links_http_200": [
+      61022,
+      60479,
+      59378,
+      54124
+    ],
+    "five_worked_answers": true,
+    "no_lesson_body_table_diagram_qr": true,
+    "mobile": "untested",
+    "manual_playback": "suspended per owner"
+  },
+  "subscribers_off": true,
+  "social": {
+    "queued": true,
+    "connections": 3,
+    "delivery": "not independently verified",
+    "X": "not attempted due entitlement"
+  },
+  "primary_unchanged": "#22 Space & Science",
+  "reverse_unchanged": "OSSlurm.002",
+  "archive_path": "archive/2026/12/30/64382-osbash-022-bash-coprocesses-bidirectional-pipes-process-lifecycle.gutenberg.html"
+}
