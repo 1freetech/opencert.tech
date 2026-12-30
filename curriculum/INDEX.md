@@ -85,4 +85,4 @@ The historical 626-item snapshot above is preserved. These two new active tracks
 
 ## New active curriculum track
 
-- [OSECA — Open Source Electro Cybersecurity Analyst](OSECA_ELECTRO_CYBERSECURITY_ANALYST.md): 16 planned introductory lessons, beginning with OSECA.001. No published entries counted yet. Bitcoin Facts remain an independent numbered series.
+- [OSECA — Open Source Electro Cybersecurity Analyst](OSECA_ELECTRO_CYBERSECURITY_ANALYST.md): Opening 16-topic roadmap, with sequential lessons OSECA.001–OSECA.999. No published entries counted yet. Bitcoin Facts remain an independent numbered series.
