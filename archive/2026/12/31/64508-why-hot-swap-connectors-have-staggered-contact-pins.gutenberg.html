@@ -1,0 +1,69 @@
+<!-- wp:paragraph -->
+<p>A removable server module can look like a simple metal box with an electrical connector. Inside a hot-swap system, however, the order in which its contacts engage matters as much as their physical fit. Contacts of different lengths can establish an electrical reference before other circuits are connected, allowing a properly designed controller to manage power delivery without disrupting equipment already in service.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Hot swapping means removing or inserting supported hardware while the host remains powered. It is common with enterprise drive bays, replaceable power supplies and certain modular circuit boards. The electrical protections differ from system to system; a connector that looks similar to one designed for live insertion does not automatically support the same function.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Mechanical geometry establishes a sequence</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A longer contact reaches its mating surface earlier during insertion and remains engaged later during removal. Depending on connector design, power and ground contacts can engage before signal paths or a shorter presence-detection contact. <a href="https://www.ti.com/lit/an/scpa058a/scpa058a.pdf">Texas Instruments’ application note on hot-swappable I²C systems</a> illustrates staggered card contacts that make electrical connections in a defined order and isolate the bus until conditions are suitable.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The mechanical sequence is complemented by electronics. <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/42441f.pdf">Analog Devices’ CompactPCI hot-swap controller documentation</a> describes early power contacts and a board-selection signal before controlled power-up. The connector delivers timing information, while the controller determines whether the module can enter operation. The principle complements other protection measures such as <a href="https://bitcoinversus.tech/2026/12/07/ideal-diode-oring-redundant-server-power-supplies-backfeed-explained/">ideal-diode ORing in redundant power supplies</a>, which manages unwanted reverse current rather than contact timing.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=jmWVvgIhZQQ","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=jmWVvgIhZQQ
+</div><figcaption class="wp-element-caption"><em>An independent English-language PowerEdge R740 equipment demonstration shows the removable server supply in its actual chassis context. The specific replacement procedure depends on the manufacturer's supported configuration.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why charging current matters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Capacitors in a newly connected module must acquire charge as the voltage rises. An abrupt rise can create a large transient current, potentially disturbing the shared power rail. Slower controlled charging reduces the capacitor's current demand. A larger capacitor or voltage change requires more charge, so power-up design must account for the electrical load rather than relying on connector geometry alone.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64504,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/hot-swap-capacitor-charge-current-smartchart.webp" alt="Line plot comparing calculated capacitor charging current at three voltage ramp times" class="wp-image-64504"/><figcaption class="wp-element-caption"><em><strong>SmartChart:</strong> An ideal 1,000 µF capacitor charged from zero to 12 V draws an average charging current of 12 A for a 1 ms linear rise, 1.2 A for 10 ms and 0.12 A for 100 ms; both axes use logarithmic scaling. Illustrative calculation, not a server measurement. Load current and parasitic behavior are excluded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The controlling relationship is the capacitance multiplied by the voltage rise per unit time. It is the same underlying charge-storage principle encountered in <a href="https://bitcoinversus.tech/2026/12/30/how-boost-converters-increase-voltage-manage-power/">DC power conversion</a>, although regulated converter operation and module insertion are different applications. Real equipment adds component tolerances, load current, protection limits and system-level requirements.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64496,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/hot-swap-redundant-dell-psu.webp" alt="Removable Dell server power supply with electrical contacts and pull handle" class="wp-image-64496"/><figcaption class="wp-element-caption"><em>A Dell redundant server supply, photographed in 2026. <a href="https://commons.wikimedia.org/wiki/File:Dell_Server_PSU.png">Padgriffin, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; resized and watermarked.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Serviceability depends on system design</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A redundant module can only be replaced while equipment runs if the remaining configuration can support the load and the manufacturer explicitly permits the operation. A removable drive similarly requires support from the controller, backplane and storage software. The distinction matters in <a href="https://bitcoinversus.tech/2026/12/16/top-7-raid-design-tradeoffs-storage-arrays/">RAID storage design</a>, where maintaining service during a drive replacement does not eliminate the risk of degraded redundancy or data loss.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/homelab/comments/1c5edun","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/homelab/comments/1c5edun
+</div><figcaption class="wp-element-caption"><em>A homelab discussion about redundant Dell power supplies exposes the difference between having two physical units and having a verified resilient configuration. It is an illustrative user discussion, not a manufacturer procedure.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>For data centers, well-engineered hot-swapping can reduce the need for planned equipment shutdowns and support maintenance without interrupting adjacent components. Infrastructure investment such as <a href="https://bitcoinversus.tech/2026/12/26/eltel-atnorth-fin05-salo-47-million-110-kv-power-contract-december-2026/">atNorth’s FIN05 power project</a> depends on many layers of availability, from the external electrical supply down to individual server components. Staggered contacts are one small but important element of that engineering chain. They make the intended sequence physically predictable; verified electrical protection and system redundancy make live servicing possible.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover photograph: <a href="https://commons.wikimedia.org/wiki/File:FSC_Primergy_TX200_S2_0012.JPG">Mixabest, Wikimedia Commons</a>, 2010, public domain. Archival Fujitsu Siemens server drive bay, cropped and watermarked; not a photograph of the controller discussed above.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
