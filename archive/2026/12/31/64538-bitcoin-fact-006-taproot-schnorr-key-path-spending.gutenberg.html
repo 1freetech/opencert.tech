@@ -1,0 +1,55 @@
+<!-- wp:paragraph -->
+<p>Bitcoin’s Taproot upgrade introduced a new way to authorize certain transactions when it activated in 2021. The signature scheme used by Taproot’s key-path spends is Schnorr, defined for Bitcoin in BIP 340. As highlighted in <a href="https://www.instagram.com/bitcoinversus.tech/reel/DhjZR7Zu4Z8/">BitcoinVersus.Tech’s December 29 Bitcoin Fact reel</a>, the change is part of Bitcoin’s evolving set of consensus rules rather than a replacement for every earlier form of transaction authorization.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<figure class="wp-block-embed is-type-rich is-provider-instagram" style="max-width:540px;width:100%;margin:1.5rem auto"><iframe src="https://www.instagram.com/reel/DhjZR7Zu4Z8/embed/" title="BitcoinVersus.tech original fact on Taproot and Schnorr signatures" width="540" height="780" style="width:100%;max-width:540px;border:0;" loading="lazy"></iframe><figcaption class="wp-element-caption"><em>Original BitcoinVersus.Tech <a href="https://www.instagram.com/bitcoinversus.tech/reel/DhjZR7Zu4Z8/">December 29 Instagram Fact</a>: Taproot arrived in 2021 and key-path spending uses the Schnorr scheme specified in BIP 340.</em></figcaption></figure>
+<!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What digital signatures do</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A digital signature allows a validating node to check that a transaction has been authorized under the relevant spending rules. It does not encrypt the public ledger, as explained in <a href="https://bitcoinversus.tech/2026/12/30/bitcoin-fact-002-public-ledger-digital-signatures/">Bitcoin Fact 002</a>. For many earlier Bitcoin output types, that authorization uses the Elliptic Curve Digital Signature Algorithm (ECDSA). Schnorr represents a different signature design on the same underlying secp256k1 elliptic curve.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The primary specification, <a href="https://bips.dev/340/">BIP 340</a>, sets out the encoding and verification rules for Bitcoin Schnorr signatures. It is distinct from <a href="https://bips.dev/341/">BIP 341</a>, which defines how Taproot transaction outputs can be spent, and <a href="https://bips.dev/342/">BIP 342</a>, which specifies the updated script rules. The documents work together: the signature primitive is one component of the broader consensus upgrade.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=PGFC97GuM_c","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=PGFC97GuM_c
+</div><figcaption class="wp-element-caption"><em>Bitcoin Magazine’s <a href="https://www.youtube.com/watch?v=PGFC97GuM_c">technical panel on Taproot</a>, recorded before activation, includes Andrew Poelstra and other researchers discussing the relationship between Schnorr signatures and earlier Bitcoin authorization mechanisms. Its discussion predates the deployed upgrade.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A key path is different from a script path</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Taproot provides two broad ways of satisfying its spending conditions. A key-path transaction supplies a qualifying Schnorr signature for the output key. A script-path transaction instead demonstrates that a committed script and its associated authorization conditions have been satisfied. The distinction matters when reading blockchain data: a key-path spend does not disclose every alternative condition that might have been part of the wallet’s original design.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64534,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/fact-006-bitcoin-laptop-photo.webp" alt="A physical Bitcoin-themed coin resting on a computer keyboard" class="wp-image-64534"/><figcaption class="wp-element-caption"><em>Bitcoin is represented here by a physical token, although transaction authorization is a digital process performed according to software and consensus specifications. <a href="https://commons.wikimedia.org/wiki/File:Bitcoin_on_Laptop_Keyboard.jpg">Satheesh Sankaran</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; resized and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Schnorr’s mathematical structure supports useful constructions in which multiple cooperating parties can contribute to a shared authorization. However, it does not cause unrelated transactions or signatures to be automatically combined on the blockchain. BitcoinVersus.Tech previously covered <a href="https://bitcoinversus.tech/2026/11/07/bitcoin-publishes-three-draft-signature-aggregation-proposals/">three separately drafted signature-aggregation proposals</a>. Their proposal status should not be confused with Taproot’s already deployed signature rules.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What Taproot did not change</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>This design does not make Bitcoin transactions universally anonymous or protect every wallet against all security threats. Schnorr signatures still depend on their underlying mathematical assumptions. Recent discussion about <a href="https://bitcoinversus.tech/2026/12/31/bitcoin-waystone-revised-draft-existing-wallet-signatures-december-2026/">new cryptographic options under the Waystone proposal</a> is separate from the rules currently used on the network. Likewise, <a href="https://bitcoinversus.tech/2026/12/31/bitcoin-fact-005-hardware-signers-separate-spending-keys-servers/">keeping spending keys separate from online servers</a> addresses operational custody risk, not the mathematical choice of signature system.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The central fact is that Taproot expanded Bitcoin’s authorized transaction designs through specific, deployed consensus rules. Understanding what a signature proves, which spending path is being used, and whether a proposed upgrade has actually been adopted makes it easier to distinguish Bitcoin’s current capabilities from future research.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
