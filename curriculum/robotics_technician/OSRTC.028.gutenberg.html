@@ -1,0 +1,169 @@
+<!-- wp:paragraph -->
+<p>A monitoring dashboard can receive a new robot sensor message even though the measurement inside it is already old. For civilian industrial inspection and maintenance teams, knowing the difference between a sensor's capture time, the time its record was received, and the time it is reviewed helps avoid misleading conclusions from historical logs. This lesson follows <a href="https://bitcoinversus.tech/2026/12/19/osrtc-027-tool-changer-lock-state-tool-identity-utility-checks/">OSRTC.027 on tool-identity verification</a> and <a href="https://bitcoinversus.tech/2026/12/18/osrtc-026-vacuum-gripper-pressure-log-pull-down-hold/">OSRTC.026 on interpreting vacuum-gripper logs</a>. The exercise uses only invented records in a local Python program; it never connects to a robot.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning Objectives and Prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><li>Define capture, receipt and review timestamps.</li><li>Calculate recorded transit time and age with compatible units.</li><li>Distinguish late delivery from waiting before review.</li><li>Flag missing or inconsistent timestamps without inventing values.</li><li>Interpret an offline log without operating equipment.</li></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Prerequisites: basic Python variables, tuples and arithmetic; familiarity with equipment records and the difference between a measurement and a fault event. Revisit <a href="https://bitcoinversus.tech/2026/12/12/osrtc-024-robot-protective-stops-timestamped-event-records/">OSRTC.024 on timestamped event records</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Capture and Receipt Are Different Events</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A <strong>capture timestamp</strong> marks when a measurement was acquired. A <strong>receipt timestamp</strong> records when a logging component received it. A <strong>review timestamp</strong> records when the offline analysis examines the record. In the <a href="https://github.com/ros2/common_interfaces/blob/rolling/sensor_msgs/msg/Image.msg">ROS 2 image message specification</a>, the header's timestamp is intended to record image acquisition. It is not automatically the same as the time a downstream component receives or displays that image.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64587,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osrtc028-nasa-astro-inspection-photo.webp" alt="NASA Astro inspection robot with staff in a large industrial facility" class="wp-image-64587"/><figcaption class="wp-element-caption"><em>NASA's Astro inspection robot in the Glenn Research Center's Central Process System Facility, December 2023. Inspection equipment can collect camera and other sensor measurements, which are distinct from the time a human reviews them. This archival photograph is not the lab's equipment or test data. Credit: <a href="https://images.nasa.gov/details/GRC-2023-C-11380">NASA/GRC/Sara Lowthian-Hanna</a>, U.S. public domain; resized and publication mark added.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The two subtractions are different: transit time (milliseconds) = receipt time − capture time; data age (milliseconds) = review time − capture time. The first describes the recorded interval between acquisition and receipt. The second includes any subsequent waiting or processing before the review. A record may have a short transit interval and still be old by the time it is examined.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Those differences are meaningful only when the timestamps have compatible units and a common, synchronized time basis. The <a href="https://design.ros2.org/articles/clock_and_time.html">ROS time and clock design</a> distinguishes ROS time, system time and steady time. Two unrelated elapsed-time clocks may have different zero points, while simulated time can differ from real wall time. A negative duration is evidence that the assumed sequence or clock basis needs investigation; it is not proof of negative network latency.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.youtube.com/watch?v=JYgSMgxNiEg">ROS 2 messages tutorial from The Construct Robotics Institute</a> explains how structured messages carry information between software components. The relevant idea for this lesson is that fields have defined meanings beyond when the record appears onscreen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=JYgSMgxNiEg","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=JYgSMgxNiEg
+</div><figcaption class="wp-element-caption"><em>The Construct Robotics Institute introduces ROS 2 messages and their role in exchanging structured information. This background helps distinguish the message structure from a transport or display event. The offline Python fixture below is independent of ROS and does not control a machine.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical Offline Lab: Classifying Timestamp Records</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In this synthetic training fixture, 150 milliseconds is an invented review window, not a robot setting, engineering limit, or safety threshold. The Python program checks that all three values are integers, rejects missing timestamps or impossible order, then computes both differences. It classifies only the offline record. Copy it into a file named <code>sensor_log_lab.py</code> and run <code>python sensor_log_lab.py</code>. There are no network requests, hardware calls, or controller instructions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>def inspect_sample(captured_ms, received_ms, reviewed_ms):
+    """Classify synthetic offline inspection records only."""
+    times = (captured_ms, received_ms, reviewed_ms)
+    if any(type(t) is not int for t in times):
+        return "missing timestamp", None, None
+    if not (0 &lt;= captured_ms &lt;= received_ms &lt;= reviewed_ms):
+        return "invalid order", None, None
+
+    transit_ms = received_ms - captured_ms
+    age_ms = reviewed_ms - captured_ms
+    if age_ms &gt; 150:
+        return "stale", transit_ms, age_ms
+    return "within lab window", transit_ms, age_ms
+
+
+samples = [
+    ("A", 1000, 1020, 1040),
+    ("B", 1000, 1010, 1200),
+    ("C", 1000, 1170, 1180),
+    ("D", 1100, 1090, 1120),
+    ("E", None, 1020, 1040),
+]
+
+expected = [
+    ("within lab window", 20, 40),
+    ("stale", 10, 200),
+    ("stale", 170, 180),
+    ("invalid order", None, None),
+    ("missing timestamp", None, None),
+]
+for row, target in zip(samples, expected):
+    name, *times = row
+    result = inspect_sample(*times)
+    assert result == target
+    print(name, *result, sep=" | ")
+
+assert inspect_sample(1000, 1050, 1150) == (
+    "within lab window", 50, 150
+)
+assert inspect_sample(1000, 1050, 1151) == (
+    "stale", 50, 151
+)
+</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The exact Python 3.12.16 run compiled and completed successfully, with seven assertions: five expected records and two explicit boundary checks. Its five printed lines were:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>A | within lab window | 20 | 40
+B | stale | 10 | 200
+C | stale | 170 | 180
+D | invalid order | None | None
+E | missing timestamp | None | None</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Record B illustrates an important distinction: it arrives only 10 ms after capture but is examined 200 ms after capture. Record C has a long capture-to-receipt interval and is old at review. Neither pattern uniquely identifies the cause of a delayed record. Record D violates the assumed sequence and E lacks a capture timestamp, so no timing figure is fabricated. The boundary checks establish that 150 ms is included and 151 ms is outside this fictional window.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Interpreting Evidence, Not Diagnosing by One Value</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A technician can preserve an original record and document the time basis, measurement identifier, missing fields and uncertainties before escalating. Keep observations separate from conclusions. A stale record alone cannot establish equipment condition or the cause of a delay, just as <a href="https://bitcoinversus.tech/2026/12/31/osrec-028-robot-thermal-drift-bias-repeatability/">OSREC.028 distinguishes systematic bias from repeatability</a> rather than assuming that one observed difference proves a physical cause.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A <a href="https://www.reddit.com/r/ROS/comments/1k1ltib">ROS community discussion on timing semantics</a> illustrates beginners' uncertainty about whether a timestamp refers to an observation or a later software event. Community discussion is context; the official image message and clock documentation establish the referenced semantics.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/ROS/comments/1k1ltib","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/ROS/comments/1k1ltib
+</div><figcaption class="wp-element-caption"><em>This public ROS discussion concerns timing and timestamp interpretation. It illustrates why developers should establish the semantics and clock basis of a record before subtracting values. The conversation is not a procedure for changing a robot or safety settings.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Five Practice Questions With Worked Answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. What is a capture timestamp?</strong> It identifies the moment a measurement was acquired, as distinct from the receipt timestamp of a downstream logger. The definition matters because a newly received record can contain an old measurement.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. How long did record A spend between capture and receipt, and how old was it when reviewed?</strong> Transit time is 1020 − 1000 = 20 ms. Data age is 1040 − 1000 = 40 ms. A millisecond is one-thousandth of a second.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Why is record B stale even though its transit interval is short?</strong> Staleness in this fixture means that data age exceeds the arbitrary 150 ms review window. Its transit interval is only 10 ms, but review occurs 200 ms after capture. These values describe an observation, not a diagnosis.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. What does an invalid timestamp order tell us?</strong> Invalid order means the three values do not satisfy the assumed chronological sequence. A missing timestamp means the value is absent or not of the expected type. Neither supports a valid duration; the program reports no numeric result instead of inventing one.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. What is a common time basis and why must it be checked?</strong> It is a shared or demonstrably synchronized reference for comparing timestamps, with compatible units. Without it, subtraction between two numbers from different clocks can measure an arbitrary offset instead of an elapsed interval. The exercise's 150 ms boundary is only a synthetic record-classification convention, never a real operational setpoint.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safety and Scope</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>This offline lesson does not authorize changing equipment clocks, timers, protective settings, actuators, or logic. Do not use its invented 150 ms window for any live machine decision. Real equipment work belongs to qualified personnel following the manufacturer's documentation, authorized procedures and applicable safety requirements. Preserve the original logs and report clock ambiguity or missing fields instead of changing measurements to make a trace appear consistent.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Featured illustration: AI-generated civilian inspection cell and illustrative signal display; not the actual fixture or measured data.</em></p>
+<!-- /wp:paragraph -->
