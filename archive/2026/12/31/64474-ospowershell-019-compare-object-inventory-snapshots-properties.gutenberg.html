@@ -1,0 +1,151 @@
+<!-- wp:paragraph -->
+<p>An inventory comparison must distinguish an item that disappeared from an item whose condition changed. PowerShell’s Compare-Object cmdlet compares snapshots without writing to the underlying systems. This lesson develops a repeatable comparison of synthetic equipment records, then checks the result before an operator uses it in a report.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>After completing this lesson, learners should be able to choose a comparison property, interpret reference-only and difference-only records, recognize unchanged records, and explain why comparing identifiers alone can hide state changes. Review <a href="https://bitcoinversus.tech/2026/12/19/ospowershell-018-measure-object-count-sum-average/">Measure-Object</a> for counting results and <a href="https://bitcoinversus.tech/2026/12/19/ospowershell-017-where-object-filter-pipeline-records-properties/">Where-Object</a> for filtering objects. Use PowerShell 7 with local, non-sensitive test data.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Reference and difference sets</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The reference collection is the baseline, and the difference collection is the snapshot being checked against it. The <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/compare-object">Microsoft Compare-Object reference</a> explains how explicit properties control which values participate in the comparison. A SideIndicator of &lt;= means reference-only; =&gt; means difference-only; == identifies common values when IncludeEqual is requested. The arrow is a direction indicator, not a severity or timestamp.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=Pp0SqttyjdE","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=Pp0SqttyjdE
+</div><figcaption class="wp-element-caption"><em>This <a href="https://www.youtube.com/watch?v=Pp0SqttyjdE">Compare-Object demonstration</a> walks through comparing objects and interpreting different values. The accompanying exercise uses explicit properties instead of relying on object string conversion.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>A key is a value used to identify a record. Here Name is the key, while State is an attribute. Comparing only Name detects added and removed identifiers; comparing Name and State detects changed combinations as separate rows. This design does not automatically join old and new values into a single record. For a keyed change report, validate identifier uniqueness first.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64472,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/ospowershell019-laptop-code-photo.webp" alt="Laptop displaying source code" class="wp-image-64472"/><figcaption class="wp-element-caption"><em>A programming workstation provides context for preparing and reviewing a local inventory script; the pictured source code is not the lab output. Photograph: <a href="https://commons.wikimedia.org/wiki/File:Laptop_Programmcode.jpg">Negative Space / Pexels via Wikimedia Commons</a>, CC0, resized and watermarked.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical lab: compare two inventory snapshots</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the following as compare-inventory.ps1. The fixture represents four possible item identifiers, with one unchanged item, one changed state, one removed item and one new item. The script uses both properties and checks the exact expected result. Sorting the formatted values makes output order deterministic; review <a href="https://bitcoinversus.tech/2026/12/18/ospowershell-016-sort-object-stable-ties-secondary-keys-top/">Sort-Object</a> and <a href="https://bitcoinversus.tech/2026/12/13/ospowershell-015-select-object-calculated-properties-derived-fields-and-pipeline-records/">calculated properties</a> for report presentation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>$ErrorActionPreference = 'Stop'
+$before = @(
+  [pscustomobject]@{ Name='A'; State='Ready' }
+  [pscustomobject]@{ Name='B'; State='Ready' }
+  [pscustomobject]@{ Name='C'; State='Idle' }
+)
+$after = @(
+  [pscustomobject]@{ Name='A'; State='Ready' }
+  [pscustomobject]@{ Name='B'; State='Idle' }
+  [pscustomobject]@{ Name='D'; State='Ready' }
+)
+$delta = @(Compare-Object $before $after -Property Name,State)
+$rows = @($delta | ForEach-Object { "$($_.Name):$($_.State):$($_.SideIndicator)" } | Sort-Object)
+$expected = @('B:Idle:=&gt;','B:Ready:&lt;=','C:Idle:&lt;=','D:Ready:=&gt;')
+if (($rows -join '|') -ne ($expected -join '|')) { throw 'Unexpected delta' }
+if (@(Compare-Object $before $before -Property Name,State).Count -ne 0) { throw 'Unexpected identical delta' }
+$all = @(Compare-Object $before $after -Property Name,State -IncludeEqual)
+if (@($all | Where-Object SideIndicator -eq '==').Count -ne 1) { throw 'Unexpected match count' }
+$names = @(Compare-Object $before $after -Property Name)
+if (@($names | Where-Object Name -eq 'B').Count -ne 0) { throw 'Unchanged key should match' }
+if ($names.Count -ne 2) { throw 'Unexpected key delta count' }
+$rows</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Run locally with PowerShell 7:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>pwsh -NoLogo -NoProfile -File ./compare-inventory.ps1</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The lab ran under PowerShell 7.5.4 and exited successfully. All five assertions passed. The four output lines are:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>B:Idle:=&gt;
+B:Ready:&lt;=
+C:Idle:&lt;=
+D:Ready:=&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Notice that B occurs twice because its State changed. C exists only in the baseline, and D exists only in the newer snapshot. The absence of A from the default output does not establish that its underlying equipment is healthy; it establishes that both selected properties match. IncludeEqual confirms one common combination.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/PowerShell/comments/16qjn38/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/PowerShell/comments/16qjn38/
+</div><figcaption class="wp-element-caption"><em>A <a href="https://www.reddit.com/r/PowerShell/comments/16qjn38/">PowerShell community discussion about comparing properties</a> illustrates why the field being compared must be specified. Community examples should be checked against the official documentation and controlled tests.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safety and troubleshooting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Never infer physical removal from a single reference-only row: a failed inventory query, duplicate key or inconsistent collection time can generate misleading differences. Normalize types and whitespace when appropriate, retain the original snapshots, and isolate inventory sources before comparison. Compare-Object can reject null inputs; check collection validity before calling it. Use CaseSensitive when case matters. A successful local comparison authorizes no change to any production equipment.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice exercises and worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. Why does B produce two rows?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> An attribute is a field describing an item. The old and new Name–State combinations are different, so both appear with opposite indicators.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. What does C:Idle:<= mean?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Reference-only means the exact combination was present in the baseline but absent in the checked collection; it does not prove physical hardware removal.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Why does comparing only Name hide B?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A comparison key is the selected identifying field. B is in both collections, so the key matches even though State changed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. How can the matching record be displayed?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> IncludeEqual requests common selected-property combinations. Its == marker identifies a match, which is A:Ready in this fixture.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. What should be checked before interpreting missing rows?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Data completeness is whether each snapshot represents the intended population. Check successful acquisition, timestamps, consistent types and unique identifiers before treating a difference as operational evidence.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Next lesson: OSPowerShell.020 will extend snapshot reporting with explicit keyed joins. <em>Featured image: original conceptual editorial illustration, not actual command output.</em></p>
+<!-- /wp:paragraph -->
