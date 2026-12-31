@@ -1,0 +1,183 @@
+<!-- wp:paragraph -->
+<p>An asynchronous operation often becomes unnecessary before it finishes: a person closes an application window, a newer request supersedes an earlier one, or a deadline expires. In C#, cooperative cancellation lets an operation stop at a defined boundary while preserving control over resource cleanup and result reporting. This lesson demonstrates normal completion, cancellation of an active wait and rejection of an already canceled operation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: <a href="https://commons.wikimedia.org/wiki/File:Men_working_on_a_computer.jpg">Anne Gomez, Offline Hackathon, Potsdam, NY, August 2017</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; cropped and branded; photographic derivative under the same license, publisher trademark excluded. Contextual archival photograph, not this lesson's participants.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Explain how a cancellation source and token cooperate, pass the token through asynchronous calls, distinguish expected cancellation from a fault and verify task status. Prerequisites: C# methods, exception handling and <a href="https://bitcoinversus.tech/2026/12/19/oscsharp-013-csharp-async-await-tasks-suspension-results/">async and await (OSC#.013)</a>. Review <a href="https://bitcoinversus.tech/2026/12/19/oscsharp-014-csharp-task-whenall-results-order/">Task.WhenAll (OSC#.014)</a> for joining tasks; <a href="https://bitcoinversus.tech/2026/12/13/osc-012-c-dictionary-trygetvalue-safe-key-lookup-and-missing-values/">TryGetValue (OSC#.012)</a> for explicit result handling; and <a href="https://bitcoinversus.tech/2026/12/12/oscsharp-011-linq-deferred-execution-enumeration-snapshots/">LINQ deferred execution (OSC#.011)</a> for the distinction between constructing work and executing it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Key terms and behavior</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>CancellationTokenSource:</strong> owns the cancellation signal. <strong>CancellationToken:</strong> a value passed to participating operations so they can observe the signal. <strong>Cooperative cancellation:</strong> stopping by agreement, not forcibly killing a thread. <strong>TaskCanceledException:</strong> a specialized <code>OperationCanceledException</code> often observed when awaiting a canceled task. <strong>Fault:</strong> an unexpected failure, distinct from a recognized cancellation request.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>According to <a href="https://learn.microsoft.com/en-us/dotnet/standard/threading/cancellation-in-managed-threads">Microsoft's cancellation documentation</a>, requesting cancellation does not forcibly interrupt arbitrary code. Pass the token into cancellable APIs; for custom loops, check it periodically or call <code>ThrowIfCancellationRequested()</code>. Dispose a source after the operations using it have ended. Avoid swallowing all exceptions merely because a request to cancel has been made.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=rqCFxRtn8UA","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=rqCFxRtn8UA
+</div><figcaption class="wp-element-caption"><em>Nick Proud demonstrates how C# applications use cancellation tokens around ongoing work. The operation must participate in cancellation; the token is a signal rather than an execution switch. Use the demonstration to understand the API before performing the controlled lab.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Lab — normal completion and two cancellation cases</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the following class as lab.cs in a new local scratch directory. The read is simulated: it waits briefly and returns 42. Nothing connects to a service or writes production data. The infinite delay is safe in this example because its source is immediately canceled before the wait is awaited. Five assertions check normal and canceled outcomes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+public static class CancellationLab
+{
+    private static void Check(bool ok)
+    {
+        if (!ok) throw new Exception("Unexpected result");
+    }
+
+    public static async Task&lt;int&gt; ReadAsync(CancellationToken token)
+    {
+        await Task.Delay(20, token);
+        token.ThrowIfCancellationRequested();
+        return 42;
+    }
+
+    public static async Task RunAsync()
+    {
+        using (var source = new CancellationTokenSource())
+        {
+            int reading = await ReadAsync(source.Token);
+            Check(reading == 42);
+            Check(!source.IsCancellationRequested);
+            Console.WriteLine("Completed: " + reading);
+        }
+
+        using (var source = new CancellationTokenSource())
+        {
+            Task delay = Task.Delay(Timeout.Infinite, source.Token);
+            source.Cancel();
+            try
+            {
+                await delay;
+                throw new Exception("Expected cancellation");
+            }
+            catch (OperationCanceledException ex)
+                when (ex.CancellationToken == source.Token)
+            {
+                Check(source.IsCancellationRequested);
+                Check(delay.IsCanceled);
+                Console.WriteLine("Wait canceled: " + delay.Status);
+            }
+
+            try
+            {
+                await ReadAsync(source.Token);
+                throw new Exception("Expected pre-cancellation");
+            }
+            catch (OperationCanceledException ex)
+                when (ex.CancellationToken == source.Token)
+            {
+                Check(ex.CancellationToken.IsCancellationRequested);
+                Console.WriteLine("Pre-canceled read rejected");
+            }
+        }
+
+        Console.WriteLine("All five checks passed");
+    }
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>With PowerShell 7.5 and .NET 9 available, compile the class and await the lab from the same scratch directory. Use a new PowerShell process when recompiling the same class name.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Add-Type -Path ./lab.cs -ErrorAction Stop
+[void][CancellationLab]::RunAsync().GetAwaiter().GetResult()</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Observed output in PowerShell 7.5.4, .NET 9.0.10, with five checks and zero process exit status:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Completed: 42
+Wait canceled: Canceled
+Pre-canceled read rejected
+All five checks passed</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>In the second case, passing the token to <code>Task.Delay</code> lets the delay observe cancellation while it is pending. In the third case, the same source is already canceled when ReadAsync starts. It therefore cannot succeed. A new uncanceled source is needed for a new independent operation. The <a href="https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.delay">Task.Delay reference</a> describes its token-aware overloads.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64564,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/oscsharp-015-contextual-computer-classroom.webp" alt="Computer classroom with desktop workstations" class="wp-image-64564"/><figcaption class="wp-element-caption"><em>Ordinary classroom computers can run the local exercise. The example requires no external devices, accounts or credentials. Photo: <a href="https://commons.wikimedia.org/wiki/File:Hi_Tech_computer_lab.jpg">Pmk2k7, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and branded; photographic derivative under the same license, publisher trademark excluded. Contextual photograph, not this lesson's actual lab.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and safe cleanup</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If a delay ignores a cancellation request, check whether the same token was passed to the awaited API. If an operation is canceled while modifying data, design explicit cleanup or rollback where appropriate; token cancellation does not undo a previous external side effect. A timeout implemented through a token is also an observation request, not a guaranteed completion deadline. Use <a href="https://learn.microsoft.com/en-us/dotnet/standard/parallel-programming/task-cancellation">Microsoft's task cancellation reference</a> to distinguish a returned value from a canceled task status.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/csharp/comments/16vc1ft","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/csharp/comments/16vc1ft
+</div><figcaption class="wp-element-caption"><em>Developers discuss why passing a token to Task.Run does not automatically stop a delegate after it begins. The discussion addresses a common confusion between scheduling cancellation and cooperative cancellation during execution. Treat the official .NET documentation as authoritative for exact semantics.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>1. What is the distinction between the source and the token?<br>2. Why pass the token to Task.Delay rather than only check it afterward?<br>3. Why does the second wait report Canceled instead of RanToCompletion?<br>4. Can the canceled source be used for a new independent successful read?<br>5. If cancellation arrives after a file write has succeeded, does it erase that write?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked answer key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> The source is the object that requests cancellation and owns its lifetime. The token is the transferable observation value; receiving one does not give the caller control of the source.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> A cancellable wait is an operation that observes the signal before its expected completion. Passing the token enables the delay to terminate without waiting for its full interval. Checking only afterward cannot interrupt the delay itself.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> TaskStatus.Canceled is the terminal state of a task that acknowledges cancellation rather than producing its normal result. Here the delay observes the signal, and awaiting it throws an OperationCanceledException subtype. The filter accepts the exception associated with this source.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> No. A cancellation token remains signaled after cancellation. For a new independent read, allocate a fresh source whose token is not already signaled, and dispose it after participating work ends.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> No. A side effect is a change outside the operation's local result, such as a file write. Cancellation is not a transaction or an undo facility. Design a separate cleanup, transactional write or recovery policy for the external effect.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The essential distinction is that the source requests cancellation, the token carries that request, and the operation chooses a safe boundary at which to acknowledge it. Verify those behaviors explicitly rather than assuming a token can forcibly terminate arbitrary work.</p>
+<!-- /wp:paragraph -->
