@@ -1,0 +1,127 @@
+<!-- wp:paragraph -->
+<p>A civilian industrial robot may place a component consistently but with a small offset from its intended position. As mechanical components and surroundings warm up, that offset can change even if successive measurements remain tightly grouped. This lesson separates repeatability within a measurement session from changes in the mean between sessions, using an offline Python exercise and hypothetical one-axis measurement records.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>After completing this lesson, learners should be able to calculate signed mean error and sample standard deviation; compare measurements from two operating conditions; distinguish an observed shift from its possible temperature-related cause; and document the limits of a simplified metrology experiment. Prerequisites are basic Python, millimetre measurements, and the distinction between <a href="https://bitcoinversus.tech/2026/11/28/osrtc-019-robot-positioning-accuracy-repeatability/">accuracy and repeatability</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=6YFSRlJXXkg","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=6YFSRlJXXkg
+</div><figcaption class="wp-element-caption"><em>Dr Blake Kendrick’s <a href="https://www.youtube.com/watch?v=6YFSRlJXXkg">discussion of industrial robot diagnostic reporting</a> introduces accuracy, precision and repeatability in the context of calibration and maintenance.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Measurement concepts</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Signed error</strong> is measured position minus the reference position along one chosen axis. <strong>Mean error</strong> is the average signed deviation. <strong>Sample standard deviation</strong> estimates the spread around the sample mean, with an n−1 denominator. <strong>Drift</strong> is a systematic change over time or conditions; its cause requires additional evidence. <strong>Repeatability</strong> concerns repeated measurements under specified conditions, not agreement with an absolute reference.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>NIST’s <a href="https://www.nist.gov/el/intelligent-systems-division-73500/calibration-and-registration-tools">calibration and registration guidance</a> identifies temperature change and mechanical wear as factors affecting robot performance. <a href="https://www.iso.org/standard/22244.html">ISO 9283:1998</a> defines industrial robot performance criteria and associated test methods. The teaching calculations below are one-dimensional descriptive statistics, not a full standardized pose repeatability test or certification claim.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64519,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osrec-028-industrial-lab.webp" alt="Robotic laboratory automation equipment" class="wp-image-64519"/><figcaption class="wp-element-caption"><em>Industrial laboratory automation illustrates how tooling and measurement equipment coexist in a production environment. This image is not from the illustrative experiment. <a href="https://commons.wikimedia.org/wiki/File:Industrial_automation_setup_shows_robotic_arm_and_equipment_for_laboratory_tasks.jpg">Shixart1985</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; resized and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Offline practical laboratory</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Consider two groups of five synthetic readings from the same reference point: a cold condition and a warm condition. All values below represent signed error in millimetres. For real measurements, the reference instrument, fixture, payload, measurement orientation and time since motion all affect comparability. Prior lessons on <a href="https://bitcoinversus.tech/2026/12/19/osrec-027-robot-jerk-limits-s-curve-motion-acceleration/">robot motion smoothness</a> and <a href="https://bitcoinversus.tech/2026/12/18/osrec-026-robot-settling-time-persistent-tolerance/">persistent settling</a> explain why a transient observation should not be mistaken for a stable position. This exercise requires no hardware commands or live robot movement.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code" style="white-space:pre-wrap;overflow-wrap:anywhere"><code>from statistics import mean, stdev
+from math import isclose
+
+cold = [0.42, 0.44, 0.46, 0.48, 0.50]
+warm = [0.08, 0.10, 0.12, 0.14, 0.16]
+
+def summarize(values):
+    if len(values) &lt; 2:
+        raise ValueError("need at least two measurements")
+    return mean(values), stdev(values)
+
+cm, cs = summarize(cold)
+wm, ws = summarize(warm)
+shift = wm - cm
+
+assert isclose(cm, 0.46)
+assert isclose(wm, 0.12)
+assert isclose(cs, 0.03162277660168379)
+assert isclose(ws, cs)
+assert isclose(shift, -0.34)
+try:
+    summarize([0.1])
+except ValueError:
+    pass
+else:
+    raise AssertionError("singleton should fail")
+
+print(f"Cold mean={cm:.2f} mm, s={cs:.3f} mm")
+print(f"Warm mean={wm:.2f} mm, s={ws:.3f} mm")
+print(f"Warm minus cold={shift:+.2f} mm")
+</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The program was executed using Python 3.12.16. Five numerical assertions and one singleton-input rejection passed. Its expected output is:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code" style="white-space:pre-wrap;overflow-wrap:anywhere"><code>Cold mean=0.46 mm, s=0.032 mm
+Warm mean=0.12 mm, s=0.032 mm
+Warm minus cold=-0.34 mm</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Both measurement groups have the same sample spread, approximately 0.032 mm, but their means differ by −0.34 mm. In this artificial example, the warm readings are closer to the reference. Adding all ten readings together without recording conditions would blur the distinction between within-group variation and between-group shifts. The example does not establish temperature as the sole cause; real measurement uncertainty, instrument drift and other condition changes must be assessed separately. The earlier <a href="https://bitcoinversus.tech/2026/12/15/osrec-025-robot-hand-eye-calibration-ax-xb-held-out-pose-validation/">held-out calibration validation lesson</a> illustrates the value of testing on independent evidence.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/robotics/comments/1e3awhp/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/robotics/comments/1e3awhp/
+</div><figcaption class="wp-element-caption"><em>A <a href="https://www.reddit.com/r/robotics/comments/1e3awhp/">robotics community discussion about industrial robot calibration</a> provides practical context about why accuracy across a working volume differs from repeatability. Community commentary is not a substitute for calibrated measurements or the standard.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises and worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. What is the cold mean error?</strong> Add the five signed deviations and divide by five. The result is +0.46 mm. Mean error describes the center of a set of observations relative to the chosen reference.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. What is the sample standard deviation of the warm readings?</strong> Subtract the mean from each reading, square and sum the deviations, divide by four, and take the square root: approximately 0.032 mm. Sample standard deviation describes spread, not absolute position bias.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Calculate and interpret the mean shift.</strong> Warm minus cold is 0.12 − 0.46 = −0.34 mm. The sign indicates the direction of the change along the defined measurement axis; it does not by itself prove a physical cause.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. Did repeatability improve in this fixture?</strong> No change is indicated by the equal sample standard deviations. Repeatability is assessed under controlled repeated conditions; a different mean relates to bias, not necessarily a narrower spread.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. Why reject a single measurement?</strong> Sample standard deviation requires at least two values because its denominator is n−1. A singleton cannot characterize observed dispersion; the function raises a ValueError instead of returning an unsupported result.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safety and interpretation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>This is a synthetic, offline exercise, not instructions to alter, calibrate or operate a machine. Any real industrial metrology must be performed through approved procedures by qualified personnel using the appropriate guarding and isolation. A small sample at a single coordinate cannot establish compliance with ISO 9283, global robot accuracy or equipment readiness. The central engineering conclusion is to keep condition labels and distinguish systematic drift from random spread before drawing conclusions from performance data.</p>
+<!-- /wp:paragraph -->
