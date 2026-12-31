@@ -1,0 +1,99 @@
+{
+  "wordpress_id": 64450,
+  "title": "OSSlurm.002: Partitions, Node States and sinfo",
+  "url": "https://bitcoinversus.tech/2026/12/30/osslurm-002-partitions-node-states-sinfo/",
+  "date_gmt": "2026-12-31T03:06:16",
+  "scheduled_slot": "2026-12-30 19:00 Pacific reverse lesson",
+  "status": "verified published",
+  "lesson": "OSSlurm.002",
+  "prior": {
+    "id": 63821,
+    "title": "OSSlurm.001: Introduction to Slurm Job Scheduling",
+    "all3_archive_blob": "c224eff8618e38168d4c001e53f908f43e5ff091"
+  },
+  "next_track_lesson": "OSSlurm.003: Resource Requests, Memory and Wall Time",
+  "next_reverse": "OSREC.028 pending (OSREC.027 was already published #60598; exact existing blob e23ffda0baf9d8afe185687f32c05ea98c3925a4 all3)",
+  "forward_unchanged": "OSPowerShell.019",
+  "primary_unchanged": 22,
+  "latest_six": [
+    40154,
+    38087,
+    64440,
+    61108,
+    61123,
+    61124
+  ],
+  "bitcoin_guard_qualifier": 64440,
+  "sources": [
+    "https://slurm.schedmd.com/sinfo.html",
+    "https://slurm.schedmd.com/overview.html",
+    "https://slurm.schedmd.com/squeue.html"
+  ],
+  "governance": "v17.0 FULL b66b1521118eb6e6d7f3b21fee4d66d769fd51fc",
+  "lab": {
+    "runtime": "GNU Bash 5.2.37, mawk 1.3.4 20250131",
+    "script": "#!/usr/bin/env bash\nset -euo pipefail\nawk -F'|' -v selected=\"$1\" '\n  NF != 4 { bad = 1; next }\n  {\n    p = $1\n    sub(/\\*$/, \"\", p)\n    if (p == selected && $2 == \"up\" && $4 == \"idle\")\n      seen[$3] = 1\n  }\n  END {\n    if (bad) exit 2\n    for (node in seen) print node\n  }\n' \"$2\" | LC_ALL=C sort",
+    "fixture": "short*|up|cpu01|idle\nshort*|up|cpu02|mix\nshort*|up|cpu03|drain\nshort*|up|cpu04|idle*\nlong|up|cpu01|idle\nlong|up|cpu05|alloc\nlong|up|cpu06|idle\nmaintenance|down|cpu07|idle\nshort*|up|cpu01|idle\nshort*|up|cpu08|idle\ngpu|up|gpu01|idle",
+    "syntax_passed": true,
+    "assertions": 5,
+    "expected_error": 1,
+    "expected_error_exit": 2,
+    "stdout": [
+      "cpu01",
+      "cpu08"
+    ],
+    "sinfo_available": false,
+    "cluster_controller_available": false,
+    "actual_cluster": "not tested"
+  },
+  "qa": {
+    "exact_wp_edit_readback": true,
+    "desktop": {
+      "h1": "OSSlurm.002: Partitions, Node States and sinfo",
+      "canonical": "https://bitcoinversus.tech/2026/12/30/osslurm-002-partitions-node-states-sinfo/",
+      "viewport_width": 1363,
+      "document_width": 1348,
+      "body_tables": 0,
+      "code_style": "transparent, border:none, overflow:visible, pre-wrap",
+      "exact_rendered_code": true,
+      "youtube": {
+        "id": "49DzPT9HFJM",
+        "title": "Slurm Basics",
+        "play_control": true,
+        "frame": "676x380"
+      },
+      "reddit": {
+        "id": "1laivq3",
+        "title": "Question about partiton",
+        "frame": "640x316",
+        "comments": 4
+      },
+      "cover": {
+        "id": 64448,
+        "natural": 1200,
+        "display": "676x355",
+        "sha256": "071b8d21e00f44309bd814b70d78c7acf7f5561238ad027249408004f767781b"
+      },
+      "photo": {
+        "id": 64449,
+        "natural": 999,
+        "display": "676x405",
+        "sha256": "3cb1b66dab8c2a74eac84908447144b2bacfda640e810a7b9b37e93aa801ab21",
+        "license": "Oleg Alexandrov, CC BY-SA 4.0, resized and watermarked under same license"
+      }
+    },
+    "hosted_originals_byte_exact": true,
+    "cover_and_photo_mark": 34354,
+    "watermark_sha256": "2bcd079133f8132731679e12769a855759e117be268fb8e6153f7ee888827248",
+    "internal_http200": 4,
+    "worked_answers": 5,
+    "lesson_body_qr_table_diagram": false,
+    "manual_playback": "suspended",
+    "mobile": "untested",
+    "subscriber_off": true,
+    "social": "3 eligible Jetpack connections queued once; individual delivery not yet verified",
+    "x": "quota exhausted, not attempted"
+  },
+  "archive_path": "archive/2026/12/30/64450-osslurm-002-partitions-node-states-sinfo.gutenberg.html",
+  "curriculum_path": "curriculum/slurm/OSSlurm.002.gutenberg.html"
+}
