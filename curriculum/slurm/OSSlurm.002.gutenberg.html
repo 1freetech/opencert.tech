@@ -1,0 +1,200 @@
+<!-- wp:paragraph -->
+<p>A Slurm cluster may offer dozens of compute nodes organized into partitions with different time limits, hardware and access policies. Before submitting a job, users should learn which resources their account can actually request and distinguish an available partition from a currently idle machine. This lesson extends <a href="https://bitcoinversus.tech/2026/12/29/osslurm-001-introduction-slurm-job-scheduling/">OSSlurm.001: Introduction to Slurm Job Scheduling</a> by teaching the read-only <code>sinfo</code> query and safe interpretation of its results.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>After this lesson, you should be able to identify partition availability, distinguish allocated, mixed, idle and drained nodes, understand the default-partition marker, interpret compact state suffixes, inspect a specific partition and filter a practice snapshot without double-counting nodes. Review <a href="https://bitcoinversus.tech/2026/10/10/osbash-002-commands-paths-pwd-ls-cd-absolute-relative-paths-path/">Bash commands and paths</a> and <a href="https://bitcoinversus.tech/2026/10/15/osbash-003-variables-expansion-assignment-parameter-expansion-quoting-environment-command-substitution/">shell variables and quoting</a>. You need Bash and awk for the offline exercise. Live commands require an authorized account on a configured Slurm cluster.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Partitions and node states</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A <strong>partition</strong> is a logical group of compute nodes associated with scheduling rules. A physical node may belong to multiple partitions; for instance, a node might appear both in a short-runtime partition and a longer-duration partition. A partition's <code>up</code> state means that it accepts jobs under its configured scheduling policy, not that every node in it is idle. A trailing asterisk on a partition name identifies the default partition. <a href="https://slurm.schedmd.com/overview.html">SchedMD's overview</a> explains this separation between resource group and scheduling policy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A <strong>node state</strong> describes the scheduler's view of a machine. IDLE means no job currently holds an allocation there. ALLOCATED means the node has been allocated to one or more jobs, while MIXED commonly means only some CPUs or other resources are allocated. DRAINING indicates that existing work may complete but new work cannot start; DRAINED indicates the node has been removed from normal scheduling. DOWN indicates that the resource is unavailable. Reservations or state flags can also restrict resources that superficially look idle.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=49DzPT9HFJM","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=49DzPT9HFJM
+</div><figcaption class="wp-element-caption"><em>University of Utah's CHPC <a href="https://www.youtube.com/watch?v=49DzPT9HFJM">Slurm Basics tutorial</a> explains accounts, partitions and the job queue. It provides training context for the commands below; specific cluster names and policies differ.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Inspecting partitions without changing the cluster</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://slurm.schedmd.com/sinfo.html">sinfo command reference</a> defines partition and node reports. On an authorized login node, enter the following commands individually. First display the normal partition-oriented summary.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>sinfo</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Use the next command to show one line for each node-partition pair in the selected partition. Replace the example partition name <code>short</code> with an actual permitted partition on your cluster.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>sinfo -N -p short</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>For a compact training snapshot, use the following documented format: <code>%P</code> is the partition, <code>%a</code> the partition's availability, <code>%N</code> the node name, and <code>%t</code> the abbreviated node state. The vertical bars act as field delimiters. The <code>-N</code> flag ensures node-oriented output, while <code>-h</code> suppresses the header. <code>--local</code> restricts the query to the local cluster where federation is configured.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>sinfo --local -N -h -o '%P|%a|%N|%t'</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>A star after the compact node state, such as <code>idle*</code>, is different from the star after the partition name: it signifies that the node is not responding. Other suffixes can signal maintenance, reservation or power-state restrictions. When a report shows an unavailable node, the read-only <code>sinfo -R</code> query can show relevant reasons where permissions and configuration allow. Never change node state as a normal user. For your own pending jobs use <code>squeue --me</code> and the <a href="https://slurm.schedmd.com/squeue.html">squeue reference</a> rather than repeatedly querying the entire cluster.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>sinfo -R</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:image {"id":64449,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osslurm-002-pleiades-archive.webp" alt="Historical Pleiades supercomputer cabinets" class="wp-image-64449"/><figcaption class="wp-element-caption"><em>The Pleiades supercomputer's physical cabinets illustrate the distinction between hardware nodes and scheduler-defined resource groups. This archival photograph does not establish that its pictured equipment uses Slurm. Photograph: <a href="https://commons.wikimedia.org/wiki/File:Pleiades_supercomputer_racks_4.jpg">Oleg Alexandrov</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and watermarked under the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Offline lab: filter one partition's idle candidates</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The exercise uses a synthetic one-line-per-node-partition snapshot, not actual cluster output or a live node allocation. Save the following content as <code>nodes.txt</code>. The duplicate short/cpu01 row is deliberately included to test deduplication; ordinary node-oriented output normally has one row per pair.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>short*|up|cpu01|idle
+short*|up|cpu02|mix
+short*|up|cpu03|drain
+short*|up|cpu04|idle*
+long|up|cpu01|idle
+long|up|cpu05|alloc
+long|up|cpu06|idle
+maintenance|down|cpu07|idle
+short*|up|cpu01|idle
+short*|up|cpu08|idle
+gpu|up|gpu01|idle</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Save the script as <code>idle_nodes.sh</code>. The script selects an exactly matching partition after removing its default marker, accepts only an <code>up</code> partition and an exact <code>idle</code> state, then collects unique node names. It excludes flagged idle states rather than assuming they can be used. The <code>awk</code> associative array stores each matching name once. The <code>pipefail</code> shell option ensures an awk error does not disappear behind a successful <code>sort</code>; review <a href="https://bitcoinversus.tech/2026/11/29/osbash-008-bash-pipelines-pipefail-pipestatus-reliable-error-handling/">Bash pipeline error handling</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>#!/usr/bin/env bash
+set -euo pipefail
+awk -F'|' -v selected="$1" '
+  NF != 4 { bad = 1; next }
+  {
+    p = $1
+    sub(/\*$/, "", p)
+    if (p == selected &amp;&amp; $2 == "up" &amp;&amp; $4 == "idle")
+      seen[$3] = 1
+  }
+  END {
+    if (bad) exit 2
+    for (node in seen) print node
+  }
+' "$2" | LC_ALL=C sort</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Check syntax before running the offline example:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>bash -n idle_nodes.sh</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>bash idle_nodes.sh short nodes.txt</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Expected output, reproduced on GNU Bash 5.2.37 with mawk 1.3.4, is:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>cpu01
+cpu08</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The local test verified five cases: short produces cpu01 and cpu08; long produces cpu01 and cpu06; maintenance and an absent partition each produce no candidates; gpu produces gpu01. A malformed two-field row returned exit status 2 as expected. The script passed Bash syntax validation. Neither <code>sinfo</code> nor the Slurm controller was installed in the test environment: the fixture logic was tested, not a live cluster.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/HPC/comments/1laivq3/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/HPC/comments/1laivq3/
+</div><figcaption class="wp-element-caption"><em>A <a href="https://www.reddit.com/r/HPC/comments/1laivq3/">community question about Slurm partitions</a> illustrates overlapping node groups and different resource policies. It is a practical discussion, not a substitute for the SchedMD documentation.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safety, limits and troubleshooting</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A filtered node name is only a candidate at the snapshot time. It is not permission to launch work directly, a reservation, a prediction of job start, or a guarantee that enough memory or GPUs are available. Mixed nodes may still have eligible resources; the conservative idle filter omits them by design. If a legitimate request remains pending, check the job's reason, partition policy, limits and account rather than trying to force a specific machine. Avoid tight loops of scheduler queries; repeated calls impose controller load. Never run resource-intensive jobs on login nodes or change administrative states without authorization.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice exercises and worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. Why can cpu01 be present in both short and long?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A partition is a logical scheduling group, not a separate physical machine. The same node can belong to overlapping partitions. Counting partition rows as physical machines would double-count it.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. What does short* mean, and what does idle* mean?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A partition-name asterisk denotes the default partition. A compact node-state asterisk indicates a nonresponding node. The script removes the former but rejects the latter; the markers have different meanings.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Why does the short result exclude cpu02 and cpu03?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> MIXED is a partially allocated node state, while DRAIN is a resource restriction that prevents new scheduling. The exact-idle filter is conservative; it never claims that mixed nodes have no free resources.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. Why is cpu07 excluded even when its node state is idle?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Partition availability is the status of the scheduling group. The maintenance partition is down in the fixture, so the script excludes its otherwise idle node.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. What does a successful fixture result establish?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A fixture is a controlled sample of input data. The result proves the demonstrated Bash and awk logic handles the provided cases, not that an actual scheduler has accepted a job. A live allocation depends on the scheduler, policy, resources and changing state.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Next lesson: OSSlurm.003 will cover CPU/task requests, memory limits and wall time. <em>Featured image: original conceptual editorial illustration; its pictured terminal is illustrative, not actual Slurm output or a live installation.</em></p>
+<!-- /wp:paragraph -->
