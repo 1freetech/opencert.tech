@@ -1,0 +1,59 @@
+<!-- wp:paragraph -->
+<p>A Bitcoin transaction can be shown to belong to a particular block without downloading every transaction in that block. A Merkle proof provides the compact set of neighboring hashes that connects a transaction's identifier to the Merkle root committed in the block header. It is a proof of inclusion, not an independent guarantee that every transaction in the block is valid.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.instagram.com/bitcoinversus.tech/reel/Dhl_2-OugKC/">BitcoinVersus.tech December 30 Bitcoin Fact</a> highlights this distinction between transmitting an entire block and transmitting evidence for a single transaction. The idea is also described in section eight of the <a href="https://bitcoin.org/bitcoin.pdf">Bitcoin white paper</a>, which introduces simplified payment verification (SPV).</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<figure class="wp-block-embed is-type-rich is-provider-instagram"><iframe src="https://www.instagram.com/reel/Dhl_2-OugKC/embed/" title="BitcoinVersus.tech original December 30 Merkle proof fact" width="540" height="780" style="width:100%;max-width:540px;border:0;display:block;margin:0 auto" loading="lazy" allowfullscreen></iframe><figcaption class="wp-element-caption"><em>The original BitcoinVersus.tech fact explains how a Merkle branch connects one transaction to a block header. The proof provides inclusion evidence while leaving the broader question of chain selection and validity to the verifier.</em></figcaption></figure>
+<!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How much information does a proof need?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bitcoin combines transaction identifiers in a binary tree, producing a single root. Our <a href="https://bitcoinversus.tech/2026/10/08/bitcoin-what-is-merkle-root-merkle-tree-block-header/">earlier guide to Merkle roots</a> describes how that commitment represents the transactions in a block. The additional question here is how much evidence a verifier needs when interested in only one leaf.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Consider an ideal tree with exactly eight transactions. Each transaction identifier is a 32-byte hash. Three neighboring hashes, one at each layer of the tree, are enough to connect the selected leaf to the root. That gives 96 bytes of sibling-hash data. A tree of 2,048 transactions has eleven levels from leaf to root, or 352 bytes of sibling hashes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64837,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/bitcoin-fact012-merkle-proof-chart.webp" alt="Merkle proof sibling-hash payload for complete binary trees" class="wp-image-64837"/><figcaption class="wp-element-caption"><em>The model counts 32 bytes per sibling hash and assumes a complete binary tree with a power-of-two number of leaves. The equally spaced plotted positions represent fourfold increases in leaf count, a logarithmic scale. Transaction data, the header, position information and serialization overhead are excluded. Actual proof messages may differ.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The growth is logarithmic: doubling the number of leaves adds just one sibling hash in this idealized case. This is why a proof does not have to include the other transaction identifiers individually. Bitcoin's <a href="https://developer.bitcoin.org/devguide/block_chain.html">developer guide</a> describes this inclusion property, while the <a href="https://bitcoinversus.tech/2027/01/01/bitcoin-fact-011-80-byte-block-header/">80-byte block header</a> is where the root itself is committed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why proof of inclusion is not full validation</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A matching branch shows that the transaction is committed by a particular root. It does not, on its own, establish that the referenced header belongs to the accepted chain, that the transaction is spendable now, or that all consensus rules have been independently checked. A verifier needs appropriate chain context, and a full node supplies a stronger form of validation by checking blocks and transactions under consensus rules.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64838,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/bitcoin-fact012-merkle-proof-photo.webp" alt="Home networking and storage equipment" class="wp-image-64838"/><figcaption class="wp-element-caption"><em>Home network and storage equipment illustrates the different connectivity and storage constraints that software clients can face. The devices are not identified as Bitcoin nodes. Photograph by Alan Levine, <a href='https://commons.wikimedia.org/wiki/File:Home_server_equipment.jpg'>Wikimedia Commons</a>, <a href='https://creativecommons.org/licenses/by/2.0/'>CC BY 2.0</a>; resized and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=OdjEhNdvTNM","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=OdjEhNdvTNM
+</div><figcaption class="wp-element-caption"><em>Andreas M. Antonopoulos discusses simplified payment verification in this 2019 Bitcoin Q&amp;A. It provides historical context for the tradeoffs between lightweight clients and full validation.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The distinction is especially important because <a href="https://bitcoinversus.tech/2026/12/30/bitcoin-fact-003-independent-nodes/">independent Bitcoin nodes</a> enforce protocol rules rather than merely compare hashes. A lightweight client can use compact evidence to reduce bandwidth, but <a href="https://developer.bitcoin.org/devguide/operating_modes.html">operating-mode documentation</a> explains how its trust assumptions differ.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A Merkle proof is ultimately an efficient answer to a narrow question: was this transaction committed in this block? It relies on the properties of <a href="https://bitcoinversus.tech/2026/10/11/what-is-a-hash/">cryptographic hashes</a> and the accepted header chain. Understanding what the proof does and does not establish makes the difference between an inclusion check and comprehensive validation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
