@@ -1,0 +1,205 @@
+<!-- wp:paragraph -->
+<p>A worker receives events from a .NET channel while another task writes them. A quiet queue can mean work has ended, the producer is temporarily idle, or the producer failed. Treating all three conditions as identical can silently lose information or keep a worker waiting after its work is over.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Build on <a href="https://bitcoinversus.tech/2026/12/19/osdotnet-014-bounded-channel-full-modes-retention/">OSDotNet.014: Channel Full Modes — Choose Which Data to Retain</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary Overview</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A channel is an asynchronous queue that separates a producer, which puts work into the queue, from a consumer, which takes it out. Completion means the writer has said it will send no more values. Cancellation is a different signal: a caller is asking an operation to stop. A fault means the process ended with an error that should be surfaced rather than silently treated as success.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning Objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>Explain the distinct lifecycle of ChannelWriter and ChannelReader.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Predict when a ReadAllAsync enumeration naturally ends.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Describe faulted writer completion and cancellation without assuming they drain the same way.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Design a shutdown policy that explicitly records unprocessed work.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Completion is not emptiness</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A channel may be empty and still accept new messages. Completing its writer marks the end of writes, but values already buffered remain available to a normal reader. This enables a finite producer to send a sequence and then signal that the consumer can finish after draining it. An async enumeration is an iteration over values that may arrive later; ReadAllAsync returns an asynchronous enumerable.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A producer that discovers an unrecoverable exception can pass that exception to TryComplete or Complete. The reader must distinguish the resulting fault from ordinary completion. An error report should preserve the relevant context even if a previously buffered batch was processed. The specific exception propagation depends on the channel and enumeration state; handle faults at the consumer boundary and do not expect new writes after completion.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Reference: <a href="https://learn.microsoft.com/en-us/dotnet/api/system.threading.channels.channelreader-1.readallasync?view=net-10.0">Microsoft Learn: ChannelReader&lt;T&gt;.ReadAllAsync</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=3pu8xFjeju4","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=3pu8xFjeju4
+</div><figcaption class="wp-element-caption"><em>The .NET producer–consumer tutorial introduces channels as a way to pass values between asynchronous tasks. That gives context for distinguishing the writer's lifecycle from the reader's lifecycle. The worked trace below focuses on completion rather than queue throughput. <a href="https://www.youtube.com/watch?v=3pu8xFjeju4">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Cancellation is cooperative</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A CancellationToken communicates a request to stop waiting or processing. Passing it to ReadAllAsync is appropriate when the caller owns the cancellation policy, but cancellation does not automatically complete the writer or guarantee that all buffered messages have been processed. Microsoft notes that immediately available data can still be yielded even when cancellation has been requested.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Separate normal shutdown from forced shutdown. For normal shutdown the producer completes the writer and the consumer drains values within the allowed time. For a forced stop, the system should preserve or reconcile any unprocessed work through the application's authorized recordkeeping policy. This is distinct from the channel full-mode decision covered in the preceding lesson.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64852,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/osdotnet015-channel-completion-photo.webp" alt="Programmer working at a laptop" class="wp-image-64852"/><figcaption class="wp-element-caption"><em>Application developers use local code and tests to examine queue completion behavior before deploying asynchronous services. This contextual photograph does not depict this particular .NET program. Free-Photos from Pixabay, <a href="https://commons.wikimedia.org/wiki/File:ComputerProgrammer.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>, resized and marked.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical Example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Analyze a channel that receives messages A and B, in that order, and has one reader. In normal completion, the producer finishes writing both values and calls Complete without an error. The reader may observe A, B and then a successful end. If the producer calls Complete with an exception, buffered data may still be observed, but the consumer must report the fault rather than record an ordinary successful end.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>In a cancellation case, a consumer can be stopped while the channel still has data or while waiting for a new value. The correct expected outcome depends on the timing and backlog. Track accepted, processed and unreconciled counts separately. The runnable example below uses three deterministic situations, including an empty open channel with a cancellation request already set.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Save the class as ChannelLesson.cs in a .NET console project, then call <code>await ChannelLesson.Run();</code> from the entry point. The normal and faulted examples each buffer two messages before completing the writer. The cancellation example uses an empty channel and tests that canceling the reader does not prevent the writer from accepting another message.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Channels;
+using System.Threading.Tasks;
+
+public class ChannelLesson
+{
+    public static async Task Run()
+    {
+        var normal = Channel.CreateUnbounded&lt;string&gt;();
+        normal.Writer.TryWrite("A");
+        normal.Writer.TryWrite("B");
+        normal.Writer.Complete();
+        var data = new List&lt;string&gt;();
+        await foreach (string value in normal.Reader.ReadAllAsync())
+            data.Add(value);
+        if (string.Join(",", data) != "A,B" ||
+            !normal.Reader.Completion.IsCompletedSuccessfully)
+            throw new Exception("Normal completion failed");
+        Console.WriteLine("Completed: " + string.Join(",", data));
+
+        var broken = Channel.CreateUnbounded&lt;string&gt;();
+        broken.Writer.TryWrite("A");
+        broken.Writer.TryWrite("B");
+        broken.Writer.Complete(new InvalidOperationException("Producer failed"));
+        data.Clear();
+        bool faulted = false;
+        try
+        {
+            await foreach (string value in broken.Reader.ReadAllAsync())
+                data.Add(value);
+        }
+        catch (InvalidOperationException ex)
+        {
+            faulted = ex.Message == "Producer failed";
+        }
+        if (!faulted || string.Join(",", data) != "A,B")
+            throw new Exception("Fault test failed");
+        Console.WriteLine("Faulted: " + string.Join(",", data));
+
+        var open = Channel.CreateUnbounded&lt;string&gt;();
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        bool canceled = false;
+        try
+        {
+            await foreach (string value in open.Reader.ReadAllAsync(cts.Token))
+                throw new Exception("Unexpected data: " + value);
+        }
+        catch (OperationCanceledException)
+        {
+            canceled = true;
+        }
+        if (!canceled || !open.Writer.TryWrite("C"))
+            throw new Exception("Cancellation test failed");
+        open.Writer.Complete();
+        if (!open.Reader.TryRead(out string remaining) || remaining != "C")
+            throw new Exception("Recovery read failed");
+        Console.WriteLine("Canceled; writer accepted and reader recovered C");
+    }
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Expected output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Completed: A,B
+Faulted: A,B
+Canceled; writer accepted and reader recovered C</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The empty-channel case is deliberately deterministic. It does not claim that cancellation always discards buffered values. The final write and subsequent read demonstrate that the cancellation signal did not itself close the channel.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/dotnet/comments/m28f5h","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/dotnet/comments/m28f5h
+</div><figcaption class="wp-element-caption"><em>Developers discuss practical use cases for System.Threading.Channels. Their examples illustrate the value of asynchronous queues. The official API documentation remains the source of the completion contract. <a href="https://www.reddit.com/r/dotnet/comments/m28f5h">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>What does ChannelWriter completion mean?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>When can ReadAllAsync finish naturally?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>How is a producer fault represented?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Does a CancellationToken close a channel?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Why track accepted and processed counts separately?</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked Answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>Writer completion announces no more successful writes; buffered values can still be read, so it is distinct from an empty channel.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>An asynchronous enumeration finishes naturally after successful writer completion and draining available values, rather than whenever the queue temporarily becomes empty.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>A fault is an error recorded during completion, for example by passing an exception to Complete. It must be reported separately from successful completion.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>A cancellation token signals a cooperative stop to an operation. It does not itself close the writer or establish a fully drained channel.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Accepted counts measure values admitted to the channel; processed counts measure completed work, so their difference helps identify unsettled data after a stop.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Related Lessons</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://bitcoinversus.tech/2026/12/19/osdotnet-014-bounded-channel-full-modes-retention/">OSDotNet.014: Channel Full Modes — Choose Which Data to Retain</a>; <a href="https://bitcoinversus.tech/2026/12/19/osdotnet-013-bounded-channels-backpressure-completion-draining/">OSDotNet.013: Bounded Channels, Backpressure and Draining</a>; <a href="https://bitcoinversus.tech/2026/12/14/osdotnet-012-task-waitasync-timeouts-without-canceling-underlying-work/">OSDotNet.012: Task.WaitAsync — Timeouts Without Canceling Underlying Work</a>; <a href="https://bitcoinversus.tech/2026/12/12/osdotnet-011-periodictimer-async-ticks-cancellation/">OSDotNet.011: PeriodicTimer — Async Tick Loops, Cancellation and Coalescing</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A producer and consumer need a shared plan for both finishing normally and stopping unexpectedly. Empty, complete, faulted and canceled are different states. Treating them separately prevents false reports of completed work.</p>
+<!-- /wp:paragraph -->
