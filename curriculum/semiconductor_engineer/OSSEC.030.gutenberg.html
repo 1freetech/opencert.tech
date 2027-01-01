@@ -1,0 +1,146 @@
+<!-- wp:paragraph -->
+<p>An optical measurement system can report a beautifully small fitting error while still using the wrong physical model. Imagine a thin film whose measured polarization response is compared against predictions at four wavelengths. The differences may be small, yet they may consistently change sign as wavelength increases. That pattern is information the summary number cannot convey.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Build on <a href="https://bitcoinversus.tech/2026/12/19/ossec-029-multi-angle-ellipsometry-thickness-refractive-index-model-fit/">OSSEC.029: Multi-Angle Ellipsometry — Separating Thin-Film Thickness and Index</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary Overview</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Ellipsometry uses reflected polarized light to estimate properties of a thin coating. A mathematical model predicts what the instrument should observe. A residual is the difference between an observation and its prediction. If a model keeps predicting too high at the short wavelengths and too low at the long wavelengths, the pattern deserves attention even when the average error looks acceptable.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning Objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>Define a signed residual, sum of squared residuals and root mean square error (RMSE).</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Distinguish aggregate model fit from wavelength-dependent residual structure.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Use a synthetic check to compare two equally scored fits without treating either as production data.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Explain why uncertainty and model assumptions govern the interpretation of fit results.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Residuals retain information lost by summaries</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A residual r is measured value minus predicted value. Positive r means the measurement exceeds the prediction; a negative r means the opposite. Squaring removes the sign, making both overprediction and underprediction contribute to a sum of squared errors (SSE). RMSE is the square root of SSE divided by the number of observations, with the same units as the residuals.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The previous multi-angle lesson distinguished film thickness from refractive index. Multiple incidence angles may add independent information, but they cannot rescue a model missing an important material layer or using incorrect optical constants. Fit quality is conditional on model choice, calibration, wavelength range, and uncertainty. Do not treat an instrument's proprietary reported mean squared error as identical to the simple RMSE used here.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Reference: <a href="https://snfguide.stanford.edu/files/sections/diplayfiles/Woollam_SOP_011926.pdf">Stanford Nanofabrication Facility ellipsometer procedure</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=M4jGUP-883U","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=M4jGUP-883U
+</div><figcaption class="wp-element-caption"><em>This educational tutorial demonstrates the fitting process for transparent films in CompleteEASE. It supplies experimental context for interpreting the model rather than treating a single reported fit-quality number as proof of an accurate film thickness. The numerical example below is synthetic and independent of the software. <a href="https://www.youtube.com/watch?v=M4jGUP-883U">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:image {"id":64843,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/ossec030-ellipsometry-residuals-photo.webp" alt="Ellipsometer directed at a thin-film sample" class="wp-image-64843"/><figcaption class="wp-element-caption"><em>This actual ellipsometer photograph shows optical measurement of silicon dioxide thickness. It illustrates the measurement context, not data from the synthetic example. Photo: <a href="https://commons.wikimedia.org/wiki/File:Ellipsometrie.jpg">Jule, Wikimedia Commons</a>, public domain; resized and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Look for structured errors</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Compare the residuals in wavelength order, separately for each measured angle or observable. A systematic trend can suggest a mismatch in the assumed dispersion, an omitted roughness layer, instrument calibration, or a different cause; it does not independently diagnose any one of those causes. Random-looking errors do not guarantee a correct model either.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>If measurement uncertainties differ, a weighted residual such as r divided by its standard uncertainty is dimensionless. Weighting can prevent a less precise measurement from dominating simply because its numerical variation is larger. Use the uncertainty and scoring conventions documented for the actual instrument, not guessed weights.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical Example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use four synthetic scalar residuals in a common arbitrary unit, ordered from shortest to longest wavelength. Candidate A is −1, −1, +1, +1. Candidate B is −1, +1, −1, +1. Both have zero mean, SSE = 4 and RMSE = 1. The first two A residuals average −1 and the last two +1; both corresponding averages for B are zero. The scalar score cannot distinguish these patterns.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>from math import sqrt
+from statistics import mean
+
+A = (-1, -1, 1, 1)
+B = (-1, 1, -1, 1)
+for name, x in [('A', A), ('B', B)]:
+    sse = sum(v*v for v in x)
+    rmse = sqrt(sse / len(x))
+    assert mean(x) == 0 and sse == 4 and rmse == 1
+    halves = (mean(x[:2]), mean(x[2:]))
+    assert halves == ((-1, 1) if name == 'A' else (0, 0))
+    print(name, 'SSE', sse, 'RMSE', rmse, 'half means', *halves)</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Expected output:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>A SSE 4 RMSE 1.0 half means -1 1
+B SSE 4 RMSE 1.0 half means 0 0</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>This is a numerical illustration, not an ellipsometer interface, measurement dataset, process qualification or fit of physical optical constants. In a laboratory, save raw data and model revision, review residuals by wavelength and angle, and escalate persistent structure for an authorized metrology review.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Optics/comments/1w0gld1","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Optics/comments/1w0gld1
+</div><figcaption class="wp-element-caption"><em>Optics practitioners discuss selecting among thin-film measurement methods. The discussion provides practical context for checking whether an optical model is appropriate. It is not a metrology specification. <a href="https://www.reddit.com/r/Optics/comments/1w0gld1">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>What is a residual?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Why do both candidates have SSE of four?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>How does RMSE compare?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Which pattern deserves investigation as a trend?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Why normalize residuals by uncertainty?</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked Answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>A residual is the observation minus its model prediction. Retaining its sign identifies whether the prediction is above or below the observation.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>SSE is the sum of squared residuals. Each residual has magnitude one, so four squared values of one sum to four.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Root mean square error is the square root of average squared residual. Both equal √(4/4) = 1, despite different patterns.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>A has consecutive negative then positive residuals, a wavelength-dependent structure. The pattern merits investigation but does not prove a particular physical defect.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Standard uncertainty measures expected variation of an observation. Dividing residual by uncertainty creates a dimensionless comparison, helping distinguish deviations relative to precision.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Related Lessons</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://bitcoinversus.tech/2026/12/19/ossec-029-multi-angle-ellipsometry-thickness-refractive-index-model-fit/">OSSEC.029: Multi-Angle Ellipsometry — Separating Thin-Film Thickness and Index</a>; <a href="https://bitcoinversus.tech/2026/12/18/ossec-028-ellipsometry-thickness-index-model-ambiguity/">OSSEC.028: Ellipsometry — When Thickness and Refractive Index Fit the Same Scan</a>; <a href="https://bitcoinversus.tech/2026/12/15/ossec-027-mosfet-charge-pumping-interface-traps-pulse-frequency/">OSSEC.027: MOSFET Charge Pumping — Interface Trap Density and Pulse Frequency</a>; <a href="https://bitcoinversus.tech/2026/12/12/ossec-026-mos-interface-trap-conductance-frequency-sweeps/">OSSEC.026: MOS Interface-Trap Conductance — Frequency Sweeps and Density Extraction</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A small fit error is a useful clue, but the order of the errors matters. Inspect the pattern, the measurement conditions, and the physical assumptions before trusting the estimated thickness.</p>
+<!-- /wp:paragraph -->
