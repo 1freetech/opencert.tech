@@ -2,7 +2,7 @@
 
 51 original, subject-specific vector badges use a premium charcoal and neon-green visual system with a fitted emblem, layered metallic border, subtle technical grid, and a minimal title hierarchy. Badge faces omit generic path labels, decorative buttons and disclaimer copy. Each curriculum path has one professional design.
 
-[View full-size JPG preview](preview.jpg) · [Vector preview](preview.svg) · [Machine-readable manifest](manifest.json) · [Design system](design-system.md) · [Verification](validation.json) · [OpenCert certification paths](https://opencert.wordpress.com/certifications/)
+[View full-size JPG preview](preview.jpg) · [Vector preview](preview.svg) · [Machine-readable manifest](manifest.json) · [Design system](design-system.md) · [Verification](validation.json) · [Certificate design specimen](certificates/README.md) · [OpenCert certification paths](https://opencert.wordpress.com/certifications/)
 
 [![Six representative professional badges](preview.jpg)](preview.jpg)
 
