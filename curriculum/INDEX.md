@@ -1,6 +1,6 @@
 # OpenCert / TechCert lesson index
 
-[Browse two badge designs for every curriculum path](../badges/README.md). The badge manifest also maps all 38 historical lesson folders; designs do not imply individual credential issuance.
+[Browse the professional badge design for every curriculum path](../badges/README.md). The badge manifest also maps all 38 historical lesson folders; designs do not imply individual credential issuance.
 
 OpenCert is the free curriculum. TechCert is the backup repository. Both preserve the same captured published sources.
 

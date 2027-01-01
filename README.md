@@ -4,7 +4,7 @@ Backup repository for the free OpenCert curriculum and published BitcoinVersus.t
 
 ## Lessons
 
-[Browse the professional and retro handheld badge catalog](badges/README.md) — original dual-style artwork for all registered and historical educational paths; these designs are not issued credentials.
+[Browse the professional badge catalog](badges/README.md) — original subject-specific artwork for all registered and historical educational paths; these designs are not issued credentials.
 
 
 [Browse the lesson index](curriculum/INDEX.md) — 626 published lessons, command guides, tutorials and training modules, organized by track and lesson number.
