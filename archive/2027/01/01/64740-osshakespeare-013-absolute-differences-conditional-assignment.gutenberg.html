@@ -1,0 +1,171 @@
+<!-- wp:paragraph -->
+<p>A theatre stage manager counts 17 props before rehearsal and 12 afterward. The same manager might count 12 first and 17 second on another day. In either case, the inventory counts differ by five. The absolute difference is the distance between two numbers, regardless of their order. In the Shakespeare Programming Language (SPL), two characters can calculate that distance by comparing their values and choosing the direction of subtraction.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This lesson extends <a href="https://bitcoinversus.tech/2026/12/19/osshakespeare-012-integer-division-full-groups-remainders/">OSShakespeare.012</a>, which used integer division and remainders. The prerequisites are <a href="https://bitcoinversus.tech/2026/11/05/osshakespeare-002-characters-variables-values-dialogue-stage-addressing/">character variables and stage addressing</a>, <a href="https://bitcoinversus.tech/2026/11/08/osshakespeare-003-arithmetic-expressions-sums-products-numeric-output/">arithmetic expressions</a> and <a href="https://bitcoinversus.tech/2026/12/10/osshakespeare-009-comparison-state-compound-branches/">comparison state and compound branches</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning Objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list">
+<!-- wp:list-item -->
+<li>Explain the difference between signed subtraction and absolute difference.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Use one question followed by complementary conditional assignments.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Identify the speaker, addressee and expression evaluated on each branch.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Test greater-than, less-than, equality and zero-value boundary cases.</li>
+<!-- /wp:list-item -->
+</ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Absolute Difference and Conditional Assignment</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Subtraction is order-sensitive: 17 minus 12 equals 5, but 12 minus 17 equals −5. The absolute difference is nonnegative, so the program selects the larger number and subtracts the smaller. In ordinary notation, this is |a − b|. Instead of using a dedicated absolute-value function, the play computes the result with a Boolean comparison and two complementary branches.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://krayon.github.io/shakespearelang/docs/shakespeare.html">original SPL language description</a> defines an interrogative sentence as a comparison. A question stores a true-or-false result, and an immediately following conditional statement may test that result. “If so” executes only for true; “If not” executes only for false. A numeric assignment changes the addressed character's value, not the stored answer to the last question.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=YDO26TgAYpo","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=YDO26TgAYpo
+</div><figcaption class="wp-element-caption"><em>Frontend House’s discussion of esoteric programming languages includes Shakespeare among its examples. The presentation introduces how an unconventional syntax can express ordinary program logic. The separate exercise below uses SPL’s own comparison and assignment rules.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Two characters are sufficient. Juliet reads the first input into Romeo; Romeo reads the second input into Juliet. When Romeo asks the question, “I” refers to his own stored value and “you” identifies Juliet’s. Both subsequent assignments target Juliet. Exactly one executes, so the original two operands are still available when the selected subtraction runs. The result replaces the second input, which is no longer needed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64739,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/osshakespeare-013-absolute-differences-photo.webp" alt="Stage at Forest Meadows Amphitheater before Romeo and Juliet" class="wp-image-64739"/><figcaption class="wp-element-caption"><em>Photograph of the Forest Meadows Amphitheater stage before a Marin Shakespeare Company performance of Romeo and Juliet in 2014. Stage directions in SPL specify which fictional characters are available to speak and receive assignments. The photograph depicts an actual theatre set, not the programming lab. Mx. Granger / <a href="https://commons.wikimedia.org/wiki/File:Marin_Shakespeare%27s_Romeo_and_Juliet_(before_the_show).jpg">Wikimedia Commons</a>, CC0; resized and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical Exercise: Compare Two Inventory Tallies</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Install <a href="https://pypi.org/project/shakespearelang/1.0.0/">shakespearelang 1.0.0</a> in an isolated Python environment. Use <code>python -m pip install shakespearelang==1.0.0</code> after activating the environment. Save the original play below as <code>difference.spl</code>. This educational lab uses fictional nonnegative whole-number counts; it is not an inventory-control system.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>The Stage Manager's Inventory Difference.
+
+Romeo, the first count.
+Juliet, the second count.
+
+Act I: A fair comparison.
+Scene I: Two tallies.
+[Enter Romeo and Juliet]
+Juliet:
+Listen to your heart!
+Romeo:
+Listen to your heart!
+Am I better than you?
+If so, you are the difference between myself and yourself!
+If not, you are the difference between yourself and myself!
+Open your heart!
+You are the sum of a big big big tree and a big tree.
+Speak your mind!
+[Exeunt]</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Run <code>shakespeare run difference.spl</code>. Enter 17 and 12 on separate lines. The expected output is:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>5</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The second assignment after printing creates character code 10, a line feed, to terminate the output. The repeated adjective doubles the positive noun value, so a big big big tree equals eight and a big tree equals two. Adding them creates the integer ten; <code>Speak your mind!</code> emits the corresponding character.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The play was run with shakespearelang 1.0.0, TatSu 5.6.1 and Python 3.12.16. Six cases were checked against their expected output, including exact trailing line breaks:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>17, 12 -&gt; 5
+12, 17 -&gt; 5
+17, 17 -&gt; 0
+0, 9 -&gt; 9
+8, 0 -&gt; 8
+0, 0 -&gt; 0</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>If parsing fails, check the recognized character names, punctuation and brackets around stage directions. If the wrong result appears, check who speaks the question, which character is addressed and whether an additional question has overwritten the comparison result. The equality case must return zero; this is an important boundary test. Do not rely exclusively on a single greater-than example.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/adventofcode/comments/18av09j/how_do_you_programm_with_esoteric_languages/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/adventofcode/comments/18av09j/how_do_you_programm_with_esoteric_languages/
+</div><figcaption class="wp-element-caption"><em>Advent of Code participants discuss writing solutions directly in esoteric languages, including Shakespeare. The thread illustrates experimentation with different forms of programming syntax. It is community context, not the specification for the interpreter used in this lab.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list">
+<!-- wp:list-item -->
+<li>What result should the play print for input 21 followed by 9?</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>What does it print if the same values are entered in reverse order? Which branch executes?</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>What happens when both inputs are 11? Why does the comparison choose that branch?</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Why can the program write its result back into Juliet without clearing the comparison?</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>What would happen if both conditional prefixes were removed? Explain why this would be a logic defect.</li>
+<!-- /wp:list-item -->
+</ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked Answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list">
+<!-- wp:list-item -->
+<li>An absolute difference is the nonnegative distance between two values. Because 21 is greater than 9, the true branch subtracts 9 from 21 and prints 12.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>The false branch executes when the first number is not greater than the second. For 9 and 21, it calculates 21 minus 9, again producing 12. Reversing the inputs changes the branch, not the distance.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>A strict greater-than comparison is false when values are equal. The false branch calculates 11 minus 11 and prints zero, consistent with the distance between identical values.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>A conditional assignment executes according to the stored Boolean answer from the most recent question. Assigning a new integer into Juliet changes her numeric cell, but not that Boolean answer. The other branch remains inactive.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>An unconditional assignment runs whenever execution reaches it. Removing both conditional prefixes would make the second subtraction operate on the already modified value of Juliet, rather than the original second input. Thus both transformations would run, and the result could become incorrect.</li>
+<!-- /wp:list-item -->
+</ol>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Cover photograph: Amy Richard, Oregon Shakespeare Festival, <a href="https://commons.wikimedia.org/wiki/File:Elizabethan_Theatre_2014.jpg">Elizabethan Theatre 2014</a>, CC0; cropped and branded. The stage is a contextual image for the language's dramatic source format.</p>
+<!-- /wp:paragraph -->
