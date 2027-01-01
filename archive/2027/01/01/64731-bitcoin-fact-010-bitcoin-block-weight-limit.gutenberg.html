@@ -1,0 +1,59 @@
+<!-- wp:paragraph -->
+<p>Bitcoin measures the size of each block in weight units rather than simply counting its bytes. The current consensus limit is four million weight units (WU), established by <a href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki">Bitcoin Improvement Proposal 141</a> (BIP 141), the Segregated Witness upgrade. This accounting system gives different weight to different parts of a transaction, allowing a block to contain more serialized bytes than Bitcoin’s original one-megabyte limit without ignoring its capacity restrictions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The distinction is fundamental to the way the network balances the space required to record payments with the data necessary to validate them. As the original <a href="https://www.instagram.com/bitcoinversus.tech/reel/DhmdwxgvqJf/">BitcoinVersus.tech Bitcoin Fact</a> notes, the limit is equivalent to one million virtual bytes, not a universal one-million-byte limit on the actual data transmitted or stored.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<figure style="margin:1.5rem auto;max-width:540px"><iframe src="https://www.instagram.com/reel/DhmdwxgvqJf/embed/" title="BitcoinVersus.tech: Bitcoin block weight and SegWit" width="540" height="780" style="width:100%;max-width:540px;border:0" loading="lazy" allowfullscreen></iframe><figcaption><em>The original December 30 BitcoinVersus.tech Instagram fact explains Bitcoin’s four-million-weight-unit block limit and the witness discount. That distinction helps readers understand why a block’s raw size, its weight and its virtual size are not interchangeable.</em></figcaption></figure>
+<!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How Bitcoin Calculates Block Weight</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>BIP 141 defines weight as three times the stripped (base) size plus the total serialized size, including any additional witness-related bytes. Equivalently, it is four times the base size plus the difference between total and base sizes. Witness data includes information used to prove that spends satisfy the relevant rules, such as signatures. It is not unnecessary data: <a href="https://bitcoinversus.tech/2026/12/30/bitcoin-fact-003-independent-nodes-enforce-consensus-rules/">independent validating nodes</a> still verify it against the protocol’s requirements.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A transaction’s virtual size is its weight divided by four, rounded up to a whole virtual byte (vB). This measurement matters when fees are expressed in satoshis per virtual byte rather than satoshis per physically stored byte. The following comparison holds the raw size constant to show the effect of the weight calculation alone.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64730,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/bitcoin-fact-010-block-weight-chart.webp" alt="Illustrative comparison of equal byte counts with different weights" class="wp-image-64730"/><figcaption class="wp-element-caption"><em>Two simplified 1,000-byte serializations have different weights under BIP 141. With no witness-related bytes, the weight is 4,000 WU and virtual size is 1,000 vB. With 400 base bytes and 600 additional witness-related bytes, the weight falls to 2,200 WU and virtual size to 550 vB; these are arithmetic examples, not observed transactions.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why Virtual Size Is Not File Size</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A full block’s weight depends on the composition of all its serialized data, including its transaction list and applicable overhead. Consequently, a four-million-WU ceiling does not guarantee a particular number of transactions or a four-megabyte raw file. Transactions can pay different numbers of recipients and spend different script types. Bitcoin’s <a href="https://bitcoinversus.tech/2026/12/31/bitcoin-fact-006-taproot-schnorr-key-path-spending/">Taproot and Schnorr signature upgrade</a> is another example of how transaction structure can influence the data required for validation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64729,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/bitcoin-fact-010-block-weight-photo.webp" alt="Collection of Raspberry Pi single-board computers" class="wp-image-64729"/><figcaption class="wp-element-caption"><em>Small general-purpose computers can be used for many network applications, including Bitcoin nodes when appropriately provisioned. The boards pictured are not verified running nodes; the image illustrates the physical computing infrastructure that can process network data. Photograph: Craig Dennis, <a href="https://commons.wikimedia.org/wiki/File:Raspberry_Pi_(24066383904).jpg">Wikimedia Commons</a>, CC0; resized and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The protocol must preserve the information that nodes need to validate the chain, regardless of how it accounts for each byte. This is why block weight is a separate concept from local disk capacity, and why <a href="https://bitcoinversus.tech/2026/12/29/bitcoin-core-32-2-worst-case-transaction-memory-december-2026/">software handling of witness data</a> remains an engineering consideration even after consensus limits are established.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=DsyMUzhfG34","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=DsyMUzhfG34
+</div><figcaption class="wp-element-caption"><em>Bitcoin Magazine’s discussion of Segregated Witness describes the protocol upgrade and the discount applied to witness-related data. The explanation provides historical context for the current block-weight rules rather than measuring present transaction throughput.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Block height identifies a block’s position in the chain, as described in <a href="https://bitcoinversus.tech/2027/01/01/bitcoin-fact-009-block-height-blockchain-order/">Bitcoin Fact 009</a>. Block weight, by contrast, defines how much data that block may contain under the consensus accounting model. Together, these concepts help explain why Bitcoin can maintain an ordered ledger while applying a predictable limit to the information included in each new block.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Cover photograph: Satheesh Sankaran, <a href="https://commons.wikimedia.org/wiki/File:Bitcoin_on_Laptop_Keyboard.jpg">Bitcoin on Laptop Keyboard</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; cropped and watermarked.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
