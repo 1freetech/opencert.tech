@@ -1,0 +1,147 @@
+<!-- wp:paragraph -->
+<p>A failed Bitcoin mining hashboard needs an identifiable repair history, not merely a recorded symptom. Component-lot traceability connects a board’s serial identifier, hardware revision and installed parts to supporting evidence, helping a refurbishment team distinguish an isolated observation from a potentially shared purchasing or workmanship issue. This lesson addresses records only, without energizing or modifying equipment.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives and prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Define board identity, component lot and disposition; distinguish a missing record from confirmed failure; audit a synthetic repair inventory; identify when a lot review is warranted. Review <a href="https://bitcoinversus.tech/2026/12/19/oshre-020-asic-chain-enumeration-missing-chip-count-test-evidence/">ASIC chain enumeration</a>, <a href="https://bitcoinversus.tech/2026/12/18/oshre-019-hashboard-connector-inspection-evidence-escalation/">connector inspection</a>, <a href="https://bitcoinversus.tech/2026/12/07/oshre-014-intermittent-hashboard-faults-repeatability-diagnostic-records/">repeatability records</a> and <a href="https://bitcoinversus.tech/2026/12/04/oshre-013-hashboard-tester-validation-reference-board/">tester validation</a>. No physical board or power source is required.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Identity, lot and disposition</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A <strong>serial identifier</strong> distinguishes one assembly. A <strong>hardware revision</strong> specifies its design revision. A <strong>lot identifier</strong> groups components from a recorded manufacturing batch, while <strong>disposition</strong> identifies the status of a record or assembly: for example, pending documentation review or approved by the responsible technician. A <a href="https://llis.nasa.gov/lesson/982">NASA lesson on electronic-part traceability</a> explains why production lot information can differ from package markings; small devices may lack sufficient marking space. This is a quality-engineering principle, not a claim that a mining repair shop must meet NASA procurement standards.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64670,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/oshre021-pcb-traceability-photo.webp" alt="Close-up of an electronic circuit board with component markings" class="wp-image-64670"/><figcaption class="wp-element-caption"><em>Markings on an electronic assembly are visible in this contextual macro photograph. Their presence does not establish the full supplier lot history, which may reside in procurement records. Photograph by Jonathan Cutrer, <a href="https://commons.wikimedia.org/wiki/File:Circuit_board_Closeup_(27975045629).jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; resized and branded.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.youtube.com/watch?v=JNZCf_bVHGg">Jaycon manufacturing demonstration</a> discusses incoming board traceability, purchasing and inventory around 22 seconds into the presentation. Retain original packaging records with repair documentation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=JNZCf_bVHGg","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=JNZCf_bVHGg
+</div><figcaption class="wp-element-caption"><em>Jaycon discusses board manufacturing and incoming inventory traceability, including a purchase-order-related tracking number. The demonstration provides manufacturing context for retaining records. It is not a hashboard repair or electrical safety procedure.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical exercise: audit synthetic records</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The following Python example uses fictional board and part-lot identifiers. It flags incomplete records and identifies boards known to share lot L44. The resulting lists are documentation and review flags, not hardware acceptance decisions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>records = [
+    ("HB-01", "R2", "L44", "complete"),
+    ("HB-02", "R2", "L44", "incomplete"),
+    ("HB-03", "R3", "", "complete"),
+    ("HB-04", "R2", "L51", "complete"),
+]
+def audit(rows):
+    seen = set()
+    holds = []
+    affected = []
+    for board, revision, lot, evidence in rows:
+        if board in seen:
+            raise ValueError("duplicate board")
+        seen.add(board)
+        if not lot or evidence != "complete":
+            holds.append(board)
+        if lot == "L44":
+            affected.append(board)
+    return holds, affected
+holds, affected = audit(records)
+print("Documentation holds:", ", ".join(holds))
+print("Lot L44 review:", ", ".join(affected))
+print("Unidentified lot:", records[2][0])
+assert holds == ["HB-02", "HB-03"]
+assert affected == ["HB-01", "HB-02"]
+assert audit([]) == ([], [])
+assert audit([("X", "R1", "L5", "complete")]) == ([], [])
+try:
+    audit(records + [records[0]])
+except ValueError:
+    pass
+else:
+    raise AssertionError("duplicate accepted")</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Expected output: <code>Documentation holds: HB-02, HB-03</code>; <code>Lot L44 review: HB-01, HB-02</code>; <code>Unidentified lot: HB-03</code>. The duplicate-ID check rejects an ambiguous history. The test is offline and cannot establish electrical fitness.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A <a href="https://www.reddit.com/r/BitcoinMining/comments/17ik5dg">mining-owner discussion about a failed hashboard</a> illustrates how warranty and repair disposition may be different decisions. Treat community anecdotes as unverified individual experiences.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/BitcoinMining/comments/17ik5dg","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/BitcoinMining/comments/17ik5dg
+</div><figcaption class="wp-element-caption"><em>This owner describes a failed hashboard and reports a repair-shop assessment. The discussion highlights the importance of serial identity and the service record when an assembly changes hands. Its comments are not validated repair procedures.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Safety and limitations</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Do not power, probe, disassemble or rework equipment in this exercise. Use only synthetic records, not customer serials or private purchasing records. A lot review does not prove that every board from that lot has failed. A missing identifier calls for record reconciliation, not a guessed replacement part. Physical repair or return-to-service decisions belong to qualified personnel following manufacturer and site procedures.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Five questions with worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1. What is a serial identifier?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A unique recorded identifier for an individual assembly; it distinguishes HB-01 from HB-02 even when they share a lot.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2. What is a lot identifier?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> A batch reference; L44 groups two known records, not two proven failures.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3. Why is HB-03 on hold?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Its lot field is blank. Missing provenance is a documentation deficiency, not a hardware diagnosis.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4. Why is HB-01 included in the review?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> It has recorded lot L44. Review membership is based on the lot, even though its evidence is complete.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5. Why reject duplicates?</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Answer:</strong> Two records with the same supposed unique identity make the inventory ambiguous. Reconcile the records before interpreting them.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Featured image is original AI-generated editorial artwork, not a documentary photograph. This open educational module is not an accredited qualification.</em></p>
+<!-- /wp:paragraph -->
