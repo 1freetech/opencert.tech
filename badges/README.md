@@ -1,6 +1,6 @@
 # OpenCert professional badge catalog
 
-51 original, subject-specific vector badges use a premium charcoal and neon-green visual system with a fitted emblem, layered metallic border, subtle technical grid, and clear title and path hierarchy. Each curriculum path has one professional design.
+51 original, subject-specific vector badges use a premium charcoal and neon-green visual system with a fitted emblem, layered metallic border, subtle technical grid, and a minimal title hierarchy. Badge faces omit generic path labels, decorative buttons and disclaimer copy. Each curriculum path has one professional design.
 
 [View six representative badges](preview.svg) · [Machine-readable manifest](manifest.json) · [Design system](design-system.md) · [Verification](validation.json) · [OpenCert certification paths](https://opencert.wordpress.com/certifications/)
 
