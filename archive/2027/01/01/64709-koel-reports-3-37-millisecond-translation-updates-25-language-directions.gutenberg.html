@@ -1,0 +1,75 @@
+<!-- wp:paragraph -->
+<p>A live caption can change three times before a speaker finishes a sentence. Waiting for the last word makes the translation easier, but leaves the audience reading behind the conversation. Koel Labs has released an on-device translator designed to work with those unfinished lines.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>In <a href="https://huggingface.co/KoelLabs/on-device-translate">the team’s published benchmark</a>, Koel On-Device Translate 01 returned a translation update in a median of 3.37 milliseconds. Chrome’s Translator API took 11.10 milliseconds on the same workload. The clock started when each new piece of text arrived, after speech recognition had already done its work.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64703,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/koel-vs-chrome-translation-update-speed.webp" alt="Median time per update in Koel’s test was 3.37 milliseconds for Koel and 11.10 milliseconds for Chrome." class="wp-image-64703"/><figcaption class="wp-element-caption"><em>Koel Labs timed 18,907 updates across 25 translation directions on an Apple M4 Max. Each row shows the midpoint of the recorded times for that group. A shorter time means the translation came back sooner.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The last words take longer</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The team replayed 1,600 transcripts through both systems after warming them up. Koel ran in Node.js using WebAssembly, a format that lets compiled code run in a range of software environments. Chrome used its <a href="https://developer.chrome.com/docs/ai/translator-api">built-in translation interface</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The first preview took a median of 1.51 milliseconds in Koel and 3.70 in Chrome. For the finished sentence, those times rose to 12.29 and 19.20 milliseconds. Both systems had more text to work with by that point.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://www.youtube.com/watch?v=PCQhSAQqnmc">Chrome API demonstration</a> shows how a web application can request a translation on the user’s own computer. That local processing model also underpins <a href="https://bitcoinversus.tech/2026/12/12/apple-coreml-1137-artifacts-on-device-ai-robustness-research-2026/">a wider range of applications on Apple devices</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=PCQhSAQqnmc","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=PCQhSAQqnmc
+</div><figcaption class="wp-element-caption"><em>The demonstration introduces the browser interface used as the comparison system. An application sends text to the local translator and receives a result. Koel Labs measured its own implementation separately in Node.js.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">One language pair fits in 18.7 megabytes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Koel supports eight languages and 25 directions. Translating from English into French counts as one direction. Translating back requires another. The English-to-French package includes a 17.6 MB model and a 1.1 MB browser component. The complete collection takes 195.1 MB.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>That difference matters on devices with limited <a href="https://bitcoinversus.tech/2026/12/17/samsung-ufs-5-mobile-storage-10-8-gbs-pam4-ces-2027-december-2026/">local storage</a>. An application serving a single route can download only what it needs and keep translating offline once the files are loaded. Unlike <a href="https://bitcoinversus.tech/2026/12/24/bitaxe-skot-250-ps5-derived-bc250-crypto-mining-board-local-ai-industrial-infrastructure/">larger local AI installations</a>, the browser example requires no dedicated server to process each sentence.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64698,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/laptop-videoconference-translation-context.webp" alt="A video conference on a laptop in 2020." class="wp-image-64698"/><figcaption class="wp-element-caption"><em>A laptop video call illustrates a use for streaming captions. A live system must capture speech, turn it into text, translate it and display the result. The benchmark measures only the translation step. <a href="https://commons.wikimedia.org/wiki/File:Video_Conference_Using_Laptop.jpg">Project Kei</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>In <a href="https://www.reddit.com/r/huggingface/comments/1yxmi0j/i_finetuned_a_translator_for_unfinished_sentences/">a December 30 release discussion</a>, the developer described adapting Mozilla translation models to handle incomplete sentences. A fast response still leaves a separate question for the person reading the screen.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/huggingface/comments/1yxmi0j/i_finetuned_a_translator_for_unfinished_sentences/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/huggingface/comments/1yxmi0j/i_finetuned_a_translator_for_unfinished_sentences/
+</div><figcaption class="wp-element-caption"><em>The developer invited examples of translations that fail in particular languages. Feedback on unfinished phrases can expose problems that a test of complete sentences misses. The published latency results come from the project’s own evaluation.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How often will readers have to reread a line?</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Consider the phrase “I saw her duck.” The reader might picture a bird or a person lowering her head. A translator that commits early may have to replace words already on screen as more context arrives.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><a href="https://bitcoinversus.tech/2026/12/18/icelandic-ai-translation-term-bank-1510036-conversations-research-december-2026/">Earlier research on technical translation</a> also found that improving one measure can leave other errors unresolved. In Koel’s evaluation, its average character-overlap score fell from 55.62 on clean transcripts to 48.65 on speech-recognition output. For live captions, a useful test is how quickly a reader gets a line that stays correct.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover photograph by <a href="https://commons.wikimedia.org/wiki/File:Multi-keyboard.jpg">flip619</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. The handwritten keyboard markings illustrate multilingual input. Both photographs were cropped, resized and watermarked. Each adaptation retains the license shown.</em></p>
+<!-- /wp:paragraph -->
