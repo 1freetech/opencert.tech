@@ -1,0 +1,118 @@
+<!-- wp:paragraph -->
+<p>A printed circuit board may have densely spaced component pads whose solder mask openings nearly touch. Increasing the opening around an individual pad may help prevent mask from covering its copper, but it also reduces the narrow strip of remaining mask between it and the neighboring pad. The trade-off must be evaluated explicitly.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Build on <a href="https://bitcoinversus.tech/2026/12/19/ospcb-024-annular-rings-drill-offset-pad-size-copper-margin/">OSPCB.024: PCB Annular Rings — Drill Offset, Pad Size and Copper Margin</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary Overview</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Solder mask is the protective coating applied over much of a printed circuit board. Pads are exposed copper areas intended for electrical connections. A solder mask opening is the region where the coating is absent. A dam or sliver is the remaining strip of mask between separate openings. The designer must leave enough room for the selected manufacturer's process.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning Objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>Define pad pitch, copper pad width, mask expansion and nominal dam.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Calculate the remaining opening-to-opening gap for equal pads.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Distinguish a nominal geometric pass from a production acceptance.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Explain registration and other manufacturing considerations without treating assumed tolerances as universal.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Calculate the gap</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Pitch is the distance between the centers of equal neighboring pads. Copper pad width is the copper dimension along that center-to-center axis. Positive mask expansion adds opening clearance outward from each copper edge. For equal centered pads of width w, pitch p and expansion e per edge, nominal opening width equals w + 2e.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>When the two opening widths are equal and centered, the gap between them is p − (w + 2e). This is the nominal dam width along the axis. A negative result means the openings overlap geometrically. For other pad shapes, mixed widths, rotated pads and nonuniform expansions, use actual geometric design-rule checking rather than applying this simplified formula blindly.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Reference: <a href="https://resources.altium.com/p/what-solder-mask-expansion-value-should-you-use">Altium solder mask expansion design guidance</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=RXh7ZaD_iBA","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=RXh7ZaD_iBA
+</div><figcaption class="wp-element-caption"><em>Altium Academy explains solder mask expansion and minimum sliver design rules. The video describes why solder mask geometry should be checked during board design. The worked calculation below uses hypothetical pad dimensions, not a fabrication capability sheet. <a href="https://www.youtube.com/watch?v=RXh7ZaD_iBA">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Fabrication and registration</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The nominal dam is not a guarantee of manufactured dam survival. Registration is the relative alignment between layers such as solder mask and copper. Uniform mask displacement relative to copper does not change the spacing between mask openings; it changes how those openings align with pad edges. Local shape and process variation may affect the realized gap.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Ask the actual fabricator for its supported minimum solder mask dam, pad opening rules and any special guidance for fine-pitch packages. Some designs use shared openings rather than separate dams if explicitly accepted by the process. Verify the generated manufacturing files and obtain an authorized design-for-manufacture review.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical Example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Use an illustrative pitch of 0.50 mm and a pad width of 0.28 mm. With 0.04 mm positive expansion per side, opening width is 0.36 mm and nominal dam is 0.14 mm. With 0.07 mm expansion, opening width is 0.42 mm and nominal dam is 0.08 mm.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>If the hypothetical manufacturer requires a minimum 0.10 mm nominal mask dam, the first meets that nominal threshold while the second does not. Python 3.12.16 assertions verified both arithmetic results. The 0.10 mm threshold is a fictional exercise parameter, not an industry standard or a recommendation for fabrication.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Altium/comments/1fzz2lx","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Altium/comments/1fzz2lx
+</div><figcaption class="wp-element-caption"><em>PCB designers discuss solder mask sliver best practices. The thread is useful context for coordinating layout rules with fabrication capability. Actual acceptance must come from the selected board manufacturer. <a href="https://www.reddit.com/r/Altium/comments/1fzz2lx">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>What is a solder mask dam?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>What is the nominal opening with w=0.28 mm and e=0.04 mm?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>What dam remains at 0.50 mm pitch?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Why does larger expansion reduce the dam?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Does a nominal 0.14 mm dam guarantee manufacturability?</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked Answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>A solder mask dam is the strip of coating between adjacent mask openings. It depends on the opening geometry, not just copper pad centers.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Positive expansion adds clearance to both sides, so opening width is w + 2e = 0.36 mm.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Pitch is center-to-center spacing. Subtracting the centered opening width gives 0.50 − 0.36 = 0.14 mm.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Expansion enlarges both neighboring openings toward one another; at fixed pitch this consumes the remaining intervening mask strip.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>A nominal dam is the designed geometric gap. Fabricator-specific tolerances, registration and actual process capability determine whether the design is acceptable.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Related Lessons</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://bitcoinversus.tech/2026/12/19/ospcb-024-annular-rings-drill-offset-pad-size-copper-margin/">OSPCB.024: PCB Annular Rings — Drill Offset, Pad Size and Copper Margin</a>; <a href="https://bitcoinversus.tech/2026/12/19/ospcb-023-stencil-area-ratio-solder-paste-release/">OSPCB.023: PCB Stencil Area Ratio — Why Thin Foils Can Release Paste More Reliably</a>; <a href="https://bitcoinversus.tech/2026/12/15/ospcb-022-pcb-fiducials-optical-registration-assembly-alignment/">OSPCB.022: PCB Fiducials — Optical Registration and Assembly Alignment</a>; <a href="https://bitcoinversus.tech/2026/12/12/ospcb-021-copper-balancing-thieving-plating-uniformity/">OSPCB.021: PCB Copper Balancing and Thieving — Plating Uniformity and Layout Density</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Giving a pad more exposed space can leave less protective material between neighboring pads. Calculate the trade-off and compare it to the chosen manufacturer's rules rather than relying on a generic value.</p>
+<!-- /wp:paragraph -->

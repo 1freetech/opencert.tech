@@ -1,0 +1,140 @@
+<!-- wp:paragraph -->
+<p>A function may need to acquire two resources before it can return a useful result. If the second acquisition fails, it must not forget the first one. Error-only cleanup is especially relevant where ownership passes between functions, because unconditional cleanup could mistakenly release a resource intended to survive a successful return.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Build on <a href="https://bitcoinversus.tech/2026/12/19/oszig-011-optional-pointer-payload-capture-in-place/">OSZig.011: Zig Pointer Payload Capture — Mutate an Optional Value In Place</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary Overview</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A resource is something a program must manage, such as allocated memory or a file handle. Ownership is responsibility for releasing that resource when it is no longer needed. An error union in Zig represents either a successful result or an error. Zig's errdefer executes cleanup when the surrounding scope exits by returning an error.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning Objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>Describe the difference between defer and errdefer.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Register an error-only cleanup immediately after each successful acquisition.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Trace reverse-order cleanup if a later operation fails.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Separate ownership transfer from cleanup on an error path.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Register cleanup after acquisition</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The earlier defer and error-union lessons introduced scope exit and error propagation. Place an errdefer after the operation that successfully acquires a resource. Registering it before an acquisition has succeeded can cause the cleanup code to release something that was never acquired. Forgetting to register it can leak a resource if a subsequent operation returns an error.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Multiple defers in the same scope run in reverse registration order when applicable. For two acquisitions, a later failure typically requires releasing the second resource before the first. A successful return does not run errdefer statements because the success path may transfer ownership to the caller.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Reference: <a href="https://ziglang.org/documentation/master/#errdefer">Zig language reference: errdefer</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=kPcx3T8puPw","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=kPcx3T8puPw
+</div><figcaption class="wp-element-caption"><em>This Zig tutorial explains how the language models errors as values. It provides context for propagation and error-aware cleanup. The following example isolates the rollback behavior without accessing real devices. <a href="https://www.youtube.com/watch?v=kPcx3T8puPw">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Check every failure boundary</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An error-only defer affects error returns from its scope, not all exits from the program. Handle the success case explicitly, including who owns and eventually releases the acquired resources. Do not assume error cleanup covers a panic, process termination or unrelated asynchronous work.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>In a test, inject an error immediately before the second acquisition and another after both succeed. Check that only acquired resources are released, that rollback occurs in reverse order, and that a successful return preserves intended ownership. This lesson uses integer flags to represent resources, not real memory or device control.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical Example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Trace the following Zig fragment, where two flags represent fictional resources. It uses an error union and error-only cleanup, rather than manipulating real hardware:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code>fn reserve(fail: bool, held: *[2]bool) error{SetupFailed}!void {</code></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><code>&nbsp;&nbsp;&nbsp;&nbsp;held[0] = true;</code></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><code>&nbsp;&nbsp;&nbsp;&nbsp;errdefer held[0] = false;</code></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><code>&nbsp;&nbsp;&nbsp;&nbsp;held[1] = true;</code></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><code>&nbsp;&nbsp;&nbsp;&nbsp;errdefer held[1] = false;</code></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><code>&nbsp;&nbsp;&nbsp;&nbsp;if (fail) return error.SetupFailed;</code></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><code>}</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>When the error return is reached, the expected cleanup sets the second held flag false and then the first false. On success the expected flags remain true, representing ownership held by the caller. The function assumes an initially clear array. These are reference-based expected outcomes; no Zig compiler or executed fixture was available.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Zig/comments/1tz1kg3","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Zig/comments/1tz1kg3
+</div><figcaption class="wp-element-caption"><em>Zig developers discuss exercising errdefer by injecting errors. The conversation illustrates why failure paths should be deliberately tested, not just assumed. The language reference supplies the rules for error-only deferred execution. <a href="https://www.reddit.com/r/Zig/comments/1tz1kg3">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>What is an error union?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>How does errdefer differ from defer?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Why register cleanup only after acquiring a resource?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>What is the cleanup order in the example?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>What must happen after a successful return?</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked Answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>An error union represents a successful value or a member of a specified error set. It lets a function explicitly report a failure.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>A defer runs at scope exit regardless of success or error; errdefer runs when the scope exits by returning an error.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Acquisition creates ownership responsibility. Registering cleanup after it succeeds ensures cleanup does not act on an unacquired resource.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>The error-only defers were registered for the first flag and then the second. Reverse order means second then first.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>A successful return does not activate errdefer. The caller holding ownership must explicitly manage eventual cleanup according to the contract.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Related Lessons</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://bitcoinversus.tech/2026/12/19/oszig-011-optional-pointer-payload-capture-in-place/">OSZig.011: Zig Pointer Payload Capture — Mutate an Optional Value In Place</a>; <a href="https://bitcoinversus.tech/2026/12/19/oszig-011-sentinel-terminated-slices-null-end-marker/">OSZig.011: Sentinel-Terminated Slices — Keep the Length and the End Marker</a>; <a href="https://bitcoinversus.tech/2026/12/19/oszig-010-tagged-union-event-payloads-exhaustive-switch/">OSZig.010: Tagged Unions — Keep Each Event’s Data With Its Label</a>; <a href="https://bitcoinversus.tech/2026/12/14/oszig-009-zig-defer-scope-exit-and-reverse-cleanup-order/">OSZig.009: Zig defer — Scope Exit and Reverse Cleanup Order</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If a process fails halfway through, clean up what was acquired and only what was acquired. If it succeeds, ensure somebody owns the resources. This avoids both forgotten resources and premature releases.</p>
+<!-- /wp:paragraph -->

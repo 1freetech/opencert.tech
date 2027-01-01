@@ -1,0 +1,137 @@
+<!-- wp:paragraph -->
+<p>A technician reviewing a sequence of sensor statuses may only need values that satisfy a condition. Copying every matching value into a second collection is sometimes unnecessary. C++20 provides a filter view that presents matching elements as they are iterated rather than building a new container automatically.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Build on <a href="https://bitcoinversus.tech/2026/12/19/oscpp-050-cpp20-views-take-lazy-range-limits-lifetime/">OSC++.050: C++20 views::take — Lazy Range Limits and Source Lifetime</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary Overview</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A range is a sequence that can be visited with iterators. A view presents the elements of a range according to a rule; it does not necessarily own a separate copy of every element. A predicate is a function that returns whether a value satisfies a condition. A filter view uses a predicate to skip values for which the condition is false.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning Objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>Define a predicate and a filter view.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Compose filter with take without an intermediate collection.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Distinguish source lifetime from view lifetime.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Test selection behavior with a fresh view following mutation.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Lazy selection and composition</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The expression readings | std::views::filter(even) applies an adaptor to a range. The predicate can inspect each value as iteration advances to find a match. The result is a view, not a vector containing all matching values. When the original sequence is long, this can avoid storing temporary intermediate values.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Composition is order-sensitive. Filtering and then taking two means the first two matching values, not the matches among the first two source values. A filter generally needs to examine source values to discover matches; the amount of work depends on the predicate and input. Avoid side effects in a predicate and do not assume a fixed count of calls.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Reference: <a href="https://en.cppreference.com/cpp/ranges/filter_view">cppreference: std::ranges::filter_view and views::filter</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=c1gfbbE2zts","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=c1gfbbE2zts
+</div><figcaption class="wp-element-caption"><em>Nicolai Josuttis's CppCon session discusses the behavior and pitfalls of filter views. It gives context for why a view over mutable data requires careful lifetime and predicate reasoning. The small lab below exercises ordinary selection and composition. <a href="https://www.youtube.com/watch?v=c1gfbbE2zts">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Respect lifetime and changes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If a view refers to an lvalue container, the container must remain alive while the view is used. Reallocation or iterator-invalidating operations may break assumptions about the view; consult the range and container contracts. Some filter views cache the beginning position for forward ranges. Do not assume that an already-used view automatically recomputes every position after mutation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>When source data changes, create a fresh view and ensure the updated source remains valid and stable during iteration. Materialize into a vector when downstream code needs an independent snapshot. The earlier views::take lesson describes the lazy nature of range adaptors; filtering introduces a predicate rather than just a count limit.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical Example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The following C++20 fixture filters integers and tests selection, composing with take and using a fresh view after a controlled source mutation:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><code>std::vector&lt;int&gt; readings{0, 7, 2, 9, 4};</code></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><code>auto even = [](int n) { return n % 2 == 0; };</code></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><code>auto selected = readings | std::views::filter(even);</code></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><code>for (int value : selected) std::cout &lt;&lt; value &lt;&lt; ' ';</code></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><code>auto first_two = readings | std::views::filter(even)</code></p>
+<!-- /wp:paragraph -->
+<!-- wp:paragraph -->
+<p><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| std::views::take(2);</code></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The fixture was compiled under GCC 14.2.0 using C++20, strict warnings and undefined-behavior sanitizer. Three assertions checked the complete initial matches (0, 2, 4), first two matches (0, 2), and fresh view after readings[1] became 6 (0, 6, 2, 4). Add the headers &lt;vector&gt;, &lt;ranges&gt; and &lt;iostream&gt; inside a normal C++ program. No hardware measurements are implied.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/cpp/comments/130bpih","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/cpp/comments/130bpih
+</div><figcaption class="wp-element-caption"><em>The C++ community discusses documentation for C++20 ranges. It provides practical context for using modern range interfaces. The C++ reference and tested fixture establish the behavior of the example. <a href="https://www.reddit.com/r/cpp/comments/130bpih">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>What is a predicate?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Does views::filter copy matching integers into a vector?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>What does filter followed by take(2) return?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Why keep the source alive?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Why use a fresh view following mutation?</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked Answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>A predicate returns a Boolean condition for an input, such as whether an integer is even. The filter uses it to decide which elements to expose.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>A filter view presents matching values lazily; it is not a materialized vector unless the program explicitly copies the elements.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>A take view limits the preceding range, so taking two after filtering yields the first two matches, here 0 and 2.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>A view that refers to an existing range may depend on its storage and iterators. Destroying the container can invalidate that relationship.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>A filter view may remember earlier traversal state, including a cached begin iterator. A newly constructed view over a stable updated source avoids relying on stale traversal state.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Related Lessons</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://bitcoinversus.tech/2026/12/19/oscpp-050-cpp20-views-take-lazy-range-limits-lifetime/">OSC++.050: C++20 views::take — Lazy Range Limits and Source Lifetime</a>; <a href="https://bitcoinversus.tech/2026/12/18/oscpp-049-cpp20-to-array-preserve-element-count/">OSC++.049: C++20 std::to_array — Preserve the Element Count When Copying a Built-In Array</a>; <a href="https://bitcoinversus.tech/2026/12/15/oscpp-048-cpp23-byteswap-byte-order-binary-conversion/">OSC++.048: C++23 std::byteswap — Byte Order and Safe Binary Conversion</a>; <a href="https://bitcoinversus.tech/stories-computer-programming/">Computer Programming</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A filter view is a way to look at a sequence through a condition. It does not automatically copy the data, so keep the original storage alive and make a fresh view when appropriate after changes.</p>
+<!-- /wp:paragraph -->

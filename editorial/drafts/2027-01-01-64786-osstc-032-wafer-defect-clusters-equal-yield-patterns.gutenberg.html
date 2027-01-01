@@ -1,0 +1,118 @@
+<!-- wp:paragraph -->
+<p>Two wafers can have exactly the same percentage of usable dies and still show entirely different patterns of failed dies. One might have failures scattered through the wafer while the other has a compact group. A technician examining an inspection report should preserve both the count and the spatial position instead of collapsing the information into a single yield percentage.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Build on <a href="https://bitcoinversus.tech/2026/12/19/osstc-031-defect-density-die-yield-poisson-model/">OSSTC.031: Defect Density and Die Yield — Reading the Poisson Model</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary Overview</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A die is one individual circuit area on a silicon wafer. A wafer map records the locations of tested dies, including pass, fail and sometimes excluded positions. Yield is the share of eligible tested dies that pass. A defect cluster describes multiple nearby failures. A cluster is a pattern, not automatically evidence of a particular equipment failure.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning Objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>Distinguish eligible die count from pass and fail count.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Calculate observed yield using the correct denominator.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Compare two equal-yield maps using a simple neighbor-count rule.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Describe appropriate escalation without guessing a root cause.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Yield alone loses location information</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The earlier Poisson-model lesson emphasizes that a model assuming randomly distributed independent defects creates a simplifying relationship between defect density and die area. Real wafer data may display spatially correlated behavior. Particles, process nonuniformity and testing artifacts are among many possible contributors, but no particular pattern alone proves a cause.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A map should first distinguish eligible tested dies from edge-excluded positions, skipped dies, retests and records lacking a reliable result. Changing the denominator or treating excluded cells as failures can create false comparisons. Preserve wafer ID, coordinate reference, recipe revision, test stage and authorized equipment context.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Reference: <a href="https://www.sciencedirect.com/science/article/pii/S0026271499000268">Semiconductor chip yield model incorporating a defect cluster index</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=mAI8sXi9e_Y","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=mAI8sXi9e_Y
+</div><figcaption class="wp-element-caption"><em>This JMP presentation illustrates how wafer failure maps can be grouped and analyzed. It provides context for the difference between a count of failing dies and spatial structure. The exercise uses a deliberately much smaller synthetic grid, not production data. <a href="https://www.youtube.com/watch?v=mAI8sXi9e_Y">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Compare neighboring failures</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An orthogonal neighbor is a die directly above, below, left or right on a rectangular map. Each adjacent pair is counted only once; diagonals are excluded by this particular definition. Different map geometries and algorithms may use a different neighborhood, so specify the rule before comparing metrics.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Neighbor counts are a transparent descriptive statistic, not a validated production defect-clustering metric. A compact group deserves further authorized investigation, including inspection metadata, lot history, calibration and test reproducibility. Do not change a process recipe or bypass a hold based on the training exercise.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical Example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Consider an artificial 4 by 4 map with 16 eligible tested dies and four failing dies. In Map A the failures occur at coordinates (0,0), (0,3), (3,0) and (3,3). In Map B they occur at (1,1), (1,2), (2,1) and (2,2). In both cases 12 dies pass, so observed yield is 75%.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Count distinct orthogonal failing-neighbor pairs. Map A has zero; Map B has four. A Python 3.12.16 fixture checked both pair counts and the yield calculation. This is an offline synthetic illustration, not an actual lot or wafer. Production analysis must use approved map rules and test records.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Semiconductors/comments/1hylegl","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Semiconductors/comments/1hylegl
+</div><figcaption class="wp-element-caption"><em>A semiconductor workplace discussion includes examples of process mistakes and the consequences of deviations. It provides general context for careful event documentation. It is anecdotal and cannot identify the cause of any wafer defect. <a href="https://www.reddit.com/r/Semiconductors/comments/1hylegl">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>Define observed die yield.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Why not count edge-excluded positions?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>What is an orthogonal neighbor?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Why can equal yield conceal different problems?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Does a compact cluster establish the root cause?</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked Answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>Observed die yield is eligible passing dies divided by eligible tested dies, here 12/16 = 75%.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>An edge-excluded position is outside the eligible test population. Adding it to the denominator distorts yield.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>An orthogonal neighbor is one grid cell immediately up, down, left or right, not diagonal, under the stated rule.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Yield summarizes quantity, not spatial arrangement. A compact set of four failures and four separated failures produce identical yield but different adjacency.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>A cluster is an observed nearby group of failures. It can motivate authorized investigation, but a root cause requires corroborating inspection, equipment and test evidence.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Related Lessons</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://bitcoinversus.tech/2026/12/19/osstc-031-defect-density-die-yield-poisson-model/">OSSTC.031: Defect Density and Die Yield — Reading the Poisson Model</a>; <a href="https://bitcoinversus.tech/2026/12/18/osstc-030-wafer-map-edge-exclusion-yield-denominator/">OSSTC.030: Wafer Maps — Why Edge Exclusion Changes the Yield Denominator</a>; <a href="https://bitcoinversus.tech/2026/12/15/osstc-029-process-recipe-verification-revision-equipment-authorization/">OSSTC.029: Process Recipe Verification — Revision Identity and Equipment Authorization</a>; <a href="https://bitcoinversus.tech/2026/12/12/osstc-028-carrier-handoff-timeouts-semi-e84-event-timing/">OSSTC.028: Carrier Handoff Timeouts — SEMI E84 Signals, Event Timing and Safe Escalation</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The number of failures describes how many dies did not pass. Their locations describe how those failures are arranged. Preserve both pieces of information and investigate rather than guessing.</p>
+<!-- /wp:paragraph -->
