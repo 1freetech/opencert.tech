@@ -1,0 +1,71 @@
+<!-- wp:paragraph -->
+<p>An Ethereum staking deposit submitted before the next upgrade could still arrive too late. The <a href="https://blog.ethereum.org/2026/12/31/disallow-new-0x00-validators">Ethereum Foundation warned on December 31</a> that the network will check a deposit’s withdrawal format when it processes the request. A deposit still waiting in line when the new rule takes effect could leave its owner unable to recover the ETH.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The change targets deposits that would create a validator with the original 0x00 withdrawal credentials. A validator is a participant that helps confirm the chain’s history. Its withdrawal credentials determine who can receive the balance when funds become available.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64702,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/ethereum-validator-migration-milestones.webp" alt="Ethereum plans to stop creating 0x00 validators at Heze and exit those still using the format at Izar." class="wp-image-64702"/><figcaption class="wp-element-caption"><em>The Foundation counted 8,509 active validators using the old format on December 10. The next two stages have different consequences for new and existing validators. The timing of the later exit plan remains provisional.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A payment can clear before a validator exists</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Ethereum separates the contract that accepts a deposit from the process that adds a validator to the network. A sender can therefore see a successful transaction while the request to create a validator is still pending. <a href="https://www.youtube.com/watch?v=_DnOnpaweWU">This introduction to Ethereum’s queues</a> explains the delay between those events.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=_DnOnpaweWU","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=_DnOnpaweWU
+</div><figcaption class="wp-element-caption"><em>Deposits, exits and withdrawals pass through separate stages. The video covers the basic sequence from an earlier period in Ethereum staking. The December announcement supplies the new rules for legacy credentials.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>Under <a href="https://eips.ethereum.org/EIPS/eip-8365">EIP-8365</a>, the consensus layer would skip requests to create new 0x00 validators when Heze activates. The funds would remain in the deposit contract without a refund mechanism. Developers expect the upgrade in 2027 and have yet to set a mainnet date.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>An existing validator with the same prefix faces a different outcome. It can keep operating, earning rewards and receiving top-ups after Heze. That distinction matters for anyone reviewing a provider’s deposit records.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":57477,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/v165-57399-body.webp" alt="Close-up of a physical Ethereum coin (51002904687)" class="wp-image-57477"/><figcaption class="wp-element-caption"><em>An Ethereum medallion sits among smaller coins. Withdrawal credentials apply to the balances of validators. Ordinary holders can continue to use ETH in their wallets without making this conversion. <a href="https://commons.wikimedia.org/wiki/File:Close-up_of_a_physical_Ethereum_coin_%2851002904687%29.jpg">Ivan Radic</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why the old format is still in use</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In 2020, Ethereum launched its Beacon Chain with a separate withdrawal key. The original format supplied no address for receiving ETH on the execution layer, where ordinary accounts live. Ethereum added a path to register such an address in 2023. <a href="https://www.reddit.com/r/ethstaker/comments/18cn9zb/allnodes_staking_withdrawal_credentials_0x00_to/">A staker’s account of that transition</a> illustrates the questions that followed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/ethstaker/comments/18cn9zb/allnodes_staking_withdrawal_credentials_0x00_to/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/ethstaker/comments/18cn9zb/allnodes_staking_withdrawal_credentials_0x00_to/
+</div><figcaption class="wp-element-caption"><em>The discussion concerns an operator working through a staking service. Providers can manage different parts of the process for their customers. Readers should consult the Foundation’s current instructions before relying on any older walkthrough.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>By December 10, the remaining active group held roughly 317,300 ETH. That figure measures a subset of validators. <a href="https://bitcoinversus.tech/2026/12/26/tom-lee-bitmine-crypto-bull-market-thesis-ethereum-treasury-december-2026/">Estimates of institutional ether holdings</a> and <a href="https://bitcoinversus.tech/2026/12/16/ethereum-eip7702-stablecoin-activity-classification-usdt-december-2026/">studies of activity by Ethereum account type</a> address different populations.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What happens to the remaining balances</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The Foundation expects a later upgrade, Izar, to remove the conversion route. Validators still using the old format could then exit with their ETH locked. The separate <a href="https://eips.ethereum.org/EIPS/eip-8433">retirement proposal</a> has no assigned activation date. As with <a href="https://bitcoinversus.tech/2026/12/16/xrp-ledger-lending-upgrade-december-11-activation-verification-2026/">other proposed ledger changes</a>, publication of the specification alone cannot establish a deadline.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>For operators, the immediate issue is whether older deposit files specify a withdrawal address. The Foundation says its <a href="https://launchpad.ethereum.org/">Staking Launchpad</a> already rejects the outdated format. This is a different function from <a href="https://bitcoinversus.tech/2026/12/23/coinbase-wallet-bitcoin-fresh-address-public-key-exposure-december-2026/">generating a fresh payment address</a> for everyday wallet use. People who stake through a provider can ask who manages those credentials and whether any pending deposits still use 0x00.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover photograph by <a href="https://commons.wikimedia.org/wiki/File:Ethereum_Crypto_Winter.jpg">edwinchu / Bybit</a> for <a href="https://www.bybit.com/">Bybit</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. The medallion in snow illustrates the risk of locked funds. Both photographs were cropped, resized and watermarked. Each adaptation retains the license shown.</em></p>
+<!-- /wp:paragraph -->
