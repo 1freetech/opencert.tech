@@ -1,0 +1,63 @@
+<!-- wp:paragraph -->
+<p>Bitcoin’s blockchain is an ordered record of linked blocks. Each accepted block follows a previous block, and its position in that history is called its block height. The <a href="https://www.instagram.com/bitcoinversus.tech/reel/Dhmxv_8PbcF/">December 31 BitcoinVersus.tech fact</a> introduces this relationship between cryptographic references, block height and the ordering of Bitcoin transactions. The important distinction is that height identifies a position, while a block hash identifies an individual block.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<figure class="wp-block-embed is-type-rich is-provider-instagram" style="max-width:540px;width:100%;margin:1.5rem auto"><iframe src="https://www.instagram.com/reel/Dhmxv_8PbcF/embed/" title="Original BitcoinVersus.tech fact on blockchain ordering and block height" width="540" height="780" style="width:100%;max-width:540px;border:0;" loading="lazy"></iframe><figcaption class="wp-element-caption"><em>The original BitcoinVersus.tech reel explains that Bitcoin blocks reference previous blocks. These relationships establish the order of the accepted blockchain. Height describes a block’s position, not a globally unique identifier.</em></figcaption></figure>
+<!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Height measures a position in the chain</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The starting point is the genesis block, which has height zero because it has no predecessor. Every subsequent block has a parent and a position measured relative to the genesis block. The <a href="https://developer.bitcoin.org/devguide/block_chain.html">Bitcoin Developer Guide</a> defines block height in these terms. It is a count of preceding blocks, rather than an exact date or time.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Nodes derive the height by following the references back toward the genesis block. The <a href="https://developer.bitcoin.org/reference/block_chain.html">block header reference</a> describes a field containing the previous block header’s hash. A hash is a fixed-length identifier derived from data. This relationship lets a node determine which parent a new candidate names and verify that the reference belongs to the expected branch. A separate rule, documented in <a href="https://github.com/bitcoin/bips/blob/master/bip-0034.mediawiki">Bitcoin Improvement Proposal 34</a>, also places the block’s height in modern coinbase transactions.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Ludium’s <a href="https://www.youtube.com/watch?v=yMgMX88f12c">narrated explanation of Bitcoin block structure</a> illustrates the distinction between block height and the header hash. It places both identifiers in the wider context of the block’s fields.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=yMgMX88f12c","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=yMgMX88f12c
+</div><figcaption class="wp-element-caption"><em>Ludium’s educational presentation examines the fields of a Bitcoin block. Its explanation identifies the previous block hash as a connection to the parent and distinguishes the block hash from height. The published narration is adapted from the openly licensed Mastering Bitcoin text.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why a block hash and height can differ</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Different valid blocks can temporarily exist at the same height when miners find competing successors. Their hashes distinguish the individual blocks even though their number in the respective branches is identical. Fully validating nodes select the valid chain representing the most accumulated proof of work. The publication’s <a href="https://bitcoinversus.tech/2026/09/24/bitcoin-third-one-block-reorg-four-weeks/">September report on a short blockchain reorganization</a> illustrates why height alone cannot unambiguously name a block while competing branches exist.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>That distinction matters when two Bitcoin nodes compare the history they have accepted. Merely reporting the same height does not establish that their chain tips are identical. Comparing the tip hash supplies the missing identity. In practice, nodes may be at different heights temporarily because of their synchronization state or delays in receiving a new block. As explained in <a href="https://bitcoinversus.tech/2026/12/30/bitcoin-fact-003-independent-nodes-enforce-consensus-rules/">Bitcoin Fact 003 on independent validation</a>, each node verifies the information it accepts against the applicable consensus rules rather than simply adopting another participant’s reported number.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A validating node maintains local indexed data as it works through the blockchain. <a href="https://bitcoincore.org/en/2017/03/13/performance-optimizations-1/">Bitcoin Core’s explanation of block pruning</a> distinguishes retaining validation state from retaining every historical raw block file. A node configured for pruning can discard older raw block data after validating it. Storage capacity and verification are related operational questions, but block height is a logical position rather than a measure of disk space.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64662,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/bitcoin-blockchain-storage-hdd-ssd-context.webp" alt="Mechanical hard disk and solid-state drive shown side by side" class="wp-image-64662"/><figcaption class="wp-element-caption"><em>Historical hard disk and solid-state drive illustrate the physical storage technology used by computers that maintain data. The picture does not depict a configured Bitcoin node or claim that either pictured drive has sufficient capacity for today’s blockchain. Photo: <a href="https://commons.wikimedia.org/wiki/File:HDD_and_SSD_20180314.jpg">Santeri Viinamäki / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and marked, same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Blockchain chronology is not an exact clock</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The linked history establishes an accepted ordering of blocks, but a block timestamp is not a precise record of the arrival time of every transaction. The time when a transaction first reached one node may differ from when it reached another. Both the locally validated chain and the block’s identity are relevant when interpreting confirmation status, as covered in <a href="https://bitcoinversus.tech/2026/12/30/bitcoin-facts-confirmations-payment-finality-december-2026/">Bitcoin Fact 001</a>. The parent-hash link is also distinct from the adjustable fields that miners use when constructing candidate blocks, discussed in <a href="https://bitcoinversus.tech/2026/12/31/bitcoin-fact-008-why-bitcoin-miners-need-an-extranonce/">Bitcoin Fact 008</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Block height is therefore a useful way of locating an entry in the accepted chain, but it is not an exact timestamp, a unique identifier across branches or proof of validity on its own. The block’s hash, its relationship to its predecessor and the node’s validation of the full chain collectively establish which actual history it has accepted.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
