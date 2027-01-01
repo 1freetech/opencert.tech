@@ -1,0 +1,59 @@
+<!-- wp:paragraph -->
+<p>Every Bitcoin block begins with an 80-byte header, regardless of the amount of transaction data stored in the rest of the block. This compact structure links the block to the previous one, commits to its transaction list and supplies the information used to calculate its proof-of-work hash. The <a href="https://developer.bitcoin.org/reference/block_chain.html">Bitcoin Developer Reference</a> specifies this fixed serialized format as part of the network’s consensus rules.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The six fields are described in the original December 30 <a href="https://www.instagram.com/bitcoinversus.tech/reel/DhmGz-ivF7S/">BitcoinVersus.tech fact</a>: version, the previous-block hash, the Merkle root, timestamp, difficulty target encoding and nonce. Each occupies a fixed number of bytes. A block header is not the same thing as an entire block, and its compact size does not limit transaction data to 80 bytes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<figure style="margin:1.5rem auto;max-width:540px"><iframe src="https://www.instagram.com/reel/DhmGz-ivF7S/embed/" title="BitcoinVersus.tech: 80-byte Bitcoin block header" width="540" height="780" style="width:100%;max-width:540px;border:0;display:block;margin:0 auto" loading="lazy" allowfullscreen></iframe><figcaption style="font-style:italic;text-align:center">The original BitcoinVersus.tech fact identifies the six fields of Bitcoin’s 80-byte block header. Its fixed format is independently corroborated by the Bitcoin Developer Reference.</figcaption></figure>
+<!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The six fields, measured in bytes</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Two fields account for 64 bytes, or 80% of the header. The previous-block hash takes 32 bytes and identifies the block to which the new candidate links. The Merkle root also takes 32 bytes and represents a cryptographic commitment to the transaction identifiers included in the block. Our earlier <a href="https://bitcoinversus.tech/2026/10/08/bitcoin-what-is-merkle-root-merkle-tree-block-header/">Merkle tree explainer</a> describes the transaction commitment in more detail.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64775,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/bitcoin-fact-011-block-header-chart.webp" alt="Six Bitcoin block header fields: two 32-byte hashes and four 4-byte fields" class="wp-image-64775"/><figcaption class="wp-element-caption"><em>SmartChart 1. The serialized header totals 80 bytes: version 4, previous-block hash 32, Merkle root 32, timestamp 4, target encoding 4 and nonce 4. Each of the two hash fields accounts for 40%, and each smaller field accounts for 5%. Source: Bitcoin Developer Reference.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The four remaining fields are four bytes each. The version identifies the header version and can convey signals under applicable network rules. The timestamp represents the miner’s reported block time, subject to consensus constraints. The nBits field compactly encodes the proof-of-work target, while the nonce is a value miners can vary as they search for a qualifying hash. The full difficulty target is not itself a four-byte integer; nBits is its compact representation.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A header commits to data without storing all of it</h2>
+<!-- /wp:heading -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=yMgMX88f12c","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=yMgMX88f12c
+</div><figcaption class="wp-element-caption"><em>Ludium’s introductory Mastering Bitcoin lesson explains the structure of a Bitcoin block. The video provides educational context for the difference between the fixed header and the variable transaction list.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The Merkle root commits to a larger set of transactions, but it is not a substitute for the transactions themselves. A full node must still apply the relevant consensus rules to the block and its transaction contents. Likewise, a header’s previous-block hash is distinct from block height: <a href="https://bitcoinversus.tech/2027/01/01/bitcoin-fact-009-block-height-blockchain-order/">Bitcoin Fact 009</a> explains how height indicates the position in the chain.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64777,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/bitcoin-fact-011-block-header-body.webp" alt="Historical 2014 Avalon Nano USB Bitcoin mining hardware" class="wp-image-64777"/><figcaption class="wp-element-caption"><em>Avalon Nano USB Bitcoin mining hardware from 2014, photographed by Youwei-han (<a href='https://commons.wikimedia.org/wiki/File:Avalon_nano.JPG'>Wikimedia Commons</a>, <a href='https://creativecommons.org/licenses/by-sa/4.0/'>CC BY-SA 4.0</a>). Resized and watermarked derivative under the same license. Historical hardware illustrates the concept, not current mining economics.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Even though the header contains the nonce, there is no dedicated extraNonce field within those 80 bytes. <a href="https://bitcoinversus.tech/2026/12/31/bitcoin-fact-008-why-bitcoin-miners-need-an-extranonce/">Bitcoin Fact 008</a> distinguishes the extraNonce in the coinbase transaction from the header nonce. The target and nonce are part of the header, whereas the transaction data they commit to sits elsewhere in the block.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The header format therefore remains fixed even as block contents vary. <a href="https://bitcoinversus.tech/2027/01/01/bitcoin-fact-010-bitcoin-block-weight-limit/">Bitcoin Fact 010</a> explains the separate four-million-weight-unit block limit. The 80-byte header, by contrast, is the compact, consistently structured object used by Bitcoin’s proof-of-work algorithm. Its small size is a design property of the protocol, not a measure of the entire blockchain’s storage needs.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: original photorealistic conceptual illustration of Bitcoin and computing circuitry.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
