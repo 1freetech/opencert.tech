@@ -1,0 +1,206 @@
+<!-- wp:paragraph -->
+<p>Cascading Style Sheets (CSS) custom properties let designers give a reusable name to a value. Registering a custom property with the <code>@property</code> at-rule introduces a type, a default value and explicit inheritance behavior. This can prevent unsuitable values from flowing through a component and make properties such as colors and lengths more predictable. The lesson builds an accessible set of service-status cards and examines the browser’s computed values.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning Objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>After completing this lesson, a learner should be able to explain registered versus unregistered custom properties, define a property’s syntax, choose inheritance intentionally, predict its computed value when an invalid declaration is used, and test a simple component with keyboard navigation and a narrow viewport.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Prerequisites</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Review <a href="https://bitcoinversus.tech/2026/11/08/oscss-002-css-cascade-specificity-layers-importance-inheritance/">OSCSS.002: CSS Cascade</a> for the distinction between the cascade and inheritance, <a href="https://bitcoinversus.tech/2026/12/19/oscss-015-css-scope-component-boundaries-scoping-proximity/">OSCSS.015 on component boundaries</a> for selector scope, and <a href="https://bitcoinversus.tech/2026/12/19/oscss-016-css-revert-layer-earlier-cascade-values/">OSCSS.016 on revert-layer</a> for changing cascade behavior. A current browser, a local text editor, and basic HTML are sufficient. No JavaScript framework is required.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Key Terms and Concepts</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>Custom property:</strong> an author-defined CSS property starting with two hyphens, such as <code>--badge-accent</code>. The <code>var()</code> function reads its value for use in another declaration.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Registration:</strong> a declaration of a custom property’s expected type and inheritance behavior. With <code>@property</code>, the browser receives that metadata through CSS itself.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Syntax descriptor:</strong> the permitted type, for example <code>"&lt;color&gt;"</code> for a CSS color. A plain unregistered variable can contain a broad sequence of CSS tokens; a typed registration restricts its computed value.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Inheritance:</strong> how a property obtains a value from a parent element when the child does not specify one under the applicable rules. Setting <code>inherits: false</code> changes the default behavior of the registered variable.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Initial value:</strong> the registration’s baseline value, used when applicable instead of a parent or invalid declaration. In a nonuniversal registration, this value must match the syntax and be computationally independent. Absolute colors and lengths such as <code>10px</code> are useful examples.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=40K1pvxEwlE","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=40K1pvxEwlE
+</div><figcaption class="wp-element-caption"><em>Kevin Powell presents custom-property techniques and registration in this Frontend Masters tutorial. The lesson’s own exercise focuses on the specific relationship between syntax, inheritance and initial values. The external video supplies broader context.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why Registration Changes the Computed Value</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Consider a component inside a container that sets a green accent. For an ordinary unregistered variable, a descendant can inherit the parent’s value. With a registered non-inheriting color variable, a descendant that does not set its own valid color instead receives the registered initial value. Registration also validates the value at computed-value time. If a later declaration assigns a length such as <code>12px</code> to the registered color, the declaration does not cause the earlier valid declaration to come back into effect; the resulting invalid computed value follows the applicable inheritance/initial-value behavior. In this lesson, noninheritance makes the fallback the initial color.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://drafts.css-houdini.org/css-properties-values-api-1/">CSS Properties and Values API specification</a> defines these rules, and <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40property">MDN’s @property reference</a> explains syntax, initial value and inheritance descriptors. The registration is not a selector and does not create a new HTML element. It defines how the named property behaves wherever that name is used in the document.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical Lab: Three Status Cards</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save the complete example below as <code>lab.html</code> and open it locally. The container defines a green registered accent and an ordinary inherited text-color variable. Each card uses its own computed accent for the border. The visible labels communicate status independently of color, and the button remains keyboard focusable. The lab deliberately includes an invalid color assignment to demonstrate the initial-value behavior.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;Typed CSS properties lab&lt;/title&gt;
+&lt;style&gt;
+@property --badge-accent {
+  syntax: "&lt;color&gt;";
+  inherits: false;
+  initial-value: #596780;
+}
+body { margin: 1rem; background: white; color: #111827; }
+.scope {
+  --badge-accent: #0a6b3c;
+  --label-color: #1f2937;
+}
+.badge {
+  width: min(100%, 24rem);
+  box-sizing: border-box;
+  border: 4px solid #596780;
+  border-color: var(--badge-accent, #596780);
+  color: var(--label-color, #111827);
+  padding: 0.75rem;
+  margin-block: 0.5rem;
+  background: white;
+}
+.ok { --badge-accent: #0a6b3c; }
+.invalid {
+  --badge-accent: #b45309;
+  --badge-accent: 12px;
+}
+button:focus-visible {
+  outline: 3px solid #111827;
+  outline-offset: 3px;
+}
+&lt;/style&gt;
+&lt;main class="scope"&gt;
+  &lt;h1&gt;Service status&lt;/h1&gt;
+  &lt;p id="normal" class="badge"&gt;Pending&lt;/p&gt;
+  &lt;p id="ok" class="badge ok"&gt;Ready&lt;/p&gt;
+  &lt;p id="invalid" class="badge invalid"&gt;Check configuration&lt;/p&gt;
+  &lt;button type="button"&gt;Review status&lt;/button&gt;
+&lt;/main&gt;
+&lt;/html&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p><strong>Expected behavior:</strong> the Pending card has the slate initial border, the Ready card has a green border, and Check configuration returns to the slate initial border because a length cannot be computed as the registered color. The ordinary text-color variable is inherited from the container. The final declaration in the invalid card does not restore the immediately preceding orange declaration.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Pending: rgb(89, 103, 128)
+Ready: rgb(10, 107, 60)
+Invalid: rgb(89, 103, 128)
+Inherited text: rgb(31, 41, 55)
+320 px overflow: none; Tab focus: 3 px outline</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Open the browser’s developer tools and inspect the computed style for each card. For an optional experiment, change <code>inherits: false</code> to <code>inherits: true</code>, keeping the remainder of the example unchanged. Predict the child’s accent before checking the browser. Change it back before moving on. The original exercise keeps card-local styling independent of the parent accent.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Frontend/comments/1ygoxih/is_using_css_property_for_custom_properties_a/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Frontend/comments/1ygoxih/is_using_css_property_for_custom_properties_a/
+</div><figcaption class="wp-element-caption"><em>A developer discussion on the use of typed custom properties covers tradeoffs involving registration and initial values. The thread is practical community context, not a substitute for the specification. Its advice should be checked against the browser’s actual computed style.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Troubleshooting and Accessibility</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A <code>var(--badge-accent, #596780)</code> fallback is not a validation function. Since a valid registration with an initial value supplies a computed custom-property value, the invalid color in this example resets according to the registration rather than using the second argument of <code>var()</code>. If the registration is unsupported, the unregistered variable has different behavior; the demonstration of invalid values should not be relied upon as a production fallback. Check target browsers using the <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Properties_and_values_API/Registering_properties">registration guide</a> and provide explicit robust component styles where needed.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The status labels are text, because color alone cannot convey essential information. Press Tab to reach Review status without relying on a pointer. The button has visible focus styling, and the cards fit a narrow viewport because their width is bounded by both the containing width and 24rem. See <a href="https://bitcoinversus.tech/2026/12/07/oscss-009-focus-visible-keyboard-navigation-forced-colors/">OSCSS.009: Keyboard Navigation and Focus Visibility</a> for further accessibility practice. No change to production CSS or site-global styles is necessary to test this local example.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64636,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/oscss-017-keyboard-accessibility-photo.webp" alt="Close-up of a physical laptop keyboard" class="wp-image-64636"/><figcaption class="wp-element-caption"><em>A physical laptop keyboard illustrates the input device used to test focus visibility independently of a mouse. The photo is contextual, not a record of this browser test. Photograph: KV MEHSHAN / <a href="https://commons.wikimedia.org/wiki/File:Keyboard_laptop.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and branded. The photographic adaptation retains the same source license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practice Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> What does <code>syntax: "&lt;color&gt;"</code> establish, and why is <code>12px</code> unsuitable?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> Which border does the Pending card receive with <code>inherits: false</code>, and why?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> Why does the invalid card not retain the preceding orange color declaration?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> What is the purpose of the ordinary <code>--label-color</code> variable within the container?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> How do the visible labels and keyboard focus outline improve the status component?</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked Answer Key</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>1.</strong> A syntax descriptor establishes the expected data type. The <code>&lt;color&gt;</code> type accepts CSS colors, while <code>12px</code> is a length. A length therefore fails the registered property’s defined color syntax.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>2.</strong> Inheritance is the transfer of a parent property’s computed value to a child. Because this registered variable explicitly does not inherit and the Pending card supplies no valid local override, it uses the initial value #596780, producing the slate border.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>3.</strong> The cascade selects the winning declaration before computed-value validation. Here the later length declaration wins in the cascade but cannot be computed to the required color type. The browser follows the non-inheriting registration’s initial-value rule rather than reopening the cascade to restore orange.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>4.</strong> An unregistered custom property normally inherits. The container assigns the text-color token #1f2937, which is read by the cards with <code>var()</code>. It illustrates ordinary inheritance alongside the explicitly non-inheriting accent registration.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>5.</strong> A semantic status label conveys meaning without requiring a reader to distinguish colors. A focus indicator marks the element currently receiving keyboard attention. Together the text and outline support an accessible interaction independently of visual color differences; they do not replace broader testing for contrast and assistive technologies.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A typed custom property makes state-related styling easier to reason about when its registration expresses the intended type, initial value and inheritance behavior. Keep the registration narrowly focused on the types that benefit from such constraints, and verify computed styles along with keyboard behavior rather than depending on color alone.</p>
+<!-- /wp:paragraph -->
