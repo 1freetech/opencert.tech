@@ -7,3 +7,5 @@
 - Every badge has an accessible title/description; no assertion of an issued credential, accreditation, occupational license or exam completion.
 - Chef remains completed, Shakespeare discontinued, OSECA pending its first published lesson. Historic lessons and prior Git commits are preserved.
 - Download the exact source listed in README; do not create per-lesson awards or change numbering.
+
+- Every source has a matching 600×600 JPG raster preview; catalog images are linked to full-size JPG files. Optical centering is based on each rendered motif's actual measured bounding rectangle, not its nominal geometry. Keep 100px horizontal text clearance within the 800px source, and verify text intersections and actual rendered contact sheets.

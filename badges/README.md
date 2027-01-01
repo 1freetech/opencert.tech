@@ -2,9 +2,9 @@
 
 51 original, subject-specific vector badges use a premium charcoal and neon-green visual system with a fitted emblem, layered metallic border, subtle technical grid, and a minimal title hierarchy. Badge faces omit generic path labels, decorative buttons and disclaimer copy. Each curriculum path has one professional design.
 
-[View six representative badges](preview.svg) · [Machine-readable manifest](manifest.json) · [Design system](design-system.md) · [Verification](validation.json) · [OpenCert certification paths](https://opencert.wordpress.com/certifications/)
+[View full-size JPG preview](preview.jpg) · [Vector preview](preview.svg) · [Machine-readable manifest](manifest.json) · [Design system](design-system.md) · [Verification](validation.json) · [OpenCert certification paths](https://opencert.wordpress.com/certifications/)
 
-![Six representative professional badges](preview.svg)
+[![Six representative professional badges](preview.jpg)](preview.jpg)
 
 These are **curriculum-path designs, not issued credentials, professional licenses, or accredited qualifications**. Display does not certify anyone’s completion. Tier labels indicate educational paths, not regulated occupational grades.
 
@@ -14,61 +14,61 @@ All 46 historical rotation keys are covered: 44 active paths (43 with published 
 
 ## Active curriculum paths
 
-| Path | Educational status | Professional SVG |
-| --- | --- | --- |
-| OSDCTC — Data Center Technician | Tier 1 · Technician | [Download](tracks/data_center_technician/professional.svg) |
-| OSDCEC — Data Center Engineer | Tier 2 · Engineer | [Download](tracks/data_center_engineer/professional.svg) |
-| OSFOTC — Fiber Optics Technician | Tier 1 · Technician | [Download](tracks/fiber_optics_technician/professional.svg) |
-| OSFOEC — Fiber Optics Engineer | Tier 2 · Engineer | [Download](tracks/fiber_optics_engineer/professional.svg) |
-| OSFTC — Firmware Technician | Tier 1 · Technician | [Download](tracks/firmware_technician/professional.svg) |
-| OSFEC — Firmware Engineer | Tier 2 · Engineer | [Download](tracks/firmware_engineer/professional.svg) |
-| OSHistory — Money, Technology & Bitcoin History | Study path | [Download](tracks/history_money_technology_bitcoin/professional.svg) |
-| OSHE — History of Engineering | Study path | [Download](tracks/history_of_engineering/professional.svg) |
-| OSHMS — History of Materials Science | Study path | [Download](tracks/history_materials_science/professional.svg) |
-| OSITC — Information Technology | Certificate path | [Download](tracks/information_technology/professional.svg) |
-| OSC — C Programming | Programming path | [Download](tracks/c/professional.svg) |
-| OSRust — Rust Programming | Programming path | [Download](tracks/rust/professional.svg) |
-| OSGo — Go Programming | Programming path | [Download](tracks/go/professional.svg) |
-| OSJava — Java Programming | Programming path | [Download](tracks/java/professional.svg) |
-| OSJavaScript — JavaScript Programming | Programming path | [Download](tracks/javascript/professional.svg) |
-| OSHTML — HTML Web Structure | Programming path | [Download](tracks/html/professional.svg) |
-| OSPHP — PHP Programming | Programming path | [Download](tracks/php/professional.svg) |
-| OSSolidity — Solidity Programming | Programming path | [Download](tracks/solidity/professional.svg) |
-| OSSQL — SQL Data Queries | Programming path | [Download](tracks/sql/professional.svg) |
-| OSBash — Bash Shell Programming | Programming path | [Download](tracks/bash/professional.svg) |
-| OSPowerShell — PowerShell Automation | Programming path | [Download](tracks/powershell/professional.svg) |
-| OSC# — C# Programming | Programming path | [Download](tracks/csharp/professional.svg) |
-| OSCSS — CSS Web Styling | Programming path | [Download](tracks/css/professional.svg) |
-| OSDotNet — .NET Programming | Programming path | [Download](tracks/dotnet/professional.svg) |
-| OSEmojicode — Emojicode Programming | Programming path | [Download](tracks/emojicode/professional.svg) |
-| OSZig — Zig Programming | Programming path | [Download](tracks/zig/professional.svg) |
-| OSLTC — Leadership Technical Teams | Study path | [Download](tracks/leadership/professional.svg) |
-| OSNTC — Networking Technician | Tier 1 · Technician | [Download](tracks/network_technician/professional.svg) |
-| OSNEC — Networking Engineer | Tier 2 · Engineer | [Download](tracks/network_engineer/professional.svg) |
-| OSPython — Python Programming | Programming path | [Download](tracks/python/professional.svg) |
-| Linux Command — Linux Command Lessons | Command series | [Download](tracks/linux/professional.svg) |
-| Windows Command — Windows Command Lessons | Command series | [Download](tracks/windows/professional.svg) |
-| OSEEC — Electrical Engineer | Tier 2 · Engineer | [Download](tracks/electrical_engineering/professional.svg) |
-| OSETC — Electrical Technician | Tier 1 · Technician | [Download](tracks/electrical_technician/professional.svg) |
-| OSPCB — PCB Engineering | Study path | [Download](tracks/pcb_engineering/professional.svg) |
-| OSC++ — C++ Programming | Programming path | [Download](tracks/cpp/professional.svg) |
-| OSSTC — Semiconductor Technician | Tier 1 · Technician | [Download](tracks/semiconductor_technician/professional.svg) |
-| OSSEC — Semiconductor Engineer | Tier 2 · Engineer | [Download](tracks/semiconductor_engineer/professional.svg) |
-| OSHRE — Hashboard Repair Engineering | Study path | [Download](tracks/hashboard_repair/professional.svg) |
-| OSRTC — Robotics Technician | Tier 1 · Technician | [Download](tracks/robotics_technician/professional.svg) |
-| OSREC — Robotics Engineer | Tier 2 · Engineer | [Download](tracks/robotics_engineer/professional.svg) |
-| OSSlurm — Slurm HPC Scheduling | Study path | [Download](tracks/slurm/professional.svg) |
-| OSCuda — CUDA GPU Computing | Study path | [Download](tracks/cuda/professional.svg) |
-| OSECA — Electro Cybersecurity Analyst | Roadmap · Pending (active roadmap pending first lesson) | [Download](tracks/electro_cybersecurity_analyst/professional.svg) |
+| Path | Educational status | Clickable JPG preview | Professional SVG |
+| --- | --- | --- | --- |
+| OSDCTC — Data Center Technician | Tier 1 · Technician | <a href="tracks/data_center_technician/preview.jpg"><img src="tracks/data_center_technician/preview.jpg" width="106" alt="OSDCTC — Data Center Technician"/></a> | [SVG](tracks/data_center_technician/professional.svg) · [JPG](tracks/data_center_technician/preview.jpg) |
+| OSDCEC — Data Center Engineer | Tier 2 · Engineer | <a href="tracks/data_center_engineer/preview.jpg"><img src="tracks/data_center_engineer/preview.jpg" width="106" alt="OSDCEC — Data Center Engineer"/></a> | [SVG](tracks/data_center_engineer/professional.svg) · [JPG](tracks/data_center_engineer/preview.jpg) |
+| OSFOTC — Fiber Optics Technician | Tier 1 · Technician | <a href="tracks/fiber_optics_technician/preview.jpg"><img src="tracks/fiber_optics_technician/preview.jpg" width="106" alt="OSFOTC — Fiber Optics Technician"/></a> | [SVG](tracks/fiber_optics_technician/professional.svg) · [JPG](tracks/fiber_optics_technician/preview.jpg) |
+| OSFOEC — Fiber Optics Engineer | Tier 2 · Engineer | <a href="tracks/fiber_optics_engineer/preview.jpg"><img src="tracks/fiber_optics_engineer/preview.jpg" width="106" alt="OSFOEC — Fiber Optics Engineer"/></a> | [SVG](tracks/fiber_optics_engineer/professional.svg) · [JPG](tracks/fiber_optics_engineer/preview.jpg) |
+| OSFTC — Firmware Technician | Tier 1 · Technician | <a href="tracks/firmware_technician/preview.jpg"><img src="tracks/firmware_technician/preview.jpg" width="106" alt="OSFTC — Firmware Technician"/></a> | [SVG](tracks/firmware_technician/professional.svg) · [JPG](tracks/firmware_technician/preview.jpg) |
+| OSFEC — Firmware Engineer | Tier 2 · Engineer | <a href="tracks/firmware_engineer/preview.jpg"><img src="tracks/firmware_engineer/preview.jpg" width="106" alt="OSFEC — Firmware Engineer"/></a> | [SVG](tracks/firmware_engineer/professional.svg) · [JPG](tracks/firmware_engineer/preview.jpg) |
+| OSHistory — Money, Technology & Bitcoin History | Study path | <a href="tracks/history_money_technology_bitcoin/preview.jpg"><img src="tracks/history_money_technology_bitcoin/preview.jpg" width="106" alt="OSHistory — Money, Technology &amp; Bitcoin History"/></a> | [SVG](tracks/history_money_technology_bitcoin/professional.svg) · [JPG](tracks/history_money_technology_bitcoin/preview.jpg) |
+| OSHE — History of Engineering | Study path | <a href="tracks/history_of_engineering/preview.jpg"><img src="tracks/history_of_engineering/preview.jpg" width="106" alt="OSHE — History of Engineering"/></a> | [SVG](tracks/history_of_engineering/professional.svg) · [JPG](tracks/history_of_engineering/preview.jpg) |
+| OSHMS — History of Materials Science | Study path | <a href="tracks/history_materials_science/preview.jpg"><img src="tracks/history_materials_science/preview.jpg" width="106" alt="OSHMS — History of Materials Science"/></a> | [SVG](tracks/history_materials_science/professional.svg) · [JPG](tracks/history_materials_science/preview.jpg) |
+| OSITC — Information Technology | Certificate path | <a href="tracks/information_technology/preview.jpg"><img src="tracks/information_technology/preview.jpg" width="106" alt="OSITC — Information Technology"/></a> | [SVG](tracks/information_technology/professional.svg) · [JPG](tracks/information_technology/preview.jpg) |
+| OSC — C Programming | Programming path | <a href="tracks/c/preview.jpg"><img src="tracks/c/preview.jpg" width="106" alt="OSC — C Programming"/></a> | [SVG](tracks/c/professional.svg) · [JPG](tracks/c/preview.jpg) |
+| OSRust — Rust Programming | Programming path | <a href="tracks/rust/preview.jpg"><img src="tracks/rust/preview.jpg" width="106" alt="OSRust — Rust Programming"/></a> | [SVG](tracks/rust/professional.svg) · [JPG](tracks/rust/preview.jpg) |
+| OSGo — Go Programming | Programming path | <a href="tracks/go/preview.jpg"><img src="tracks/go/preview.jpg" width="106" alt="OSGo — Go Programming"/></a> | [SVG](tracks/go/professional.svg) · [JPG](tracks/go/preview.jpg) |
+| OSJava — Java Programming | Programming path | <a href="tracks/java/preview.jpg"><img src="tracks/java/preview.jpg" width="106" alt="OSJava — Java Programming"/></a> | [SVG](tracks/java/professional.svg) · [JPG](tracks/java/preview.jpg) |
+| OSJavaScript — JavaScript Programming | Programming path | <a href="tracks/javascript/preview.jpg"><img src="tracks/javascript/preview.jpg" width="106" alt="OSJavaScript — JavaScript Programming"/></a> | [SVG](tracks/javascript/professional.svg) · [JPG](tracks/javascript/preview.jpg) |
+| OSHTML — HTML Web Structure | Programming path | <a href="tracks/html/preview.jpg"><img src="tracks/html/preview.jpg" width="106" alt="OSHTML — HTML Web Structure"/></a> | [SVG](tracks/html/professional.svg) · [JPG](tracks/html/preview.jpg) |
+| OSPHP — PHP Programming | Programming path | <a href="tracks/php/preview.jpg"><img src="tracks/php/preview.jpg" width="106" alt="OSPHP — PHP Programming"/></a> | [SVG](tracks/php/professional.svg) · [JPG](tracks/php/preview.jpg) |
+| OSSolidity — Solidity Programming | Programming path | <a href="tracks/solidity/preview.jpg"><img src="tracks/solidity/preview.jpg" width="106" alt="OSSolidity — Solidity Programming"/></a> | [SVG](tracks/solidity/professional.svg) · [JPG](tracks/solidity/preview.jpg) |
+| OSSQL — SQL Data Queries | Programming path | <a href="tracks/sql/preview.jpg"><img src="tracks/sql/preview.jpg" width="106" alt="OSSQL — SQL Data Queries"/></a> | [SVG](tracks/sql/professional.svg) · [JPG](tracks/sql/preview.jpg) |
+| OSBash — Bash Shell Programming | Programming path | <a href="tracks/bash/preview.jpg"><img src="tracks/bash/preview.jpg" width="106" alt="OSBash — Bash Shell Programming"/></a> | [SVG](tracks/bash/professional.svg) · [JPG](tracks/bash/preview.jpg) |
+| OSPowerShell — PowerShell Automation | Programming path | <a href="tracks/powershell/preview.jpg"><img src="tracks/powershell/preview.jpg" width="106" alt="OSPowerShell — PowerShell Automation"/></a> | [SVG](tracks/powershell/professional.svg) · [JPG](tracks/powershell/preview.jpg) |
+| OSC# — C# Programming | Programming path | <a href="tracks/csharp/preview.jpg"><img src="tracks/csharp/preview.jpg" width="106" alt="OSC# — C# Programming"/></a> | [SVG](tracks/csharp/professional.svg) · [JPG](tracks/csharp/preview.jpg) |
+| OSCSS — CSS Web Styling | Programming path | <a href="tracks/css/preview.jpg"><img src="tracks/css/preview.jpg" width="106" alt="OSCSS — CSS Web Styling"/></a> | [SVG](tracks/css/professional.svg) · [JPG](tracks/css/preview.jpg) |
+| OSDotNet — .NET Programming | Programming path | <a href="tracks/dotnet/preview.jpg"><img src="tracks/dotnet/preview.jpg" width="106" alt="OSDotNet — .NET Programming"/></a> | [SVG](tracks/dotnet/professional.svg) · [JPG](tracks/dotnet/preview.jpg) |
+| OSEmojicode — Emojicode Programming | Programming path | <a href="tracks/emojicode/preview.jpg"><img src="tracks/emojicode/preview.jpg" width="106" alt="OSEmojicode — Emojicode Programming"/></a> | [SVG](tracks/emojicode/professional.svg) · [JPG](tracks/emojicode/preview.jpg) |
+| OSZig — Zig Programming | Programming path | <a href="tracks/zig/preview.jpg"><img src="tracks/zig/preview.jpg" width="106" alt="OSZig — Zig Programming"/></a> | [SVG](tracks/zig/professional.svg) · [JPG](tracks/zig/preview.jpg) |
+| OSLTC — Leadership Technical Teams | Study path | <a href="tracks/leadership/preview.jpg"><img src="tracks/leadership/preview.jpg" width="106" alt="OSLTC — Leadership Technical Teams"/></a> | [SVG](tracks/leadership/professional.svg) · [JPG](tracks/leadership/preview.jpg) |
+| OSNTC — Networking Technician | Tier 1 · Technician | <a href="tracks/network_technician/preview.jpg"><img src="tracks/network_technician/preview.jpg" width="106" alt="OSNTC — Networking Technician"/></a> | [SVG](tracks/network_technician/professional.svg) · [JPG](tracks/network_technician/preview.jpg) |
+| OSNEC — Networking Engineer | Tier 2 · Engineer | <a href="tracks/network_engineer/preview.jpg"><img src="tracks/network_engineer/preview.jpg" width="106" alt="OSNEC — Networking Engineer"/></a> | [SVG](tracks/network_engineer/professional.svg) · [JPG](tracks/network_engineer/preview.jpg) |
+| OSPython — Python Programming | Programming path | <a href="tracks/python/preview.jpg"><img src="tracks/python/preview.jpg" width="106" alt="OSPython — Python Programming"/></a> | [SVG](tracks/python/professional.svg) · [JPG](tracks/python/preview.jpg) |
+| Linux Command — Linux Command Lessons | Command series | <a href="tracks/linux/preview.jpg"><img src="tracks/linux/preview.jpg" width="106" alt="Linux Command — Linux Command Lessons"/></a> | [SVG](tracks/linux/professional.svg) · [JPG](tracks/linux/preview.jpg) |
+| Windows Command — Windows Command Lessons | Command series | <a href="tracks/windows/preview.jpg"><img src="tracks/windows/preview.jpg" width="106" alt="Windows Command — Windows Command Lessons"/></a> | [SVG](tracks/windows/professional.svg) · [JPG](tracks/windows/preview.jpg) |
+| OSEEC — Electrical Engineer | Tier 2 · Engineer | <a href="tracks/electrical_engineering/preview.jpg"><img src="tracks/electrical_engineering/preview.jpg" width="106" alt="OSEEC — Electrical Engineer"/></a> | [SVG](tracks/electrical_engineering/professional.svg) · [JPG](tracks/electrical_engineering/preview.jpg) |
+| OSETC — Electrical Technician | Tier 1 · Technician | <a href="tracks/electrical_technician/preview.jpg"><img src="tracks/electrical_technician/preview.jpg" width="106" alt="OSETC — Electrical Technician"/></a> | [SVG](tracks/electrical_technician/professional.svg) · [JPG](tracks/electrical_technician/preview.jpg) |
+| OSPCB — PCB Engineering | Study path | <a href="tracks/pcb_engineering/preview.jpg"><img src="tracks/pcb_engineering/preview.jpg" width="106" alt="OSPCB — PCB Engineering"/></a> | [SVG](tracks/pcb_engineering/professional.svg) · [JPG](tracks/pcb_engineering/preview.jpg) |
+| OSC++ — C++ Programming | Programming path | <a href="tracks/cpp/preview.jpg"><img src="tracks/cpp/preview.jpg" width="106" alt="OSC++ — C++ Programming"/></a> | [SVG](tracks/cpp/professional.svg) · [JPG](tracks/cpp/preview.jpg) |
+| OSSTC — Semiconductor Technician | Tier 1 · Technician | <a href="tracks/semiconductor_technician/preview.jpg"><img src="tracks/semiconductor_technician/preview.jpg" width="106" alt="OSSTC — Semiconductor Technician"/></a> | [SVG](tracks/semiconductor_technician/professional.svg) · [JPG](tracks/semiconductor_technician/preview.jpg) |
+| OSSEC — Semiconductor Engineer | Tier 2 · Engineer | <a href="tracks/semiconductor_engineer/preview.jpg"><img src="tracks/semiconductor_engineer/preview.jpg" width="106" alt="OSSEC — Semiconductor Engineer"/></a> | [SVG](tracks/semiconductor_engineer/professional.svg) · [JPG](tracks/semiconductor_engineer/preview.jpg) |
+| OSHRE — Hashboard Repair Engineering | Study path | <a href="tracks/hashboard_repair/preview.jpg"><img src="tracks/hashboard_repair/preview.jpg" width="106" alt="OSHRE — Hashboard Repair Engineering"/></a> | [SVG](tracks/hashboard_repair/professional.svg) · [JPG](tracks/hashboard_repair/preview.jpg) |
+| OSRTC — Robotics Technician | Tier 1 · Technician | <a href="tracks/robotics_technician/preview.jpg"><img src="tracks/robotics_technician/preview.jpg" width="106" alt="OSRTC — Robotics Technician"/></a> | [SVG](tracks/robotics_technician/professional.svg) · [JPG](tracks/robotics_technician/preview.jpg) |
+| OSREC — Robotics Engineer | Tier 2 · Engineer | <a href="tracks/robotics_engineer/preview.jpg"><img src="tracks/robotics_engineer/preview.jpg" width="106" alt="OSREC — Robotics Engineer"/></a> | [SVG](tracks/robotics_engineer/professional.svg) · [JPG](tracks/robotics_engineer/preview.jpg) |
+| OSSlurm — Slurm HPC Scheduling | Study path | <a href="tracks/slurm/preview.jpg"><img src="tracks/slurm/preview.jpg" width="106" alt="OSSlurm — Slurm HPC Scheduling"/></a> | [SVG](tracks/slurm/professional.svg) · [JPG](tracks/slurm/preview.jpg) |
+| OSCuda — CUDA GPU Computing | Study path | <a href="tracks/cuda/preview.jpg"><img src="tracks/cuda/preview.jpg" width="106" alt="OSCuda — CUDA GPU Computing"/></a> | [SVG](tracks/cuda/professional.svg) · [JPG](tracks/cuda/preview.jpg) |
+| OSECA — Electro Cybersecurity Analyst | Roadmap · Pending (active roadmap pending first lesson) | <a href="tracks/electro_cybersecurity_analyst/preview.jpg"><img src="tracks/electro_cybersecurity_analyst/preview.jpg" width="106" alt="OSECA — Electro Cybersecurity Analyst"/></a> | [SVG](tracks/electro_cybersecurity_analyst/professional.svg) · [JPG](tracks/electro_cybersecurity_analyst/preview.jpg) |
 
 ## Historical curriculum paths
 
-| Path | Educational status | Professional SVG |
-| --- | --- | --- |
-| OSChefInfra — Chef Infra Configuration | Completed · Archive (completed excluded from future rotation) | [Download](archive/chef/professional.svg) |
-| OSShakespeare — Shakespeare Programming | Discontinued · Archive (discontinued excluded from future rotation) | [Download](archive/shakespeare/professional.svg) |
-| Applied AI — Applied AI Training | Historical series (historical training) | [Download](archive/legacy_applied_ai/professional.svg) |
-| Computer Security — Computer Security Technician | Historical series (historical training) | [Download](archive/legacy_computer_security/professional.svg) |
-| Energy — Energy Systems Training | Historical series (historical training) | [Download](archive/legacy_energy/professional.svg) |
-| Machine Tutorials — Machine Tutorials | Historical series (historical training) | [Download](archive/legacy_machine/professional.svg) |
-| Programming — Programming Foundations | Historical series (historical training) | [Download](archive/legacy_programming/professional.svg) |
+| Path | Educational status | Clickable JPG preview | Professional SVG |
+| --- | --- | --- | --- |
+| OSChefInfra — Chef Infra Configuration | Completed · Archive (completed excluded from future rotation) | <a href="archive/chef/preview.jpg"><img src="archive/chef/preview.jpg" width="106" alt="OSChefInfra — Chef Infra Configuration"/></a> | [SVG](archive/chef/professional.svg) · [JPG](archive/chef/preview.jpg) |
+| OSShakespeare — Shakespeare Programming | Discontinued · Archive (discontinued excluded from future rotation) | <a href="archive/shakespeare/preview.jpg"><img src="archive/shakespeare/preview.jpg" width="106" alt="OSShakespeare — Shakespeare Programming"/></a> | [SVG](archive/shakespeare/professional.svg) · [JPG](archive/shakespeare/preview.jpg) |
+| Applied AI — Applied AI Training | Historical series (historical training) | <a href="archive/legacy_applied_ai/preview.jpg"><img src="archive/legacy_applied_ai/preview.jpg" width="106" alt="Applied AI — Applied AI Training"/></a> | [SVG](archive/legacy_applied_ai/professional.svg) · [JPG](archive/legacy_applied_ai/preview.jpg) |
+| Computer Security — Computer Security Technician | Historical series (historical training) | <a href="archive/legacy_computer_security/preview.jpg"><img src="archive/legacy_computer_security/preview.jpg" width="106" alt="Computer Security — Computer Security Technician"/></a> | [SVG](archive/legacy_computer_security/professional.svg) · [JPG](archive/legacy_computer_security/preview.jpg) |
+| Energy — Energy Systems Training | Historical series (historical training) | <a href="archive/legacy_energy/preview.jpg"><img src="archive/legacy_energy/preview.jpg" width="106" alt="Energy — Energy Systems Training"/></a> | [SVG](archive/legacy_energy/professional.svg) · [JPG](archive/legacy_energy/preview.jpg) |
+| Machine Tutorials — Machine Tutorials | Historical series (historical training) | <a href="archive/legacy_machine/preview.jpg"><img src="archive/legacy_machine/preview.jpg" width="106" alt="Machine Tutorials — Machine Tutorials"/></a> | [SVG](archive/legacy_machine/professional.svg) · [JPG](archive/legacy_machine/preview.jpg) |
+| Programming — Programming Foundations | Historical series (historical training) | <a href="archive/legacy_programming/preview.jpg"><img src="archive/legacy_programming/preview.jpg" width="106" alt="Programming — Programming Foundations"/></a> | [SVG](archive/legacy_programming/professional.svg) · [JPG](archive/legacy_programming/preview.jpg) |
