@@ -4,6 +4,9 @@ Backup repository for the free OpenCert curriculum and published BitcoinVersus.t
 
 ## Lessons
 
+[Browse the professional and retro handheld badge catalog](badges/README.md) — original dual-style artwork for all registered and historical educational paths; these designs are not issued credentials.
+
+
 [Browse the lesson index](curriculum/INDEX.md) — 626 published lessons, command guides, tutorials and training modules, organized by track and lesson number.
 
 [Coverage manifest](curriculum/coverage-manifest.json) records source URLs, post IDs, raw-source paths, numbering conflicts and gaps. Each lesson includes a Markdown copy and an exact saved Gutenberg HTML body. Existing historical material is retained at its original paths; BitcoinVersus historical sources are under `source-archive/bitcoinversus/`.
