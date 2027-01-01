@@ -1,0 +1,65 @@
+<!-- wp:paragraph -->
+<p>A contributor to the open-source ESP-Miner project has proposed a new 24-hour best-share statistic for the AxeOS dashboard used by Bitaxe home Bitcoin miners. The <a href="https://github.com/bitaxeorg/ESP-Miner/issues/2202">feature request, filed December 28</a>, would retain the existing all-time record while adding a continuously updated view of recent work. The request was still in the project's backlog when reviewed on December 31, with no assigned developer or associated pull request. It does not represent a released firmware feature.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The proposal responds to a familiar experience among small solo miners: a dashboard's record share may remain unchanged for weeks even while a miner continues producing work normally. A recent record can be more informative about current activity than a historical maximum that may have been set months earlier. The two measurements describe different periods and should not be treated as forecasts of when a valid Bitcoin block will arrive.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/BitAxe/comments/1yomivj/finally_made_the_t_club_go_little_guy_go/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/BitAxe/comments/1yomivj/finally_made_the_t_club_go_little_guy_go/
+</div><figcaption class="wp-element-caption"><em>A community member shares the milestone of recording a teradifficulty-class best share after a long wait. The user’s report is anecdotal context, not an independently measured firmware result or proof of a block reward. It illustrates the appeal of lifetime records.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A Record That Automatically Ages Out</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A best-share value represents the strongest hash observed relative to the difficulty scale used by the miner. The proposed dashboard would track the maximum share difficulty within the preceding 24 hours, update when a higher result appears, and exclude older observations as they leave the rolling window. The contributor also suggests optionally including the time of the record. The existing lifetime value would remain available alongside the new statistic.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A rolling maximum can decline without any reduction in the miner's hashrate. Consider an illustrative set of results in which a share with a difficulty of 14 billion is achieved after 18 hours. If no similarly difficult share arrives during the following day, that value leaves the rolling window at hour 42. The lifetime maximum remains 14 billion in the same hypothetical period. The latest 24-hour figure instead reflects the strongest result remaining inside the window.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64626,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bitaxe-24h-best-share-model.webp" alt="Illustrative 24-hour rolling maximum versus lifetime best share" class="wp-image-64626"/><figcaption class="wp-element-caption"><em>The fictional series demonstrates the distinction between two reporting periods. At hour 42, the 14G observation from hour 18 leaves the preceding 24-hour interval, dropping the rolling maximum to 6G while lifetime best remains 14G. The series is a mathematical illustration, not measured miner output. The two maxima use the same illustrative samples.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The Context Behind AxeOS Monitoring</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://github.com/bitaxeorg/ESP-Miner">ESP-Miner repository</a> contains the firmware that controls compatible mining boards and serves the browser dashboard. A Bitaxe combines specialized Bitcoin hashing silicon with a microcontroller responsible for device management and network communication. The dashboard gives operators information about the mining process; it is not the component that performs the ASIC's hashing work.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=GgtuQ-ZsJ-k","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=GgtuQ-ZsJ-k
+</div><figcaption class="wp-element-caption"><em>Solo Satoshi demonstrates Bitaxe setup and the existing AxeOS checks for hash rate, pool connectivity and accepted shares. The presentation predates the December 28 request and does not demonstrate a released rolling best-share feature. Current status must be checked in the project issue.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The distinction matters when operators interpret the data. Accepted shares show that a pool is receiving qualifying work, while the strongest observed result alone does not establish average hash rate, continuous uptime or thermal stability. The station's reported speed and its share history should be considered together with the <a href="https://bitcoinversus.tech/2026/09/29/axeos-fundamentals-pool-settings-worker-names-failover/">pool configuration and operating indicators</a> already available in the software.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64627,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/esp32-s3-controller-photo.webp" alt="ESP32-S3 development board" class="wp-image-64627"/><figcaption class="wp-element-caption"><em>An ESP32-S3 development board illustrates the microcontroller family used to manage many small ASIC miners. It is not a Bitaxe or a photograph of the proposed firmware. VectorVoyager / <a href="https://commons.wikimedia.org/wiki/File:ESP32-S3_on_paper.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and branded, adapted image under the same license. It provides contextual hardware detail.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>A recent change in the separate <a href="https://bitcoinversus.tech/2026/12/27/bitaxe-esp-miner-rs-0121-actual-asic-frequency-control-december-2026/">Rust-based Bitaxe firmware</a> improved how the controller handles actual ASIC clock reporting. The rolling best-share request targets a different problem: organizing statistical information rather than altering hardware operation. Such improvements offer more transparent monitoring without changing Bitcoin's proof-of-work rules.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The proposed statistic would also need a consistent definition of its observation window, especially across restarts and periods without data. A display that cannot establish recent history should distinguish missing observations from a genuine low maximum. Those are design considerations, not confirmed implementation details in the current issue.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Ultimately, a more useful dashboard could help home miners keep recent activity and lifetime records in perspective. As <a href="https://bitcoinversus.tech/2026/12/31/bitcoin-fact-004-mining-shares-are-not-mined-blocks/">Bitcoin Fact 004</a> explains, a mining share is not necessarily a valid block. And although the <a href="https://bitcoinversus.tech/2026/12/31/bitcoin-fact-008-why-bitcoin-miners-need-an-extranonce/">nonce and extraNonce</a> allow equipment to keep searching, they do not guarantee a reward. The December 28 request remains an open proposal; the next step would be implementation and testing by the project community.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
