@@ -1,0 +1,63 @@
+<!-- wp:paragraph -->
+<p>Every Bitcoin miner searches for a block header whose hash satisfies the network’s difficulty target. One field in that header, known as the nonce, offers just 4,294,967,296 possible values. Modern mining hardware can move through a range of that size remarkably quickly. Bitcoin miners therefore need ways to produce additional candidate headers rather than treating that limited range as the entirety of the mining problem.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<figure class="wp-block-embed is-type-rich is-provider-instagram" style="max-width:540px;width:100%;margin:1.5rem auto"><iframe src="https://www.instagram.com/reel/DhnEoPbuGFQ/embed/" title="Original BitcoinVersus.tech fact about the nonce and extraNonce" width="540" height="780" style="width:100%;max-width:540px;border:0;" loading="lazy"></iframe><figcaption class="wp-element-caption"><em>The original <a href="https://www.instagram.com/bitcoinversus.tech/reel/DhnEoPbuGFQ/">BitcoinVersus.tech fact</a> introduces the limited nonce field and the additional search space available through the coinbase transaction.</em></figcaption></figure>
+<!-- /wp:html -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">A 32-Bit Field Inside the Block Header</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Bitcoin’s <a href="https://developer.bitcoin.org/reference/block_chain.html">block-chain reference</a> describes an 80-byte serialized block header, including a four-byte nonce. An unsigned 32-bit integer can represent values from zero through 4,294,967,295. A hash of that header either meets the target or does not. Searching all possible nonce values for one unchanged combination of the other header fields is not a guarantee that any valid block will be found.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>At an illustrative constant rate of one trillion hashes per second (1 TH/s), the numerical space would take approximately 4.295 milliseconds to sweep if every attempt tested a different nonce against the same remaining header fields. At 10 TH/s the corresponding ideal time falls to roughly 429.5 microseconds, and at 100 TH/s it falls to about 42.95 microseconds. These values describe an arithmetic model rather than benchmark results or the internal scheduling of a specific mining device.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64619,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bitcoin-fact008-32-bit-nonce-range-model.webp" alt="Modeled time to sweep all 32-bit nonce values at three fixed hash rates" class="wp-image-64619"/><figcaption class="wp-element-caption"><em>The modeled duration is 2³² divided by hash rate in hashes per second. The logarithmic axes compare three hypothetical rates, not observed ASIC performance. The calculation assumes distinct nonce attempts and otherwise fixed header fields; real mining distributes work and can introduce overhead.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">How the ExtraNonce Creates New Work</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The extraNonce is not another dedicated field of the block header. As explained in Bitcoin’s <a href="https://developer.bitcoin.org/devguide/mining.html">mining developer guide</a>, mining software can change data in the <a href="https://bitcoinversus.tech/2026/10/08/bitcoin-what-is-coinbase-transaction-block-subsidy-fees-miners/">coinbase transaction</a>, the special first transaction in a candidate block. That change produces a different transaction identifier. Because the block’s header contains a <a href="https://bitcoinversus.tech/2026/10/08/bitcoin-what-is-merkle-root-merkle-tree-block-header/">Merkle root</a> committing to its transactions, the changed transaction identifier also changes the root and therefore the candidate header itself.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=DMKvBdYiPAg","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=DMKvBdYiPAg
+</div><figcaption class="wp-element-caption"><em>Andreas Antonopoulos explains the proof-of-work mining puzzle and the relationship between hashing and searching for a valid block.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>A miner can therefore work with a new header and another nonce range. Bitcoin’s reference also describes time-related changes as another means of varying candidate headers within applicable rules. The precise division of work among ASIC chips, controllers and pools depends on the mining system. None of those differences eliminates the requirement that a candidate satisfy the consensus target.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64620,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bitcoin-fact008-early-usb-asic-miners.webp" alt="Historic USB Erupter Bitcoin ASIC devices" class="wp-image-64620"/><figcaption class="wp-element-caption"><em>Early USB Erupter Bitcoin ASIC devices photographed in 2014. These historic devices illustrate purpose-built hashing hardware, not the contemporary hash rates used in the chart. Photograph: <a href="https://commons.wikimedia.org/wiki/File:USB_Erupter.jpg">FML / Wikimedia Commons</a>, CC0.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">More Attempts, Not Easier Blocks</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Additional candidate headers allow mining equipment to continue searching, but they do not reduce the required difficulty. Nor does an accepted pool share necessarily correspond to a mined block, as <a href="https://bitcoinversus.tech/2026/12/31/bitcoin-fact-004-mining-shares-are-not-mined-blocks/">Bitcoin Fact 004</a> explains. A block is accepted only when it satisfies the applicable rules enforced by <a href="https://bitcoinversus.tech/2026/12/30/bitcoin-fact-003-independent-nodes-enforce-consensus-rules/">independently validating nodes</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The distinction between the nonce and extraNonce is fundamental to understanding why Bitcoin’s protocol remains compatible with increasingly powerful hashing hardware. The nonce defines a finite field in a particular header; the coinbase transaction provides a way of changing the larger candidate work. Neither is a shortcut around proof of work. Together they illustrate how miners can continue performing valid computational attempts without exhausting the possible universe of block headers.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Primary references: <a href="https://developer.bitcoin.org/reference/transactions.html">Bitcoin transaction reference</a>, <a href="https://developer.bitcoin.org/reference/block_chain.html">block header reference</a>, and <a href="https://developer.bitcoin.org/devguide/mining.html">mining developer guide</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
