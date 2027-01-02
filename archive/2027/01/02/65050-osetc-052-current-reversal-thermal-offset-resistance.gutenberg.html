@@ -1,0 +1,131 @@
+<!-- wp:paragraph -->
+<p>A four-wire meter reports 54 microvolts in one direction and −46 microvolts after the test current reverses. Both readings can be right. Their difference reveals the resistance, and their sum reveals a second voltage hiding in the measurement.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Prerequisite.</strong> <a href="https://bitcoinversus.tech/2026/12/19/osetc-051-four-wire-kelvin-resistance-test-lead-error/">OSETC.051: Four-Wire Kelvin Resistance</a> explains where the voltage leads belong. This exercise uses signed readings from a fictional test record. No physical connections or energized measurements are required.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item --><li>Identify the voltage term that changes sign with current.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Recover resistance and a constant offset from two readings.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Estimate the error caused by a changing offset.</li><!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why four wires can still leave an error</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>In a Kelvin measurement one pair of leads carries current and another senses the voltage across the selected part. Very little current flows in the sense leads. That greatly reduces the influence of their resistance. But dissimilar metals at different temperatures can produce a small voltage of their own, called a <strong>thermoelectric EMF</strong>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A steady 4 µV offset is easy to overlook on a volt scale. It is 8% of a 50 µV signal. The <a href="https://www.tek.com/en/documents/product-article/keithley-low-level-measurements-handbook---eighth-edition">Keithley Low Level Measurements Handbook</a> describes current reversal as a way to separate a stable thermal voltage from a resistive drop.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=GeiWk-X3IHg","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=GeiWk-X3IHg
+</div><figcaption class="wp-element-caption"><em>Keithley compares resistance measurement lead arrangements. Follow the current path separately from the sensing path. That distinction explains why a thermal voltage can remain after lead resistance is reduced. <a href="https://www.youtube.com/watch?v=GeiWk-X3IHg">Watch on YouTube</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Separate the two voltage terms</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Keep the voltage reference direction fixed. Let I be the positive magnitude of two equal and opposite currents, R the resistance and E the constant offset. Then V₊ = IR + E and V₋ = −IR + E. Subtracting the second reading from the first cancels E. Adding them cancels IR.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":59963,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/bvt-dec19-osetc-050-voltage-drop-feed-return-fault-isolation-archival-photo.webp" alt="A digital multimeter compares potential between its probe points" class="wp-image-59963"/><figcaption class="wp-element-caption"><em>A meter displays a signed voltage relative to its reference lead. This photograph illustrates the sign convention only. The readings below are simulated and require no work with the pictured meter. <a href="https://commons.wikimedia.org/wiki/File:Digital_Multimeter.jpg">oomlout, CC BY-SA 2.0</a>. This archive copy was resized and branded. The adapted photograph retains the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The two results are <strong>R = (V₊ − V₋) ÷ (2I)</strong> and <strong>E = (V₊ + V₋) ÷ 2</strong>. Preserve the minus sign in the second reading. Taking absolute values first discards the information needed to reconstruct the offset.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=AgQ6Dqpijb8","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=AgQ6Dqpijb8
+</div><figcaption class="wp-element-caption"><em>Lake Shore demonstrates low-resistance measurements with an alternating signal. Compare its signal separation approach with the two signed readings here. The instruments and measurement sequences differ. <a href="https://www.youtube.com/watch?v=AgQ6Dqpijb8">Watch on YouTube</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Recover the resistance and the offset</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The record gives I = 0.50 A, V₊ = +54 µV and V₋ = −46 µV. The difference is 54 − (−46) = 100 µV. Divide by 2 × 0.50 A to get <strong>100 µΩ</strong>. A microvolt divided by an ampere is a microohm.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The offset is (54 + (−46)) ÷ 2 = <strong>4 µV</strong>. Rebuild both readings as a check. A 0.50 A current through 100 µΩ produces ±50 µV. Adding 4 µV gives +54 µV and −46 µV. Using the first reading alone would have produced 108 µΩ.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/AskElectronics/comments/mhbb8n","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/AskElectronics/comments/mhbb8n
+</div><figcaption class="wp-element-caption"><em>This electronics discussion explores why small resistances are difficult to measure. Separate errors caused by leads from errors caused by additional voltage sources. Each calls for a different check. <a href="https://www.reddit.com/r/AskElectronics/comments/mhbb8n">Read the discussion</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">When the offset moves between readings</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Now suppose E rises from 4 to 6 µV before the reverse reading. The reverse value becomes −44 µV. The same calculation gives 98 µΩ, an error of −2%. A changing offset survives subtraction because the two offset terms are unequal.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Review the recorded current magnitudes, polarity, settling time and sequence of repeated pairs. If the current magnitudes differ, use the signed current difference for the denominator under the same linear, stable-offset assumptions. If temperatures or resistance changed, flag the pair for review. Two readings alone cannot determine R and two unknown offsets.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=kqkluABmJhQ","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=kqkluABmJhQ
+</div><figcaption class="wp-element-caption"><em>This Kelvin connection demonstration revisits the placement of the sense contacts. Look for which section contributes to the measured voltage. Reversal cannot correct a measurement taken across the wrong section. <a href="https://www.youtube.com/watch?v=kqkluABmJhQ">Watch on YouTube</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>Which voltage changes sign?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>What happens if only +54 µV is used?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Why divide the difference by twice the current?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>What does the average voltage measure?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>What does −44 µV imply in the drift example?</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>The IR term reverses when the current reverses. A constant thermoelectric voltage keeps its polarity.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Dividing by 0.50 A gives 108 µΩ. The extra 8 µΩ comes from the offset divided by current.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>The current changes from +I to −I, a separation of 2I. Here the separation is 1 A.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>The resistive contributions cancel, leaving (54 − 46) ÷ 2 = 4 µV of steady offset.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>The difference falls to 98 µV. At the same current separation the computed value falls to 98 µΩ, even though the assumed resistance stayed at 100 µΩ.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Related lessons</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item --><li><a href="https://bitcoinversus.tech/2026/12/19/osetc-050-voltage-drop-feed-return-fault-isolation/">OSETC.050: Voltage Drop — Finding Resistance in the Feed and Return</a></li><!-- /wp:list-item -->
+<!-- wp:list-item --><li><a href="https://bitcoinversus.tech/2026/12/15/osetc-049-ac-contactor-chatter-shading-ring/">OSETC.049: AC Contactor Chatter and the Shading Ring</a></li><!-- /wp:list-item -->
+<!-- wp:list-item --><li><a href="https://bitcoinversus.tech/2026/12/12/osetc-048-control-transformer-fuse-faults-safe-isolation/">OSETC.048: Control Transformer Fuse Faults — Safe Isolation and Evidence-Based Diagnosis</a></li><!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Keep the signed pair in the test record. A single resistance number hides the offset and makes a later drift investigation much harder.</p>
+<!-- /wp:paragraph -->
