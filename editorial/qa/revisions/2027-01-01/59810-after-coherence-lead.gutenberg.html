@@ -1,0 +1,57 @@
+<!-- wp:paragraph -->
+<p>In an <a href="https://arxiv.org/abs/2612.12063">arXiv preprint dated December 7, 2026</a>, researchers describe OpenHIPE, a tool for evaluating how devices record augmented-reality sessions. The study has not established peer-reviewed publication. It examines whether recording the streams used by augmented-reality apps can avoid introducing significant delays. The researchers tested the recorder on a Google Pixel 6a, an iPhone 17 Pro Max and a Samsung Galaxy XR. The work examines capture software, not which consumer device delivers the best headset experience.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><em>Cover: An original photorealistic editorial illustration of a generic XR testing setup, not a photograph of the OpenHIPE experiment.</em></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":59827,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/59810-virtual-reality-headset-photo.webp" alt="A person wearing a virtual reality headset" class="wp-image-59827"/><figcaption class="wp-element-caption"><em>The photographed headset is not one of the devices tested in the paper. It illustrates the form factor rather than the experimental setup. Photograph by <a href="https://commons.wikimedia.org/wiki/File:Virtual_reality_headset.jpg">FloppaIngénieur</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; resized and watermarked.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">A recorder can change the test</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A phone or headset needs to keep rendering while its sensors deliver new frames. If recording also converts every camera image, compresses it and writes it to storage on the main software thread, the recorder competes with the work the app normally performs. A measurement intended to characterize the experience can then change it. OpenHIPE separates the heavy recording work from the thread that has to keep the application responsive. Its design combines the device’s built-in video encoder with background file writes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://bitcoinversus.tech/2026/11/01/xreal-aura-android-xr-glasses-1099-launch-2026/">XREAL AURA</a> illustrates a different consumer XR form factor, while <a href="https://bitcoinversus.tech/2026/12/10/google-samsung-intelligent-eyewear-retail-launch-translation-december-2026/">Google and Samsung’s intelligent eyewear</a> puts a camera in a lighter wearable. Neither product was a substitute for the Galaxy XR in the paper. The hardware and software available on each device shape what a developer can record and replay.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:file {"href":"https://arxiv.org/pdf/2612.12063v1","displayPreview":true,"previewHeight":500} -->
+<div class="wp-block-file"><object class="wp-block-file__embed" data="https://arxiv.org/pdf/2612.12063v1" type="application/pdf" style="width:100%;height:500px" aria-label="OpenHIPE original research preprint"></object><a href="https://arxiv.org/pdf/2612.12063v1">OpenHIPE original research preprint (PDF)</a><a href="https://arxiv.org/pdf/2612.12063v1" class="wp-block-file__button wp-element-button" download>Download PDF</a></div>
+<!-- /wp:file -->
+
+<!-- wp:heading --><h2 class="wp-block-heading">How the researchers compared capture methods</h2><!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The tests separated two design decisions: how to compress camera images and when to write them to storage. The researchers compared hardware encoding with synchronous writes, background writes without hardware encoding, and a Unity workflow that performed conversion, compression and file output on the main thread. The devices faced the same indoor scene on a tripod. Each run captured 30 seconds after an eight-second warm-up, and each configuration was repeated five times. The team waited for the battery temperature to fall below 36 °C at the start of each run to limit throttling as a confounding factor.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Samsung’s <a href="https://www.youtube.com/watch?v=P6smP2y6ChA">Galaxy XR unboxing</a> shows the consumer headset used in the device comparison.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=P6smP2y6ChA","type":"video","providerNameSlug":"youtube","responsive":true} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=P6smP2y6ChA
+</div><figcaption class="wp-element-caption"><em>Samsung demonstrates the consumer hardware used in one part of the evaluation. Its product video predates the research. It does not reproduce the recording benchmark.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>The output includes more than frame timing. A recorder must align image and depth data closely enough that a later model sees a coherent scene. The study illustrates the difference between replaying recorded data and judging whether a user finds virtual objects believable. The latter depends in part on optics and rendering, as coverage of <a href="https://bitcoinversus.tech/2026/11/26/kaist-cualo2-smart-glasses-polarization-optics-120-times-thinner-2026/">KAIST polarization optics</a> and <a href="https://bitcoinversus.tech/2026/11/19/vuzix-ultralite-color-under-40-grams-microled-ai-smart-glasses-2026/">lightweight Vuzix display glasses</a> also illustrates.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Galaxy_XR/comments/1uj0g7h/galaxy_xr_passthrough_new_user/","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Galaxy_XR/comments/1uj0g7h/galaxy_xr_passthrough_new_user/
+</div><figcaption class="wp-element-caption"><em>A user discussion describes how camera passthrough looks under different conditions. These are personal observations about a consumer headset. They are not measurements used in the paper.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:paragraph -->
+<p>A controlled test of one scene cannot settle questions about motion outdoors, longer sessions, heat buildup or battery life. It does offer a way for teams to separate problems caused by their recorder from problems caused by the device or the app under test.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
