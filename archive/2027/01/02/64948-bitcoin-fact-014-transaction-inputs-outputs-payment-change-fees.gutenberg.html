@@ -1,0 +1,59 @@
+<!-- wp:paragraph -->
+<p>Bitcoin transactions account for value through inputs and outputs, not by subtracting a number from a central account. In a typical payment, an input references an existing unspent transaction output; the new transaction specifies where its value goes. The difference between input value and the combined output value is the transaction fee.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:html -->
+<figure class="wp-block-embed is-type-rich is-provider-instagram"><iframe src="https://www.instagram.com/reel/DhlrRf4PKiZ/embed/" title="BitcoinVersus.tech original Bitcoin transaction inputs and outputs fact" width="540" height="780" style="width:100%;max-width:540px;border:0;display:block;margin:0 auto" loading="lazy" allowfullscreen></iframe><figcaption class="wp-element-caption"><em>The publication's <a href="https://www.instagram.com/bitcoinversus.tech/reel/DhlrRf4PKiZ/">December 30 Bitcoin Facts reel</a> introduces the relationship between transaction inputs and outputs. The discussion below clarifies the coinbase exception and distinguishes ordinary payment outputs from provably unspendable outputs.</em></figcaption></figure>
+<!-- /wp:html -->
+
+<!-- wp:paragraph -->
+<p>The <a href="https://developer.bitcoin.org/devguide/transactions.html">Bitcoin developer guide</a> describes the model in terms of unspent transaction outputs, commonly called UTXOs. A wallet’s displayed balance is a convenient summary of the outputs it can spend. The network itself keeps track of individual outputs and whether they remain unspent, as covered in our earlier <a href="https://bitcoinversus.tech/2026/10/07/bitcoin-what-is-utxo-unspent-transaction-output-wallet-balance/">UTXO introduction</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Payment, change and fee</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Suppose an ordinary transaction consumes one UTXO worth 100,000 satoshis. A satoshi is the smallest standard unit of Bitcoin. The sender pays a merchant 60,000 satoshis, assigns 39,000 satoshis to a separate change output and leaves 1,000 satoshis as a fee. The original output is consumed completely; its leftover value is not retained inside the original record.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64945,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/bitcoin-fact-014-inputs-outputs-chart.webp" alt="Illustrative input 100000 sat allocated to payment 60000, change 39000 and fee 1000" class="wp-image-64945"/><figcaption class="wp-element-caption"><em>Original arithmetic-only SmartChart. The payment consumes 60% of the hypothetical input, change accounts for 39%, and the remaining 1% represents the fee. There are two explicit new outputs; the fee is an implicit difference, not a third payment output. The figures are illustrative rather than observed blockchain data or a fee recommendation.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>The recipient receives a new output worth 60,000 satoshis, and the sender controls a separate output worth 39,000 satoshis. The fee may be claimed by the miner in the block’s coinbase transaction. Wallet software normally handles the construction of change outputs, making the process look far simpler in everyday use than the underlying accounting model.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=FYo5E7zT-vM","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=FYo5E7zT-vM
+</div><figcaption class="wp-element-caption"><em>Andreas Antonopoulos explains Bitcoin fundamentals in a workshop covering transactions and unspent outputs. The workshop provides broader context for understanding how a wallet represents spendable value.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why an output matters</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An ordinary input identifies the previous transaction and the particular output it spends. The output also carries spending conditions which must be satisfied before it can be consumed. Independently validating nodes check the relevant conditions and available value as part of their validation rules. Our earlier reporting on <a href="https://bitcoinversus.tech/2026/12/31/bitcoin-fact-007-how-bitcoin-prevents-double-spending/">double-spending prevention</a> explains why the same prior output cannot be validly consumed twice in a single accepted chain.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64946,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/bitcoin-fact-014-inputs-outputs-photo.webp" alt="Historical Bitcoin point-of-sale terminal showing paid status" class="wp-image-64946"/><figcaption class="wp-element-caption"><em>A historical point-of-sale terminal showing a completed payment illustrates the merchant-facing experience. Photo: <a href="https://commons.wikimedia.org/wiki/File:Bitcoin_Point_Of_Sale.jpg">Martijnw, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized and publication mark added, derivative distributed under the same license. It is unrelated to the illustrative numerical example.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:paragraph -->
+<p>Valid transaction structure includes at least one input and one output, although the block’s coinbase transaction is special: its input does not consume an earlier UTXO. It creates the miner’s permitted subsidy and collects fees. Some transaction outputs can also be provably unspendable, such as outputs created to carry data, rather than providing a new spendable monetary amount. The <a href="https://developer.bitcoin.org/reference/transactions.html">Bitcoin transaction reference</a> documents the distinction.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Transaction values and their inclusion in a block can be independently examined. The <a href="https://bitcoinversus.tech/2027/01/01/bitcoin-fact-012-merkle-proofs-transaction-inclusion/">Merkle proof explanation</a> describes one means of establishing transaction inclusion, while our <a href="https://bitcoinversus.tech/2027/01/01/bitcoin-fact-013-bitcoin-transactions-pseudonymous-not-anonymous/">pseudonymity discussion</a> distinguishes public records from automatically verified personal identities. Neither transaction structure nor a visible output alone determines the identity of a recipient.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The accounting principle is straightforward: ordinary Bitcoin transactions consume existing spendable outputs, produce new outputs under specified conditions, and leave a difference for the fee. Understanding that distinction explains why a wallet can send a small payment from a larger output without losing its remaining spendable value.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:block {"ref":33935} /-->
