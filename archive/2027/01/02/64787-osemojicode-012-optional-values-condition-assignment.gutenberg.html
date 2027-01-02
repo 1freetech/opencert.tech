@@ -1,0 +1,162 @@
+<!-- wp:paragraph -->
+<p>A software record may have a known value or it may be missing one. A missing equipment nickname is not the same as an empty nickname, just as an absent measurement is not the same as a measured zero. Programming languages use optional types to make the distinction explicit.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Build on <a href="https://bitcoinversus.tech/2026/12/19/osemojicode-011-generics-type-parameters-compatible-collections/">OSEmojicode.011: Generics — Type Parameters and Compatible Collections</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary Overview</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An optional is a value container that can either hold a value of a particular type or contain no value. Emojicode uses the candy emoji before the type to declare an optional. Condition assignment lets a program handle a known value only when one actually exists, instead of treating missing data as if it were ordinary data.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning Objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>Describe optional and non-optional types.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Differentiate an empty string from absent data.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Explain why unchecked unwrapping may panic.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Trace condition assignment for a present and missing string.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Presence and absence</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The official Emojicode reference defines an optional declaration using 🍬 followed by the contained type. For example, an optional string is 🍬🔡. Declaring the optional does not mean it has a string value yet. It can be populated later with a string and can be restored to no-value state.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Do not use an empty string as a universal missing value. An empty string is still a valid string with length zero. The absence of a string is represented by the no-value expression. Preserving the distinction helps a program decide whether a value was genuinely provided.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Reference: <a href="https://www.emojicode.org/docs/reference/optionals">Emojicode documentation: Optionals</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=grmVLN4_Ztg","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=grmVLN4_Ztg
+</div><figcaption class="wp-element-caption"><em>Codecademy’s live course demonstration and Q&amp;A with Emojicode creator Theo B. Weidmann introduce the language. The official reference defines the optional constructs used in the lesson. <a href="https://www.youtube.com/watch?v=grmVLN4_Ztg">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Bind the available value</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An unwrap operation extracts the contained value from an optional. In Emojicode the beer emoji 🍺 performs the extraction. An unchecked unwrap of an absent value can panic, so an unwrap is only suitable when presence has already been established.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>The condition-assignment form combines the presence test and binding. A value is assigned to the new name only on the successful branch. Code in that branch can work with the available contained type; it should not assume that the name exists in unrelated control-flow branches.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical Example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Prerequisites: basic variables, strings, assignment and the control-flow branch introduced in earlier lessons. Use the documented Emojicode 1.0 beta 2 compiler and a C++ linker. Save the exact UTF-8 code below as <code>optional.emojic</code> and use a local, non-production environment. The labels are synthetic training data.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>🏁 🍇
+  🖍🆕 device_label 🍬🔡
+  🔤rack A🔤 ➡️ 🖍device_label
+  ↪️ device_label ➡️ label 🍇
+    😀 label❗️
+  🍉
+  🤷‍♀️ ➡️ 🖍device_label
+  ↪️ device_label ➡️ absent_label 🍇
+    😀 🔤unexpected🔤❗️
+  🍉
+  ↪️ device_label 🙌 🤷‍♀️ 🍇
+    😀 🔤missing🔤❗️
+  🍉
+  🔤🔤 ➡️ 🖍device_label
+  ↪️ device_label ➡️ empty_label 🍇
+    😀 🔤empty is present🔤❗️
+  🍉
+🍉</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Compile and run using the two commands below after installing or unpacking the official compiler. The <a href="https://www.emojicode.org/docs/guides/install">installation guide</a> explains the required compiler and package search configuration.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>emojicodec optional.emojic
+./optional</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Verified output with the official Linux x86-64 compiler version 1.0 beta 2:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>rack A
+missing
+empty is present</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The first branch prints the supplied string. The second binding has no value, so the word <code>unexpected</code> never appears. The separate comparison prints <code>missing</code>, while assigning an empty string causes the final condition assignment to succeed. Five assertions checked the exact three lines, their count and the absence of unexpected output. If the compiler reports a missing runtime library or malformed Unicode, consult the installation guide and preserve the emoji codepoints when copying the file. Do not convert missing data to an empty string without an explicit requirement.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"id":64935,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2027/01/osemojicode-012-optional-photo.webp" alt="Programmer typing code at a laptop" class="wp-image-64935"/><figcaption class="wp-element-caption"><em>Optional values are important when programs read incomplete records. A contextual programming photograph, <a href="https://commons.wikimedia.org/wiki/File:ComputerProgrammer.jpg">Free-Photos from Pixabay / Wikimedia Commons</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>; resized and marked. The photograph is not the tested fixture.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/learnmachinelearning/comments/ci8h0i","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/learnmachinelearning/comments/ci8h0i
+</div><figcaption class="wp-element-caption"><em>The community discussion demonstrates interest in applying Emojicode beyond its introductory examples. It illustrates why the language's types and error behavior still matter. The discussion is not a substitute for the reference manual. <a href="https://www.reddit.com/r/learnmachinelearning/comments/ci8h0i">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>What is an optional?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>How is an optional string different from an ordinary string?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>What can happen if an absent optional is unwrapped?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>What does condition assignment do when the value is absent?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Why prefer condition assignment over an unchecked unwrap?</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked Answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>An optional is a type representing either one value of its contained type or no value. It is not a guarantee that data exists.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>An ordinary string contains string data; an optional string may contain a string or no value. Empty string and absence therefore remain distinct.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Unwrapping extracts the contained value. If none exists, an unchecked unwrap can panic, interrupting the program.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Condition assignment checks presence and binds the value on the successful branch. If absent, that branch is not executed.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Condition assignment combines a presence test with safe binding, reducing reliance on an assumption that might be wrong.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Related Lessons</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://bitcoinversus.tech/2026/12/19/osemojicode-011-generics-type-parameters-compatible-collections/">OSEmojicode.011: Generics — Type Parameters and Compatible Collections</a>; <a href="https://bitcoinversus.tech/2026/12/19/osemojicode-010-enumerations-named-cases-and-comparisons/">OSEmojicode.010: Enumerations — Model Fixed Choices With Named Cases</a>; <a href="https://bitcoinversus.tech/2026/12/14/osemojicode-009-protocols-method-contracts-and-class-conformance/">OSEmojicode.009: Protocols — Method Contracts and Class Conformance</a>; <a href="https://bitcoinversus.tech/2026/12/12/osemojicode-008-classes-initializers-instance-state/">OSEmojicode.008: Classes and Initializers — Instance State and Method Calls</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Elementary Conclusion</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An optional makes missing information part of the program's type system. Check whether data exists before treating it as a real value. The safe branch is clearer than assuming every record is complete.</p>
+<!-- /wp:paragraph -->
