@@ -1,0 +1,180 @@
+<!-- wp:paragraph -->
+<p>A function may need to acquire two resources before it can return a useful result. If the second acquisition fails, it must not forget the first one. Error-only cleanup is especially relevant where ownership passes between functions, because unconditional cleanup could mistakenly release a resource intended to survive a successful return.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p><strong>Prerequisite.</strong> <a href="https://bitcoinversus.tech/2026/12/19/oszig-011-optional-pointer-payload-capture-in-place/">OSZig.011: Zig Pointer Payload Capture — Mutate an Optional Value In Place</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Key terms</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A resource is something a program must manage, such as allocated memory or a file handle. Ownership is responsibility for releasing that resource when it is no longer needed. An error union in Zig represents either a successful result or an error. Zig's errdefer executes cleanup when the surrounding scope exits by returning an error.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Learning Objectives</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>Describe the difference between defer and errdefer.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Register an error-only cleanup immediately after each successful acquisition.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Trace reverse-order cleanup if a later operation fails.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Separate ownership transfer from cleanup on an error path.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:image {"id":63237,"sizeSlug":"full","linkDestination":"none"} -->
+<figure class="wp-block-image size-full"><img src="https://bitcoinversus.tech/wp-content/uploads/2026/12/osrust-024-result-and-then-photo-2026-12-27.webp" alt="A developer's actual desktop coding workstation" class="wp-image-63237"/><figcaption class="wp-element-caption"><em>A developer’s desk can host several tools that share files and memory. The exercise models ownership with two flags, so it runs without opening a file. <a href="https://commons.wikimedia.org/wiki/File:Deavmi%27s_code_machine.jpg">Deavmi, CC BY-SA 3.0</a>. This archive copy was resized and branded. The adapted photograph retains the same license.</em></figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Register cleanup after acquisition</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The earlier defer and error-union lessons introduced scope exit and error propagation. Place an errdefer after the operation that successfully acquires a resource. Registering it before an acquisition has succeeded can cause the cleanup code to release something that was never acquired. Forgetting to register it can leak a resource if a subsequent operation returns an error.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Multiple defers in the same scope run in reverse registration order when applicable. For two acquisitions, a later failure typically requires releasing the second resource before the first. A successful return does not run errdefer statements because the success path may transfer ownership to the caller.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Reference: <a href="https://ziglang.org/documentation/0.15.2/#errdefer">Zig language reference: errdefer</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=kPcx3T8puPw","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=kPcx3T8puPw
+</div><figcaption class="wp-element-caption"><em>This Zig tutorial explains how the language models errors as values. It provides context for propagation and error-aware cleanup. The following example isolates the rollback behavior without accessing real devices. <a href="https://www.youtube.com/watch?v=kPcx3T8puPw">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Check every failure boundary</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>An error-only defer affects error returns from its scope, not all exits from the program. Handle the success case explicitly, including who owns and eventually releases the acquired resources. Do not assume error cleanup covers a panic, process termination or unrelated asynchronous work.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>In a test, inject an error immediately before the second acquisition and another after both succeed. Check that only acquired resources are released, that rollback occurs in reverse order, and that a successful return preserves intended ownership. This lesson uses Boolean flags to represent resources, not real memory or device control.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=t9EUoSojDUw","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=t9EUoSojDUw
+</div><figcaption class="wp-element-caption"><em>This explanation of Zig errors introduces the return path that activates cleanup. Trace what happens when a call propagates an error. Compare that path with an error handled locally. <a href="https://www.youtube.com/watch?v=t9EUoSojDUw">Watch on YouTube</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Practical Example</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Save this test as <code>reserve.zig</code> and run <code>zig test reserve.zig</code>. Each call starts with two free slots. A release appends the slot number to a decimal trace, so <code>21</code> records second slot first, then first slot. The test uses fresh state for each path.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>const std = @import(&quot;std&quot;);
+
+const State = struct {
+    held: [2]bool = .{ false, false },
+    order: u8 = 0,
+
+    fn release(self: *State, index: u1) void {
+        std.debug.assert(self.held[index]);
+        self.held[index] = false;
+        self.order = self.order * 10 + (@as(u8, index) + 1);
+    }
+};
+
+fn reserve(s: *State, stop: u8) error{SetupFailed}!void {
+    s.held[0] = true;
+    errdefer s.release(0);
+    if (stop == 1) return error.SetupFailed;
+
+    s.held[1] = true;
+    errdefer s.release(1);
+    if (stop == 2) return error.SetupFailed;
+}
+
+test &quot;rollback and successful transfer&quot; {
+    for ([_]u8{ 1, 2 }) |stop| {
+        var s: State = .{};
+        try std.testing.expectError(error.SetupFailed, reserve(&amp;s, stop));
+        try std.testing.expect(!s.held[0] and !s.held[1]);
+        const expected: u8 = if (stop == 1) 1 else 21;
+        try std.testing.expectEqual(expected, s.order);
+    }
+    var s: State = .{};
+    try reserve(&amp;s, 0);
+    try std.testing.expect(s.held[0] and s.held[1]);
+    try std.testing.expect(s.order == 0);
+    s.release(1);
+    s.release(0);
+    try std.testing.expect(s.order == 21);
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p><strong>Observed with Zig 0.15.2.</strong> The test passed. Stop 1 released only slot 1. Stop 2 released 2 then 1. Stop 0 left both slots with the caller and the trace at zero until the caller released them.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>If the flags look right but the order check fails, inspect where each cleanup was registered. Moving an <code>errdefer</code> into a smaller block can end its lifetime before the later error occurs. Keeping a trace catches a bug that a final count of zero cannot reveal.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:embed {"url":"https://www.reddit.com/r/Zig/comments/1tz1kg3","type":"rich","providerNameSlug":"reddit","responsive":true} -->
+<figure class="wp-block-embed is-type-rich is-provider-reddit wp-block-embed-reddit"><div class="wp-block-embed__wrapper">
+https://www.reddit.com/r/Zig/comments/1tz1kg3
+</div><figcaption class="wp-element-caption"><em>Zig developers discuss exercising errdefer by injecting errors. The conversation illustrates why failure paths should be deliberately tested, not just assumed. The language reference supplies the rules for error-only deferred execution. <a href="https://www.reddit.com/r/Zig/comments/1tz1kg3">Original source</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Exercises</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>What is an error union?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>How does errdefer differ from defer?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Why register cleanup only after acquiring a resource?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Which trace appears for each failure and why?</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>What must happen after a successful return?</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Worked Answers</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item --><li>An error union represents a successful value or a member of a specified error set. It lets a function explicitly report a failure.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>A defer runs at scope exit regardless of success or error; errdefer runs when the scope exits by returning an error.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Acquisition creates ownership responsibility. Registering cleanup after it succeeds ensures cleanup does not act on an unacquired resource.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Stop 1 yields 1 because only one cleanup was registered. Stop 2 yields 21 because the second cleanup runs first.</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>A successful return does not activate errdefer. The caller holding ownership must explicitly manage eventual cleanup according to the contract.</li><!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:embed {"url":"https://www.youtube.com/watch?v=OZoN-n6U3TQ","type":"video","providerNameSlug":"youtube","responsive":true,"className":"wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+https://www.youtube.com/watch?v=OZoN-n6U3TQ
+</div><figcaption class="wp-element-caption"><em>This longer introduction places the small test in the wider Zig language. Use it to review function parameters and the toolchain. Then rerun the test with a different failure boundary. <a href="https://www.youtube.com/watch?v=OZoN-n6U3TQ">Watch on YouTube</a>.</em></figcaption></figure>
+<!-- /wp:embed -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Related Lessons</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><a href="https://bitcoinversus.tech/2026/12/19/oszig-011-optional-pointer-payload-capture-in-place/">OSZig.011: Zig Pointer Payload Capture — Mutate an Optional Value In Place</a> · <a href="https://bitcoinversus.tech/2026/12/19/oszig-011-sentinel-terminated-slices-null-end-marker/">OSZig.011: Sentinel-Terminated Slices — Keep the Length and the End Marker</a> · <a href="https://bitcoinversus.tech/2026/12/19/oszig-010-tagged-union-event-payloads-exhaustive-switch/">OSZig.010: Tagged Unions — Keep Each Event’s Data With Its Label</a> · <a href="https://bitcoinversus.tech/2026/12/14/oszig-009-zig-defer-scope-exit-and-reverse-cleanup-order/">OSZig.009: Zig defer — Scope Exit and Reverse Cleanup Order</a>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">What to remember</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>If a process fails halfway through, clean up what was acquired and only what was acquired. If it succeeds, ensure somebody owns the resources. This avoids both forgotten resources and premature releases.</p>
+<!-- /wp:paragraph -->
